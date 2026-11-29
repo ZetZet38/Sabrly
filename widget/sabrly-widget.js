@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v13
+// SABRLY_WIDGET v14
 // Sabrly-Widget für die App „Scriptable“.
 // Einmal in Scriptable ausführen → anmelden. Danach als Widget hinzufügen.
 // Ein Tipp auf das Widget öffnet kurz Scriptable und trägt direkt in Sabrly ein (ohne Safari).
@@ -423,6 +423,7 @@ async function actPrayer(h, explicit) {
     const e = dayGet(d) || {}; if (!e.pz) { const tz = timesFor(d); if (tz) ops.push([['days', d, 'pz'], tval(tz.s)], [['days', d, 'pc'], tval(tz.c)]); }
     const res = await patchFields(mk, ops, md ? md.updateTime : null);
     const sc = pScore(pd.z, i, m, PS().buf) ?? 10;
+    dropPrayerNotifs(d, i);
     return { ok: true, title: q(h.name) + ': ' + pLabel(i) + (d !== t ? ' (gestern)' : '') + ' ✓', msg: 'Wertung ' + sc + ' %',
       undo: { doc: mk, ops: [[hs, md ? rawAt(md.fields, hs) : undefined], [ps, md ? rawAt(md.fields, ps) : undefined]], pre: res.updateTime } };
   });
@@ -432,28 +433,51 @@ function notifBody(z, i, buf) {
   if (i === 4) return 'Am besten bis Mitternacht (' + hmM(z.M + (z.F2 - z.M) / 2) + ')';
   return 'Zeit bis ' + hmM(pWin(z, i, buf)[1]);
 }
-// Adhan-Mitteilungen für die nächsten 36 Stunden planen (nur Änderungen, gleiche Kennung ersetzt die alte)
+// Ende der Erinnerungen: Fajr bis Sonnenaufgang, Isha bis Mitternacht (nicht die ganze Nacht), sonst Ende des Fensters
+const PREP = 15;
+function remindEnd(z, i, buf) { return i === 0 ? z.S : i === 4 ? z.M + (z.F2 - z.M) / 2 : pWin(z, i, buf)[1]; }
+function remindBody(z, i, buf) { const e = remindEnd(z, i, buf); return 'Noch nicht abgehakt · ' + (i === 0 ? 'Sonnenaufgang ' : i === 4 ? 'Mitternacht ' : 'Zeit bis ') + hmM(e); }
+const PNMAX = 50; // iOS hält höchstens 64 geplante Mitteilungen pro App
+const notifPath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-notif.json'); };
+function notifPrev() { const fm = FileManager.local(), p = notifPath(); try { if (fm.fileExists(p)) return JSON.parse(fm.readString(p)) || []; } catch (e) {} return []; }
+// nach dem Abhaken: ausstehende Erinnerungen dieses Gebets sofort löschen, angezeigte aus der Mitteilungszentrale entfernen
+function dropPrayerNotifs(d, i) {
+  try {
+    const prev = notifPrev(), mine = prev.filter(o => o.d === d && o.i === i).map(o => o.id); if (!mine.length) return;
+    Notification.removePending(mine); Notification.removeDelivered(mine);
+    FileManager.local().writeString(notifPath(), JSON.stringify(prev.filter(o => !mine.includes(o.id))));
+  } catch (e) {}
+}
+// Adhan-Mitteilungen für die nächsten 36 Stunden planen, danach alle 15 Min. erinnern, solange nicht abgehakt
+// (nur Änderungen, gleiche Kennung ersetzt die alte)
 async function syncPrayerNotifs() {
   try {
-    const P = PS(), want = [];
+    const P = PS(), first = [], rep = [], done = new Set();
     if (P.on && P.notify && prayerHabit()) {
       await ensureTimes();
-      const t = today();
-      for (const d of [t, addDays(t, 1)]) {
+      const t = today(), now = Date.now(), ok = at => at > now + 30000 && at <= now + 36 * 3600e3;
+      for (const d of [addDays(t, -1), t, addDays(t, 1)]) {
         const pd = prayerDay(d); if (!pd) continue;
         for (const it of pd.items) {
-          if (it.tk) continue;
-          const at = pdate(d).getTime() + it.s * 60000;
-          if (at <= Date.now() + 30000 || at > Date.now() + 36 * 3600e3) continue;
-          want.push({ id: 'sabrly-p-' + d + '-' + it.i, at, d, i: it.i, title: '🕌 ' + pLabel(it.i) + ' · ' + hmM(it.s), body: notifBody(pd.z, it.i, P.buf) });
+          if (it.tk) { done.add(d + '|' + it.i); continue; }
+          const base = pdate(d).getTime(), L = pLabel(it.i), at0 = base + it.s * 60000;
+          if (ok(at0)) first.push({ id: 'sabrly-p-' + d + '-' + it.i, at: at0, d, i: it.i, title: '🕌 ' + L + ' · ' + hmM(it.s), body: notifBody(pd.z, it.i, P.buf) });
+          const end = remindEnd(pd.z, it.i, P.buf);
+          for (let k = 1, m = it.s + PREP; end - m >= 5; k++, m += PREP) {
+            const at = base + m * 60000; if (!ok(at)) continue;
+            rep.push({ id: 'sabrly-p-' + d + '-' + it.i + '-r' + k, at, d, i: it.i, title: '🕌 ' + L + ' · noch ' + durM(end - m), body: remindBody(pd.z, it.i, P.buf) });
+          }
         }
       }
     }
-    const fm = FileManager.local(), p = fm.joinPath(fm.documentsDirectory(), 'sabrly-notif.json');
-    let prev = []; try { if (fm.fileExists(p)) prev = JSON.parse(fm.readString(p)) || []; } catch (e) {}
-    const sig = o => o.id + '|' + o.at + '|' + o.title + '|' + o.body, had = new Set(prev.map(sig));
-    const stale = prev.filter(o => !want.some(w => w.id === o.id)).map(o => o.id);
+    rep.sort((a, b) => a.at - b.at);
+    const want = first.concat(rep.slice(0, Math.max(0, PNMAX - first.length)));
+    const prev = notifPrev(), now = Date.now(), wid = new Set(want.map(w => w.id));
+    const sig = o => o.id + '|' + o.at + '|' + o.title + '|' + o.body, had = new Set(prev.filter(o => o.at > now).map(sig));
+    const stale = prev.filter(o => o.at > now && !wid.has(o.id)).map(o => o.id);
     if (stale.length) Notification.removePending(stale);
+    const gone = prev.filter(o => done.has(o.d + '|' + o.i)).map(o => o.id);
+    if (gone.length) Notification.removeDelivered(gone);
     for (const o of want) {
       if (had.has(sig(o))) continue;
       const n = new Notification(); n.identifier = o.id; n.title = o.title; n.body = o.body; n.threadIdentifier = 'sabrly-gebet';
@@ -461,7 +485,9 @@ async function syncPrayerNotifs() {
       n.setTriggerDate(new Date(o.at)); n.addAction('Gebetet ✓', run({ a: 'ptick', d: o.d, i: o.i }));
       await n.schedule();
     }
-    fm.writeString(p, JSON.stringify(want));
+    // schon gezeigte (letzte 24 h) merken, damit sie beim Abhaken aus der Mitteilungszentrale verschwinden
+    const shown = prev.filter(o => o.at <= now && o.at > now - 24 * 3600e3 && !wid.has(o.id) && !gone.includes(o.id));
+    FileManager.local().writeString(notifPath(), JSON.stringify(want.concat(shown)));
   } catch (e) {}
 }
 // Wochenrückblick (kurz) – gleiche Rechnung wie in der App

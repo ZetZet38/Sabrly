@@ -181,8 +181,8 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     const setDay = (l, d, v) => { const k = 'm-' + d.slice(0, 7); l[k] = l[k] || { days: {} }; l[k].days[d] = Object.assign(l[k].days[d] || {}, v); };
     const timesJson = { id: 99999, days: { [day(-2)]: T0, [Dm1]: T0, [D0]: T0, [D1]: T1, [day(2)]: T1 } };
     const pRoute = st => async r => r.url.includes('/gebetszeiten/z/99999.json') ? { status: 200, json: timesJson } : storeRoute(st)(r);
-    const PA = async (name, opts, check) => { const st = opts.store; const log = [], out = [], notifs = opts.notifs || [], removed = [];
-      await run(name, Object.assign({ keychain: loggedIn, alertLog: log, out, notifs, removed }, opts, { route: pRoute(st) }), ctx => check(ctx, st, log, out, notifs, removed)); };
+    const PA = async (name, opts, check) => { const st = opts.store; const log = [], out = [], notifs = opts.notifs || [], removed = [], delivRemoved = [];
+      await run(name, Object.assign({ keychain: loggedIn, alertLog: log, out, notifs, removed, delivRemoved }, opts, { route: pRoute(st) }), ctx => check(ctx, st, log, out, notifs, removed, delivRemoved)); };
     const hb = (st, d) => JSON.stringify(val(st, 'm-' + d.slice(0, 7), ['days', d, 'h', 'h-beten']));
     const ptv = (st, d, i) => val(st, 'm-' + d.slice(0, 7), ['days', d, 'pt', String(i)]);
 
@@ -212,6 +212,27 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     await PA('prayer notif action', { now: at(15, 0), query: { a: 'ptick', d: D0, i: '2' }, alerts: [{ index: 0 }],
       store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0, 1] }) })) }, (ctx, st, log) =>
       ok('prayer: Asr from notification = 80 %', ptv(st, D0, 2) === 900 && hb(st, D0) === '[0,1,2]' && log[0].message === 'Wertung 80 %', JSON.stringify(log[0])));
+    { const nf = [{ id: 'sabrly-p-' + D0 + '-2', at: at(14, 30), d: D0, i: 2, title: 'a', body: 'b' }, { id: 'sabrly-p-' + D0 + '-2-r3', at: at(15, 15), d: D0, i: 2, title: 'a', body: 'b' },
+        { id: 'sabrly-p-' + D0 + '-3', at: at(17, 0), d: D0, i: 3, title: 'a', body: 'b' }];
+      await PA('prayer tick drops reminders', { now: at(15, 0), query: { a: 'ptick', d: D0, i: '2' }, alerts: [{ index: 0 }], files: [['/docs/sabrly-notif.json', JSON.stringify(nf)]],
+        store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0, 1] }) })) }, (ctx, st, log, out, ns, rm, dr) => {
+        const f = JSON.parse(ctx.files.get('/docs/sabrly-notif.json'));
+        ok('prayer tick: pending + shown Asr reminders removed at once', ptv(st, D0, 2) === 900 && rm.includes('sabrly-p-' + D0 + '-2-r3') && dr.includes('sabrly-p-' + D0 + '-2') && dr.includes('sabrly-p-' + D0 + '-2-r3')
+          && !rm.includes('sabrly-p-' + D0 + '-3') && f.length === 1 && f[0].i === 3, JSON.stringify({ rm, dr, f }));
+      }); }
+    { const nf = [{ id: 'sabrly-p-' + D0 + '-1-r2', at: at(12, 30), d: D0, i: 1, title: 'a', body: 'b' }, { id: 'sabrly-p-' + D0 + '-1-r6', at: at(13, 30), d: D0, i: 1, title: 'a', body: 'b' },
+        { id: 'sabrly-p-' + D0 + '-2', at: at(14, 30), d: D0, i: 2, title: 'a', body: 'b' }];
+      await PA('prayer ticked in app', { now: at(13, 0), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-notif.json', JSON.stringify(nf)]],
+        store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0, 1] }), pz: T0 + '|0501' })) }, (ctx, st, log, out, ns, rm, dr) => {
+        const f = JSON.parse(ctx.files.get('/docs/sabrly-notif.json'));
+        ok('prayer ticked in app: widget update stops Dhuhr reminders and clears shown ones', rm.includes('sabrly-p-' + D0 + '-1-r6') && dr.includes('sabrly-p-' + D0 + '-1-r2') && !dr.includes('sabrly-p-' + D0 + '-2')
+          && !f.some(o => o.i === 1 && o.d === D0) && !ns.some(n => n.id.startsWith('sabrly-p-' + D0 + '-1')), JSON.stringify({ rm, dr }));
+      });
+      await PA('prayer shown kept', { now: at(14, 50), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-notif.json', JSON.stringify(nf)]],
+        store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0, 1] }), pz: T0 + '|0501' })) }, (ctx, st, log, out, ns, rm, dr) => {
+        const f = JSON.parse(ctx.files.get('/docs/sabrly-notif.json'));
+        ok('prayer: shown Asr reminder stays visible and is remembered', !dr.includes('sabrly-p-' + D0 + '-2') && f.some(o => o.id === 'sabrly-p-' + D0 + '-2') && ns.some(n => n.id === 'sabrly-p-' + D0 + '-2-r1' && n.at === at(14, 45)) === false && ns.some(n => n.id === 'sabrly-p-' + D0 + '-2-r2'), JSON.stringify(f.map(o => o.id).slice(0, 5)));
+      }); }
     await PA('prayer notif action early', { now: at(15, 0), query: { a: 'ptick', d: D0, i: '3' }, alerts: [{ index: 0 }], store: pStore() }, (ctx, st, log) =>
       ok('prayer: Maghrib not yet', !st.patches.length && log[0].message === 'Maghrib beginnt um 17:00.', JSON.stringify(log[0])));
     await PA('prayer notif tap', { now: at(14, 40), notification: { title: '🕌 Asr · 14:30', userInfo: { sabrly: 'p', d: D0, i: 2 } }, alerts: [{ index: 0 }, { index: 0 }], store: pStore() }, (ctx, st, log) =>
@@ -225,9 +246,21 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     await PA('prayer widget', { now: at(13, 0), inWidget: true, family: 'small', param: 'habit: Beten', notifs,
       store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }), pt: { 0: 340 }, pz: T0 + '|0501' })) }, (ctx, st, log, out, ns) => {
       ok('prayer widget: pill + countdown', ctx.texts.includes('Dhuhr abhaken') && ctx.texts.includes('noch 1:30 h') && ctx.setW.url === RUN + '?a=tick&h=h-beten', ctx.texts.join('|'));
-      const ids = ns.filter(n => n.id.startsWith('sabrly-p-')).map(n => n.id).sort();
+      const pn = ns.filter(n => n.id.startsWith('sabrly-p-')), ids = pn.filter(n => !n.id.includes('-r')).map(n => n.id).sort();
       const exp = [2, 3, 4].map(i => 'sabrly-p-' + D0 + '-' + i).concat([0, 1, 2, 3, 4].map(i => 'sabrly-p-' + D1 + '-' + i)).sort();
-      ok('prayer widget: 8 notifications', JSON.stringify(ids) === JSON.stringify(exp), JSON.stringify(ids));
+      ok('prayer widget: 8 Adhan notifications', JSON.stringify(ids) === JSON.stringify(exp), JSON.stringify(ids));
+      ok('prayer widget: capped at 50', pn.length === 50, String(pn.length));
+      const rp = (d, i) => pn.filter(n => n.id.startsWith('sabrly-p-' + d + '-' + i + '-r')).sort((a, b) => a.at - b.at);
+      const dh = rp(D0, 1);
+      ok('prayer reminders: running Dhuhr every 15 min from now until 14:15', dh.map(n => n.at).join() === [75, 90, 105, 120, 135].map(m => at(12, m)).join(), JSON.stringify(dh.map(n => n.id)));
+      ok('prayer reminder content', dh[0].title === '🕌 Dhuhr · noch 1:15 h' && dh[0].body === 'Noch nicht abgehakt · Zeit bis 14:30' && dh[0].actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=1' && dh[0].userInfo.d === D0 && dh[0].userInfo.i === 1, JSON.stringify(dh[0]));
+      const asrR = rp(D0, 2);
+      ok('prayer reminders: Asr 14:45–16:15', asrR.length === 7 && asrR[0].at === at(14, 45) && asrR[6].at === at(16, 15) && asrR[6].title === '🕌 Asr · noch 15 Min.', JSON.stringify(asrR.map(n => n.title)));
+      const isha = rp(D0, 4);
+      ok('prayer reminders: Isha until midnight (23:01), not all night', isha.length === 17 && isha[16].at === at(22, 45) && isha[0].body === 'Noch nicht abgehakt · Mitternacht 23:01', JSON.stringify(isha.slice(-1)));
+      const fr = rp(D1, 0);
+      ok('prayer reminders: Fajr until sunrise', fr.length === 7 && fr[0].at === at(5, 16, 1) && fr[6].at === at(6, 46, 1) && fr[0].body === 'Noch nicht abgehakt · Sonnenaufgang 07:01', JSON.stringify(fr.map(n => n.at)));
+      ok('prayer reminders: none for the ticked Fajr', !pn.some(n => n.id.startsWith('sabrly-p-' + D0 + '-0')));
       const asr = ns.find(n => n.id === 'sabrly-p-' + D0 + '-2');
       ok('prayer notif content', asr && asr.title === '🕌 Asr · 14:30' && asr.body === 'Zeit bis 16:30' && asr.at === at(14, 30) && asr.actions[0][0] === 'Gebetet ✓' && asr.actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=2' && asr.userInfo.sabrly === 'p', JSON.stringify(asr));
       const fajr = ns.find(n => n.id === 'sabrly-p-' + D1 + '-0');
@@ -237,7 +270,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     });
     { const ns = [];
       await PA('prayer menu schedules', { now: at(13, 0), alerts: [], notifs: ns, store: pStore() }, (ctx, st, log, out, n) =>
-        ok('prayer: opening the script plans notifications', n.filter(x => x.id.startsWith('sabrly-p-')).length === 8 && log[0] && log[0].title === 'Sabrly-Widget', n.length + ' ' + (log[0] && log[0].title))); }
+        ok('prayer: opening the script plans notifications', n.filter(x => x.id.startsWith('sabrly-p-') && !x.id.includes('-r')).length === 8 && log[0] && log[0].title === 'Sabrly-Widget', n.length + ' ' + (log[0] && log[0].title))); }
     // Sonntags-Erinnerung „Woche planen“
     { const dd = new Date(D0 + 'T12:00:00'), wdi = (dd.getDay() + 6) % 7, ws = new Date(dd.getTime() - wdi * 864e5), sun = new Date(ws.getTime() + 6 * 864e5);
       const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), WS = iso(ws), NWS = iso(new Date(ws.getTime() + 7 * 864e5));
@@ -259,7 +292,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
       ok('prayer widget: refresh at Asr start', ctx.setW.refreshAfterDate.getTime() === at(14, 31), String((ctx.setW.refreshAfterDate.getTime() - at(14, 20)) / 60000)));
     await PA('prayer widget locked', { now: at(4, 0), inWidget: true, family: 'small', param: 'habit: Beten', store: pStore(yDone) }, ctx =>
       ok('prayer widget: locked pill', ctx.texts.includes('Fajr ab 05:00') && ctx.setW.url === RUN + '?a=heute', ctx.texts.join('|')));
-    await PA('prayer notify off', { now: at(13, 0), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-p-x-1', at: 1, title: 'a', body: 'b' }])]],
+    await PA('prayer notify off', { now: at(13, 0), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-p-x-1', at: at(15, 0), title: 'a', body: 'b' }])]],
       store: pStore(s => { s.settings.prayer.notify = false; }) }, (ctx, st, log, out, ns, rm) =>
       ok('prayer: notify off removes pending', rm.includes('sabrly-p-x-1') && ctx.files.get('/docs/sabrly-notif.json') === '[]', JSON.stringify(rm)));
     await PA('prayer picker label', { now: at(13, 0), query: { a: 'heute' }, alerts: [], store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }), pt: { 0: 340 } })) }, (ctx, st, log) =>

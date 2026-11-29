@@ -38,7 +38,10 @@ In Sabrly unter Mehr → Gebet einschalten und die Stadt wählen. Je früher im 
 dann 20, im letzten Drittel der Nacht 10; nachgeholt 10). Gesperrt vor Beginn, Uhrzeit ändern per langem Druck (✎).
 In der Moschee gebetet: lange auf das Gebet drücken → Schalter „In der Moschee“ → Sichern. Das Gebet bekommt eine kleine
 goldene Kuppel; die Statistik zeigt pro Gebet und insgesamt (7/30 Tage), wie oft, der Wochenrückblick ebenfalls. Ein Gebet in der Moschee zählt immer 100 %.
-Adhan-Mitteilungen plant das Scriptable-Skript.
+Adhan-Mitteilungen plant das Scriptable-Skript: zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
+bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken über die Mitteilung
+oder das Widget stoppt die Erinnerungen sofort und räumt die Mitteilungszentrale auf; in der App abgehakt spätestens beim nächsten
+Widget-Update (≤ 15 Min.).
 
 ## Training
 

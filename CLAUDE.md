@@ -50,7 +50,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` umfasst (Stand Übergabe): Widget 439 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 637 Tests.
+- `test.sh` umfasst (Stand Übergabe): Widget 449 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 650 Tests.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_tests.js` = Basis-App.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
@@ -78,6 +78,10 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Gebet je Tag (Monatsdokument): `pt` (Minute des Abhakens), `pe` (Uhrzeit von Hand geändert, ✎), `pm` (in der Moschee, `{Index:true}`),
   `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.
+- Gebets-Mitteilungen (Widget `syncPrayerNotifs`, seit v14): Adhan zu Beginn (`sabrly-p-{d}-{i}`), danach alle 15 Min. (`PREP`) Erinnerungen `…-r{k}`, solange nicht abgehakt,
+  bis `remindEnd` (Fajr: Sonnenaufgang, Isha: Mitternacht, sonst Fensterende; < 5 Min. davor keine mehr). Planung gestern/heute/morgen, 36 h, höchstens `PNMAX` = 50
+  (iOS-Grenze 64; Adhan zuerst, Erinnerungen nach Zeit). `sabrly-notif.json` merkt geplante + gezeigte (24 h); abgehakt → `removePending` + `removeDelivered`
+  (sofort per `dropPrayerNotifs` beim Abhaken im Widget, sonst beim nächsten Widget-Update).
 - `garmin`: Status vom Widget (`at`, `err`, `n`, `last`) – die App liest ihn nur (Training → ⚙︎).
 - Sync: lokale Änderungen → `touch(key)` → Flush schreibt das ganze Dokument. Kommt ein Snapshot für ein Dokument mit
   ungespeicherten lokalen Änderungen, gewinnt lokal.
@@ -150,7 +154,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
 (Liste leer – nächste Wünsche mit Zeynel klären.)
 

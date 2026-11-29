@@ -66,6 +66,7 @@ function makeEnv(opts) {
     addAction(title, url) { if (typeof title !== 'string' || typeof url !== 'string') throw new Error('addAction(title, url)'); this._actions.push([title, url]); }
     async schedule() { if (!this.identifier || !this._at) throw new Error('schedule ohne id/Zeit'); const i = notifs.findIndex(n => n.id === this.identifier); const o = { id: this.identifier, at: this._at, title: this.title, body: this.body, actions: this._actions, userInfo: this.userInfo }; if (i >= 0) notifs[i] = o; else notifs.push(o); }
     static removePending(ids) { if (!Array.isArray(ids)) throw new Error('removePending braucht Array'); removed.push(...ids); for (const id of ids) { const i = notifs.findIndex(n => n.id === id); if (i >= 0) notifs.splice(i, 1); } }
+    static removeDelivered(ids) { if (!Array.isArray(ids)) throw new Error('removeDelivered braucht Array'); (opts.delivRemoved || []).push(...ids); }
     static async allPending() { return notifs.slice(); } };
   env.Safari = strict('Safari', { open(u) { opened.push(u); }, openInApp(u) { opened.push(u); } });
   env.Script = strict('Script', { setWidget(w) { setW = w; }, complete() {}, name: () => 'Sabrly', setShortcutOutput(v) { (opts.out || []).push(v); } });
