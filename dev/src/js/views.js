@@ -16,7 +16,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero')));view.append(b)}
-function render(anim){
+function render(anim){const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
@@ -25,7 +25,7 @@ function render(anim){
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();ringsAnim(anim);roseAnim();
+  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim()}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -54,8 +54,8 @@ function roseAnim(){const r=document.querySelector('.rose');if(roseIO){roseIO.di
   if(!neu.length){ROSE={day,k:on.map(key)};return}
   neu.forEach((e,j)=>{e.classList.add('neu');e.style.setProperty('--i',j)});
   roseIO=new IntersectionObserver(E=>{if(!E.some(x=>x.isIntersecting))return;roseIO.disconnect();roseIO=null;ROSE={day,k:on.map(key)};r.classList.add('auf')},{threshold:.55});roseIO.observe(r)}
-function ringsAnim(anim){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
-    const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+function ringsAnim(anim,delay=0){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
+    const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function swipeRow(front,actions){return `<div class="swipe" data-swipe><div class="swipe-actions">${actions}</div><div class="swipe-front">${front}</div></div>`}
 const sa=(cls,a,attrs,icon,label)=>`<button type="button" class="sa ${cls}" data-a="${a}" ${attrs}><i>${icon}</i>${label}</button>`;
 function dayTitle(d){const t=today();return d===t?'Heute':d===addDays(t,1)?'Morgen':d===addDays(t,-1)?'Gestern':fmtShort(d)}

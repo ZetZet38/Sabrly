@@ -17,7 +17,15 @@
 (function(){var h=document.documentElement,q=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   window.setTheme=function(){var v='';try{v=localStorage.getItem('sabrly-theme')||''}catch(e){}
     h.setAttribute('data-theme',v==='light'||v==='dark'?v:q&&q.matches?'dark':'light')};
-  setTheme();if(q&&q.addEventListener)q.addEventListener('change',setTheme)})();
+  setTheme();if(q&&q.addEventListener)q.addEventListener('change',setTheme);
+  /* Bewegung an oder aus, genauso: wie das Handy („Bewegung reduzieren“), außer in den Einstellungen steht etwas anderes */
+  var m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
+  window.setMotion=function(){var v='';try{v=localStorage.getItem('sabrly-motion')||''}catch(e){}
+    h.setAttribute('data-motion',v==='an'||v==='aus'?v:m&&m.matches?'aus':'an')};
+  setMotion();if(m&&m.addEventListener)m.addEventListener('change',setMotion);
+  /* App-Start: Farbe über den ganzen Schirm, bis die App steht (bewegung.js, auftakt). Nach 6 s auf jeden Fall frei. */
+  if(h.getAttribute('data-motion')==='an'){h.classList.add('start','zu');requestAnimationFrame(function(){START0=performance.now()});
+    setTimeout(function(){if(h.classList.contains('zu'))h.classList.remove('start','zu')},6000)}})();
 </script>
 <style>
 /*{{css}}*/</style>
@@ -32,6 +40,15 @@
 <div class="toast" id="toast" hidden></div>
 <div id="restbar"></div>
 <div id="sheet"></div>
+<div id="start" aria-hidden="true"></div>
+<script>
+/* Rose als Zeichnung: Stern (5 Gebete), Blätter (Habits), Rahmen (Training). Für App-Start und „Alles geschafft“. */
+function roseLin(){var s='',i=0,k,p=function(c,d,a){s+='<path class="'+c+'" pathLength="1" style="--i:'+(i++)+'" transform="rotate('+a+')" d="'+d+'"/>'};
+  for(k=0;k<5;k++)p('p','M0 -2.6L8.82 -13.64L0 -30L-8.82 -13.64Z',k*72);
+  for(k=0;k<10;k++)p('h','M0 -32.5L11.26 -39.5L15.64 -53L0 -64L-15.64 -53L-11.26 -39.5Z',k*36);
+  return '<svg class="rl" viewBox="-71 -71 142 142" aria-hidden="true">'+s+'<circle pathLength="1" style="--i:'+i+'" r="68.5" transform="rotate(-90)"/></svg>'}
+document.getElementById('start').innerHTML=roseLin();
+</script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

@@ -196,7 +196,7 @@ const ACT={
     if(UI.page)back();else render();
     toast('Aufgabe gelöscht',()=>{S.todos.splice(Math.min(i,S.todos.length),0,x);touch('state');render()})},
   tdone:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(!x)return;if(!x.done&&x.due&&x.due>today()&&UI.tab==='heute'&&UI.sel&&UI.sel>today()){lockedMsg(UI.sel);return}
-    x.done=!x.done;x.doneAt=x.done?today():null;touch('state');render()},
+    x.done=!x.done;x.doneAt=x.done?today():null;touch('state');if(x.done&&UI.tab==='aufgaben'&&!UI.page&&abWeg(el))return;render()},
   togdone:()=>{UI.showDone=!UI.showDone;render()},
   togarch:()=>{UI.showArch=!UI.showArch;render()},
   statw:el=>{UI.statW=addDays(UI.statW||weekStart(today()),7*+el.dataset.dir);render()},

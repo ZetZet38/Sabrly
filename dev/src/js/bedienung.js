@@ -1,7 +1,6 @@
 /* ---------- Wochenleiste: sauberes Wechseln von Woche und Tag ---------- */
 const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function slideIn(dir,week){const v=$('#view');if(!v||!v.animate)return;
   const L=[...v.querySelectorAll('.blatt>*')];
   if(RM()){L.forEach(c=>c.animate([{opacity:.35},{opacity:1}],{duration:200,easing:'ease-out'}));return}
@@ -59,7 +58,7 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
   if(row&&el.closest('.swipe-actions'))closeSwipe(row);
   if(HAPTIC.has(el.dataset.a))haptic();
-  try{fn(el,e)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
+  try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(UI.page)back()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}

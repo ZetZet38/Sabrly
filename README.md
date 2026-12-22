@@ -16,6 +16,7 @@ Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag
 Einstellungen öffnet der runde Knopf oben links auf Heute.
 
 - **Hell oder dunkel:** Sabrly richtet sich nach dem Handy. Fest einstellen: Einstellungen → Darstellung → Hell oder Dunkel (gilt nur auf diesem Gerät).
+- **Animationen:** Einstellungen → Darstellung → Animationen. Ohne eigene Wahl richtet sich Sabrly nach „Bewegung reduzieren“ auf dem iPhone; eingeschaltet laufen sie auch dann, wenn das an ist (gilt nur auf diesem Gerät). App-Start und „Alles geschafft“ lassen sich mit einem Tipp überspringen.
 - **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau. Erledigtes ist überall grün.
 - **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
 - **Dein Tag:** Die Rose füllt sich mit dem Tag: innen der goldene Stern für die fünf Gebete, außen die grünen Blätter für deine Habits, der rote Rahmen für die Trainings der Woche.

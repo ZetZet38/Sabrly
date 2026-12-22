@@ -77,7 +77,7 @@
 .tsrow label span{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .tsrow .ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;color:transparent;justify-self:end}
 .tsrow .ck svg{width:20px;height:20px}
-.tsrow.done .ck{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .3s var(--spring)}
+.tsrow.done .ck{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .tsrow.done label{background:color-mix(in srgb,var(--ok-t) var(--tint),var(--card))}
 .texf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .texf .link{font-size:14px}
@@ -246,7 +246,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tsrow .no{min-height:36px;border-radius:9px;touch-action:manipulation}
 .tsrow.warm .no{background:color-mix(in srgb,var(--blue) var(--tint),transparent);color:var(--blue);font-weight:700}
 .tsrow.warm.done label{background:color-mix(in srgb,var(--blue) 11%,var(--card))}
-.tsrow.warm.done .ck{background:var(--blue);border-color:var(--blue)}
+.tsrow.warm.done .ck{--fk:var(--blue);background:var(--blue);border-color:var(--blue)}
 /* Notizfeld wächst mit dem Text */
 .tnta{display:block;resize:none;line-height:1.4;min-height:64px;max-height:190px;padding:10px 12px;font-size:16px;field-sizing:content}
 /* Supersatz: zwei Übungen in einem Rahmen */
