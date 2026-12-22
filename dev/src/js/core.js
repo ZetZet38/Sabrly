@@ -21,10 +21,10 @@ const fmtShort=s=>{const d=pdate(s);return DN[wd(s)]+', '+d.getDate()+'. '+MS[d.
 const fmtMid=s=>{const d=pdate(s);return DL[wd(s)]+', '+d.getDate()+'. '+MN[d.getMonth()]};
 const fmtLong=s=>{const d=pdate(s);return DL[wd(s)]+', '+d.getDate()+'. '+MN[d.getMonth()]+' '+d.getFullYear()};
 function kw(s){const d=pdate(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
-const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 12.4l4.4 4.4 9.2-9.6"/></svg>';
 const IC={
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
-  arch:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M4.5 10.5h15V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="9" y="12.5" width="6" height="2" rx="1" fill="#D9622B"/></svg>',
+  arch:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M4.5 10.5h15V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="9" y="12.5" width="6" height="2" rx="1" fill="#C47B52"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
   back:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>'};
@@ -51,13 +51,8 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   out.settings.sit={on:si.on!==false,txt:tx};
   out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map(q=>({id:q.id||'q-'+newId(),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
-// kurze Sätze zu Situationen auf Heute (eigene Texte von früher bleiben gültig)
-const SIT_DEF={
-  missed1:{def:'Einmal ist normal. Nur nicht zweimal.'},
-  missed2:{def:'Heute reicht die kleinste Version.'},
-  morning:{def:''},evening:{def:''},
-  done:{def:'Alhamdulillah.'},
-  best:{def:'So entsteht, wer du sein willst.'}};
+// kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
+const SIT_DEF={missed1:{def:''},missed2:{def:''},morning:{def:''},evening:{def:''},done:{def:'Alhamdulillah.'},best:{def:''}};
 const sitText=k=>(S.settings.sit.txt[k]||'').trim()||SIT_DEF[k].def;
 const QSUG=['Um die Dinge zu kriegen, die ich nie hatte, muss ich Dinge tun, die ich noch nie getan habe.','Allah ist der beste Planer.','Die kleinste ehrliche Version zählt.','Erst machen. Das Gefühl kommt danach.','Disziplin heißt, ein Versprechen an mich selbst zu halten.','Nicht perfekt sein. Nur nicht zweimal auslassen.','Wer jeden Tag ein bisschen macht, überholt den, der auf Motivation wartet.'];
 let S=defaultState(),LOGS={};

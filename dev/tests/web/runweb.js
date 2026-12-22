@@ -18,5 +18,23 @@ const { chromium } = require('playwright');
     console.log([p + ' ' + lines.length + ' tests ' + f.length + ' fail', ...f.map(l => '    ' + l), ...(errs.length ? ['   pageerrors: ' + errs.join(' | ')] : [])].join('\n'));
     await ctx.close();
   }));
+  // iPhone mit Statusleiste (59 pt) und Home-Balken: die Kopfzeile darf auf keiner Seite den Inhalt verdecken, auch nicht nach dem Scrollen
+  if (!process.argv[2] || 'rand'.includes(process.argv[2])) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
+    await pg.route(/gstatic|googleapis/, r => r.abort()); await pg.goto(base + 'web_shot.html'); await pg.waitForSelector('#view h1'); await pg.waitForTimeout(700); // Startanimation abwarten
+   
+    const bad = await pg.evaluate(async () => {
+      const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'tform']) {
+        UI.page = t === 'tform' ? { t, id: null, title: '', prio: 'n', due: '', time: '' } : { t }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
+        const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = h.nextElementSibling.getBoundingClientRect();
+        if (Math.round(a.top) !== 59 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
+        document.querySelector('.wrap').style.minHeight = '1600px'; window.scrollTo(0, 300); await raf();
+        if (Math.round(h.getBoundingClientRect().top) !== 59) out.push(`${t}: klebt nach dem Scrollen bei ${Math.round(h.getBoundingClientRect().top)}`);
+        document.querySelector('.wrap').style.minHeight = ''; }
+      return out });
+    total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();
+  }
   console.log('ALL', total, 'FAIL', fails); await b.close();
 })();

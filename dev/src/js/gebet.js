@@ -1,5 +1,5 @@
 /* ---------- Gebet: Zeiten (Diyanet), Wertung nach Uhrzeit, goldener Ring ---------- */
-const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='#E3BE76';
+const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='#D9BE8A';
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
 const MOSQ='<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7.6 0h.8v1.5h-.8zM8 1.6c0 1.3 4 2.2 4 5.9H4c0-3.7 4-4.6 4-5.9zM3.2 8h9.6v3.4H3.2zM.5 3.4l1-1.9 1 1.9v8H.5zM13.5 3.4l1-1.9 1 1.9v8h-2z"/></svg>';
 const PDEF={on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''};
@@ -54,27 +54,31 @@ function prayerHead(d){const pd=prayerDay(d);if(!pd)return null;const nm=nowMin(
     return left(cur.end,`Bis ${hm(cur.end)}`)}
   const nx=pd.items.find(it=>it.st==='wait');if(nx)return {n:pLabel(nx.i),s:`Beginnt um ${hm(nx.s)}`,l:'in',v:dur(nx.s-nm)};
   const n=pd.items.filter(it=>it.tk).length;return n===5?{n:'Alle Gebete verrichtet',s:d===today()?`Fajr morgen um ${hm(z.F2)}`:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}:{n:`${n} von 5 Gebeten`,s:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}}
-// Tagesbogen: die Sonne steigt nach Fajr über den Horizont, sinkt zu Maghrib und taucht bis Isha darunter
-function sunArc(pd,d){const z=pd.z,W=320,X0=12,HY=70,H=54,x=m=>X0+(Math.max(z.F,Math.min(z.I,m))-z.F)/(z.I-z.F)*(W-2*X0),
-    y=m=>{const u=(m-z.S)/(z.M-z.S);if(u>=0&&u<=1)return HY-H*Math.sin(Math.PI*u);const v=u<0?-u:u-1,B=.3;return HY+H*B*(1-Math.exp(-Math.PI*v/B))},
-    pt=m=>x(m).toFixed(1)+' '+y(m).toFixed(1),line=(a,b)=>{let s='M'+pt(a);const n=36;for(let i=1;i<=n;i++)s+='L'+pt(a+(b-a)*i/n);return s};
-  const nm=nowMin(d),live=d===today()&&nm>=z.F,at=Math.min(nm,z.I),past=nm<z.F?null:line(z.F,at),night=nm>=z.M||nm<z.S;
-  const dots=pd.items.map(it=>{const m=[z.F,z.D,z.A,z.M,z.I][it.i],c=it.tk?'fill="#E3BE76"':it.st==='miss'?'fill="#0A4A27" stroke="#FF8A80" stroke-width="1.6"':'fill="#0A4A27" stroke="#F6F3EA" stroke-opacity=".55" stroke-width="1.6"';
-    return `<circle cx="${x(m).toFixed(1)}" cy="${y(m).toFixed(1)}" r="4" ${c}/>`}).join('');
-  const sx=x(at).toFixed(1),sy=y(at).toFixed(1);
-  return `<svg class="arc" viewBox="0 0 ${W} 92" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3BE76" stop-opacity=".32"/><stop offset="1" stop-color="#E3BE76" stop-opacity="0"/></linearGradient><radialGradient id="sg"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".75"/><stop offset="1" stop-color="#E3BE76" stop-opacity="0"/></radialGradient></defs>
-    ${live&&nm>z.S?`<path d="${line(z.S,Math.min(nm,z.M))}L${x(Math.min(nm,z.M)).toFixed(1)} ${HY}Z" fill="url(#pg)"/>`:''}
-    <path d="M0 ${HY}H${W}" stroke="#F6F3EA" stroke-opacity=".2" stroke-width="1"/>
-    <path d="${line(z.F,z.I)}" fill="none" stroke="#F6F3EA" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
-    ${past?`<path d="${past}" fill="none" stroke="#E3BE76" stroke-width="2.6" stroke-linecap="round"/>`:''}${dots}
-    ${live?`<circle cx="${sx}" cy="${sy}" r="19" fill="url(#sg)"/>${night?`<circle cx="${sx}" cy="${sy}" r="7.5" fill="#FFF3D4"/><circle cx="${(+sx+3.2).toFixed(1)}" cy="${(+sy-2).toFixed(1)}" r="6" fill="#0B4A27"/>`:`<circle cx="${sx}" cy="${sy}" r="7.5" fill="#FFE2A0"/>`}`:''}</svg>`}
+// Tagesbogen: die fünf Gebete sitzen selbst auf der flachen Sonnenbahn, dazwischen wandert die Sonne bzw. der Mond
+const PY=[17,3,4,12,20]; // Höhe der Kreise (34 px) je Gebet, von oben
+function sunPath(pd,d){const R=17,Y=PY.map(y=>y+R),P=[[0,Y[0]+7],...Y.map((y,i)=>[10+20*i,y]),[100,Y[4]+5]],sl=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return (b[1]-a[1])/(b[0]-a[0])});
+  const seg=i=>{const [x0,y0]=P[i],[x1,y1]=P[i+1],h=(x1-x0)/3;return [y0,y0+sl[i]*h,y1-sl[i+1]*h,y1]};
+  let path=`M0 ${P[0][1]}`;for(let i=0;i<P.length-1;i++){const [,a,b,y1]=seg(i),[x0]=P[i],[x1]=P[i+1],h=(x1-x0)/3;path+=`C${(x0+h).toFixed(2)} ${a.toFixed(2)} ${(x1-h).toFixed(2)} ${b.toFixed(2)} ${x1} ${y1}`}
+  const nm=nowMin(d),T=pd.items.map(it=>it.s),z=pd.z;let u=0; // u = Stand auf der Bahn in %
+  if(nm>=T[4])u=90+10*Math.min(1,(nm-T[4])/Math.max(1,z.F2-T[4]));else if(nm>=T[0]){let i=0;while(i<3&&nm>=T[i+1])i++;u=10+20*(i+(nm-T[i])/(T[i+1]-T[i]))}
+  const k=P.findIndex((p,i)=>i<P.length-1&&u<=P[i+1][0]),[y0,a,b,y1]=seg(Math.max(0,k)),x0=P[Math.max(0,k)][0],t=(u-x0)/(P[Math.max(0,k)+1][0]-x0),q=1-t,y=q*q*q*y0+3*q*q*t*a+3*q*t*t*b+t*t*t*y1,night=nm>=z.M||nm<z.S;
+  return `<svg class="arc" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><clipPath id="pcl"><rect width="${u.toFixed(2)}" height="60"/></clipPath><path d="${path}" stroke="rgba(246,243,234,.2)"/>${u?`<path d="${path}" stroke="${GOLD}" stroke-opacity=".75" clip-path="url(#pcl)"/>`:''}</svg>${u&&u<100&&d===today()?`<i class="sun${night?' moon':''}" style="left:${u.toFixed(2)}%;top:${y.toFixed(1)}px"></i>`:''}`}
 function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';const h=prayerHead(d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
-  const ring=sc=>{const C=2*Math.PI*14;return `<svg class="pr" width="33" height="33" viewBox="0 0 33 33" aria-hidden="true"><circle cx="16.5" cy="16.5" r="14"/><circle cx="16.5" cy="16.5" r="14" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
-  return `<section class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
-    ${sunArc(pd,d)}
-    <div class="pcols">${pd.items.map(it=>{const i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk;
-      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="lab" data-h="${pd.x.id}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pt">${hm(it.s)}</span><span class="pc">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span>${esc(l)}</button>`}).join('')}</div>
-    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}</section>`}
+  const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
+  return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
+    <div class="pcols">${sunPath(pd,d)}${pd.items.map(it=>{const i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk;
+      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${pd.x.id}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
+    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}</div>`}
+// abgehaktes Gebet antippen: nur ansehen. Entfernen geht bewusst über das Blatt und lässt sich samt Uhrzeit zurückholen.
+function prayerSheet(d,i){const pd=prayerDay(d),it=pd&&pd.items[i];if(!it||!it.tk)return;const L=pLabel(i),A=`data-d="${d}" data-i="${i}"`;
+  sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[dayTitle(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
+    <div class="pshv"><b class="num">${it.sc}<small>%</small></b><span>${it.pm?'In der Moschee zählt immer voll':'pünktlich'}</span></div>
+    <button type="button" class="opt" data-a="ptedit" ${A}><span class="tx"><b>Uhrzeit oder Moschee ändern</b></span>${ICO.right}</button>
+    <button type="button" class="btn danger" data-a="premove" ${A}>Haken entfernen</button>`)}
+function prayerRemove(d,i){const x=prayerHabit();if(!x||!labelsOf(hraw(x,d)).includes(i))return;const e=dayEnsure(d),old={};for(const k of ['pt','pe','pm'])if(e[k]&&e[k][i]!=null)old[k]=e[k][i];
+  setH(x,d,labelsOf(hraw(x,d)).filter(q=>q!==i));
+  toast(`${pLabel(i)}: Haken entfernt`,()=>{const e2=dayEnsure(d),on=labelsOf(hraw(x,d)).slice();if(!on.includes(i))on.push(i);if(!e2.h||typeof e2.h!=='object')e2.h={};e2.h[x.id]=on.sort((p,q)=>p-q);
+    for(const k of ['pt','pe','pm']){if(e2[k])delete e2[k][i];if(old[k]!=null)(e2[k]??={})[i]=old[k];if(e2[k]&&!Object.keys(e2[k]).length)delete e2[k]}touch(mkey(d));render()})}
 // beim Abhaken: Uhrzeit merken (Minuten ab Mitternacht des Tages, nach Mitternacht > 1440) und Zeiten des Tages festhalten
 function prayerSync(d,before,after){const e=dayEnsure(d);e.pt=e.pt&&typeof e.pt==='object'?e.pt:{};const nm=nowMin(d);
   for(const i of after)if(!before.includes(i)){e.pt[i]=nm;if(e.pe)delete e.pe[i]}
@@ -130,7 +134,12 @@ const ACT={
     if(d<x.created){x.created=d;touch('state')}touch(mkey(d));back();
     toast(it.tk&&same?(f.pm!==it.pm?(f.pm?`${pLabel(i)} in der Moschee eingetragen`:`${pLabel(i)}: Moschee entfernt`):'Gespeichert'):`${pLabel(i)} um ${hm(e.pt[i])}${f.pm?' in der Moschee':''} eingetragen`)},
   ptmosq:()=>{const f=UI.page;if(!f||f.t!=='ptime')return;f.pm=!f.pm;const b=$('#pt-mosq');if(b){b.classList.toggle('on',f.pm);b.setAttribute('aria-checked',f.pm)}const p=$('#pt-prev');if(p)p.textContent=ptPreview();haptic()},
-  ptdel:()=>{const f=UI.page,x=prayerHabit();if(!x)return;const on=labelsOf(hraw(x,f.d)).filter(q=>q!==f.i);setH(x,f.d,on);back()},
+  ptdel:()=>{const f=UI.page;if(!prayerHabit())return;back();prayerRemove(f.d,f.i)},
+  pdone:el=>prayerSheet(el.dataset.d,+el.dataset.i),
+  ptedit:el=>{sheet('');openPTime(el.dataset.d,+el.dataset.i)},
+  premove:el=>{sheet('');prayerRemove(el.dataset.d,+el.dataset.i)},
+  recap:()=>{const c=$('#recap');if(c)c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})},
+  pfilter:el=>{UI.prio=UI.prio===el.dataset.p?'':el.dataset.p||'';render()},
   dstep:el=>{const dir=+el.dataset.dir,n=addDays(curSel(),dir);UI.sel=n===today()?null:n;render();slideIn(dir,false)},
   openday:el=>openDay(el.dataset.d),
   qnext:el=>{const d=el.dataset.d;UI.qOff[d]=(UI.qOff[d]||0)+1;const q=pickQuote(d),b=document.querySelector('.quote');if(q&&b)b.outerHTML=quoteHTML(q,d)},
@@ -148,8 +157,8 @@ const ACT={
   tog:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,hv(x,d)>=1?0:1)},
   inc:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.min(99,hv(x,d)+1))},
   dec:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.max(0,hv(x,d)-1))},
-  lab:el=>{const x=H(el.dataset.h),d=el.dataset.d,i=+el.dataset.i,r=hraw(x,d);let a=Array.isArray(r)?[...r]:[];a=a.includes(i)?a.filter(q=>q!==i):[...a,i].sort((p,q)=>p-q);setH(x,d,a)},
-  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(x)setH(x,d,isDone(x,d)?0:fullVal(x))},
+  lab:el=>{const x=H(el.dataset.h),d=el.dataset.d,i=+el.dataset.i,r=hraw(x,d);if(isPrayerH(x)&&labelsOf(r).includes(i)){prayerRemove(d,i);return}let a=Array.isArray(r)?[...r]:[];a=a.includes(i)?a.filter(q=>q!==i):[...a,i].sort((p,q)=>p-q);setH(x,d,a)},
+  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(isPrayerH(x)){openDay(d);return}if(x)setH(x,d,isDone(x,d)?0:fullVal(x))},
   hopen:el=>{UI.calM=null;go({t:'habit',id:el.dataset.h})},
   hnew:()=>go(habitForm(null)),
   heditq:el=>{const x=H(el.dataset.h);if(x)go(habitForm(x))},
@@ -172,9 +181,9 @@ const ACT={
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
     if(f.id){const x=H(f.id);if(x)Object.assign(x,data)}else S.habits.push(normHabit({id:'h-'+newId(),...data,created:today(),archived:false}));
     touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
-  tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
+  tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
-  tprio:()=>{readForm();UI.page.prio=UI.page.prio==='h'?'n':'h';render()},
+  tprio:el=>{readForm();UI.page.prio=el.dataset.p;render()},
   qtodo:()=>addQuick(),
   qdue:el=>{const v=$('#f-quick')?.value;UI.qa.due=UI.qa.due===el.dataset.v?'':el.dataset.v;render();if(v)$('#f-quick').value=v},
   qimp:()=>{const v=$('#f-quick')?.value;UI.qa.imp=!UI.qa.imp;render();if(v)$('#f-quick').value=v},
@@ -228,10 +237,10 @@ function haptic(){try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
 const HAPTIC_SKIP=new Set(['asubmit']);
 function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;
   (root||document).querySelectorAll('[data-a]').forEach(el=>{const a=el.dataset.a;if(!HAPTIC.has(a)||HAPTIC_SKIP.has(a)||el.disabled||el.querySelector(':scope > .hsw'))return;
-    const r=el.getBoundingClientRect();if(!r.width||r.width>120||r.height>64)return;
+    const r=el.getBoundingClientRect();if(!r.width||r.width>120||(r.height>64&&!el.dataset.p))return; // Gebete: Schalter liegt nur über dem Kreis
     if(getComputedStyle(el).position==='static')el.classList.add('hsw-host');
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo']);
+const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training)}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
@@ -253,8 +262,7 @@ function pPTime(){const f=UI.page,d=f.d,i=f.i,pd=prayerDay(d),L=pLabel(i);
     <div class="pmrow"><span>${MOSQ} In der Moschee</span><button type="button" class="switch${f.pm?' on':''}" id="pt-mosq" data-a="ptmosq" role="switch" aria-checked="${!!f.pm}" aria-label="In der Moschee gebetet"></button></div>
     <div class="fgroup"><label class="label" for="pt-time">Wann hast du gebetet?</label><input class="tinput" type="time" id="pt-time" data-pt="1" value="${esc(f.v)}"></div>
     <div class="pprev">Wertung <b id="pt-prev">${ptPreview()}</b></div>
-    
-    ${it.tk?`<button type="button" class="btn danger" data-a="ptdel">Abhaken entfernen</button>`:''}</div>`}
+    ${it.tk?`<button type="button" class="btn danger" data-a="ptdel">Haken entfernen</button>`:''}</div>`}
 function pCity(){const f=UI.page,tr=f.mode==='travel';
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${tr?'Unterwegs':'Stadt'}</h2><span></span></div>
   <div class="card glass stack" style="gap:12px">
