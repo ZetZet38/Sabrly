@@ -115,19 +115,10 @@ const loggedIn = [['sabrly.refresh', 'RT1'], ['sabrly.uid', 'u1'], ['sabrly.emai
     await run('widget ' + fam, { inWidget: true, family: fam, keychain: loggedIn, route: goodRoute }, ctx => {
       const t = ctx.texts.join(' | ');
       ok('widget ' + fam + ' set', !!ctx.setW && ctx.setW.refreshAfterDate instanceof Date);
-      if (fam === 'small') { ok('small ring %', ctx.texts.some(x => /^ring:\d+%$/.test(x)), t); ok('small footer', /Stand \d\d:\d\d/.test(t), t); ok('small counts', t.includes('1 von 3 Habits'), t); }
-      else { ok('widget ' + fam + ' habits listed', t.includes('Beten') && t.includes('Training') && t.includes('1 Seite lesen') && !t.includes('Archiviert'), t);
-        ok('widget ' + fam + ' minimal: no footer/quote/greeting', !/Stand \d/.test(t) && !t.includes('Erschwernis') && !t.includes('Zeynel') && !ctx.texts.some(x => x.startsWith('ring:')), t);
-        ok('widget ' + fam + ' header count', ctx.texts.includes('Heute') && ctx.texts.includes('2/3'), t); }
+      ok('widget ' + fam + ' shows the open habits, nothing else', t === 'Heute | 1 Habit offen', t);
     });
   }
-  // exact numbers: Beten 2/5, lesen done, sport weekly 1/3 → daily score (0.4+1)/2=70%; streak lesen 5
-  await run('values small', { inWidget: true, family: 'small', keychain: loggedIn, route: goodRoute }, ctx => {
-    ok('day score 70%', ctx.texts.includes('ring:70%'), ctx.texts.filter(x => x.startsWith('ring')).join());
-    ok('best streak 5', ctx.texts.includes('🔥 5'), ctx.texts.join('|'));
-  });
   await run('values', { inWidget: true, family: 'large', keychain: loggedIn, route: goodRoute }, ctx => {
-    ok('beten progress 2/5', ctx.texts.includes('2/5'), ctx.texts.join('|'));
     ok('token refreshed and stored', ctx.keychain.get('sabrly.refresh') === 'RT2' && ctx.keychain.get('sabrly.idtoken') === 'ID2');
     ok('data cached', ctx.files.has('/docs/sabrly-widget-data.json'));
   });
@@ -139,23 +130,21 @@ const loggedIn = [['sabrly.refresh', 'RT1'], ['sabrly.uid', 'u1'], ['sabrly.emai
   await run('revoked', { inWidget: true, family: 'small', keychain: [['sabrly.refresh', 'BAD'], ['sabrly.uid', 'u1']], route: goodRoute }, ctx => ok('revoked → login message', ctx.texts.join('|').includes('Anmeldung nötig')));
   // offline with cache
   const cached = JSON.stringify({ state, logs, at: Date.now() - 3600e3 });
-  await run('offline cache', { inWidget: true, family: 'medium', keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached]], route: async () => ({ throw: true }) }, ctx => ok('offline shows cached', ctx.texts.join('|').includes('Offline · Stand') && ctx.texts.join('|').includes('Beten'), ctx.texts.join('|')));
+  await run('offline cache', { inWidget: true, family: 'medium', keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached]], route: async () => ({ throw: true }) }, ctx => ok('offline shows cached', ctx.texts.join('|').includes('Offline · Stand') && ctx.texts.join('|').includes('1 Habit offen'), ctx.texts.join('|')));
   await run('offline no cache', { inWidget: true, family: 'medium', keychain: loggedIn, route: async () => ({ throw: true }) }, ctx => ok('offline no cache message', ctx.texts.join('|').includes('Keine Verbindung')));
   // empty account
   await run('empty', { inWidget: true, family: 'medium', keychain: loggedIn, route: async r => r.url.includes('firestore') ? { status: 200, json: {} } : goodRoute(r) }, ctx => ok('no data message', ctx.texts.join('|').includes('Noch keine Daten')));
   // app: login wrong pw, then correct + preview
   await run('app wrong pw', { route: goodRoute, alerts: [{ index: 0, fields: ['z@x.de', 'falsch'] }, { index: 0 }] }, ctx => ok('wrong password alert', ctx.shownAlerts.includes('Anmeldung fehlgeschlagen') && !ctx.keychain.has('sabrly.refresh')));
-  await run('app login + preview', { route: goodRoute, alerts: [{ index: 0, fields: ['z@x.de', 'geheim1'] }, { index: 2 }] }, ctx => {
+  await run('app login', { route: goodRoute, alerts: [{ index: 0, fields: ['z@x.de', 'geheim1'] }] }, ctx => {
     ok('login stores token, not password', ctx.keychain.get('sabrly.refresh') === 'RT1' && ![...ctx.keychain.values()].includes('geheim1'));
-    ok('preview large presented', ctx.presented === 'large');
+    ok('login opens the menu', ctx.shownAlerts.join('|') === 'Bei Sabrly anmelden|Sabrly', ctx.shownAlerts.join('|'));
   });
-  await run('app logout', { keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached]], route: goodRoute, alerts: [{ index: 15 }, { index: 0 }] }, ctx => ok('logout clears', !ctx.keychain.has('sabrly.refresh') && !ctx.files.has('/docs/sabrly-widget-data.json')));
-  for (const [i, fam] of [[2, 'large'], [3, 'medium'], [4, 'medium'], [5, 'small'], [6, 'small'], [7, 'medium'], [8, 'medium'], [9, 'large'], [10, 'medium'], [11, 'large'], [12, 'small'], [13, 'small'], [14, 'accessoryRectangular']])
-    await run('preview ' + fam, { keychain: loggedIn, route: goodRoute, alerts: [{ index: i }] }, ctx => ok('preview ' + fam, ctx.presented === fam));
+  await run('app logout', { keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached]], route: goodRoute, alerts: [{ index: 2 }, { index: 0 }] }, ctx => ok('logout clears', !ctx.keychain.has('sabrly.refresh') && !ctx.files.has('/docs/sabrly-widget-data.json')));
   // loader: downloads, caches, runs; offline falls back to cache
   const lcode = fs.readFileSync(LOADER, 'utf8');
   const loaderRoute = async r => r.url.startsWith('https://zetzet38.github.io/Sabrly/widget/sabrly-widget.js') ? { status: 200, text: code } : goodRoute(r);
-  { const ctx = makeEnv({ inWidget: true, family: 'medium', keychain: loggedIn, route: loaderRoute }); try { await runScript(lcode, ctx); ok('loader runs widget', !!ctx.setW && ctx.texts.includes('Beten')); ok('loader caches code', ctx.files.has('/docs/sabrly-widget-code.js')); } catch (e) { ok('loader', false, e.message); } }
+  { const ctx = makeEnv({ inWidget: true, family: 'medium', keychain: loggedIn, route: loaderRoute }); try { await runScript(lcode, ctx); ok('loader runs widget', !!ctx.setW && ctx.texts.includes('Heute')); ok('loader caches code', ctx.files.has('/docs/sabrly-widget-code.js')); } catch (e) { ok('loader', false, e.message); } }
   { const ctx = makeEnv({ inWidget: true, family: 'small', keychain: loggedIn, files: [['/docs/sabrly-widget-code.js', code], ['/docs/sabrly-widget-data.json', cached]], route: async () => ({ throw: true }) }); try { await runScript(lcode, ctx); ok('loader offline uses cache', !!ctx.setW && ctx.texts.join('|').includes('Offline')); } catch (e) { ok('loader offline', false, e.message); } }
   { const ctx = makeEnv({ inWidget: true, family: 'small', keychain: loggedIn, route: async r => r.url.includes('github.io') ? { status: 404, text: 'Not Found' } : goodRoute(r) }); try { await runScript(lcode, ctx); ok('loader 404 no cache errors', false); } catch (e) { ok('loader 404 no cache → clear error', /konnte nicht geladen/.test(e.message), e.message); } }
   await require('./actions.js')({ run, ok, makeEnv, runScript, code, state, logs, tv, T, ad, loggedIn, goodRoute });

@@ -1,19 +1,10 @@
-// SABRLY_WIDGET v14
-// Sabrly-Widget für die App „Scriptable“.
-// Einmal in Scriptable ausführen → anmelden. Danach als Widget hinzufügen.
-// Ein Tipp auf das Widget öffnet kurz Scriptable und trägt direkt in Sabrly ein (ohne Safari).
-// Welches Widget erscheint, steuerst du über das Feld „Parameter“ in den Widget-Einstellungen:
-//   (leer)        klein: Tagesring · mittel/groß: alle Habits von heute
-//   heute         alle Habits von heute als Liste
-//   woche         Wochenraster: jeder Habit mit Häkchen pro Tag
-//   habit: Lesen  ein einzelner Habit zum Abhaken (Name aus Sabrly)
-//   aufgaben      offene Aufgaben
-//   vers          Vers bzw. Satz des Tages
-//   monat         Monatskalender mit Erfüllung pro Tag
-//   serie         längste Serie (serie: Lesen für einen bestimmten Habit)
-//   stimmung      Stimmung des Tages
-// Garmin: In der Scriptable-App „⌚ Garmin“ wählen und den Schlüssel aus Garmin Connect (Einstellungen → Personal API Key) eingeben.
-// Danach übernimmt das Widget neue Läufe und Trainings automatisch nach Sabrly. Der Schlüssel liegt nur im Schlüsselbund.
+// SABRLY_WIDGET v15
+// Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen), Garmin-Import, Abhaken per Kurzbefehl.
+// Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
+//   · Kurzbefehle-Automation „Tageszeit“ mit „Run Script“, Parameter: sync (Anleitung in Sabrly → Einstellungen → Mitteilungen)
+//   · oder das kleine Sabrly-Widget irgendwo ablegen, iOS aktualisiert es von selbst.
+// Garmin: In Scriptable „Garmin“ wählen und den Schlüssel aus Garmin Connect (Einstellungen → Personal API Key) eingeben.
+// Danach kommen neue Läufe und Trainings automatisch in Sabrly. Der Schlüssel liegt nur im Schlüsselbund.
 
 const CFG = {
   apiKey: 'AIzaSyDigyr-IMs9guXwfa-o-fs5CLmZ9INUGdc',
@@ -21,13 +12,7 @@ const CFG = {
   appUrl: 'https://zetzet38.github.io/Sabrly/'
 };
 const K = { refresh: 'sabrly.refresh', id: 'sabrly.idtoken', exp: 'sabrly.exp', uid: 'sabrly.uid', email: 'sabrly.email' };
-const COL = {
-  top: new Color('#26282C'), bottom: new Color('#000000'),
-  fg: new Color('#EEF2F1'), muted: new Color('#8A9391'), faint: new Color('#4A5250'),
-  accent: new Color('#46E0AE'), track: new Color('#FFFFFF', 0.12), chip: new Color('#FFFFFF', 0.06),
-  amber: new Color('#F2A93B'), blue: new Color('#4C8DFF'), green: new Color('#2FCB8E'), crit: new Color('#FF5F6D'),
-  ink: new Color('#0B0D0E')
-};
+const COL = { top: new Color('#0E7A3F'), bottom: new Color('#04331A'), fg: new Color('#FFFFFF'), muted: new Color('#FFFFFF', 0.72), gold: new Color('#F0D08C') };
 const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const DL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -60,21 +45,7 @@ function stepVal(h, d) {
 }
 function nextLabel(h, d) { if (h.freq !== 'daily' || !h.labels.length) return ''; const r = hraw(h, d), a = Array.isArray(r) ? r : []; const nx = h.labels.findIndex((_, i) => !a.includes(i)); return nx < 0 ? '' : String(h.labels[nx]); }
 function weekCount(h, ws, until) { let c = 0; for (let i = 0; i < 7; i++) { const d = addDays(ws, i); if (until && d > until) break; if (isDone(h, d)) c++; } return c; }
-function streak(h) {
-  const t = today();
-  if (h.freq === 'daily') {
-    let d = t, n = 0; if (scheduled(h, t) && !isDone(h, t)) d = addDays(t, -1);
-    for (let i = 0; i < 3700 && d >= h.created; i++) { if (!scheduled(h, d)) { d = addDays(d, -1); continue; } if (!isDone(h, d)) break; n++; d = addDays(d, -1); }
-    return n;
-  }
-  let ws = weekStart(t); if (weekCount(h, ws, t) < h.target) ws = addDays(ws, -7); let n = 0;
-  for (let i = 0; i < 530 && addDays(ws, 6) >= h.created && weekCount(h, ws, t) >= h.target; i++) { n++; ws = addDays(ws, -7); }
-  return n;
-}
 function dayScore(d) { const a = active(d); const dl = a.filter(h => h.freq === 'daily'); const L = dl.length ? dl : a; if (!L.length) return 0; return L.reduce((s, h) => s + frac(h, d), 0) / L.length; }
-function dayHash(d) { let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
-function pickQuote(d) { const Q = S.quotes || []; return Q.length ? Q[dayHash(d) % Q.length] : null; }
-
 function normalizeState(s) {
   s = s || {};
   const habits = (Array.isArray(s.habits) ? s.habits : []).map(h => ({
@@ -87,44 +58,12 @@ function normalizeState(s) {
   return {
     habits, todos, quotes: Array.isArray(s.quotes) ? s.quotes : [],
     settings: { dayStart: Math.max(0, Math.min(6, +((s.settings || {}).dayStart) || 0)), userName: String((s.settings || {}).userName || ''),
-      prayer: (s.settings && s.settings.prayer && typeof s.settings.prayer === 'object') ? s.settings.prayer : null, weekNotify: (s.settings || {}).weekNotify !== false },
+      prayer: (s.settings && s.settings.prayer && typeof s.settings.prayer === 'object') ? s.settings.prayer : null, weekNotify: (s.settings || {}).weekNotify !== false,
+      nudge: (() => { const n = (s.settings || {}).nudge || {}; return { on: n.on !== false, at: n.at >= 0 && n.at < 1440 ? +n.at : 1200 }; })() },
     training: (s.training && typeof s.training === 'object') ? s.training : null
   };
 }
 
-function model() {
-  const t = today(), hs = active(t);
-  const items = hs.map(h => ({
-    id: h.id, emoji: h.emoji, name: h.name, time: h.time, weekly: h.freq === 'weekly', td: isDone(h, t), done: h.freq === 'weekly' ? weekCount(h, weekStart(t), t) >= h.target : isDone(h, t),
-    v: h.freq === 'weekly' ? weekCount(h, weekStart(t), t) : hv(h, t), T: h.freq === 'weekly' ? h.target : tgt(h), streak: streak(h)
-  })).sort((a, b) => (a.done - b.done) || ((a.time || '99:99') < (b.time || '99:99') ? -1 : 1));
-  const daily = hs.filter(h => h.freq === 'daily');
-  const ws = weekStart(t);
-  const week = DN.map((n, i) => { const d = addDays(ws, i); return { label: n, fut: d > t, today: d === t, p: d > t ? 0 : dayScore(d), has: active(d).length > 0 }; });
-  const todosOpen = S.todos.filter(x => !x.done && (!x.due || x.due <= t)).length;
-  return {
-    t, score: dayScore(t), items, done: items.filter(i => i.done).length, total: items.length,
-    dailyOpen: daily.filter(h => !isDone(h, t)).length, best: items.reduce((m, i) => Math.max(m, i.streak), 0),
-    week, quote: pickQuote(t), name: S.settings.userName, todosOpen
-  };
-}
-// Wochenraster: pro Habit und Tag ein Zustand
-function weekGrid() {
-  const t = today(), ws = weekStart(t), we = addDays(ws, 6);
-  const rows = S.habits.filter(h => !h.archived && h.created <= we).map(h => ({
-    id: h.id, emoji: h.emoji, name: h.name, open: h.created <= t && scheduled(h, t) && !isDone(h, t),
-    cells: DN.map((_, i) => {
-      const d = addDays(ws, i);
-      if (d > t || d < h.created) return { k: 'fut' };
-      if (h.freq === 'daily' && !scheduled(h, d)) return { k: 'off' };
-      if (isDone(h, d)) return { k: 'done' };
-      const f = frac(h, d);
-      if (f > 0) return { k: 'part', p: f };
-      return { k: d === t ? 'today' : 'miss' };
-    })
-  }));
-  return { t, ws, we, rows };
-}
 const PRW = { h: 0, n: 1, l: 2 };
 function todoList() {
   const t = today(), open = S.todos.filter(x => !x.done);
@@ -175,7 +114,7 @@ async function login() {
   Keychain.set(K.exp, String(Date.now() + (Number(j.expiresIn || 3600) - 120) * 1000));
   return true;
 }
-function logout() { for (const k of Object.values(K)) if (Keychain.contains(k)) Keychain.remove(k); garminForget(); const fm = FileManager.local(), p = cachePath(); if (fm.fileExists(p)) fm.remove(p); }
+function logout() { dropNotifs(() => true); for (const k of Object.values(K)) if (Keychain.contains(k)) Keychain.remove(k); garminForget(); const fm = FileManager.local(); for (const p of [cachePath(), syncPath()]) if (fm.fileExists(p)) fm.remove(p); }
 async function idToken() {
   const id = kget(K.id), exp = Number(kget(K.exp) || 0);
   if (id && exp > Date.now()) return id;
@@ -336,13 +275,15 @@ function prayerHabit() {
 const pLabel = i => { const x = prayerHabit(); return (x && x.labels[i]) || PN[i]; };
 const hmM = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
 const durM = m => { m = Math.max(0, Math.round(m)); return m < 60 ? m + ' Min.' : Math.floor(m / 60) + ':' + pad(m % 60) + ' h'; };
-const nowMin = d => Math.floor((Date.now() - pdate(d).getTime()) / 60000);
+// Minuten seit Mitternacht des Tages d nach der Uhr (nicht vergangene Zeit), damit auch die Zeitumstellung stimmt
+const atMin = (d, m) => { const x = pdate(d); return new Date(x.getFullYear(), x.getMonth(), x.getDate(), 0, Math.round(m)).getTime(); };
+const nowMin = d => { const n = new Date(Date.now()), x = pdate(d); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - x) / 864e5) * 1440 + n.getHours() * 60 + n.getMinutes(); };
 const TIMES = {};
 async function loadCityTimes(id) {
   id = +id; if (!id || TIMES[id]) return;
   const fm = FileManager.local(), p = fm.joinPath(fm.documentsDirectory(), 'sabrly-pt-' + id + '.json');
   let c = null; try { if (fm.fileExists(p)) c = JSON.parse(fm.readString(p)); } catch (e) {}
-  if (!c || !c.days || !c.days[addDays(today(), 2)] || Date.now() - (c.at || 0) > 12 * 3600e3) {
+  if (!c || !c.days || !c.days[addDays(today(), 7)] || Date.now() - (c.at || 0) > 12 * 3600e3) {
     try {
       const r = new Request(CFG.appUrl + 'gebetszeiten/z/' + id + '.json'); r.timeoutInterval = 10;
       const j = await r.loadJSON(); if (j && j.days) { c = { at: Date.now(), days: j.days }; fm.writeString(p, JSON.stringify(c)); }
@@ -437,58 +378,143 @@ function notifBody(z, i, buf) {
 const PREP = 15;
 function remindEnd(z, i, buf) { return i === 0 ? z.S : i === 4 ? z.M + (z.F2 - z.M) / 2 : pWin(z, i, buf)[1]; }
 function remindBody(z, i, buf) { const e = remindEnd(z, i, buf); return 'Noch nicht abgehakt · ' + (i === 0 ? 'Sonnenaufgang ' : i === 4 ? 'Mitternacht ' : 'Zeit bis ') + hmM(e); }
-const PNMAX = 50; // iOS hält höchstens 64 geplante Mitteilungen pro App
 const notifPath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-notif.json'); };
 function notifPrev() { const fm = FileManager.local(), p = notifPath(); try { if (fm.fileExists(p)) return JSON.parse(fm.readString(p)) || []; } catch (e) {} return []; }
-// nach dem Abhaken: ausstehende Erinnerungen dieses Gebets sofort löschen, angezeigte aus der Mitteilungszentrale entfernen
-function dropPrayerNotifs(d, i) {
+function dropNotifs(match) {
   try {
-    const prev = notifPrev(), mine = prev.filter(o => o.d === d && o.i === i).map(o => o.id); if (!mine.length) return;
+    const prev = notifPrev(), mine = prev.filter(match).map(o => o.id); if (!mine.length) return;
     Notification.removePending(mine); Notification.removeDelivered(mine);
     FileManager.local().writeString(notifPath(), JSON.stringify(prev.filter(o => !mine.includes(o.id))));
   } catch (e) {}
 }
-// Adhan-Mitteilungen für die nächsten 36 Stunden planen, danach alle 15 Min. erinnern, solange nicht abgehakt
-// (nur Änderungen, gleiche Kennung ersetzt die alte)
-async function syncPrayerNotifs() {
-  try {
-    const P = PS(), first = [], rep = [], done = new Set();
-    if (P.on && P.notify && prayerHabit()) {
-      await ensureTimes();
-      const t = today(), now = Date.now(), ok = at => at > now + 30000 && at <= now + 36 * 3600e3;
-      for (const d of [addDays(t, -1), t, addDays(t, 1)]) {
-        const pd = prayerDay(d); if (!pd) continue;
-        for (const it of pd.items) {
-          if (it.tk) { done.add(d + '|' + it.i); continue; }
-          const base = pdate(d).getTime(), L = pLabel(it.i), at0 = base + it.s * 60000;
-          if (ok(at0)) first.push({ id: 'sabrly-p-' + d + '-' + it.i, at: at0, d, i: it.i, title: '🕌 ' + L + ' · ' + hmM(it.s), body: notifBody(pd.z, it.i, P.buf) });
-          const end = remindEnd(pd.z, it.i, P.buf);
-          for (let k = 1, m = it.s + PREP; end - m >= 5; k++, m += PREP) {
-            const at = base + m * 60000; if (!ok(at)) continue;
-            rep.push({ id: 'sabrly-p-' + d + '-' + it.i + '-r' + k, at, d, i: it.i, title: '🕌 ' + L + ' · noch ' + durM(end - m), body: remindBody(pd.z, it.i, P.buf) });
-          }
-        }
+// nach dem Abhaken: ausstehende Erinnerungen dieses Gebets sofort löschen, angezeigte aus der Mitteilungszentrale entfernen
+const dropPrayerNotifs = (d, i) => dropNotifs(o => o.d === d && o.i === i);
+
+/* ---------- Mitteilungen: ein gemeinsamer Plan ----------
+   iOS hält je App höchstens 64 geplante Mitteilungen. Das Skript plant bei jedem Lauf alles neu und so weit voraus,
+   dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, offene Habits, Uhrzeiten,
+   Adhan der nächsten 3 Tage, 15-Minuten-Erinnerungen der nächsten 24 h, dann der Adhan bis 6 Tage voraus. */
+const NMAX = 62, HR = 3600e3, NDAYS = [0, 1, 2, 3, 4, 5, 6, 9, 14, 21];
+const dShort = d => { const x = pdate(d); return x.getDate() + '. ' + MN[x.getMonth()]; };
+const prayerX = () => (PS().on ? prayerHabit() : null); // Gebete haben eigene Mitteilungen
+// Wie viele geplante Tage in Folge fehlt ein täglicher Habit bis zum Tag vor d? (gleich wie in der App)
+function missedRun(h, d) {
+  let n = 0, k = addDays(d, -1);
+  for (let i = 0; i < 400 && k >= h.created; i++, k = addDays(k, -1)) { if (!scheduled(h, k)) continue; if (isDone(h, k)) return { n, last: k }; n++; }
+  return { n, last: null };
+}
+// Was ist am Tag d offen? Künftige Tage: als käme bis dahin nichts dazu. Wochenziele erst, wenn es knapp wird.
+function openOn(d) {
+  const t = today(), px = prayerX(), out = [];
+  for (const h of S.habits) {
+    if (h.archived || h.created > d || h === px || (d <= t && isDone(h, d))) continue;
+    if (h.freq === 'daily') { if (!scheduled(h, d)) continue; const m = missedRun(h, d); out.push({ h, n: m.n, last: m.last, w: m.n }); }
+    else { const c = weekCount(h, weekStart(d), d), need = h.target - c, left = 6 - wd(d); if (need > left) out.push({ h, c, need, wk: true, n: 0, w: 1.2 }); }
+  }
+  return out.sort((a, b) => b.w - a.w);
+}
+const dueTodos = d => S.todos.filter(x => !x.done && x.due && x.due <= d);
+const listTxt = L => L.slice(0, 3).join(', ') + (L.length > 3 ? ' und ' + (L.length - 3) + ' weitere' : '');
+function nudgeFor(d) {
+  const L = openOn(d), T = dueTodos(d), t = today(), stale = d >= addDays(t, 2);
+  if (!L.length && !T.length) return null;
+  const o = L[0], more = L.slice(1).map(m => m.h.name + (m.n >= 2 ? ' (' + m.n + (m.h.days.length < 7 ? '×' : ' Tage') + ')' : ''));
+  let title, a = [];
+  if (!o) { title = T.length === 1 ? 'Eine Aufgabe ist noch offen' : T.length + ' Aufgaben sind noch offen'; a.push(listTxt(T.map(x => x.title)) + '.'); }
+  else {
+    if (o.wk) { title = o.h.name + ': ' + o.c + ' von ' + o.h.target + ' diese Woche'; a.push('Noch ' + o.need + '× bis Sonntag.'); }
+    else if (o.n >= 2) { title = o.h.days.length < 7 ? o.h.name + ': ' + o.n + '× in Folge ausgelassen' : o.h.name + ' fehlt seit ' + o.n + ' Tagen'; a.push((o.last ? 'Zuletzt am ' + dShort(o.last) + '. ' : '') + 'Heute zählt auch die kleinste Version.'); }
+    else if (o.n === 1) { title = o.h.name + ' nicht zweimal auslassen'; a.push((o.h.days.length < 7 ? 'Beim letzten Mal' : 'Gestern') + ' fehlte es, heute ist es noch offen.'); }
+    else { title = 'Heute noch offen'; more.unshift(o.h.name); }
+    if (more.length) a.push((o.n || o.wk ? 'Auch offen: ' : '') + listTxt(more) + '.');
+    if (T.length) a.push(T.length === 1 ? 'Aufgabe: ' + T[0].title + '.' : T.length + ' Aufgaben sind fällig.');
+  }
+  // ohne neuen Lauf kennt das Skript neue Häkchen nicht, das sagt die Mitteilung offen
+  if (stale) a.push('Stand vom ' + dShort(t) + ': Tippe in Scriptable auf Sabrly, dann sind deine Mitteilungen wieder aktuell.');
+  return { title, body: a.join(' ') };
+}
+function buildPlan(now) {
+  const t = today(), P = PS(), N = S.settings.nudge, fut = at => at > now + 30000, plan = [], adhan = [], rep = [], done = new Set();
+  const add = (L, o) => { if (fut(o.at)) L.push(o); };
+  const W = weekNotif(); if (W) add(plan, W);
+  if (N.on) {
+    for (const n of NDAYS) {
+      const d = addDays(t, n), x = nudgeFor(d), id = 'sabrly-n-' + d;
+      if (x) add(plan, { id, at: atMin(d, N.at), d, th: 'sabrly-habits', title: x.title, body: x.body, info: { sabrly: 'n', d }, act: ['Abhaken', run({ a: 'heute' })] });
+      else done.add(id);
+    }
+    // eigene Uhrzeit eines Habits und Aufgaben mit Uhrzeit
+    const tm = [];
+    for (let n = 0; n <= 2; n++) { const d = addDays(t, n), px = prayerX();
+      for (const h of S.habits) { const id = 'sabrly-h-' + h.id + '-' + d; if (h.archived || h === px || !/^\d\d:\d\d$/.test(h.time) || h.created > d || !scheduled(h, d)) continue;
+        if ((n === 0 && isDone(h, d)) || (h.freq === 'weekly' && weekCount(h, weekStart(d), d) >= h.target)) { done.add(id); continue; }
+        const mi = +h.time.slice(0, 2) * 60 + +h.time.slice(3); if (mi === N.at) continue;
+        const m = h.freq === 'daily' ? missedRun(h, d) : { n: 0 };
+        add(tm, { id, at: atMin(d, mi), d, th: 'sabrly-habits', title: h.name, body: m.n >= 2 && m.last ? 'Zuletzt am ' + dShort(m.last) + '. Heute wieder?' : h.freq === 'weekly' ? weekCount(h, weekStart(d), d) + ' von ' + h.target + ' diese Woche.' : 'Jetzt ist deine Zeit dafür.', info: { sabrly: 'h', h: h.id, d }, act: ['Erledigt', run({ a: 'tick', h: h.id, d })] }); } }
+    for (const x of S.todos) { const id = 'sabrly-t-' + x.id; if (x.done) { done.add(id); continue; } if (!x.due || !/^\d\d:\d\d$/.test(x.time) || x.due > addDays(t, 14)) continue;
+      add(tm, { id, at: atMin(x.due, +x.time.slice(0, 2) * 60 + +x.time.slice(3)), d: x.due, th: 'sabrly-aufgaben', title: x.title, body: 'Aufgabe für ' + x.time + ' Uhr.', info: { sabrly: 't', t: x.id }, act: ['Erledigt', run({ a: 'todo', t: x.id })] }); }
+    plan.push(...tm.sort((a, b) => a.at - b.at).slice(0, 10));
+  }
+  let until = 0;
+  if (P.on && P.notify && prayerHabit()) {
+    for (let n = -1; n <= 6; n++) {
+      const d = addDays(t, n), pd = prayerDay(d); if (!pd) continue;
+      for (const it of pd.items) {
+        if (it.tk) { done.add(d + '|' + it.i); continue; }
+        const L = pLabel(it.i), o = { d, i: it.i, th: 'sabrly-gebet', info: { sabrly: 'p', d, i: it.i }, act: ['Gebetet', run({ a: 'ptick', d, i: it.i })] };
+        add(adhan, Object.assign({ id: 'sabrly-p-' + d + '-' + it.i, at: atMin(d, it.s), title: L + ' · ' + hmM(it.s), body: notifBody(pd.z, it.i, P.buf) }, o));
+        if (n > 1) continue;
+        const end = remindEnd(pd.z, it.i, P.buf), R = [];
+        for (let k = 1, m = it.s + PREP; end - m >= 5; k++, m += PREP) R.push(Object.assign({ id: 'sabrly-p-' + d + '-' + it.i + '-r' + k, at: atMin(d, m), left: end - m, title: L + ' · noch ' + durM(end - m), body: remindBody(pd.z, it.i, P.buf) }, o));
+        const lc = R.filter(x => x.left >= 20).pop() || R[R.length - 1]; if (lc) lc.lc = 1; // letzte Erinnerung mit genug Zeit: hat Vorrang
+        R.forEach(x => { if (x.at <= now + 24 * HR) add(rep, x); });
       }
     }
-    rep.sort((a, b) => a.at - b.at);
-    const want = first.concat(rep.slice(0, Math.max(0, PNMAX - first.length)));
-    const prev = notifPrev(), now = Date.now(), wid = new Set(want.map(w => w.id));
+  }
+  adhan.sort((a, b) => a.at - b.at); rep.sort((a, b) => a.at - b.at);
+  const near = adhan.filter(o => o.at <= now + 72 * HR), far = adhan.filter(o => o.at > now + 72 * HR);
+  let free = Math.max(0, NMAX - 1 - plan.length); // 1 Platz für „läuft aus“
+  const take = (L, n) => { const x = L.slice(0, Math.max(0, n)); plan.push(...x); free -= x.length; return x; };
+  take(near, free); const lc = take(rep.filter(x => x.lc), free); take(rep.filter(x => !lc.includes(x)), free); take(far, free);
+  const A = plan.filter(o => o.i != null && !/-r\d+$/.test(o.id)).sort((a, b) => a.at - b.at), z = A[A.length - 1];
+  if (z) { until = z.at; plan.push({ id: 'sabrly-p-ende', at: z.at + 10 * 60000, d: z.d, th: 'sabrly-gebet', title: 'Gebets-Mitteilungen laufen aus', body: 'Tippe in Scriptable einmal auf Sabrly, dann geht es weiter.', info: { sabrly: 'x' } }); }
+  else plan.forEach(o => { until = Math.max(until, o.at); });
+  return { plan: plan.sort((a, b) => a.at - b.at), done, until };
+}
+// plant nur Änderungen, gleiche Kennung ersetzt die alte
+async function syncNotifs() {
+  try {
+    await ensureTimes();
+    const now = Date.now(), { plan, done, until } = buildPlan(now), prev = notifPrev(), fm = FileManager.local(), old = fm.joinPath(fm.documentsDirectory(), 'sabrly-week.json');
+    // bis v14 stand „Woche planen“ in einer eigenen Datei
+    if (fm.fileExists(old)) { try { const w = JSON.parse(fm.readString(old)); if (w && w.id) prev.push(w); } catch (e) {} fm.remove(old); }
+    const wid = new Set(plan.map(w => w.id));
     const sig = o => o.id + '|' + o.at + '|' + o.title + '|' + o.body, had = new Set(prev.filter(o => o.at > now).map(sig));
     const stale = prev.filter(o => o.at > now && !wid.has(o.id)).map(o => o.id);
     if (stale.length) Notification.removePending(stale);
-    const gone = prev.filter(o => done.has(o.d + '|' + o.i)).map(o => o.id);
+    const gone = prev.filter(o => done.has(o.id) || (o.i != null && done.has(o.d + '|' + o.i))).map(o => o.id);
     if (gone.length) Notification.removeDelivered(gone);
-    for (const o of want) {
+    for (const o of plan) {
       if (had.has(sig(o))) continue;
-      const n = new Notification(); n.identifier = o.id; n.title = o.title; n.body = o.body; n.threadIdentifier = 'sabrly-gebet';
-      n.sound = 'default'; n.userInfo = { sabrly: 'p', d: o.d, i: o.i };
-      n.setTriggerDate(new Date(o.at)); n.addAction('Gebetet ✓', run({ a: 'ptick', d: o.d, i: o.i }));
+      const n = new Notification(); n.identifier = o.id; n.title = o.title; n.body = o.body; n.threadIdentifier = o.th;
+      n.sound = 'default'; n.userInfo = o.info; n.setTriggerDate(new Date(o.at)); if (o.act) n.addAction(o.act[0], o.act[1]);
       await n.schedule();
     }
     // schon gezeigte (letzte 24 h) merken, damit sie beim Abhaken aus der Mitteilungszentrale verschwinden
-    const shown = prev.filter(o => o.at <= now && o.at > now - 24 * 3600e3 && !wid.has(o.id) && !gone.includes(o.id));
-    FileManager.local().writeString(notifPath(), JSON.stringify(want.concat(shown)));
-  } catch (e) {}
+    const shown = prev.filter(o => o.at <= now && o.at > now - 24 * HR && !wid.has(o.id) && !gone.includes(o.id));
+    FileManager.local().writeString(notifPath(), JSON.stringify(plan.concat(shown).map(o => ({ id: o.id, at: o.at, d: o.d, i: o.i, title: o.title, body: o.body }))));
+    await notifStatus(now, until, plan.length);
+  } catch (e) { const L = syncState(); L.err = String((e && e.message) || e); FileManager.local().writeString(syncPath(), JSON.stringify(L)); } // sichtbar im Menü und im Kurzbefehl
+}
+// Status für die App (eigenes Dokument „notif“, das die App nur liest), höchstens alle 3 Stunden
+const syncPath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-sync.json'); };
+function syncState() { const fm = FileManager.local(), p = syncPath(); try { if (fm.fileExists(p)) return JSON.parse(fm.readString(p)) || {}; } catch (e) {} return {}; }
+async function notifStatus(now, until, n) {
+  const L = syncState(); L.at = now; L.until = until; L.err = '';
+  if (!L.wrote || now - L.wrote >= 3 * HR) {
+    try { await patchFields('notif', [[['at'], tval(new Date(now).toISOString())], [['until'], tval(until ? new Date(until).toISOString() : '')], [['n'], tval(n)]]); L.wrote = now; } catch (e) {}
+  }
+  FileManager.local().writeString(syncPath(), JSON.stringify(L));
 }
 // Wochenrückblick (kurz) – gleiche Rechnung wie in der App
 function weekReview(ws) {
@@ -511,28 +537,18 @@ function weekText(R) {
   if (R.mood) a.push('Stimmung ' + MOODS[R.mood - 1]);
   let t = a.join(' · ');
   if (R.weak.length) t += '\nAusbaufähig: ' + R.weak.map(o => o.x.name).join(', ');
-  else if (R.n && R.good === R.n) t += '\nAlle Habits geschafft 💪';
-  return t + '\nÖffne Sabrly und plane die nächste Woche.';
+  else if (R.n && R.good === R.n) t += '\nAlle Habits geschafft.';
+  return t + '\nPlane jetzt in Sabrly die nächste Woche.';
 }
-// Sonntag 18 Uhr: „Woche planen“ mit kurzem Rückblick. Wird bei jeder Aktualisierung neu berechnet, entfällt wenn schon geplant.
-async function syncWeekNotif() {
-  try {
-    const fm = FileManager.local(), p = fm.joinPath(fm.documentsDirectory(), 'sabrly-week.json');
-    let prev = null; try { if (fm.fileExists(p)) prev = JSON.parse(fm.readString(p)); } catch (e) {}
-    const t = today(), ws = weekStart(t), at = pdate(addDays(ws, 6)).getTime() + 18 * 3600e3, nws = addDays(ws, 7), T = S.training;
-    const planned = !!(T && T.weeks && T.weeks[nws] && Object.values(T.weeks[nws].d || {}).some(a => Array.isArray(a) && a.length));
-    let want = null;
-    if (S.settings.weekNotify && at > Date.now() + 30000 && !planned && (S.habits.length || T)) want = { id: 'sabrly-week-' + ws, at, ws, title: '📅 Woche planen', body: weekText(weekReview(ws)) };
-    if (prev && prev.id && (!want || prev.id !== want.id)) Notification.removePending([prev.id]);
-    if (want && (!prev || prev.id !== want.id || prev.body !== want.body || prev.at !== want.at)) {
-      const n = new Notification(); n.identifier = want.id; n.title = want.title; n.body = want.body; n.threadIdentifier = 'sabrly-woche';
-      n.sound = 'default'; n.userInfo = { sabrly: 'w', ws }; n.setTriggerDate(new Date(want.at)); await n.schedule();
-    }
-    if (want || prev) fm.writeString(p, JSON.stringify(want));
-  } catch (e) {}
+// Sonntag 18 Uhr: „Woche planen“ mit kurzem Rückblick, entfällt wenn schon geplant
+function weekNotif() {
+  const t = today(), ws = weekStart(t), nws = addDays(ws, 7), T = S.training;
+  const planned = !!(T && T.weeks && T.weeks[nws] && Object.values(T.weeks[nws].d || {}).some(a => Array.isArray(a) && a.length));
+  if (!S.settings.weekNotify || planned || !(S.habits.length || T)) return null;
+  return { id: 'sabrly-week-' + ws, at: atMin(addDays(ws, 6), 1080), d: ws, th: 'sabrly-woche', title: 'Deine Woche', body: weekText(weekReview(ws)), info: { sabrly: 'w', ws } };
 }
 // nächste Gebetszeit heute (damit das Widget pünktlich aktualisiert)
-function nextPrayerAt() { const t = today(), pd = prayerDay(t); if (!pd) return null; const w = pd.items.find(x => x.st === 'wait'); return w ? pdate(t).getTime() + w.s * 60000 : null; }
+function nextPrayerAt() { const t = today(), pd = prayerDay(t); if (!pd) return null; const w = pd.items.find(x => x.st === 'wait'); return w ? atMin(t, w.s) : null; }
 
 
 /* ---------- Zeichnen ---------- */
@@ -541,448 +557,38 @@ const hhmm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pa
 // (eine Web-App vom Home-Bildschirm lässt sich aus Scriptable nicht öffnen, nur Safari)
 const SCRIPT_NAME = (() => { try { return Script.name() || 'Sabrly'; } catch (e) { return 'Sabrly'; } })();
 const run = p => 'scriptable:///run/' + encodeURIComponent(SCRIPT_NAME) + (p ? '?' + Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k])).join('&') : '');
-function mix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return new Color('#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('')); }
-function arc(ctx, cx, cy, r, p, color, lw) {
-  if (p <= 0) return;
-  const q = Math.min(p, 0.9999), path = new Path(), n = Math.max(2, Math.ceil(140 * q));
-  for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + 2 * Math.PI * q * i / n, pt = new Point(cx + r * Math.cos(a), cy + r * Math.sin(a)); if (i === 0) path.move(pt); else path.addLine(pt); }
-  ctx.addPath(path); ctx.setStrokeColor(color); ctx.setLineWidth(lw); ctx.strokePath();
-  ctx.setFillColor(color);
-  for (const a of [-Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * q]) ctx.fillEllipse(new Rect(cx + r * Math.cos(a) - lw / 2, cy + r * Math.sin(a) - lw / 2, lw, lw));
-}
-function canvas(w, h) { const c = new DrawContext(); c.size = new Size(w, h); c.opaque = false; c.respectScreenScale = true; return c; }
-function ringImage(p, size, lw, fontSize) {
-  const ctx = canvas(size, size), r = size / 2 - lw / 2 - 1, cx = size / 2;
-  ctx.setStrokeColor(COL.track); ctx.setLineWidth(lw); ctx.strokeEllipse(new Rect(cx - r, cx - r, 2 * r, 2 * r));
-  arc(ctx, cx, cx, r, p, COL.accent, lw);
-  if (fontSize) {
-    ctx.setFont(Font.boldRoundedSystemFont(fontSize)); ctx.setTextColor(COL.fg); ctx.setTextAlignedCenter();
-    const th = fontSize * 1.3; ctx.drawTextInRect(Math.round(p * 100) + '%', new Rect(0, cx - th / 2, size, th));
-  }
-  return ctx.getImage();
-}
-function checkPath(ctx, s, color, lw) {
-  const p = new Path(); p.move(new Point(s * 0.29, s * 0.52)); p.addLine(new Point(s * 0.44, s * 0.66)); p.addLine(new Point(s * 0.72, s * 0.36));
-  ctx.addPath(p); ctx.setStrokeColor(color); ctx.setLineWidth(lw); ctx.strokePath();
-}
-const IMG = {};
-// kleine Kreise im Wochenraster und in der Aufgabenliste
-function dotImage(kind, p) {
-  const key = kind + (p || ''); if (IMG[key]) return IMG[key];
-  const s = 48, ctx = canvas(s, s), lw = 3.4, r = s / 2 - lw / 2 - 1, c = s / 2;
-  const ring = (color, w) => { ctx.setStrokeColor(color); ctx.setLineWidth(w); ctx.strokeEllipse(new Rect(c - r, c - r, 2 * r, 2 * r)); };
-  if (kind === 'done') { ctx.setFillColor(COL.fg); ctx.fillEllipse(new Rect(1, 1, s - 2, s - 2)); checkPath(ctx, s, COL.ink, 5.5); }
-  else if (kind === 'today') ring(COL.fg, lw);
-  else if (kind === 'part') { ring(new Color('#FFFFFF', 0.22), lw); arc(ctx, c, c, r, p, COL.fg, lw); }
-  else if (kind === 'off') { ctx.setFillColor(new Color('#FFFFFF', 0.2)); ctx.fillEllipse(new Rect(c - 4, c - 4, 8, 8)); }
-  else if (kind === 'miss') ring(new Color('#FFFFFF', 0.22), lw * 0.8);
-  else ring(new Color('#FFFFFF', 0.12), lw * 0.8);
-  return (IMG[key] = ctx.getImage());
-}
-// großer Kreis im Habit-Widget
-function bigCircle(state, p, label) {
-  const s = 180, ctx = canvas(s, s), r = s / 2 - 8, c = s / 2;
-  ctx.setFillColor(new Color('#1D2C5C', 0.6)); ctx.fillEllipse(new Rect(c - r, c - r, 2 * r, 2 * r));
-  ctx.setStrokeColor(new Color('#8FB0FF', state === 'done' ? 0.9 : 0.55)); ctx.setLineWidth(4); ctx.strokeEllipse(new Rect(c - r, c - r, 2 * r, 2 * r));
-  if (state === 'done') checkPath(ctx, s, COL.fg, 13);
-  else {
-    if (p > 0) arc(ctx, c, c, r - 14, p, COL.fg, 9);
-    if (label) { ctx.setFont(Font.boldRoundedSystemFont(38)); ctx.setTextColor(COL.fg); ctx.setTextAlignedCenter(); ctx.drawTextInRect(label, new Rect(0, c - 25, s, 50)); }
-  }
-  return ctx.getImage();
-}
-// dunkler Verlauf, optional mit farbigem Leuchten von unten
-function glowBackground(fam, hex) {
-  const W = fam === 'small' ? 340 : 720, H = fam === 'large' || fam === 'extraLarge' ? 760 : 340;
-  const ctx = new DrawContext(); ctx.size = new Size(W, H); ctx.opaque = true; ctx.respectScreenScale = false;
-  const n = 40; for (let i = 0; i < n; i++) { ctx.setFillColor(mix('#26282C', '#050607', i / (n - 1))); ctx.fillRect(new Rect(0, Math.floor(i * H / n), W, Math.ceil(H / n) + 1)); }
-  if (hex) for (let i = 0; i < 40; i++) { const k = 1 - i / 40, rw = W * 1.0 * k, rh = H * 0.8 * k; ctx.setFillColor(new Color(hex, 0.032)); ctx.fillEllipse(new Rect(W / 2 - rw / 2, H - rh * 0.42, rw, rh)); }
-  return ctx.getImage();
-}
-function base(w, fam, glow) { w.backgroundImage = glowBackground(fam, glow); w.url = run({ a: 'heute' }); }
-function txt(stack, s, font, color, lines) { const t = stack.addText(s); t.font = font; t.textColor = color || COL.fg; t.lineLimit = lines || 1; t.minimumScaleFactor = 0.75; return t; }
-function centered(stack, img, size) { const row = stack.addStack(); row.layoutHorizontally(); row.addSpacer(); const i = row.addImage(img); i.imageSize = new Size(size, size); row.addSpacer(); return row; }
-function centerStack(stack) { const row = stack.addStack(); row.layoutHorizontally(); row.addSpacer(); const inner = row.addStack(); row.addSpacer(); return inner; }
-function pill(stack, label, font) { const p = stack.addStack(); p.setPadding(5, 13, 5, 13); p.cornerRadius = 14; p.backgroundColor = new Color('#FFFFFF', 0.08); p.borderWidth = 1; p.borderColor = new Color('#FFFFFF', 0.16); txt(p, label, font || Font.mediumSystemFont(12), COL.fg); return p; }
-function footer(stack, data, stale) { txt(stack, (stale ? 'Offline · ' : '') + 'Stand ' + hhmm(data.at), Font.mediumSystemFont(10), COL.faint); }
 function dateLine(t) { const d = pdate(t); return DL[wd(t)] + ', ' + d.getDate() + '. ' + MN[d.getMonth()]; }
-function weekTitle(ws, we) { const a = pdate(ws), b = pdate(we); return a.getMonth() === b.getMonth() ? MS[a.getMonth()] + ' ' + a.getDate() + '–' + b.getDate() : MS[a.getMonth()] + ' ' + a.getDate() + ' – ' + MS[b.getMonth()] + ' ' + b.getDate(); }
+function txt(stack, s, font, color, lines) { const t = stack.addText(s); t.font = font; t.textColor = color || COL.fg; t.lineLimit = lines || 1; t.minimumScaleFactor = 0.7; return t; }
 
-/* ---------- Übersicht klein (Ring) ---------- */
-function small(m, data, stale) {
-  const w = new ListWidget(); base(w, 'small'); w.setPadding(14, 14, 12, 14);
-  const top = w.addStack(); top.layoutHorizontally(); top.centerAlignContent();
-  txt(top, 'SABRLY', Font.heavySystemFont(10), COL.accent); top.addSpacer();
-  if (m.best > 0) txt(top, '🔥 ' + m.best, Font.boldRoundedSystemFont(12), COL.fg);
-  w.addSpacer();
-  centered(w, ringImage(m.score, 180, 16, 34), 82);
-  w.addSpacer();
-  txt(w, m.total ? m.done + ' von ' + m.total + ' Habits' : 'Keine Habits heute', Font.semiboldSystemFont(13), COL.fg);
-  footer(w, data, stale);
-  return w;
-}
-// nur anzeigen, wenn die Daten nicht frisch sind
-function staleNote(stack, data, stale) { if (stale) { stack.addSpacer(4); txt(stack, 'Offline · Stand ' + hhmm(data.at), Font.mediumSystemFont(10), COL.faint); } }
-const isBig = fam => fam === 'large' || fam === 'extraLarge';
-const serif = s => { try { return new Font('Georgia', s); } catch (e) { return Font.italicSystemFont(s); } };
-
-/* ---------- Heute: alle Habits auf einen Blick ---------- */
-function todayRows() {
-  const t = today();
-  return S.habits.filter(h => !h.archived && h.created <= t && scheduled(h, t)).map(h => {
-    const wk = h.freq === 'weekly', td = isDone(h, t), T = wk ? h.target : tgt(h), v = wk ? weekCount(h, weekStart(t), t) : hv(h, t);
-    return { h, td, T, v, done: td || (wk && v >= T), p: wk ? (td ? 1 : 0) : frac(h, t) };
-  });
-}
-function listRow(stack, r, fs, ds, counts) {
-  const row = stack.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-  if (!r.done) row.url = run({ a: 'tick', h: r.h.id });
-  txt(row, r.h.emoji, Font.systemFont(fs), COL.fg); row.addSpacer(fs > 13 ? 9 : 6);
-  txt(row, r.h.name, Font.semiboldSystemFont(fs), r.done ? COL.muted : COL.fg);
-  row.addSpacer();
-  if (counts && r.T > 1 && !r.done) { txt(row, r.v + '/' + r.T, Font.mediumRoundedSystemFont(fs - 2), COL.muted); row.addSpacer(7); }
-  const im = row.addImage(dotImage(r.done ? 'done' : r.p > 0 ? 'part' : 'today', r.done ? 0 : r.p)); im.imageSize = new Size(ds, ds);
-  return row;
-}
-function listWidget(fam, data, stale) {
-  const rows = todayRows(), n = rows.filter(r => r.done).length, big = isBig(fam), sm = fam === 'small';
-  const w = new ListWidget(); base(w, fam);
-  if (big) w.setPadding(18, 18, 16, 18); else if (sm) w.setPadding(14, 13, 12, 13); else w.setPadding(14, 16, 12, 16);
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  txt(head, 'Heute', Font.boldSystemFont(big ? 22 : sm ? 15 : 17), COL.fg); head.addSpacer();
-  if (rows.length) txt(head, n + '/' + rows.length, Font.semiboldRoundedSystemFont(big ? 16 : 13), n === rows.length ? COL.accent : COL.muted);
-  w.addSpacer(big ? 14 : sm ? 8 : 10);
-  if (!rows.length) { txt(w, 'Heute keine Habits geplant', Font.mediumSystemFont(13), COL.muted, 2); w.addSpacer(); staleNote(w, data, stale); return w; }
-  if (fam === 'medium') {
-    const max = 6, list = rows.length > max ? rows.slice(0, max - 1) : rows;
-    const cols = w.addStack(); cols.layoutHorizontally(); cols.topAlignContent();
-    [list.slice(0, 3), list.slice(3, 6)].forEach((part, ci) => {
-      if (ci) cols.addSpacer(16);
-      const col = cols.addStack(); col.layoutVertically(); col.size = new Size(137, 0);
-      part.forEach((r, i) => { if (i) col.addSpacer(8); listRow(col, r, 13, 18, false); });
-      if (ci === 1 && rows.length > max) { if (part.length) col.addSpacer(8); txt(col, '+' + (rows.length - list.length) + ' weitere', Font.mediumSystemFont(12), COL.muted); }
-    });
-  } else {
-    const max = big ? 9 : 4, list = rows.length > max ? rows.slice(0, max - 1) : rows;
-    // groß: bei wenigen Habits mehr Luft zwischen den Zeilen
-    const gap = big ? Math.round(Math.min(20, Math.max(9, (250 - list.length * 22) / Math.max(1, list.length - 1)))) : 6;
-    list.forEach((r, i) => { if (i) w.addSpacer(gap); listRow(w, r, big ? 15 : 12, big ? 22 : 15, big); });
-    if (rows.length > max) { w.addSpacer(big ? 9 : 6); txt(w, '+' + (rows.length - list.length) + ' weitere', Font.mediumSystemFont(big ? 13 : 11), COL.muted); }
-  }
-  w.addSpacer();
-  staleNote(w, data, stale);
-  return w;
-}
-
-/* ---------- Vers / Satz des Tages ---------- */
-function quoteWidget(fam, data, stale) {
-  const t = today(), qq = pickQuote(t), big = isBig(fam), sm = fam === 'small';
-  const vers = !!qq && qq.type === 'vers', tint = new Color(vers ? '#E3BE76' : '#46E0AE');
-  const w = new ListWidget(); base(w, fam, qq ? (vers ? '#A87C2E' : '#1C8F69') : null);
-  w.setPadding(big ? 22 : 15, big ? 22 : sm ? 14 : 18, big ? 20 : 14, big ? 22 : sm ? 14 : 18);
-  txt(w, vers ? 'VERS DES TAGES' : 'SATZ DES TAGES', Font.heavySystemFont(sm ? 9 : 10), tint);
-  w.addSpacer();
-  if (!qq) {
-    txt(w, 'Noch keine Sätze', Font.boldSystemFont(14), COL.fg); w.addSpacer(4);
-    txt(w, 'Füge in Sabrly unter Mehr → Sätze & Verse welche hinzu.', Font.mediumSystemFont(11), COL.muted, 4);
-    w.addSpacer(); return w;
-  }
-  const L = qq.t.length;
-  const fs = big ? (L < 90 ? 27 : L < 170 ? 22 : L < 260 ? 18 : 15) : sm ? (L < 50 ? 16 : L < 90 ? 14 : 12) : (L < 70 ? 20 : L < 130 ? 16 : L < 200 ? 14 : 12);
-  const tx = txt(w, qq.t, serif(fs), COL.fg, big ? 14 : sm ? 8 : 6); tx.minimumScaleFactor = 0.6;
-  if (qq.src) { w.addSpacer(big ? 12 : 7); txt(w, '— ' + qq.src, Font.semiboldSystemFont(big ? 14 : sm ? 11 : 12), tint); }
-  w.addSpacer();
-  staleNote(w, data, stale);
-  return w;
-}
-
-/* ---------- Monat ---------- */
-function monthStats() {
-  const t = today(), first = t.slice(0, 8) + '01', dim = new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate();
-  let sum = 0, cnt = 0, perfect = 0;
-  for (let i = 0; i < dim; i++) { const d = addDays(first, i); if (d > t || !active(d).length) continue; const p = dayScore(d); sum += p; cnt++; if (p >= 0.999) perfect++; }
-  return { t, first, dim, off: wd(first), avg: cnt ? sum / cnt : 0, perfect, month: MN[pdate(t).getMonth()] };
-}
-function monthImage(ms, cell, gap, labels, numbers) {
-  const rows = Math.ceil((ms.off + ms.dim) / 7), lab = labels ? 18 : 0;
-  const W = 7 * cell + 6 * gap, H = lab + rows * cell + (rows - 1) * gap, ctx = canvas(W, H), rad = Math.max(3, Math.round(cell * 0.3));
-  if (labels) { ctx.setFont(Font.semiboldSystemFont(10)); ctx.setTextAlignedCenter(); ctx.setTextColor(COL.muted); ['M', 'D', 'M', 'D', 'F', 'S', 'S'].forEach((l, i) => ctx.drawTextInRect(l, new Rect(i * (cell + gap), 0, cell, 14))); }
-  const fsz = Math.round(cell * 0.36);
-  for (let i = 0; i < ms.dim; i++) {
-    const d = addDays(ms.first, i), k = ms.off + i, x = (k % 7) * (cell + gap), y = lab + Math.floor(k / 7) * (cell + gap);
-    const fut = d > ms.t, has = !fut && active(d).length > 0, p = has ? dayScore(d) : 0, full = p >= 0.999;
-    const box = () => { const pa = new Path(); pa.addRoundedRect(new Rect(x + 0.75, y + 0.75, cell - 1.5, cell - 1.5), rad, rad); ctx.addPath(pa); };
-    if (fut) { box(); ctx.setStrokeColor(new Color('#FFFFFF', 0.13)); ctx.setLineWidth(1); ctx.strokePath(); }
-    else {
-      box(); ctx.setFillColor(new Color('#FFFFFF', has ? 0.08 : 0.04)); ctx.fillPath();
-      if (p > 0) { box(); ctx.setFillColor(new Color('#46E0AE', full ? 1 : 0.2 + 0.55 * p)); ctx.fillPath(); }
-    }
-    if (d === ms.t) { box(); ctx.setStrokeColor(COL.fg); ctx.setLineWidth(1.5); ctx.strokePath(); }
-    if (numbers) {
-      ctx.setFont(Font.semiboldSystemFont(fsz)); ctx.setTextAlignedCenter();
-      ctx.setTextColor(full ? COL.ink : fut ? COL.faint : COL.fg);
-      ctx.drawTextInRect(String(i + 1), new Rect(x, y + (cell - fsz * 1.25) / 2, cell, fsz * 1.3));
-    }
-  }
-  return { img: ctx.getImage(), W, H };
-}
-function monthWidget(fam, data, stale) {
-  const ms = monthStats(), big = isBig(fam), sm = fam === 'small', m = model();
-  const w = new ListWidget(); base(w, fam);
-  const pct = Math.round(ms.avg * 100) + '%';
-  if (fam === 'medium') {
-    w.setPadding(14, 16, 14, 16);
-    const row = w.addStack(); row.layoutHorizontally();
-    const left = row.addStack(); left.layoutVertically();
-    txt(left, ms.month, Font.boldSystemFont(15), COL.fg); left.addSpacer(8);
-    const g = monthImage(ms, 13, 4, false, false), im = left.addImage(g.img); im.imageSize = new Size(g.W, g.H);
-    row.addSpacer();
-    const right = row.addStack(); right.layoutVertically();
-    txt(right, pct, Font.boldRoundedSystemFont(34), COL.fg);
-    txt(right, 'Ø diesen Monat', Font.mediumSystemFont(11), COL.muted);
-    right.addSpacer();
-    if (m.best > 0) txt(right, '🔥 ' + m.best + ' Tage Serie', Font.semiboldSystemFont(12), COL.fg);
-    txt(right, ms.perfect + (ms.perfect === 1 ? ' perfekter Tag' : ' perfekte Tage'), Font.mediumSystemFont(12), COL.muted);
-    staleNote(right, data, stale);
-    return w;
-  }
-  w.setPadding(big ? 18 : 14, big ? 18 : 14, big ? 16 : 12, big ? 18 : 14);
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  txt(head, ms.month, Font.boldSystemFont(big ? 22 : 14), COL.fg); head.addSpacer();
-  txt(head, 'Ø ' + pct, Font.semiboldRoundedSystemFont(big ? 16 : 12), COL.muted);
-  w.addSpacer(big ? 12 : 8);
-  const g = big ? monthImage(ms, 34, 6, true, true) : monthImage(ms, 14, 4, false, false);
-  { const r = w.addStack(); r.layoutHorizontally(); r.addSpacer(); const im = r.addImage(g.img); im.imageSize = new Size(g.W, g.H); r.addSpacer(); }
-  w.addSpacer();
-  if (big) { txt(w, (m.best > 0 ? '🔥 ' + m.best + ' Tage Serie · ' : '') + ms.perfect + (ms.perfect === 1 ? ' perfekter Tag' : ' perfekte Tage'), Font.mediumSystemFont(12), COL.muted); }
-  staleNote(w, data, stale);
-  return w;
-}
-
-/* ---------- Serie ---------- */
-function streakWidget(fam, data, stale, q) {
-  const all = S.habits.filter(h => !h.archived && h.created <= today()).map(h => ({ h, n: streak(h), unit: h.freq === 'weekly' ? 'Wochen' : 'Tage' }))
-    .sort((a, b) => b.n - a.n);
-  const pick = q ? (all.find(x => x.h === findHabit(q)) || null) : all[0] || null;
-  const w = new ListWidget(); base(w, fam, '#E8661C'); const big = isBig(fam);
-  if (!pick) { w.setPadding(14, 14, 14, 14); txt(w, 'Kein Habit gefunden', Font.boldSystemFont(14), COL.fg, 2); return w; }
-  if (fam === 'small') {
-    w.setPadding(14, 14, 14, 14);
-    const top = centerStack(w); txt(top, '🔥', Font.systemFont(22), COL.fg);
-    w.addSpacer(2);
-    const mid = centerStack(w); txt(mid, String(pick.n), Font.boldRoundedSystemFont(48), COL.fg);
-    const cap = centerStack(w); txt(cap, pick.n ? pick.unit + ' Serie' : 'Heute starten', Font.mediumSystemFont(12), COL.muted);
-    w.addSpacer();
-    const bot = centerStack(w); txt(bot, pick.h.emoji + ' ' + pick.h.name, Font.semiboldSystemFont(12), COL.fg);
-    return w;
-  }
-  w.setPadding(14, 16, 14, 16);
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  txt(head, 'Serien', Font.boldSystemFont(big ? 22 : 17), COL.fg); head.addSpacer(); txt(head, '🔥', Font.systemFont(big ? 18 : 15), COL.fg);
-  w.addSpacer(big ? 14 : 10);
-  const list = q ? [pick].concat(all.filter(x => x !== pick)) : all;
-  if (!big) {
-    const row = w.addStack(); row.layoutHorizontally();
-    list.slice(0, 3).forEach((x, i) => {
-      if (i) row.addSpacer();
-      const col = row.addStack(); col.layoutVertically();
-      txt(col, String(x.n), Font.boldRoundedSystemFont(32), x.n ? COL.fg : COL.faint);
-      txt(col, x.unit, Font.mediumSystemFont(11), COL.muted); col.addSpacer(6);
-      txt(col, x.h.emoji + ' ' + x.h.name, Font.semiboldSystemFont(12), COL.fg);
-    });
-    if (list.length < 3) row.addSpacer();
-  } else {
-    list.slice(0, 9).forEach((x, i) => {
-      if (i) w.addSpacer(10);
-      const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-      txt(row, x.h.emoji, Font.systemFont(15), COL.fg); row.addSpacer(9);
-      txt(row, x.h.name, Font.semiboldSystemFont(15), COL.fg); row.addSpacer();
-      txt(row, String(x.n), Font.boldRoundedSystemFont(17), x.n ? COL.fg : COL.faint); row.addSpacer(4);
-      txt(row, x.unit, Font.mediumSystemFont(12), COL.muted);
-    });
-  }
-  w.addSpacer();
-  staleNote(w, data, stale);
-  return w;
-}
-
-/* ---------- Wochenraster ---------- */
-function weekWidget(fam, data, stale) {
-  const g = weekGrid(), big = fam === 'large' || fam === 'extraLarge', sm = fam === 'small';
-  const w = new ListWidget(); base(w, fam); w.setPadding(14, 16, 12, 16);
-  const cs = big ? 22 : sm ? 12 : 20, gap = big ? 7 : sm ? 3 : 7, maxRows = big ? 8 : sm ? 4 : 3;
-  if (sm) w.setPadding(14, 12, 12, 12);
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  if (!sm) txt(head, weekTitle(g.ws, g.we), Font.boldSystemFont(big ? 20 : 17), COL.fg);
-  head.addSpacer();
-  ['M', 'D', 'M', 'D', 'F', 'S', 'S'].forEach((l, i) => {
-    if (i) head.addSpacer(gap);
-    const isT = addDays(g.ws, i) === g.t;
-    const box = head.addStack(); box.size = new Size(cs, cs); box.layoutHorizontally(); box.centerAlignContent();
-    if (isT) { box.borderWidth = 1.5; box.borderColor = COL.fg; box.cornerRadius = sm ? 4 : 7; }
-    box.addSpacer(); txt(box, l, Font.semiboldSystemFont(sm ? 9 : 11), isT ? COL.fg : COL.muted); box.addSpacer();
-  });
-  w.addSpacer(sm ? 6 : 10);
-  const rows = g.rows.slice(0, maxRows);
-  rows.forEach((r, ri) => {
-    if (ri) w.addSpacer(big ? 11 : sm ? 4 : 6);
-    const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-    if (r.open) row.url = run({ a: 'tick', h: r.id });
-    txt(row, sm ? r.emoji : r.emoji + '  ' + r.name, sm ? Font.systemFont(12) : Font.semiboldSystemFont(big ? 15 : 14), COL.fg); row.addSpacer();
-    r.cells.forEach((c, i) => { if (i) row.addSpacer(gap); const im = row.addImage(dotImage(c.k, c.p)); im.imageSize = new Size(cs, cs); });
-  });
-  if (!rows.length) txt(w, 'Noch keine Habits', Font.mediumSystemFont(13), COL.muted);
-  if (g.rows.length > maxRows) { w.addSpacer(6); txt(w, '+' + (g.rows.length - maxRows) + ' weitere', Font.mediumSystemFont(11), COL.muted); }
-  w.addSpacer();
-  if (!sm) footer(w, data, stale);
-  return w;
-}
-
-/* ---------- einzelner Habit ---------- */
-function pickHabit(q) {
-  const t = today(), hs = active(t), all = S.habits.filter(h => !h.archived);
-  if (q) { const l = q.toLowerCase(); const f = all.find(h => h.name.toLowerCase() === l) || all.find(h => h.name.toLowerCase().includes(l)); if (f) return f; }
-  return hs.find(h => !isDone(h, t)) || hs[0] || all[0] || null;
-}
-function habitWidget(fam, data, stale, q) {
-  const h = pickHabit(q), w = new ListWidget(); base(w, fam, '#3B6DFF'); w.setPadding(14, 14, 14, 14);
-  if (!h) { txt(w, 'Kein Habit gefunden', Font.boldSystemFont(14), COL.fg, 2); txt(w, 'Lege in Sabrly einen Habit an.', Font.mediumSystemFont(11), COL.muted, 3); return w; }
-  const t = today(), planned = scheduled(h, t) && h.created <= t, done = planned && isDone(h, t), T = tgt(h), v = hv(h, t);
-  w.url = planned && !done ? run({ a: 'tick', h: h.id }) : run({ a: 'heute' });
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  txt(head, h.emoji, Font.systemFont(20), COL.fg); head.addSpacer(8);
-  txt(head, h.name, Font.boldSystemFont(17), COL.fg); head.addSpacer();
-  const st = streak(h); if (st > 0 && fam !== 'small') txt(head, '🔥 ' + st, Font.boldRoundedSystemFont(13), COL.fg);
-  w.addSpacer();
-  const state = done ? 'done' : 'open', label = !planned ? '–' : T > 1 ? v + '/' + T : '';
-  centered(w, bigCircle(state, planned && T > 1 ? v / T : 0, done ? '' : label), fam === 'small' ? 62 : 76);
-  w.addSpacer(10);
-  const tg = prayerHabit() === h ? prayerTarget() : null;
-  if (tg) {
-    if (tg.lock || tg.done) w.url = run({ a: 'heute' });
-    pill(centerStack(w), tg.done ? 'Alle verrichtet ✓' : tg.lock ? pLabel(tg.i) + ' ab ' + hmM(tg.s) : pLabel(tg.i) + (tg.yest ? ' (gestern)' : '') + ' abhaken');
-    const stx = prayerStatus(t); if (stx && !tg.lock) { w.addSpacer(5); const r = centerStack(w); txt(r, stx.replace(/^[^·]+· /, ''), Font.semiboldSystemFont(10), new Color('#E3BE76')); }
-    return w;
-  }
-  const nl = nextLabel(h, t);
-  pill(centerStack(w), !planned ? 'Heute frei' : done ? 'Erledigt ✓' : nl ? nl + ' abhaken' : 'Abhaken');
-  return w;
-}
-
-/* ---------- Stimmung ---------- */
-function moodWidget(fam, data, stale) {
-  const t = today(), e = dayGet(t) || {}, cur = +e.mood || 0, wide = fam !== 'small';
-  const w = new ListWidget(); base(w, fam, '#F2A93B'); w.setPadding(14, 12, 14, 12); w.url = run({ a: 'mood' });
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent(); if (!wide) head.addSpacer(2);
-  txt(head, '🎭', Font.systemFont(19), COL.fg); head.addSpacer(8); txt(head, 'Stimmung', Font.boldSystemFont(17), COL.fg);
-  w.addSpacer();
-  const row = centerStack(w); row.layoutHorizontally();
-  const bs = wide ? 40 : 23;
-  MOODS.forEach((m, i) => {
-    if (i) row.addSpacer(wide ? 10 : 3);
-    const b = row.addStack(); b.size = new Size(bs, bs); b.cornerRadius = bs / 2; b.layoutHorizontally(); b.centerAlignContent();
-    b.backgroundColor = cur === i + 1 ? new Color('#FFFFFF', 0.24) : new Color('#FFFFFF', 0.07);
-    if (cur === i + 1) { b.borderWidth = 1.5; b.borderColor = new Color('#FFFFFF', 0.7); }
-    if (wide) b.url = run({ a: 'mood', v: i + 1 });
-    b.addSpacer(); const tx = txt(b, m, Font.systemFont(wide ? 22 : 15), COL.fg); if (cur && cur !== i + 1) tx.textOpacity = 0.45; b.addSpacer();
-  });
-  w.addSpacer();
-  pill(centerStack(w), cur ? 'Heute: ' + MOODS[cur - 1] : 'Wie fühlst du dich?', Font.mediumSystemFont(wide ? 13 : 11));
-  return w;
-}
-
-/* ---------- Aufgaben ---------- */
-function todoWidget(fam, data, stale) {
-  const L = todoList(), big = fam === 'large' || fam === 'extraLarge', sm = fam === 'small';
-  const w = new ListWidget(); base(w, fam); w.setPadding(14, 16, 12, 16); w.url = run({ a: 'aufgaben' });
-  const head = w.addStack(); head.layoutHorizontally(); head.centerAlignContent();
-  txt(head, 'Aufgaben', Font.boldSystemFont(sm ? 15 : 17), COL.fg); head.addSpacer();
-  pill(head, L.now.length + ' offen', Font.semiboldSystemFont(11));
-  w.addSpacer(sm ? 8 : 10);
-  const max = big ? 8 : sm ? 3 : 3, list = L.list.slice(0, max), prc = { h: COL.amber, n: COL.blue, l: COL.green };
-  list.forEach((x, i) => {
-    if (i) w.addSpacer(big ? 9 : 7);
-    const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-    if (!sm) row.url = run({ a: 'todo', t: x.id });
-    const bar = row.addStack(); bar.size = new Size(3, 15); bar.cornerRadius = 1.5; bar.backgroundColor = prc[x.prio] || COL.blue;
-    row.addSpacer(9);
-    const tc = row.addStack(); tc.layoutVertically();
-    txt(tc, x.title, Font.semiboldSystemFont(sm ? 12 : 14), COL.fg);
-    if (big && (x.due || x.time)) { const over = x.due && x.due < L.t; txt(tc, (over ? 'überfällig' : x.due && x.due > L.t ? DN[wd(x.due)] + ', ' + pdate(x.due).getDate() + '.' : 'heute') + (x.time ? ' · ' + x.time : ''), Font.mediumSystemFont(11), over ? COL.crit : COL.muted); }
-    row.addSpacer();
-    if (!sm) { const im = row.addImage(dotImage('today')); im.imageSize = new Size(22, 22); }
-  });
-  if (!list.length) { const r = w.addStack(); r.layoutHorizontally(); txt(r, '✓', Font.boldSystemFont(14), COL.accent); r.addSpacer(6); txt(r, 'Alles erledigt', Font.semiboldSystemFont(14), COL.fg); }
-  if (L.list.length > max) { w.addSpacer(6); txt(w, '+' + (L.list.length - max) + ' weitere', Font.mediumSystemFont(11), COL.muted); }
-  w.addSpacer();
-  if (!sm) footer(w, data, stale);
-  return w;
-}
-
-/* ---------- Sperrbildschirm ---------- */
-function accCircular(m) { const w = new ListWidget(); w.addAccessoryWidgetBackground = true; w.url = run({ a: 'heute' }); centered(w, ringImage(m.score, 120, 12, 26), 58); return w; }
-function accRect(m) {
+/* ---------- Status-Widget: hält Mitteilungen und Garmin aktuell, zeigt nächstes Gebet und offene Habits ---------- */
+function frame(fam) {
   const w = new ListWidget(); w.url = run({ a: 'heute' });
-  txt(w, 'Sabrly · ' + Math.round(m.score * 100) + '%', Font.boldSystemFont(14), Color.white());
-  txt(w, m.total ? m.done + ' von ' + m.total + ' Habits erledigt' : 'Heute keine Habits', Font.mediumSystemFont(12), Color.white());
-  if (m.best > 0) txt(w, '🔥 ' + m.best + ' Tage Serie', Font.mediumSystemFont(12), Color.white());
+  if (!String(fam).startsWith('accessory')) { const g = new LinearGradient(); g.colors = [COL.top, COL.bottom]; g.locations = [0, 1]; w.backgroundGradient = g; w.setPadding(16, 16, 16, 16); }
   return w;
 }
-function accInline(m) { const w = new ListWidget(); w.url = run({ a: 'heute' }); txt(w, 'Sabrly ' + Math.round(m.score * 100) + '% · ' + (m.total - m.done) + ' offen', Font.mediumSystemFont(12), Color.white()); return w; }
 function messageWidget(fam, title, msg) {
-  const w = new ListWidget(); if (!String(fam).startsWith('accessory')) { base(w, fam); w.setPadding(14, 14, 14, 14); }
-  w.url = run();
-  txt(w, 'SABRLY', Font.heavySystemFont(10), COL.accent); w.addSpacer(6);
-  txt(w, title, Font.boldSystemFont(14), COL.fg, 2); w.addSpacer(4);
-  txt(w, msg, Font.mediumSystemFont(11), COL.muted, 4);
+  const w = frame(fam); w.url = run();
+  txt(w, title, Font.boldSystemFont(15), COL.fg, 2); w.addSpacer(4); txt(w, msg, Font.mediumSystemFont(12), COL.muted, 4);
   return w;
 }
-
-/* ---------- Auswahl ---------- */
-function variant(param) {
-  const p = String(param || '').trim(), l = p.toLowerCase();
-  if (!l || ['übersicht', 'uebersicht', 'ring'].includes(l)) return { v: 'overview' };
-  if (['heute', 'liste', 'habits', 'alle'].includes(l)) return { v: 'list' };
-  if (['woche', 'week', 'wochenraster'].includes(l)) return { v: 'week' };
-  if (['aufgaben', 'aufgabe', 'todos', 'todo'].includes(l)) return { v: 'todos' };
-  if (['stimmung', 'mood'].includes(l)) return { v: 'mood' };
-  if (['vers', 'verse', 'satz', 'sätze', 'saetze', 'spruch', 'zitat'].includes(l)) return { v: 'quote' };
-  if (['monat', 'kalender', 'month'].includes(l)) return { v: 'month' };
-  const s = p.match(/^(serie|serien|streak)\s*:?\s*(.*)$/i);
-  if (s) return { v: 'streak', q: s[2].trim() };
-  const m = p.match(/^(habit|gewohnheit)\s*:?\s*(.*)$/i);
-  return { v: 'habit', q: m ? m[2].trim() : p };
-}
-function build(fam, data, stale, param) {
+function build(fam, data, stale) {
   S = normalizeState(data.state); LOGS = data.logs || {};
-  const m = model();
-  if (fam === 'accessoryCircular') return accCircular(m);
-  if (fam === 'accessoryRectangular') return accRect(m);
-  if (fam === 'accessoryInline') return accInline(m);
-  const V = variant(param);
-  if (V.v === 'list') return listWidget(fam, data, stale);
-  if (V.v === 'week') return weekWidget(fam, data, stale);
-  if (V.v === 'habit') return habitWidget(fam, data, stale, V.q);
-  if (V.v === 'mood') return moodWidget(fam, data, stale);
-  if (V.v === 'todos') return todoWidget(fam, data, stale);
-  if (V.v === 'quote') return quoteWidget(fam, data, stale);
-  if (V.v === 'month') return monthWidget(fam, data, stale);
-  if (V.v === 'streak') return streakWidget(fam, data, stale, V.q);
-  // Standard: klein = Ring, mittel/groß = schlichte Liste aller Habits von heute
-  return fam === 'small' ? small(m, data, stale) : listWidget(fam, data, stale);
-}
-async function present(w, fam) {
-  if (fam === 'small') return w.presentSmall();
-  if (fam === 'large') return w.presentLarge();
-  if (fam === 'accessoryCircular') return w.presentAccessoryCircular();
-  if (fam === 'accessoryRectangular') return w.presentAccessoryRectangular();
-  if (fam === 'accessoryInline') return w.presentAccessoryInline();
-  return w.presentMedium();
+  const t = today(), n = openToday(t).filter(h => h !== prayerX()).length, w = frame(fam), pd = prayerDay(t), it = pd && (pd.items.find(x => x.st === 'now' && !x.tk) || pd.items.find(x => x.st === 'wait'));
+  const open = n ? n + (n === 1 ? ' Habit offen' : ' Habits offen') : 'Alles erledigt';
+  if (fam === 'accessoryInline') { txt(w, it ? pLabel(it.i) + ' ' + hmM(it.s) + ' · ' + n + ' offen' : 'Sabrly · ' + open, Font.mediumSystemFont(12)); return w; }
+  if (fam === 'accessoryCircular') { w.addAccessoryWidgetBackground = true; const s = w.addStack(); s.layoutVertically(); s.centerAlignContent(); txt(s, it ? hmM(it.s) : String(n), Font.boldSystemFont(it ? 14 : 20)); txt(s, it ? pLabel(it.i) : 'offen', Font.mediumSystemFont(10)); return w; }
+  if (it) { txt(w, (it.st === 'now' ? 'Jetzt ' : '') + pLabel(it.i), Font.semiboldSystemFont(15), fam === 'accessoryRectangular' ? COL.fg : COL.gold); txt(w, it.st === 'now' ? 'bis ' + hmM(remindEnd(pd.z, it.i, PS().buf)) : hmM(it.s), Font.boldSystemFont(fam === 'accessoryRectangular' ? 18 : 34)); }
+  else txt(w, 'Heute', Font.boldSystemFont(fam === 'accessoryRectangular' ? 16 : 28));
+  if (fam !== 'accessoryRectangular') w.addSpacer();
+  if (pd) txt(w, pd.items.filter(x => x.tk).length + ' von 5 Gebeten', Font.mediumSystemFont(13), COL.muted);
+  txt(w, open, Font.semiboldSystemFont(13));
+  if (stale) txt(w, 'Offline · Stand ' + hhmm(data.at), Font.mediumSystemFont(11), COL.muted);
+  return w;
 }
 async function info(title, msg) { const a = new Alert(); a.title = title; a.message = msg; a.addAction('OK'); await a.presentAlert(); }
 
 /* ---------- Ablauf ---------- */
-async function getWidget(fam, param) {
+async function getWidget(fam) {
   let data = null, stale = false;
   try { data = await loadRemote(); if (!data.state) return messageWidget(fam, 'Noch keine Daten', 'Öffne Sabrly und lege einen Habit an.'); saveCache(data); }
   catch (e) {
@@ -991,8 +597,8 @@ async function getWidget(fam, param) {
     if (!data) return messageWidget(fam, 'Keine Verbindung', 'Das Widget lädt deine Daten, sobald du online bist.');
   }
   S = normalizeState(data.state); LOGS = data.logs || {};
-  await ensureTimes(); if (!stale) { await syncPrayerNotifs(); await syncWeekNotif(); await garminAuto(); }
-  return build(fam, data, stale, param);
+  await ensureTimes(); if (!stale) { await syncNotifs(); await garminAuto(); }
+  return build(fam, data, stale);
 }
 /* ---------- Aktionen in der Scriptable-App (nach einem Tipp aufs Widget) ---------- */
 function errText(e) {
@@ -1020,8 +626,9 @@ async function showResult(r) {
     try { await undo(r.undo); await info('Rückgängig gemacht', ''); }
     catch (e) { await info('Rückgängig ging nicht', String(e.message) === 'CONFLICT' ? 'In der Zwischenzeit wurde in Sabrly etwas geändert. Mach es bitte dort.' : errText(e)); }
   }
+  if (r.undo) { try { await loadAll(); } catch (e) {} } // Mitteilungen an den neuen Stand anpassen
 }
-async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; await ensureTimes(); await syncPrayerNotifs(); await syncWeekNotif(); return d; }
+async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; await syncNotifs(); return d; }
 const openToday = t => active(t).filter(h => !isDone(h, t) && !(h.freq === 'weekly' && weekCount(h, weekStart(t), t) >= h.target));
 function habitLabel(h, t) {
   if (prayerHabit() === h) { const tg = prayerTarget(); if (tg && !tg.done) return h.emoji + '  ' + h.name + ' · ' + pLabel(tg.i) + (tg.lock ? ' ab ' + hmM(tg.s) : tg.yest ? ' (gestern)' : '') + '  (' + hv(h, t) + '/5)'; }
@@ -1033,9 +640,9 @@ async function pickToday() {
   if (!(await act(loadAll))) return;
   const t = today(), open = openToday(t).slice(0, 12);
   const a = new Alert(); a.title = 'Heute abhaken';
-  a.message = dateLine(t) + (open.length ? '' : '\nAlles für heute erledigt ✓');
+  a.message = dateLine(t) + (open.length ? '' : '\nAlles für heute erledigt.');
   for (const h of open) a.addAction(habitLabel(h, t));
-  a.addAction('🎭  Stimmung eintragen'); a.addAction('📝  Aufgaben');
+  a.addAction('Stimmung eintragen'); a.addAction('Aufgaben');
   a.addCancelAction('Fertig');
   const i = await a.presentAlert();
   if (i < 0) return;
@@ -1082,6 +689,13 @@ function shortcutText() {
 }
 async function shortcutRun(text) {
   if (!kget(K.refresh)) throw new Error('Nicht angemeldet. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.');
+  // „sync“: still im Hintergrund alles auffrischen (Kurzbefehle-Automation), höchstens alle 5 Minuten
+  if (/^(sync|aktualisieren)$/i.test(text)) {
+    if (Date.now() - (syncState().at || 0) < 5 * 60000) { Script.setShortcutOutput('Schon aktuell.'); return; }
+    try { await loadAll(); } catch (e) { throw new Error(String(e.message) === 'LOGIN' ? 'Anmeldung abgelaufen. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.' : errText(e)); }
+    if (syncState().err) throw new Error('Mitteilungen konnten nicht geplant werden.\n(' + syncState().err + ')');
+    await garminAuto(); Script.setShortcutOutput('Mitteilungen aktualisiert.'); return;
+  }
   let r;
   try {
     const m = text.match(/^(stimmung|mood)\s*:?\s*([1-5])$/i);
@@ -1099,6 +713,7 @@ async function shortcutRun(text) {
     if (m === 'LOGIN') throw new Error('Anmeldung abgelaufen. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.');
     throw new Error(errText(e));
   }
+  if (r && r.undo) { try { await loadAll(); } catch (e) {} }
   const out = r.title + (r.msg ? ' – ' + r.msg : '');
   Script.setShortcutOutput(out);
   return out;
@@ -1114,6 +729,7 @@ async function prayerFromNotif(d, i) {
 }
 async function handleLink(P) {
   if (P.a === 'ptick' && P.d && P.i != null) return prayerFromNotif(String(P.d), +P.i);
+  if (P.a === 'tick' && P.d && P.d !== today()) return pickToday(); // Mitteilung von einem früheren Tag
   if (P.a === 'tick' && P.h) return showResult(await act(() => actTick(P.h)));
   if (P.a === 'todo' && P.t) return showResult(await act(() => actTodo(P.t)));
   if (P.a === 'mood' && P.v) return showResult(await act(() => actMood(P.v)));
@@ -1350,7 +966,7 @@ async function garminReport() {
   return L.join('\n');
 }
 async function garminAskKey() {
-  const a = new Alert(); a.title = '⌚ Garmin-Schlüssel';
+  const a = new Alert(); a.title = 'Garmin-Schlüssel';
   a.message = 'Füge den Schlüssel aus Garmin Connect ein (Einstellungen → Personal API Key). Er wird nur im Schlüsselbund dieses iPhones gespeichert.';
   a.addSecureTextField('Schlüssel', ''); a.addAction('Speichern'); a.addAction('Aus Zwischenablage einfügen'); a.addCancelAction('Abbrechen');
   const i = await a.presentAlert(); if (i === -1) return false;
@@ -1737,12 +1353,12 @@ async function garminNow() {
   const fx = r.fixed ? '\n\n' + r.fixed + (r.fixed === 1 ? ' Lauf' : ' Läufe') + ' neu ausgewertet.' : '';
   const msg = (r.added.length ? r.added.join('\n') + (r.ticked.length ? '\n\nAbgehakt: ' + r.ticked.filter((v, i, s) => s.indexOf(v) === i).join(', ') : '') + '\n\nIn Sabrly unter Training zu sehen.'
     : 'Alle Trainings der letzten ' + GDAYS + ' Tage sind schon in Sabrly.') + fx;
-  await info(r.added.length ? '⌚ ' + r.added.length + (r.added.length === 1 ? ' Einheit' : ' Einheiten') + ' übernommen' : '⌚ Nichts Neues', msg);
+  await info(r.added.length ? '' + r.added.length + (r.added.length === 1 ? ' Einheit' : ' Einheiten') + ' übernommen' : 'Nichts Neues', msg);
 }
 async function garminMenu() {
   if (!kget(GK.key)) { if (await garminAskKey()) return garminNow(); return; }
-  const L = gLoad(), a = new Alert(); a.title = '⌚ Garmin';
-  a.message = 'Neue Läufe und Trainings kommen automatisch in Sabrly, sobald das Widget aktualisiert. ' + (L.last ? 'Zuletzt geprüft: ' + pad(new Date(L.last).getHours()) + ':' + pad(new Date(L.last).getMinutes()) + ' Uhr.' : '') + '\nDein Schlüssel bleibt auf diesem iPhone.';
+  const L = gLoad(), a = new Alert(); a.title = 'Garmin';
+  a.message = 'Neue Läufe und Trainings kommen automatisch in Sabrly, sobald das Skript läuft. ' + (L.last ? 'Zuletzt geprüft: ' + pad(new Date(L.last).getHours()) + ':' + pad(new Date(L.last).getMinutes()) + ' Uhr.' : '') + '\nDein Schlüssel bleibt auf diesem iPhone.';
   a.addAction('Jetzt abrufen'); a.addAction('Bericht für Claude (Test)'); a.addAction('Schlüssel ersetzen'); a.addDestructiveAction('Schlüssel löschen'); a.addCancelAction('Abbrechen');
   const i = await a.presentAlert();
   if (i === 0) return garminNow();
@@ -1755,7 +1371,7 @@ async function main() {
   const inWidget = config.runsInWidget || config.runsInAccessoryWidget;
   if (inWidget) {
     const fam = config.widgetFamily || 'medium';
-    const w = await getWidget(fam, args.widgetParameter);
+    const w = await getWidget(fam);
     const np = nextPrayerAt();
     w.refreshAfterDate = new Date(Math.min(Date.now() + 15 * 60 * 1000, np ? np + 60 * 1000 : Infinity));
     Script.setWidget(w);
@@ -1768,37 +1384,31 @@ async function main() {
   // Tipp auf eine Adhan-Mitteilung: kurz nachfragen
   const N = args.notification, ui = N && N.userInfo;
   if (ui && ui.sabrly === 'p') {
-    const a = new Alert(); a.title = '🕌 ' + String(N.title || 'Gebet').replace(/^🕌\s*/, ''); a.message = 'Hast du gebetet?';
-    a.addAction('Gebetet ✓'); a.addCancelAction('Später');
+    const a = new Alert(); a.title = String(N.title || 'Gebet').split(' · ')[0]; a.message = 'Hast du gebetet?';
+    a.addAction('Ja, abhaken'); a.addCancelAction('Später');
     if (await a.presentAlert() === 0) return prayerFromNotif(String(ui.d), +ui.i);
     return;
   }
-  if (ui && ui.sabrly === 'w') {
-    const a = new Alert(); a.title = '📅 Woche planen'; a.message = String(N.body || '') + '\n\nDie Planung machst du in Sabrly: Training → Woche planen → Nächste.';
-    a.addAction('OK'); await a.presentAlert(); return;
+  if (ui && ui.sabrly === 'w') { await info('Deine Woche', String(N.body || '') + '\n\nTraining → Woche planen → Nächste.'); return; }
+  if (ui && ui.sabrly === 'h' && ui.h && String(ui.d) === today()) {
+    const a = new Alert(); a.title = String(N.title || 'Habit'); a.message = 'Schon erledigt?'; a.addAction('Ja, abhaken'); a.addCancelAction('Später');
+    if (await a.presentAlert() === 0) return showResult(await act(() => actTick(String(ui.h))));
+    return;
   }
+  if (ui && ui.sabrly === 't') return pickTodo();
+  if (ui && (ui.sabrly === 'n' || ui.sabrly === 'h')) return pickToday();
   const P = (args && args.queryParameters) || {};
   if (P.a) return handleLink(P);
-  // Daten laden und Adhan-Mitteilungen planen (beim ersten Mal fragt iOS nach der Erlaubnis)
-  try { await loadAll(); } catch (e) {}
-  const a = new Alert();
-  a.title = 'Sabrly-Widget';
-  a.message = 'Angemeldet als ' + (kget(K.email) || '…') + '.\nWähle eine Vorschau oder füge das Widget auf dem Home-Bildschirm hinzu.';
-  const opts = [['Heute (groß)', 'large', 'heute'], ['Heute (mittel)', 'medium', 'heute'], ['Woche (mittel)', 'medium', 'woche'], ['Habit (klein)', 'small', 'habit'],
-    ['Übersicht (klein)', 'small', ''], ['Aufgaben (mittel)', 'medium', 'aufgaben'], ['Vers (mittel)', 'medium', 'vers'], ['Vers (groß)', 'large', 'vers'], ['Monat (mittel)', 'medium', 'monat'],
-    ['Monat (groß)', 'large', 'monat'], ['Serie (klein)', 'small', 'serie'], ['Stimmung (klein)', 'small', 'stimmung'], ['Sperrbildschirm', 'accessoryRectangular', '']];
-  a.addAction('✓  Heute abhaken');
-  a.addAction('⌚  Garmin');
-  for (const [l] of opts) a.addAction('Vorschau: ' + l);
-  a.addDestructiveAction('Abmelden');
-  a.addCancelAction('Fertig');
+  // Daten laden und Mitteilungen planen (beim ersten Mal fragt iOS nach der Erlaubnis)
+  let fresh = true; try { await loadAll(); } catch (e) { fresh = false; }
+  const a = new Alert(), L = syncState();
+  a.title = 'Sabrly';
+  a.message = 'Angemeldet als ' + (kget(K.email) || '…') + '.\n' + (!fresh ? 'Mitteilungen konnten nicht aktualisiert werden. Prüfe die Internetverbindung.' : L.err ? 'Mitteilungen konnten nicht geplant werden.\n(' + L.err + ')' : L.until ? 'Mitteilungen sind bis ' + dShort(iso(new Date(L.until))) + ' geplant.' : 'Gerade ist keine Mitteilung nötig.');
+  a.addAction('Heute abhaken'); a.addAction('Garmin'); a.addDestructiveAction('Abmelden'); a.addCancelAction('Fertig');
   const i = await a.presentAlert();
-  if (i === -1) return;
   if (i === 0) return pickToday();
   if (i === 1) return garminMenu();
-  if (i === opts.length + 2) { logout(); await info('Abgemeldet', 'Das Widget zeigt nichts mehr an, bis du dich wieder anmeldest.'); return; }
-  const [, fam, param] = opts[i - 2];
-  await present(await getWidget(fam, param), fam);
+  if (i === 2) { logout(); await info('Abgemeldet', 'Es kommen keine Mitteilungen mehr, bis du dich wieder anmeldest.'); }
 }
 await main();
 Script.complete();

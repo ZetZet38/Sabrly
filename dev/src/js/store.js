@@ -1,0 +1,119 @@
+/* ---------- storage + login (Firebase) ----------
+   Local copy per account in localStorage; Firestore keeps it in sync across devices.
+   Every local change bumps rev[key]. A key is only replaced from the server when nothing local is waiting. */
+const LSK_BASE='sabrly-v1:',LAST_KEY='sabrly-last';
+let auth=null,fs=null,USER=null,MODE='guest',ADOPT=false,unsub=null;
+let SYNC='local',cloudReady=false,flushT=null,outstanding=0,hadErr=false;
+const rev={},saved={};
+const pendingKeys=()=>Object.keys(rev).filter(k=>rev[k]!==saved[k]);
+const localPending=k=>rev[k]!==undefined&&rev[k]!==saved[k];
+const lsKey=()=>LSK_BASE+(USER?USER.uid:'guest');
+const getLast=()=>{try{return localStorage.getItem(LAST_KEY)}catch(e){return null}};
+const setLast=v=>{try{if(v)localStorage.setItem(LAST_KEY,v);else localStorage.removeItem(LAST_KEY)}catch(e){}};
+function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS}))}catch(e){}}
+function loadLocal(key){try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
+function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
+function touch(k,delay=450){rev[k]=(rev[k]||0)+1;saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
+function flush(){
+  if(!USER||!fs||!cloudReady)return;
+  const ks=pendingKeys();if(!ks.length)return;
+  hadErr=false;setSync(navigator.onLine===false?'offline':'saving');
+  const uid=USER.uid;
+  for(const k of ks){const r=rev[k],body=k==='state'?S:LOGS[k];saved[k]=r;if(!body)continue;
+    outstanding++;
+    // Firestore queues the write offline and sends it as soon as there is a connection
+    dataCol().doc(k).set(clone(body)).then(()=>{outstanding--;if(USER&&USER.uid===uid&&!outstanding&&!hadErr&&!pendingKeys().length)setSync('cloud')})
+      .catch(e=>{outstanding--;if(USER&&USER.uid===uid)fail(e)})}}
+function fail(e){hadErr=true;setSync('err');const c=e&&e.code;
+  toast(c==='resource-exhausted'?'Tageslimit des kostenlosen Speichers erreicht. Lokal ist alles gesichert.':c==='permission-denied'?'Keine Berechtigung. Melde dich bitte neu an.':'Speichern hat nicht geklappt. Deine Einträge sind auf diesem Gerät gesichert.')}
+function setSync(s){SYNC=s;const el=document.getElementById('syncline');if(el)el.outerHTML=syncHTML()}
+function syncHTML(){const m={cloud:['ok','Synchronisiert · auf all deinen Geräten'],saving:['busy','Speichert …'],loading:['busy','Lädt deine Daten …'],
+  slow:['busy','Server antwortet noch nicht. Einträge sind lokal gesichert.'],offline:['busy','Offline · wird synchronisiert, sobald du online bist'],
+  err:['err','Speichern fehlgeschlagen. Lokal gesichert.'],local:['','Ohne Konto · nur auf diesem Gerät gespeichert']}[SYNC]||['',''];
+  return `<span class="sync ${m[0]}" id="syncline"><i></i>${m[1]}</span>`}
+function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
+  if(k==='garmin'){if(JSON.stringify(data)===JSON.stringify(GST))return false;GST=data;return true}
+  if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
+  if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
+  if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
+  return false}
+function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null}
+function startCloud(){
+  stopCloud();SYNC='loading';let first=true;const uid=USER.uid;
+  const timer=setTimeout(()=>{if(SYNC==='loading')setSync(navigator.onLine===false?'offline':'slow')},10000);
+  unsub=dataCol().onSnapshot({includeMetadataChanges:true},snap=>{
+    try{
+      if(!USER||USER.uid!==uid)return;
+      if(snap.metadata.hasPendingWrites)return; // echo of our own write
+      if(first&&snap.metadata.fromCache){
+        for(const doc of snap.docs){if(!localPending(doc.id))applyDoc(doc.id,doc.data())}
+        renderIdle();return}
+      if(first){first=false;clearTimeout(timer);
+        const cloudKeys=new Set();
+        for(const doc of snap.docs){const k=doc.id,data=clone(doc.data());cloudKeys.add(k);
+          if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
+          else if(k==='garmin')GST=data;
+          else if(k==='notif')NST=data;
+          else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
+            if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
+            LOGS[k]=merged}}
+        if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
+        for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
+        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();renderIdle();if(pendingKeys().length)flush();return}
+      let changed=false;
+      for(const doc of snap.docs){const k=doc.id;if(localPending(k))continue;if(applyDoc(k,doc.data()))changed=true}
+      if(changed){saveLocal();renderIdle()}
+    }catch(err){console.error(err)}
+  },err=>{clearTimeout(timer);setSync('err');cloudReady=false});
+}
+let ADOPTED=false;
+function enterAccount(u){
+  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS)}:null;ADOPT=false;
+  stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';resetRev();
+  S=defaultState();LOGS={};loadLocal();
+  if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};rev.state=1;for(const k of Object.keys(LOGS))rev[k]=1;ADOPTED=true;
+    try{localStorage.removeItem(LSK_BASE+'guest')}catch(e){};saveLocal()}
+  UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
+function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};
+  if(old){try{localStorage.removeItem(LSK_BASE+old.uid)}catch(e){}}setLast(null);SYNC='local'}
+async function boot(){
+  const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
+  const last=getLast();
+  if(!hasFb){MODE='guest';SYNC='local';loadLocal(LSK_BASE+'guest');render(true);return}
+  try{firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();
+    try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}catch(e){console.error(e);MODE='guest';loadLocal(LSK_BASE+'guest');render(true);return}
+  // show the last state right away, the login check follows a moment later
+  if(last==='guest'){MODE='guest';SYNC='local';loadLocal(LSK_BASE+'guest')}
+  else if(last){MODE='cloud';USER={uid:last,email:''};loadLocal();SYNC='loading'}
+  else MODE='auth';
+  render(true);
+  auth.onAuthStateChanged(u=>{
+    try{
+      if(u){if(USER&&USER.uid===u.uid&&unsub){USER.email=u.email||'';return}enterAccount(u);return}
+      if(USER)leaveAccount();
+      if(MODE!=='guest'){MODE='auth';UI.page=null;UI.stack=[];render('enter')}
+    }catch(e){console.error(e)}
+  });
+}
+const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/user-not-found':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.',
+  'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/invalid-login-credentials':'E-Mail oder Passwort stimmt nicht.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
+  'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und probier es dann nochmal.',
+  'auth/network-request-failed':'Keine Internetverbindung.','auth/missing-password':'Gib dein Passwort ein.','auth/operation-not-allowed':'E-Mail-Anmeldung ist im Firebase-Projekt noch nicht eingeschaltet.'};
+const authMsg=e=>AUTH_ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'.');
+function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false}),su=f.mode==='signup';
+  return `<div class="auth">
+    <img class="auth-ic" src="icon-192.png" alt="" onerror="this.remove()">
+    <h1>Sabrly</h1>
+    <p class="lead">${su?'Erstelle ein Konto. Dann sind deine Daten auf all deinen Geräten gleich.':'Melde dich an, um deine Daten zu laden.'}</p>
+    <div class="seg"><button type="button" class="${su?'':'on'}" data-a="amode" data-v="login">Anmelden</button><button type="button" class="${su?'on':''}" data-a="amode" data-v="signup">Konto erstellen</button></div>
+    <div class="fgroup"><label class="label" for="a-mail">E-Mail</label><input class="tinput" id="a-mail" data-af="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(f.email)}" enterkeyhint="next"></div>
+    <div class="fgroup"><label class="label" for="a-pw">Passwort</label><input class="tinput" id="a-pw" data-af="pw" type="password" autocomplete="${su?'new-password':'current-password'}" value="${esc(f.pw)}" enterkeyhint="go">${su?'<span class="hint" style="text-align:left">Mindestens 6 Zeichen.</span>':''}</div>
+    ${f.err?`<div class="nudge crit" id="a-err">${esc(f.err)}</div>`:''}${f.info?`<div class="banner good" id="a-info">${esc(f.info)}</div>`:''}
+    <button type="button" class="btn pri" data-a="asubmit" ${f.busy?'disabled':''}>${f.busy?'Einen Moment …':su?'Konto erstellen':'Anmelden'}</button>
+    ${su?'':'<button type="button" class="link" data-a="areset">Passwort vergessen?</button>'}
+    <div class="auth-sep"></div>
+    <button type="button" class="link" data-a="aguest">Ohne Konto nutzen</button>
+    <span class="hint">Dann bleiben deine Daten nur auf diesem Gerät. Du kannst später ein Konto erstellen und sie mitnehmen.</span>
+  </div>`}
+

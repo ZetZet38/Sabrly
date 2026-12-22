@@ -24,7 +24,7 @@ await step('habit sort',async()=>{
   click('#tab-heute');ok('Heute follows order',qa('#view .hrow .hname').map(x=>x.firstChild.textContent).join('|')===after.map(id=>H(id).name).join('|'),qa('#view .hrow .hname').map(x=>x.firstChild.textContent).join('|'));
 });
 await step('tabs',async()=>{
-  ok('5 tabs with training in the middle',qa('#tabbar .tab').map(b=>b.dataset.t).join()==='heute,habits,training,aufgaben,mehr',qa('#tabbar .tab').map(b=>b.dataset.t).join());
+  ok('4 tabs',qa('#tabbar .tab').map(b=>b.dataset.t).join()==='heute,habits,training,aufgaben',qa('#tabbar .tab').map(b=>b.dataset.t).join());
   click('#tab-training');ok('setup shown',qa('[data-a="tsetup"]').length===5&&!S.training);
 });
 await step('setup ppc',async()=>{
@@ -61,11 +61,11 @@ await step('training view',async()=>{
   ok('muscle bars incl. Bizeps/Trizeps',qa('.mbar span').map(x=>x.textContent).join()==='Brust,Rücken,Schultern,Bizeps,Trizeps,Beine,Core');
   ok('planned tags tinted',getComputedStyle(q('.twd.t .ttag')).backgroundColor!=='rgba(0, 0, 0, 0)'&&getComputedStyle(q('.twd.t .ttag')).boxShadow==='none');
   q('.thero.tap h3').click();ok('tap card opens day editor',UI.page&&UI.page.t==='dayed'&&UI.page.id===P().id);click('[data-a="back"]');
-  ok('grid buttons',qa('.tgrid .btn').length===4);
+  ok('plan and evaluate: five rows',['tplan','tdays','truns','texl','copyweek'].every(a=>!!q(`.set [data-a="${a}"]`)));
 });
 await step('heute section',async()=>{
   click('#tab-heute');const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);
-  ok('Training between Aufgaben and Rückblick',secs.indexOf('Training')===secs.indexOf('Aufgaben')+1&&secs.indexOf('Rückblick')===secs.indexOf('Training')+1,secs.join(','));
+  ok('order: Habits, Training, Aufgaben',secs.indexOf('Training')===secs.indexOf('Habits')+1&&secs.indexOf('Aufgaben')===secs.indexOf('Training')+1,secs.join(','));
   ok('two rows',qa('.tday').length===2);ok('start button',!!q('.tday [data-a="wstart"]'));
 });
 let x0;
@@ -86,7 +86,7 @@ await step('workout push',async()=>{
   typeIn('[data-ws="k"][data-i="0"][data-j="1"]','30');ok('kg typed',UI.w.it[0].sets[1].k===30);
   typeIn('[data-ws="r"][data-i="0"][data-j="1"]','9');ok('reps typed',UI.w.it[0].sets[1].r===9);
   click('[data-a="wset"][data-i="0"][data-j="1"]');ok('rest 1:30 now',q('#restbar .rt')?.textContent==='1:30',q('#restbar .rt')?.textContent);
-  click('[data-a="waddset"][data-i="0"]');ok('4 sets',UI.w.it[0].sets.length===4);click('[data-a="wdelset"][data-i="0"]');ok('3 sets',UI.w.it[0].sets.length===3);
+  click('[data-a="waddset"][data-i="0"]');ok('4 sets',UI.w.it[0].sets.length===4);click('[data-a="wmore"][data-i="0"]');click('#sheet [data-a="wdelset"]');ok('3 sets',UI.w.it[0].sets.length===3&&!q('#sheet .tsheet'));
   ok('persisted locally',!!localStorage.getItem(lsKey()+':wo'));
 });
 await step('info + swap',async()=>{
@@ -116,11 +116,11 @@ await step('finish + save',async()=>{
   ok('workout cleared',!UI.w&&!localStorage.getItem(lsKey()+':wo')&&!UI.page);
 });
 await step('history + edit',async()=>{
-  click('#tab-training');ok('hero done',qa('.thero .btn').some(b=>/Erledigt/.test(b.textContent)));
-  ok('strip tag done = same tint + check',!!q('.twd.t .ttag.ok')&&q('.twd.t .ttag.ok').textContent.startsWith('✓ ')&&getComputedStyle(q('.twd.t .ttag.ok')).backgroundColor===getComputedStyle(qa('.twd.t .ttag')[0]).backgroundColor);
-  ok('last trainings',qa('.swipe .tt[data-a="wview"]').length===1);
+  click('#tab-training');ok('hero done',qa('.thero .btn').some(b=>/Zusammenfassung ansehen/.test(b.textContent))&&!qa('.thero .btn').some(b=>/Training starten/.test(b.textContent)));
+  {const T=qa('.twd.t .ttag'),d=T.find(x=>x.classList.contains('ok')),o=T.find(x=>!x.classList.contains('ok'));ok('strip: done tag is filled, open one is tinted',!!d&&!!o&&d.textContent==='Push'&&getComputedStyle(d).backgroundColor!==getComputedStyle(o).backgroundColor)}
+  ok('last trainings',qa('.swipe .trow[data-a="wview"]').length===1);
   ok('swipe still has edit',!!q('.swipe-actions [data-a="wedit"]'));
-  click('.swipe .tt[data-a="wview"]');ok('tap opens summary',UI.page.t==='wsum'&&qa('.kpi').length===3&&!!q('.ptopbar [data-a="wedit"]')&&q('#view').textContent.includes('Übungen')&&q('#view').textContent.includes('Dips'),q('#view').textContent.slice(0,200));
+  click('.swipe .trow[data-a="wview"]');ok('tap opens summary',UI.page.t==='wsum'&&qa('.kpi').length===3&&!!q('.ptopbar [data-a="wedit"]')&&q('#view').textContent.includes('Übungen')&&q('#view').textContent.includes('Dips'),q('#view').textContent.slice(0,200));
   click('.ptopbar [data-a="wedit"]');ok('edit page',UI.page.t==='work'&&UI.w.edit===sessOf(t)[0].id&&qa('.tsrow.done').length===sessOf(t)[0].x.reduce((n,x)=>n+x.s.length,0));
   ok('no rest wheel in edit',!q('.tw-in[data-tw="rest"]'));
   typeIn('[data-ws="r"][data-i="0"][data-j="0"]','9');click('.ptopbar [data-a="wsave"]');await wait(300);
@@ -131,17 +131,17 @@ await step('history + edit',async()=>{
   click('.ptopbar [data-a="back"]');ok('back to training',!UI.page);
   // Läufe stehen mit in „Letzte Trainings“, neueste zuerst
   const yd=addDays(t,-1),ey=dayEnsure(yd);ey.run=[{id:'r-lt1',t:'easy',dur:1800,km:5,hr:140}];touch(mkey(yd));render();
-  const LT=[...qa('.sec')].find(x=>x.querySelector('h2')&&x.querySelector('h2').textContent==='Letzte Trainings'),LR=LT?[...LT.querySelectorAll('.swipe .tt')]:[];
-  ok('last trainings include runs',LR.length===2&&LR[0].dataset.a==='wview'&&LR[1].dataset.a==='runedit'&&LR[1].textContent.includes('🏃 Lauf')&&LR[1].textContent.includes('5 km'),LR.map(b=>b.textContent).join('|'));
+  const LT=[...qa('.sec')].find(x=>x.querySelector('h2')&&x.querySelector('h2').textContent==='Letzte Trainings'),LR=LT?[...LT.querySelectorAll('.swipe .trow')]:[];
+  ok('last trainings include runs',LR.length===2&&LR[0].dataset.a==='wview'&&LR[1].dataset.a==='runedit'&&LR[1].textContent.includes('Lauf')&&LR[1].textContent.includes('5 km'),LR.map(b=>b.textContent).join('|'));
   ok('run row has delete',!!LT.querySelector('.swipe-actions [data-a="rundelq"][data-id="r-lt1"]'));
   LR[1].click();await wait(20);ok('run row opens run',UI.page&&UI.page.t==='run'&&UI.page.r.id==='r-lt1');click('.ptopbar [data-a="back"]');
-  ACT.rundelq({dataset:{d:yd,id:'r-lt1'}});await wait(20);ok('run row delete',!runsOf(yd).length&&qa('.swipe .tt[data-a="runedit"]').length===0);
+  ACT.rundelq({dataset:{d:yd,id:'r-lt1'}});await wait(20);ok('run row delete',!runsOf(yd).length&&qa('.swipe .trow[data-a="runedit"]').length===0);
 });
 await step('second workout uses history',async()=>{
   ACT.wstart({dataset:{day:P().id,d:t}});
   ok('last shown',qa('.tlast')[0].textContent.includes('Letztes Mal')&&qa('.tlast')[0].textContent.includes('27,5 · 30 · 22,5 kg'),qa('.tlast')[0].textContent);
   ok('prefill from last',q('[data-ws="k"][data-i="0"][data-j="1"]').value==='30');
-  ok('suggestion',/→/.test(q('.tsug').textContent));
+  ok('suggestion for the next weight or reps',/kg|Wdh/.test(q('.tsug').textContent)&&!!q('.tsug svg'),q('.tsug').textContent);
   click('.ptopbar [data-a="wcancel"]');ok('cancel without sets',!UI.w);
 });
 await step('rir per set',async()=>{
@@ -254,7 +254,7 @@ await step('notiz + aufwärmen',async()=>{
   ok('stats count working only',wStats(UI.w).sets===1);
   click('[data-a="wwu"][data-k="rad"]');click('[data-a="wwu"][data-k="mob"]');click('[data-a="wwu"][data-k="mob"]');
   ok('chips toggle',UI.w.wt.join()==='sets,rad'&&qa('.twu .chip.on').length===2);
-  click('[data-a="waddwu"][data-i="1"]');const w1=UI.w.it[1].sets;
+  click('[data-a="wmore"][data-i="1"]');click('#sheet [data-a="waddwu"]');const w1=UI.w.it[1].sets;
   ok('added warm set at front',w1[0].w===1&&!w1[1].w&&(w1[0].k==null||w1[0].k<=(+w1[1].k||0)),JSON.stringify(w1[0])+JSON.stringify(w1[1]));
   click('[data-a="wnote"][data-i="1"]');ok('panel open',!!q('.tnp')&&qa('.tnp .chip').length===3);
   click('[data-a="wnote"][data-i="1"]');ok('panel closed again',!q('.tnp'));
@@ -309,7 +309,7 @@ await step('supersatz + entfernen + notizfeld',async()=>{
   click('#sheet [data-a="ssperm"]');click('#sheet [data-a="wsson"][data-j="4"]');await wait(30);
   ok('ss: linked in workout',UI.w.it[3].ss&&UI.w.it[3].ss===UI.w.it[4].ss&&qa('.tss').length===1&&qa('.tss .texc').length===2&&!q('#sheet .tsheet'));
   ok('ss: linked in plan',P().blocks[3].ss&&P().blocks[3].ss===P().blocks[4].ss);
-  ok('ss: one pause wheel for the pair',qa('.tss [data-tw="rest"]').length===1&&q('.tss .trctl').textContent.includes('Pause nach der Runde'));
+  ok('ss: one pause wheel for the pair',qa('.tss [data-tw="rest"]').length===1&&q('.tss .trctl').textContent.includes('Pause je Runde'));
   ok('ss: head shows round',q('.tssh').textContent.includes('Runde 1 von 5'),q('.tssh').textContent);
   for(let i=0;i<3;i++)for(let j=0;j<UI.w.it[i].sets.length;j++)UI.w.it[i].sets[j].done=true;render();
   ok('ss: cur = first of pair',q('.tss .texc.cur [data-a="wmore"]')?.dataset.i==='3');
@@ -368,7 +368,7 @@ await step('emom tag C',async()=>{
   const sel=q('select[data-bk="n"]');sel.value='8';sel.dispatchEvent(new Event('change',{bubbles:true}));
   typeIn('.tw-in[data-tw="bv"]','01:30');ok('emom draft',UI.page.b.n===8&&UI.page.b.v===90);
   click('[data-a="bidel"][data-i="1"]');ok('only chin-ups',UI.page.b.it.length===1);
-  click('[data-a="tpick"][data-m="blkemom"]');click('#pk-list [data-a="pkset"][data-e="dips"]');ok('dips added again',UI.page.t==='blk'&&UI.page.b.it.length===2&&UI.page.b.it[1].e==='dips');
+  click('[data-a="tpick"][data-m="blkemom"]:not([data-i])');click('#pk-list [data-a="pkset"][data-e="dips"]');ok('dips added again',UI.page.t==='blk'&&UI.page.b.it.length===2&&UI.page.b.it[1].e==='dips');
   typeIn('[data-bi="r"][data-i="1"]','5');click('.ptopbar [data-a="blksave"]');
   ok('template updated',C().blocks[0].n===8&&C().blocks[0].v===90&&C().blocks[0].it[1].r===5);
   ok('workout item updated',UI.page.t==='work'&&UI.w.it[0].n===8&&UI.w.it[0].v===90&&qa('.tdots button').length===8);
@@ -384,6 +384,38 @@ await step('emom tag C',async()=>{
   click('.ptopbar [data-a="wfinish"]');click('.ptopbar [data-a="wsave"]');await wait(500);
   const s=sessOf(t).find(x=>x.day===C().id);ok('emom saved',s&&s.x[0].em&&s.x[0].em.ok.filter(Boolean).length===3&&s.x[0].em.it.length===2);
 });
+await step('EMOM hinzufügen: Trainingstag, laufendes Training, neuer Plan',async()=>{
+  // 1) in einen Trainingstag, der noch keinen EMOM hat
+  const D=P(),n0=D.blocks.length;UI.page=null;UI.stack=[];click('#tab-training');click('[data-a="tdays"]');click(`.tdaycard[data-id="${D.id}"]`);
+  click('[data-a="tpick"][data-m="add"]');ok('emom: first entry when adding',q('#pk-list').firstElementChild.dataset.a==='pkemom'&&q('#pk-list').firstElementChild.textContent.includes('EMOM'));
+  typeIn('#pk-q','emo');ok('emom: found by search',!!q('#pk-list [data-a="pkemom"]')&&!q('#pk-list').textContent.includes('Nichts gefunden'));
+  typeIn('#pk-q','rudern');ok('emom: not in the way of other searches',!q('#pk-list [data-a="pkemom"]')&&qa('#pk-list .tlrow').length>0);
+  typeIn('#pk-q','');click('#pk-list [data-a="pkemom"]');
+  ok('emom: opens the form with sensible values',UI.page.t==='blk'&&UI.page.b.k==='emom'&&UI.page.b.it.length>=1&&UI.page.b.v>0&&q('.ptopbar h2').textContent==='EMOM');
+  ok('emom: nothing saved before Sichern',D.blocks.length===n0);
+  typeIn('.tw-in[data-tw="bv"]','02:00');{const x=q('select[data-bk="n"]');x.value='6';x.dispatchEvent(new Event('change',{bubbles:true}))}
+  while(UI.page.b.it.length>1)click('[data-a="bidel"][data-i="1"]');
+  click('[data-a="tpick"][data-m="blkemom"][data-i="0"]');click('#pk-list [data-a="pkset"][data-e="khbank"]');
+  ok('emom: exercise can be changed',UI.page.t==='blk'&&UI.page.b.it[0].e==='khbank',UI.page.b.it[0].e);
+  typeIn('[data-bi="r"][data-i="0"]','8');click('.ptopbar [data-a="blksave"]');await wait(700);
+  const b=D.blocks[n0];ok('emom: at the end of the day',UI.page.t==='dayed'&&D.blocks.length===n0+1&&b.k==='emom'&&b.v===120&&b.n===6&&b.it[0].e==='khbank'&&b.it[0].r===8,JSON.stringify(b));
+  ok('emom: in the cloud',cloud('state').training.days[0].blocks[n0]?.k==='emom');
+  ok('emom: row in the day',qa('.tbrow')[n0].textContent.includes('EMOM'));
+  click(`[data-a="blked"][data-i="${n0}"]`);ok('emom: can be opened again',UI.page.b.k==='emom'&&UI.page.i===n0);click('.ptopbar [data-a="back"]');
+  // 2) startet mit im Training
+  ACT.wstart({dataset:{day:D.id,d:t}});ok('emom: part of the workout',UI.w.it[n0].k==='emom'&&qa('.temom').length===1);
+  // 3) nur für heute dazu
+  click('[data-a="waddex"]');ok('emom: offered in a running workout',!!q('#pk-list [data-a="pkemom"]'));click('#pk-list [data-a="pkemom"]');click('.ptopbar [data-a="blksave"]');
+  ok('emom: added for today only',UI.page.t==='work'&&UI.w.it.length===n0+2&&UI.w.it[n0+1].k==='emom'&&D.blocks.length===n0+1&&qa('.temom').length===2);
+  const dots=qa('.tdots')[1].querySelectorAll('button');dots[0].click();ok('emom: round can be ticked',UI.w.it[n0+1].ok[0]===true);
+  click('[data-a="wswap"][data-i="0"]');click('#sheet [data-a="swapsearch"]');ok('emom: not offered when swapping an exercise',!q('#pk-list [data-a="pkemom"]'));click('.ptopbar [data-a="back"]');
+  UI.w=null;wClear();UI.page=null;UI.stack=[];D.blocks.splice(n0,1);touch('state');render();
+  // 4) ganz neuer Plan mit leerem Tag
+  const keep=clone(S.training);ACT.daynew();click('#sheet [data-a="daynew2"][data-v=""]');await wait(20);ok('emom: new day is empty and offers adding',UI.page.t==='dayed'&&TDAY(UI.page.id).blocks.length===0&&!!q('[data-a="tpick"][data-m="add"]'));
+  const nid=UI.page.id;click('[data-a="tpick"][data-m="add"]');click('#pk-list [data-a="pkemom"]');click('.ptopbar [data-a="blksave"]');
+  ok('emom: first block of a new day',UI.page.t==='dayed'&&TDAY(nid).blocks.length===1&&TDAY(nid).blocks[0].k==='emom');
+  S.training=keep;UI.page=null;UI.stack=[];touch('state');render();
+});
 await step('letztes Mal: über alle Trainingstage',async()=>{
   const cb=C().blocks.find(b=>b.e==='facepull'),pb=PU().blocks.find(b=>b.e==='facepull'),d1=addDays(t,-6),d2=addDays(t,-3);
   const mk2=(d,id,day,b,k)=>{const e=dayEnsure(d);(e.tr||(e.tr=[])).push({id,day,n:'x',st:1,en:2,feel:null,x:[{b,e:'facepull',s:[{k,r:15}]}]});touch(mkey(d))};
@@ -398,7 +430,7 @@ await step('day editor + picker + custom',async()=>{
   click('#tab-training');click('[data-a="tdays"]');ok('days page',UI.page.t==='days'&&qa('.tdaycard').length===3);
   click(`.tdaycard[data-id="${P().id}"]`);ok('day editor',UI.page.t==='dayed'&&qa('.tbrow').length===6);
   typeIn('#dy-n','Push A');ok('renamed',P().name==='Push A');
-  click('[data-a="daycol"][data-v="p"]');ok('color',P().col==='p');click('[data-a="back"]');ok('days list dot follows color',getComputedStyle(q(`.tdaycard[data-id="${P().id}"] .tdot`)).backgroundColor==='rgb(180, 140, 255)',getComputedStyle(q(`.tdaycard[data-id="${P().id}"] .tdot`)).backgroundColor);click(`.tdaycard[data-id="${P().id}"]`);
+  click('[data-a="daycol"][data-v="p"]');ok('color',P().col==='p');click('[data-a="back"]');ok('days list dot follows color',q(`.tdaycard[data-id="${P().id}"]`).style.getPropertyValue('--c').trim()===TCOL.p);click(`.tdaycard[data-id="${P().id}"]`);
   click('[data-a="tpick"][data-m="add"]');click('[data-a="pkmu"][data-v="Beine"]');ok('muscle filter',qa('#pk-list .tlrow').length>5&&!qa('#pk-list b').some(b=>/Bankdrücken/.test(b.textContent)));
   click('#pk-list [data-a="pkset"][data-e="kreuzheben"]');ok('added',UI.page.t==='dayed'&&P().blocks.length===7&&P().blocks[6].e==='kreuzheben');
   click('[data-a="blkmv"][data-i="6"][data-dir="-1"]');ok('moved up',P().blocks[5].e==='kreuzheben');
@@ -423,14 +455,14 @@ await step('day editor + picker + custom',async()=>{
   click('[data-a="exd"][data-e="dips"]');ok('detail kpis',qa('.kpi').length===3);click('[data-a="back"]');click('[data-a="back"]');
 });
 await step('runs',async()=>{
-  click('#tab-training');ok('big header',q('.ttop h1')?.textContent==='Training'&&parseFloat(getComputedStyle(q('.ttop h1')).fontSize)>=30);click('.thero [data-a="runnew"]');ok('run page easy',UI.page.t==='run'&&UI.page.r.t==='easy');
+  click('#tab-training');ok('big header',q('.head h1')?.textContent==='Training'&&parseFloat(getComputedStyle(q('.head h1')).fontSize)>=30);click('.thero [data-a="runnew"]');ok('run page easy',UI.page.t==='run'&&UI.page.r.t==='easy');
   await wait(400);{const di=q('#rn-d'),card=di.closest('.card');ok('date field inside card',di.getBoundingClientRect().right<=card.getBoundingClientRect().right+0.5,di.getBoundingClientRect().right+' '+card.getBoundingClientRect().right)}
   ok('format placeholders',q('#rn-dur').placeholder==='h:mm:ss'&&q('#rn-hr').placeholder==='–');
   typeIn('#rn-dur','10130');ok('auto clock',q('#rn-dur').value==='1:01:30');
   typeIn('#rn-km','8,1');typeIn('#rn-hr','146');ok('pace live',q('#rn-pace').textContent==='7:36',q('#rn-pace').textContent);
   ok('hr ok',q('#rn-hrok').textContent.includes('unter 150'));
   click('.ptopbar [data-a="runsave"]');await wait(300);const r=runsOf(t)[0];ok('run saved',r&&r.dur===3690&&r.km===8.1&&r.hr===146&&r.t==='easy',JSON.stringify(r));
-  ok('hero run done',qa('.thero.run .meta').some(m=>m.textContent.includes('✓')));
+  ok('hero run done',qa('.thero.run').some(m=>m.textContent.includes('8,1 km')&&m.textContent.includes('Lauf ansehen')),qa('.thero.run').map(m=>m.textContent).join('|'));
   click('[data-a="truns"]');ok('runs page',UI.page.t==='runs'&&qa('.tkm .pbcol small').length===8&&q('.tkm .pbcol small').textContent.startsWith('KW '));
   click('.ptopbar [data-a="runnew"]');click('[data-a="rtype"][data-v="iv"]');click('[data-a="ivp"][data-v="6x400"]');
   ok('6 rows, time column',qa('.tivrow:not(.hd)').length===6&&q('.tivrow.hd').textContent.includes('Zeit'));
@@ -443,20 +475,16 @@ await step('runs',async()=>{
   ok('interval saved',iv&&iv.iv.n===2&&iv.iv.len===20&&iv.iv.u==='min'&&iv.iv.r[0].v==='4:55'&&iv.iv.pz==='3 min gehen',JSON.stringify(iv&&iv.iv));
   ok('back on runs page',UI.page.t==='runs');
   await wait(600);ok('runs in cloud',cloud(mk)?.days?.[t]?.run?.length===2);
-  click('.swipe .tt[data-a="runedit"]');ok('edit run',UI.page.t==='run'&&!!UI.page.r.id);typeIn('#rn-hr','150');click('.ptopbar [data-a="runsave"]');
+  click('.swipe .trow[data-a="runedit"]');ok('edit run',UI.page.t==='run'&&!!UI.page.r.id);typeIn('#rn-hr','150');click('.ptopbar [data-a="runsave"]');
   q('.swipe-actions [data-a="rundelq"]').click();await wait(50);ok('run deleted',runsOf(t).length===1);click('[data-a="undo"]');ok('run undo',runsOf(t).length===2);
   click('[data-a="back"]');
 });
 await step('settings + statistik tab',async()=>{
-  click('[data-a="tset"]');ok('settings page',UI.page.t==='tset'&&!!q('#ts-h'));
+  UI.page=null;UI.stack=[];click('#tab-heute');click('[data-a="settings"]');click('[data-a="tset"]');ok('settings page',UI.page.t==='tset'&&!!q('#ts-h'));
   click('[data-a="thr"][data-dir="-1"]');ok('hr 149',S.training.hr===149);click('[data-a="thr"][data-dir="1"]');
   const sel=q('#ts-h');sel.value='-';sel.dispatchEvent(new Event('change',{bubbles:true}));ok('habit none',S.training.habit==='-'&&trHabit('tr')===null);
   sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));click('[data-a="back"]');
-  click('#tab-mehr');ok('Ansicht folded by default',!q('[data-a="stattab"]')&&!!q('[data-a="fold"][data-k="a"]'));click('[data-a="fold"][data-k="a"]');click('[data-a="stattab"]');ok('6 tabs',qa('#tabbar .tab').length===6&&!!q('#tab-statistik'));
-  click('#tab-statistik');ok('stats tab',UI.tab==='statistik'&&q('h1').textContent==='Statistik');
-  click('#tab-mehr');click('[data-a="stattab"]');ok('back to 5 tabs',qa('#tabbar .tab').length===5&&UI.tab==='mehr');
-  click('#tab-habits');click('[data-a="hseg"][data-v="s"]');ok('stats inside habits',q('h1').textContent==='Statistik'&&!!q('.bars'));
-  click('[data-a="hseg"][data-v="h"]');ok('habits again',q('h1').textContent==='Habits');
+  UI.page=null;UI.stack=[];click('#tab-habits');ok('statistics are part of Habits',q('h1').textContent==='Habits'&&!!q('.bars')&&!!q('.cal'));
 });
 await step('restore running workout',async()=>{
   click('#tab-training');ACT.wstart({dataset:{day:PU().id,d:t}});click('[data-a="wset"][data-i="0"][data-j="0"]');
@@ -487,20 +515,20 @@ await step('copy for Claude',async()=>{
   click('#tab-training');click('[data-a="copyweek"]');await wait(50);
   ok('week text',got&&got.startsWith('Sabrly – Woche KW')&&got.includes('Habits:')&&got.includes('Dips:')&&got.includes('EMOM alle')&&got.includes('Intervalle')&&got.includes('Ø-Puls'),String(got).slice(0,400));
   ok('toast after copy',q('#toast').textContent.includes('Kopiert'));
-  got=null;click('.swipe .tt[data-a="wview"]');click('[data-a="copysess"]');await wait(30);ok('session text',got&&/^\S+ \d+\.\d+\. – /.test(got)&&(got.includes('kg ×')||got.includes('EMOM alle')),String(got).slice(0,200));click('.ptopbar [data-a="back"]');
+  got=null;click('.swipe .trow[data-a="wview"]');click('[data-a="copysess"]');await wait(30);ok('session text',got&&/^\S+ \d+\.\d+\. – /.test(got)&&(got.includes('kg ×')||got.includes('EMOM alle')),String(got).slice(0,200));click('.ptopbar [data-a="back"]');
   got=null;ACT.wstart({dataset:{day:P().id,d:t}});click('[data-a="wset"][data-i="1"][data-j="0"]');click('.ptopbar [data-a="wfinish"]');click('[data-a="wsavecopy"]');await wait(50);
   ok('save + copy',got&&got.includes('Landmine Press')&&!UI.w,String(got).slice(0,160));
-  got=null;click('[data-a="truns"]');click('.swipe .tt[data-a="runedit"]');click('[data-a="copyrun"]');await wait(30);ok('run text',got&&/km/.test(got),String(got));click('[data-a="back"]');click('[data-a="back"]');
+  got=null;click('[data-a="truns"]');click('.swipe .trow[data-a="runedit"]');click('[data-a="copyrun"]');await wait(30);ok('run text',got&&/km/.test(got),String(got));click('[data-a="back"]');click('[data-a="back"]');
 });
 await step('week review card',async()=>{
   const sun=addDays(ws,6),real=Date.now();window.__now=()=>pdate(sun).getTime()+12*3600e3+(Date.now()-real);UI.sel=null;click('#tab-heute');await wait(50);
-  ok('review card on Sunday',!!q('.wrev')&&q('.wrev .label').textContent.includes('KW '+kw(ws))&&qa('.wrk>div').length===4,q('.wrev')?.textContent.slice(0,200));
+  ok('review card on Sunday',!!q('.wrev')&&q('.wrev h3').textContent==='Deine Woche'&&q('.wrev [data-a="copyweek"]').dataset.ws===ws&&qa('.wrk>div').length===4,q('.wrev')?.textContent.slice(0,200));
   ok('plan button only if next week unplanned',!!q('.wrev [data-a="tplan"][data-ws="'+addDays(ws,7)+'"]')===!hasPlan(addDays(ws,7)));
   {const old=clone(S.training.weeks[addDays(ws,7)]);delete S.training.weeks[addDays(ws,7)];render();ok('plan next week button',!!q('.wrev [data-a="tplan"][data-ws="'+addDays(ws,7)+'"]'));S.training.weeks[addDays(ws,7)]=old;render()}
   click('.wrev [data-a="revhide"]');await wait(30);ok('hidden for this week',!q('.wrev')&&S.settings.revSeen===ws);
-  window.__now=()=>pdate(addDays(ws,7)).getTime()+9*3600e3;S.settings.revSeen='';render();ok('Monday shows last week',!!q('.wrev')&&q('.wrev .label').textContent.includes('KW '+kw(ws)));
+  window.__now=()=>pdate(addDays(ws,7)).getTime()+9*3600e3;S.settings.revSeen='';render();ok('Monday shows last week',!!q('.wrev')&&q('.wrev h3').textContent==='Letzte Woche'&&q('.wrev [data-a="copyweek"]').dataset.ws===ws);
   window.__now=null;render();ok('no card on Tuesday',!q('.wrev')||wd(today())===6||wd(today())===0);
-  click('#tab-mehr');if(!q('[data-a="weeknotify"]'))click('[data-a="fold"][data-k="a"]');ok('reminder switch on',!!q('[data-a="weeknotify"].on'));click('[data-a="weeknotify"]');ok('reminder off',S.settings.weekNotify===false);click('[data-a="weeknotify"]');
+  UI.page=null;UI.stack=[];click('#tab-heute');click('[data-a="settings"]');click('[data-v="snotif"]');ok('reminder switch on',!!q('[data-a="weeknotify"].on'));click('[data-a="weeknotify"]');ok('reminder off',S.settings.weekNotify===false);click('[data-a="weeknotify"]');
 });
 await step('garmin',async()=>{
   let got=null;try{Object.defineProperty(navigator,'clipboard',{value:{writeText:txt=>{got=txt;return Promise.resolve()}},configurable:true})}catch(e){}
@@ -522,7 +550,7 @@ await step('garmin',async()=>{
   ok('garmin: two Garmin cards (strength + other)',qa('.thero.gah').length===2&&q('#view').textContent.includes('Indoor-Radfahren')&&qa('.thero.gah h3').some(h=>h.textContent==='Krafttraining'),qa('.thero.gah h3').map(h=>h.textContent).join());
   ok('garmin: strength card offers to add sets',!!q('.thero.gah [data-a="wfree"]'));
   ok('garmin: zone bar on strength card',qa('.thero.gah .gz i').length===4);
-  ok('garmin: run card marked ⌚',qa('.thero.run .meta').some(m=>m.textContent.includes('⌚')));
+  ok('garmin: run card with distance and pulse',qa('.thero.run .meta').some(m=>m.textContent.includes('5,05 km')&&m.textContent.includes('164')),qa('.thero.run .meta').map(m=>m.textContent).join('|'));
   // Lauf-Seite
   ACT.runedit({dataset:{d:d1,id:'g-777'}});await wait(20);
   ok('garmin: run page shows Garmin card',!!q('.gcard')&&!!q('.gtop')&&q('.gtop .gtd').textContent.includes('11:58')&&q('.gtop .gtd b').textContent==='Dormagen Laufen');
@@ -537,7 +565,6 @@ await step('garmin',async()=>{
   ok('garmin: TE label german',q('.gcard').textContent.includes('Laktatschwelle'));
   ok('garmin: zones with ranges',qa('.gcard .gz i').length===4&&q('.gcard .gzl').textContent.includes('159–177'),q('.gcard .gzl').textContent);
   ok('garmin: watch laps collapsible',!!q('.gcard details.glap')&&q('.gcard details.glap summary').textContent.includes('(2)'));
-  ok('garmin: hint says values came from watch',q('#view').textContent.includes('kamen von deiner Garmin-Uhr'));
   got=null;click('[data-a="copyrun"]');await wait(30);
   ok('garmin: easy run text: only short walk note',!!got&&got.includes('Lauf locker/lang')&&got.includes('Kurze Gehpausen: 1:05, 2:13 (zusammen 3:18)')&&!got.includes('Hauptteil')&&got.includes('Garmin: Start 11:58')&&got.includes('km-Splits (Pace, Ø-Puls): km 1 6:59 (155) · km 2 5:54 (171)')&&got.includes('Verlauf je 1 min'),String(got));
   // Typ auf Intervalle: Vorschlag aus den Lauf/Geh-Abschnitten
@@ -558,16 +585,16 @@ await step('garmin',async()=>{
   ok('garmin: strength attached to session',qa('.thero.gah').length===1&&q('.thero.gah h3').textContent==='Indoor-Radfahren'&&qa('.gmeta').some(m=>m.textContent.includes('Ø 115 / max 168')),qa('.gmeta').map(m=>m.textContent).join('|'));
   got=null;ACT.copysess({dataset:{d:d1,id:'s-g1'}});await wait(30);
   ok('garmin: session text has Garmin line',!!got&&got.includes('Garmin ab 15:19: 1:00:04 · Ø-Puls 115 · max 168 · 394 kcal · Trainingseffekt 2,1 / anaerob 1,4')&&got.includes('Zonen Z1 26:04'),String(got));
-  ok('garmin: last trainings row shows watch pulse',qa('.swipe .tt').some(b=>b.textContent.includes('⌚ Ø 115')));
+  ok('garmin: last trainings row shows watch pulse',sessRow(d1,sessOf(d1)[0]).includes('Ø 115'));
   // Ausblenden
   click('.thero.gah [data-a="gahide"]');await wait(500);ok('garmin: hide other unit',!gaOf(d1).some(x=>x.id==='999')&&(cloud(k1).days[d1].gdel||[]).includes('999')&&!q('.thero.gah'));
   // Heute-Seite für diesen Tag
   UI.sel=d1;click('#tab-heute');UI.sel=d1;render();await wait(30);ok('garmin: heute row run',!!qa('.tday').find(r=>r.textContent.includes('Lauf')||r.textContent.includes('Intervalle')));
   // Einstellungen: Status
-  click('#tab-training');click('[data-a="tset"]');await wait(20);
+  UI.page=null;UI.stack=[];click('#tab-heute');click('[data-a="settings"]');click('[data-a="tset"]');await wait(20);
   ok('garmin: settings show connected',q('#view').textContent.includes('Verbunden · geprüft vor 5 min')&&q('#view').textContent.includes('Lauf 5,05 km'),q('#view').textContent.slice(-400));
   __store.set('users/u1/data/garmin',{at:new Date().toISOString(),err:'key',n:3,last:[]});__emit({fromCache:false,hasPendingWrites:false});await wait(80);
-  ok('garmin: settings show expired key',q('#view').textContent.includes('Schlüssel abgelaufen oder ungültig'));
+  ok('garmin: settings show expired key',q('#view').textContent.includes('Schlüssel abgelaufen'));
   click('[data-a="back"]');UI.sel=null;UI.tsel=null;
 });
 await wait(900);
