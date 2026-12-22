@@ -22,8 +22,10 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
   Widget-Änderungen kommen von selbst (der Loader holt die neue Version).
 - Anspruch seit 22.12.2026: „absolut premium“ im Stil von Apple und Garmin, Fokus auf das Wichtigste, nichts Überflüssiges. Kein Komplett-Redesign, die App an sich gefällt.
   Neue Funktionen nur, wenn man sie wirklich benutzt; Texte kurz, keine Emojis in der Oberfläche (außer den Habit-Symbolen, die Zeynel selbst wählt).
-- Geschmack (Rückmeldung 22.12.2026): Farben gedämpft, nichts Grelles; nie reines Schwarz als Hintergrund, sondern ein ruhiger Verlauf; Karten mit feiner Kante;
-  auf Heute stehen die Habits im Mittelpunkt, Hinweise und Gebetskarte klein; Seiten dürfen nicht „mager“ wirken (Aufgaben mit Übersicht und Prioritäts-Kacheln).
+- Geschmack (dritte Runde, 22.12.2026, mit fünf Vorbildern von Zeynel): **kräftige Farbe statt blass**, die App darf nicht dunkel und matt wirken; hell und dunkel, je nach Handy.
+  Mag: roter Verlauf, der ausläuft („Luke's Active Club“); einladender Verlauf, Serifenschrift und klar abgesetzte schwarze Leiste unten („Bujang“); übersichtlich und einfach, aber ohne Platz zu verschwenden („purrweb“);
+  etwas Verspieltes (Ringe, runde farbige Symbole, großer Satz), dabei schlicht und seriös. Mag nicht: lila-orange Überzüge, gedämpfte Grautöne, dicke Karten. Der Haupt-Grünton gefällt ihm.
+  Auf Heute: Spruch groß, Gebetskarte flach, Habits schmal. Seiten dürfen nicht „mager“ wirken.
 - Den Garmin-Schlüssel lässt Zeynel vorerst aus (22.12.2026): nicht von selbst ansprechen.
 - Visuelle Änderungen vor dem Veröffentlichen per Screenshot prüfen (iPhone-Breite 390 px, siehe Testen).
 - Der Garmin-Schlüssel gehört **nie** in den Chat, ins Repo oder nach Firestore – nur in den iPhone-Schlüsselbund.
@@ -45,7 +47,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/laufen.js`, `rueckblick.js` | Läufe und Garmin-Anzeige; Wochenrückblick, Pausen-Ton, „Für Claude kopieren“ | ja |
 | `dev/src/js/einstellungen.js`, `bedienung.js` | Einstellungen; Gesten, Ereignisse, Start | ja |
 | `dev/icon/icon.svg` | Vorlage des App-Symbols (PNGs in 512/192/180 daraus gerendert) | ja |
-| `fonts/` | Barlow Condensed 600/700 (Ziffern), OFL | selten |
+| `fonts/` | Barlow Condensed 600/700 (Ziffern) und Instrument Serif 400 (Überschriften, Spruch), beide OFL mit Lizenzdatei | selten |
 | `widget/sabrly-widget.js` | Scriptable-Skript (einzige Quelle, inkl. Garmin) | ja – erste Zeile `// SABRLY_WIDGET vN` bei jeder Änderung hochzählen |
 | `widget/loader.js` | Mini-Skript in Scriptable, lädt das Widget von GitHub Pages | selten |
 | `sw.js` | Service Worker (network-first); neue feste Dateien in `SHELL` eintragen und `CACHE` hochzählen | selten |
@@ -63,7 +65,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~40 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 665 Tests.
+- `test.sh` führt alles gleichzeitig aus (~40 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 685 Tests.
 - Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `auth`, `nav`, `nocfg`, `rand`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
@@ -102,15 +104,22 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ### Oberfläche (seit 22.12.2026)
 
+- **Hell/Dunkel:** `setTheme()` im Kopf von `shell.html` setzt `html[data-theme]` vor dem ersten Bild: `localStorage sabrly-theme` (`light`/`dark`, leer = wie das Handy, wechselt live mit).
+  Schalter „Darstellung“ `#s-theme` in den Einstellungen, gilt je Gerät (nicht in Firestore). Helle Werte in `:root`, dunkle in `html[data-theme="dark"]`. Neue Farben immer als Variable für beide anlegen, nie fest in JS oder CSS.
+- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`. Der Ton liefert `--h0…--h3`, `--mesh`, `--bar`, `--accent`, `--accent-t`.
+  „Erledigt“ und Verbesserungen sind auf jeder Seite grün (`--ok`, `--ok-t`), nicht im Seitenton.
 - 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`); Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
-- Farben in `app.css :root`, bewusst gedämpft: Akzent `--accent #23794A` (islamisches Grün), Text darauf bezogen `--accent-t #63BE8C`, Gebet/Bestwerte `--gold`. Ziffern in Barlow Condensed (`.num`).
-  Hintergrund = festes Element `.bgfx` (Verlauf, bleibt beim Scrollen stehen); Karten `--card-hi → --card` mit Kante `--edge` müssen überall heller sein als der Verlauf. Statusleiste und `.ptopbar` bekommen erst beim Scrollen einen Grund (`body.scrolled`).
-- Heute von oben: Kalenderleiste `.weekbar` (reicht unter die Statusleiste; Monat, 7 Tage mit Balken, Tagesring `.dring`, Tipp springt zu „Dein Tag“), Kopf `.titlebar`, Spruch, **Habits** `#habits` (Gebetskarte `#pray` zuerst,
+- Farbpalette `--c-g,b,o,r,t,y,p` (Habits über `hcol(x)`, Trainingstage `TCOL`, Pulszonen `ZC`), Symbolkacheln `--i-*`, Gebet/Bestwerte `--gold`. Überschriften und Spruch in Instrument Serif (`--serif`), Ziffern in Barlow Condensed (`.num`).
+  `--fill` = Fläche von Feldern, Knöpfen, Chips: auf der Seite wie eine Karte, in Karten eine Stufe abgesetzt (setzt `.card,.list,…` selbst um).
+- Kopf der vier Hauptseiten = `<header class="top">` mit Verlauf `--mesh`, der unten über `--fade` ausläuft; weißer Text darf **nicht** in den Übergang ragen. Unterseiten: `.bgfx` (fester Verlauf mit runder Blattkante) + `.ptopbar`; Habit-Seite `.phero`.
+  Statusleiste und `.ptopbar` bekommen beim Scrollen einen festen Grund (`body.scrolled`); `html.low` schaltet die Farbe hinter dem Gummiband um (oben Seitenton, unten Seitengrund).
+- Leiste unten: durchgehend schwarz in beiden Darstellungen, Seite endet darüber mit runden Ecken (`.tabbar::before`).
+- Heute von oben: `heuteTop(sel)` = `.top.weekbar` mit Avatar, Gruß (`h1`; andere Tage „Gestern“/Wochentag), Tagesring `.dring` (Tipp springt zu „Dein Tag“), 7 Tage als Ringe `.day .dc`, Spruch `.quote` groß; dann **Habits** `#habits` (Gebetskarte `#pray` zuerst,
   dann je Habit eine Karte `.hrow`), Training, Aufgaben (`#f-quick`), Tagesplan nur wenn vorhanden, zuletzt „Dein Tag“ `#recap` mit Ringen (`ringRows`), Stimmung und Satz `#moodcard` (Notizfeld `#note-add` erst, wenn ein Satz da ist).
 - „Liegen geblieben“: kein eigener Kasten mehr. `missOf(x,t)` liefert den Text am Habit (`.miss[data-n]`, Karte `.m1` gelb / `.m2` rot) und zählt weiter, bis abgehakt ist; Wochen-Habits nur, wenn das Wochenziel knapp wird.
 - Gebetskarte: `sunPath` zeichnet die flache Bahn hinter den fünf Kreisen (Höhen in `PY`). Kreis, Ring und Haken liegen absolut im selben Quadrat – so bleibt der Haken exakt mittig.
 - **Ein abgehaktes Gebet wird nie durch Antippen entfernt:** Tipp öffnet das Blatt `prayerSheet` (`pdone`), entfernt wird nur über „Haken entfernen“ (`prayerRemove`) mit „Rückgängig“, das `pt`/`pe`/`pm` genau wiederherstellt. `calday` öffnet beim Gebets-Habit nur den Tag.
-- Aufgaben: Übersicht `.ovw`, Kacheln `.prio` (Hoch/Normal/Niedrig, Filter `UI.prio`), Schnelleingabe `.qbox`, Karten `.tcards` nach Datum gruppiert.
+- Aufgaben: Kopf mit Satz `taskLine` („Noch drei Dinge“) und Bogen `taskBow` (Anteil erledigt), Kacheln `.prio.p-h|n|l` (Filter `UI.prio`), Schnelleingabe `.qbox`, Gruppen nach Datum als `.list`; Kästchen `.check` in der Farbe der Priorität, Datum rechts.
 - Entfernt und nicht wieder einbauen, außer Zeynel fragt danach: Reiter „Mehr“ und „Statistik“, eigene Hinweistexte, einklappbare Einstellungen, alte Scriptable-Widgets samt Parametern, Morgen-/Abend-Box.
 
 ### Mitteilungen (Skript, seit v15)
@@ -151,7 +160,8 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Zusammenfassung** (`pWSum`, Seite `wsum`, Aktion `wview`): Antippen eines gespeicherten Trainings; „Bearbeiten“ → `wedit` (Swipe „Ändern“ geht direkt dorthin).
   `wFromSess(d,s,edit)` baut den Arbeitszustand aus einer gespeicherten Einheit (für Bearbeiten und Zusammenfassung). Bestwerte dort nur gegen frühere Einheiten (`histFor(e,b,bef)`).
   Nach „Sichern“ im Bearbeiten kehrt man in die Zusammenfassung zurück, wenn man von dort kam.
-- **Letzte Trainings** (Ende von `vTraining`): Krafttrainings (`sessRow`) und Läufe (`runRow(d,r)`) gemischt nach Datum, max. 5. `runRow` nutzt auch „Letzte Läufe“ (`pRuns`).
+- **Letzte Trainings** (`#tlast`, immer ganz unten in `vTraining`): Krafttrainings (`sessRow`), Läufe (`runRow(d,r)`) und reine Garmin-Einheiten gemischt nach Datum, max. 5; ab der sechsten Knopf „Ganzer Verlauf“ → Seite `thist` (`pTHist`,
+  `histAll()`, nach Monaten gruppiert, Filter Alle/Kraft/Laufen in `UI.page.f`). `runRow` nutzt auch „Letzte Läufe“ (`pRuns`).
 - **Supersatz:** `ss` (Kennung) auf Baustein, Trainingsmodus-Eintrag und gespeichertem `x[]` – gilt nur für **direkt aufeinanderfolgende** Einträge mit gleichem `ss`
   (`ssRun(L,i)` liefert die Indizes, `ssClean(L)` entfernt verwaiste `ss`; nach jedem Umsortieren/Entfernen aufrufen). Im Training: `wCur` wählt abwechselnd die Übung mit den wenigsten
   erledigten Arbeitssätzen, `wRestAfter` startet die Pause erst nach der Runde (Pause der letzten Übung, nur dort das Pausen-Rad). `wTimes`: Rückkehr zur ersten Übung = Pause, Wechsel im Supersatz zählt nicht als Übungswechsel.
@@ -194,14 +204,13 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   rutschen um die Statusleiste nach unten und verdecken die erste Zeile (Fehler in den Einstellungen, 22.12.2026).
 - Kleine Kreise (Haken, +, ×) haben per `::before` eine größere Tippfläche.
 - Mitteilungen/Widgets können die Home-Bildschirm-PWA **nicht** öffnen → Inhalte direkt in die Mitteilung schreiben.
-- Orange/Gelb als Tönung auf dunklem Grund wirkt bräunlich → stärkere Tönung (`TTA`).
 - Scriptable: Widgets haben wenig Zeit/Speicher → Garmin-Import im Widget begrenzt (Zeitbudget, wenige Einheiten).
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite Runde nach seiner Rückmeldung. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite und dritte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings). Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
-- Rückmeldung von Zeynel zur zweiten Runde einholen (Kalenderleiste, Verlauf, sanftere Farben, Heute-Reihenfolge, Aufgaben-Seite), dazu Automation `sync` und Claude-Widget auf dem iPhone.
+- Rückmeldung von Zeynel zur dritten Runde einholen (Farben, hell/dunkel, großer Spruch, Aufgaben-Seite, Verlauf der Trainings), dazu Automation `sync` und Claude-Widget auf dem iPhone.
 
 Später / Ideen: alternative Übungen (erst wenn Zeynel regelmäßig im Gym trackt), Körpergewicht/Bauchumfang,
 Intervall-Farbe Pink statt Orange (falls es ihn stört). Aufräumen auf GitHub: Branch „probe“ löschen (macht Zeynel).

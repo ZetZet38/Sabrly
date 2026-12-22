@@ -4,9 +4,7 @@
    Pro Tag in LOGS: tr:[{id,day,n,st,en,feel,wu?:{m?,t:[…]},x:[{b,e,s:[{k,r,q?}],ws?:[{k,r}],nq?:[Index],n?:Text,ss?} | {b,em:{v,n,it,ok}}]}]  (ws = Aufwärmsätze, zählen nirgends mit; wu = Aufwärmen: Minuten bis zum 1. Arbeitssatz + was gemacht wurde; nq/n = Notiz zur Übung), run:[{id,t,dur,km,hr,max,iv,g}]
    Garmin (vom Widget): run[].g = Werte der Uhr (km-Splits, Zonen …), ga:[{id,k:'str'|'oth',n,st,ts,dur,hr,max,kcal,te,z}], gdel:[gelöschte Garmin-IDs]
    Firestore kennt keine Arrays in Arrays – darum überall Objekte in Listen. */
-const TCOL={g:'#63BE8C',b:'#8DB3E8',o:'#E2A56E',p:'#B3A0E0',r:'#E3949B',y:'#D6C987'};
-// Orange und Gelb wirken als getönte Fläche auf dunklem Grund bräunlich – etwas mehr Tönung gleicht das aus
-const TTA={o:'22%',y:'22%'};
+const TCOL={g:'var(--c-g)',b:'var(--c-b)',o:'var(--c-o)',p:'var(--c-p)',r:'var(--c-r)',y:'var(--c-y)'};
 const RUNK={'@L':{n:'Lauf locker',s:'Lauf',col:'b'},'@I':{n:'Intervalle',s:'Int.',col:'o'}};
 const clampI=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const fk=v=>v==null||v===''?'':String(Math.round(+v*100)/100).replace('.',',');
@@ -71,7 +69,7 @@ function gaPair(d){const ses=sessOf(d).slice().sort((a,b)=>(a.st||0)-(b.st||0)),
   return {bySess:m,free:gaOf(d).filter(x=>!used.has(x.id))}}
 const GTEL={RECOVERY:'Erholung',BASE:'Grundlage',AEROBIC_BASE:'Grundlage',TEMPO:'Tempo',LACTATE_THRESHOLD:'Laktatschwelle',THRESHOLD:'Schwelle',VO2MAX:'VO2max',ANAEROBIC_CAPACITY:'anaerobe Kapazität',SPEED:'Schnelligkeit',SPRINT:'Sprint',NO_BENEFIT:'kein Effekt'};
 const gLbl=l=>l?(GTEL[l]||String(l).toLowerCase().replace(/_/g,' ')):'';
-const ZC=['#8A9391','#8DB3E8','#63BE8C','#E2A56E','#E5878A'];
+const ZC=['var(--faint)','var(--c-b)','var(--c-g)','var(--c-o)','var(--c-r)'];
 const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${zb[i]+1}–${zb[i+1]}`:'';
 function zoneBar(z,zb){if(!Array.isArray(z))return '';const tot=z.reduce((a,b)=>a+(+b||0),0);if(!tot)return '';
   return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>v?`<i style="flex:${v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
@@ -177,21 +175,22 @@ const clockSec=v=>{const a=String(v||'').split(':').map(x=>+x||0);return a.lengt
 
 /* ---------- Training: Ansichten ---------- */
 const itemKey=id=>RUNK[id]?RUNK[id].col:(TDAY(id)?.col||'g');
-function tagHTML(id,done){const k=itemKey(id);return `<span class="ttag${done?' ok':''}" style="--c:${TCOL[k]}${TTA[k]?';--ta:'+TTA[k]:''}">${esc(RUNK[id]?RUNK[id].s:shortName(itemName(id)))}</span>`}
+function tagHTML(id,done){const k=itemKey(id);return `<span class="ttag${done?' ok':''}" style="--c:${TCOL[k]}">${esc(RUNK[id]?RUNK[id].s:shortName(itemName(id)))}</span>`}
 const doneItem=(d,id)=>RUNK[id]?runsOf(d).some(r=>(r.t==='iv')===(id==='@I')):sessOf(d).some(s=>s.day===id);
 function weekCounts(ws){let kp=0,kd=0,lp=0,ld=0;for(let i=0;i<7;i++){const d=addDays(ws,i);for(const id of planDay(ws,i)){if(RUNK[id])lp++;else kp++}kd+=sessOf(d).length;ld+=runsOf(d).length}return {kp,kd,lp,ld}}
 function vTSetup(){
   return `<div class="head"><h1>Wie trainierst du?</h1></div>
   <span class="hint" style="font-size:15px;margin-top:-14px">Wähle eine Vorlage. Ändern kannst du später alles.</span>
-  ${TPLS.map(t=>`<button type="button" class="tpl-big glass press" data-a="tsetup" data-v="${t.id}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${t.days.length?`<span class="ttags">${t.days.map(d=>`<span class="ttag" style="--c:${TCOL[d.col]}${TTA[d.col]?';--ta:'+TTA[d.col]:''}">${esc(d.name)}</span>`).join('')}</span>`:''}</button>`).join('')}`}
+  ${TPLS.map(t=>`<button type="button" class="tpl-big glass press" data-a="tsetup" data-v="${t.id}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${t.days.length?`<span class="ttags">${t.days.map(d=>`<span class="ttag" style="--c:${TCOL[d.col]}">${esc(d.name)}</span>`).join('')}</span>`:''}</button>`).join('')}`}
 function vTraining(){const T=TR();if(!T)return vTSetup();wRestore();
   const t=today(),sel=UI.tsel||t,ws=weekStart(sel),de=pdate(addDays(ws,6)),dsd=pdate(ws);
-  let h=`<div class="head"><div><h1>Training</h1><span class="sub">KW ${kw(ws)} · ${dsd.getDate()}. ${MS[dsd.getMonth()]} – ${de.getDate()}. ${MS[de.getMonth()]}</span></div><div class="acts"><button type="button" class="iconbtn" data-a="tweek" data-dir="-1" aria-label="Vorherige Woche">${ICO.left}</button><button type="button" class="iconbtn" data-a="tweek" data-dir="1" aria-label="Nächste Woche">${ICO.right}</button></div></div>`;
-  if(UI.w&&!UI.w.edit)h+=`<button type="button" class="trun press" data-a="wresume">${ICO.timer}<span class="tx"><b>Training läuft: ${esc(UI.w.n)}</b><span class="bs">Seit ${msx((NOW()-UI.w.st)/1000)} min</span></span>${ICO.right}</button>`;
   let days='';for(let i=0;i<7;i++){const d=addDays(ws,i),L=planDay(ws,i),extra=sessOf(d).filter(s=>!L.includes(s.day)).length+runsOf(d).filter(r=>!L.includes(r.t==='iv'?'@I':'@L')).length+gaPair(d).free.length;
     days+=`<button type="button" class="twd${d===t?' t':''}${d===sel?' sel':''}" data-a="tsel" data-d="${d}" aria-label="${fmtLong(d)}"><small>${DN[i]}</small><b class="num">${pdate(d).getDate()}</b>${L.length?L.map(id=>tagHTML(id,doneItem(d,id))).join(''):extra?'<span class="ttag ok">+1</span>':'<span class="ttag rest">–</span>'}</button>`}
-  const C=weekCounts(ws);
-  h+=`<section class="sec" style="gap:10px"><div class="twk">${days}</div>${C.kp||C.lp||C.kd||C.ld?`<div class="wst"><div style="--c:var(--accent-t)">${ICO.gym}<span style="color:inherit"><b>${C.kd}${C.kp?`<small>/${C.kp}</small>`:''}</b><span>Kraft</span></span></div><div style="--c:var(--blue)">${ICO.run}<span style="color:inherit"><b>${C.ld}${C.lp?`<small>/${C.lp}</small>`:''}</b><span>Laufen</span></span></div></div>`:''}</section>`;
+  const C=weekCounts(ws);let mn=0,km=0;for(let i=0;i<7;i++){const d=addDays(ws,i);for(const s of sessOf(d)){const m=s.en&&s.st?(s.en-s.st)/60000:0;if(m>0&&m<400)mn+=m}for(const r of runsOf(d)){mn+=(+r.dur||0)/60;km+=+r.km||0}for(const x of gaPair(d).free)mn+=(+x.dur||0)/60}
+  const st=(v,g,n)=>`<div><b>${v}${g?`<small>/${g}</small>`:''}</b><span>${n}</span></div>`;
+  let h=`<header class="top"><div class="head"><div><h1>Training</h1><span class="sub">KW ${kw(ws)} · ${dsd.getDate()}. ${MS[dsd.getMonth()]} – ${de.getDate()}. ${MS[de.getMonth()]}</span></div><div class="acts"><button type="button" class="iconbtn" data-a="tweek" data-dir="-1" aria-label="Vorherige Woche">${ICO.left}</button><button type="button" class="iconbtn" data-a="tweek" data-dir="1" aria-label="Nächste Woche">${ICO.right}</button></div></div>
+    <div class="wst">${st(C.kd,C.kp,'Kraft')}${st(C.ld,C.lp,'Laufen')}${st(Math.round(mn),0,'Minuten')}${km?st(fk(Math.round(km*10)/10),0,'Kilometer'):''}</div><div class="twk">${days}</div></header>`;
+  if(UI.w&&!UI.w.edit)h+=`<button type="button" class="trun press" data-a="wresume">${ICO.timer}<span class="tx"><b>Training läuft: ${esc(UI.w.n)}</b><span class="bs">Seit ${msx((NOW()-UI.w.st)/1000)} min</span></span>${ICO.right}</button>`;
   if(!hasPlan(ws)){const pv=hasPlan(addDays(ws,-7));
     h+=`<div class="card glass stack" style="gap:10px"><b style="font-size:17px">${ws===weekStart(t)?'Diese Woche':'KW '+kw(ws)} ist noch nicht geplant</b><span class="hint" style="font-size:14px">Verteil deine Trainings rund um deine Schichten.</span>
       <div class="btns"><button type="button" class="btn pri" data-a="tplan" data-ws="${ws}">Woche planen</button>${pv?`<button type="button" class="btn" data-a="tplancopy" data-ws="${ws}">Wie Vorwoche</button>`:''}</div></div>`}
@@ -201,10 +200,22 @@ function vTraining(){const T=TR();if(!T)return vTSetup();wRestore();
     h+=`<section class="sec"><h2>Sätze pro Muskel</h2><div class="card glass stack" style="gap:16px"><div class="mbars">${MUS.map(m=>{const [a,b]=MRANGE[m],v=M.done[m],p=M.plan[m];
       return `<div class="mbar${p&&p<a?' lo':''}"><span>${m}</span><div class="tr"><u style="left:${a/mx*100}%;width:${(b-a)/mx*100}%"></u><s style="width:${Math.min(100,p/mx*100)}%"></s><i style="width:${Math.min(100,v/mx*100)}%"></i></div><b class="num">${Math.round(v)}<small>/${Math.round(p)}</small></b></div>`}).join('')}</div>
       <span class="hint">Kräftig: erledigt, blass: geplant. Der Rahmen zeigt, wie viel für Muskelaufbau sinnvoll ist.${MUS.filter(m=>M.plan[m]&&M.plan[m]<MRANGE[m][0]).length?' Darunter: '+MUS.filter(m=>M.plan[m]&&M.plan[m]<MRANGE[m][0]).join(', ')+'.':''}</span></div></section>`}
-  // Krafttrainings und Läufe gemischt, neueste zuerst
-  const L=[...allSess('tr').slice(0,8).map(x=>({...x,k:'tr'})),...allSess('run').slice(0,8).map(x=>({...x,k:'run'}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,5);
-  if(L.length)h+=`<section class="sec"><h2>Letzte Trainings</h2><div class="list">${L.map(({d,s,k})=>k==='run'?runRow(d,s,1):sessRow(d,s)).join('')}</div></section>`;
-  h+=`<section class="sec"><h2>Planen und auswerten</h2><div class="list set">${srow('cal','#4E78B5','Woche planen','','data-a="tplan" data-ws="'+ws+'"')}${srow('list','#23794A','Trainingstage',T.days.length,'data-a="tdays"')}${srow('run','#B06E48','Laufen','','data-a="truns"')}${srow('trophy','#9C7A43','Übungen und Bestwerte','','data-a="texl"')}${srow('copy','#5B6460','Woche für Claude kopieren','','data-a="copyweek" data-ws="'+ws+'"')}</div></section>`;
+  h+=`<section class="sec"><h2>Planen und auswerten</h2><div class="list set">${srow('cal','var(--i-b)','Woche planen','','data-a="tplan" data-ws="'+ws+'"')}${srow('list','var(--i-r)','Trainingstage',T.days.length,'data-a="tdays"')}${srow('run','var(--i-o)','Laufen','','data-a="truns"')}${srow('trophy','var(--i-y)','Übungen und Bestwerte','','data-a="texl"')}${srow('copy','var(--i-n)','Woche für Claude kopieren','','data-a="copyweek" data-ws="'+ws+'"')}</div></section>`;
+  // ganz unten: die letzten Einheiten, der ganze Verlauf eine Seite weiter
+  const L=histAll();
+  if(L.length)h+=`<section class="sec" id="tlast"><h2>Letzte Trainings</h2><div class="list">${L.slice(0,5).map(histRow).join('')}</div>${L.length>5?`<button type="button" class="btn" data-a="thist">Ganzer Verlauf (${L.length})</button>`:''}</section>`;
+  return h}
+// Kraft, Läufe und Garmin-Einheiten ohne eigenen Eintrag gemischt, neueste zuerst
+function histAll(){const L=[...allSess('tr').map(x=>({...x,k:'tr'})),...allSess('run').map(x=>({...x,k:'run'}))];
+  for(const k of Object.keys(LOGS))for(const d of Object.keys(LOGS[k]?.days||{}))if(gaOf(d).length)for(const x of gaPair(d).free)L.push({d,s:x,k:'ga'});
+  const at=x=>+x.s.st||0;return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:at(b)-at(a))}
+const histRow=({d,s,k})=>k==='run'?runRow(d,s):k==='tr'?sessRow(d,s):`<div class="trow"><span class="si" style="--c:${TCOL[s.k==='str'?'g':'p']}">${ICO.watch}</span><span class="tt"><b>${esc(gaName(s))}</b><span>${fmtShort(d)}${gaMeta(s)?' · '+esc(gaMeta(s)):''}</span></span></div>`;
+// Seite „Verlauf“: alle Einheiten nach Monaten, mit Filter
+function pTHist(){const f=UI.page.f||'',A=histAll(),L=A.filter(x=>!f||(f==='run'?x.k==='run':x.k==='tr'||(x.k==='ga'&&x.s.k==='str'))),M=new Map();for(const x of L){const m=x.d.slice(0,7);if(!M.has(m))M.set(m,[]);M.get(m).push(x)}
+  let h=topbar('Verlauf')+`<div class="seg">${[['','Alle'],['tr','Kraft'],['run','Laufen']].map(([v,n])=>`<button type="button" class="${f===v?'on':''}" data-a="thistf" data-v="${v}" aria-pressed="${f===v}">${n}</button>`).join('')}</div>`;
+  if(!L.length)return h+`<div class="card glass empty">${ICO.gym}<b>Noch nichts eingetragen</b><span class="muted">Jede Einheit, die du speicherst, erscheint hier.</span></div>`;
+  for(const [m,X] of M){const km=X.reduce((s,x)=>s+(x.k==='run'?+x.s.km||0:0),0);
+    h+=`<section class="sec thist" data-m="${m}" style="gap:9px"><div class="gh">${MN[+m.slice(5)-1]} ${m.slice(0,4)}<span>${X.length} ${X.length===1?'Einheit':'Einheiten'}${km?' · '+fk(Math.round(km*10)/10)+' km':''}</span></div><div class="list">${X.map(histRow).join('')}</div></section>`}
   return h}
 function runRow(d,r){const T=TR();
   return swipeRow(`<button type="button" class="trow" data-a="runedit" data-d="${d}" data-id="${esc(r.id)}"><span class="si" style="--c:${TCOL[r.t==='iv'?'o':'b']}">${ICO.run}</span><span class="tt"><b>${r.t==='iv'?'Intervalle':'Lauf'}${r.t!=='iv'&&r.hr&&T&&r.hr<T.hr?' · locker':''}</b><span>${fmtShort(d)} · ${esc(runLine(r))}</span></span>${ICO.right}</button>`,

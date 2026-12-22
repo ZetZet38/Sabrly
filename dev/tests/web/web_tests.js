@@ -16,7 +16,7 @@ await step('boot',async()=>{
   ok('habits from cloud',S.habits.length===2);
   ok('state is mutable (not frozen)',!Object.isFrozen(S.habits)&&!Object.isFrozen(S.habits[0]));
   ok('day entry mutable',!Object.isFrozen(dayGet(t)));
-  ok('title Heute',q('h1').textContent==='Heute');
+  ok('title Heute: greeting and date',/^(Guten Morgen|Guten Abend|Hallo)/.test(q('h1').textContent)&&q('.titlebar .sub').textContent===fmtMid(t),q('.titlebar').textContent);
   ok('no mood X button',!q('[data-a="moodhide"]'));
 });
 await step('mood',async()=>{
@@ -36,7 +36,7 @@ await step('rueckblick',async()=>{
    const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
   ok('note field only after the sentence',q('#note-add').hidden);
   typeIn('#f-okay','Training war gut');await wait(400);ok('note field appears',!q('#note-add').hidden);
-  {const w=q('.weekbar');ok('calendar bar: month, 7 days with progress, day ring',q('#view').firstElementChild===w&&w.querySelector('.mon').textContent===MS[pdate(t).getMonth()]+t.slice(0,4)&&w.querySelectorAll('.day .db').length===7&&w.querySelector('.dring b').textContent===String(Math.round(dayScore(t)*100))&&w.querySelector('.day.sel').dataset.d===t,w&&w.textContent);
+  {const w=q('.weekbar');ok('calendar bar: 7 days with ring, day ring',q('#view').firstElementChild===w&&w.querySelectorAll('.day .dc svg').length===7&&w.querySelector('.dring b').textContent===String(Math.round(dayScore(t)*100))&&w.querySelector('.day.sel').dataset.d===t,w&&w.textContent);
    ok('body is no scroll container (sticky headers on iPhone)',getComputedStyle(document.body).overflowX==='visible'&&getComputedStyle(document.documentElement).overflowX==='clip');
    ok('ring button jumps to the day card',(click('.dring'),true)&&!!q('#recap .hstats'))}
   ok('okay local+cloud',dayGet(t).okay==='Training war gut'&&cloud(mk)?.days?.[t]?.okay==='Training war gut');
@@ -107,13 +107,14 @@ await step('aufgaben',async()=>{
   await quick('Brot kaufen');let a=S.todos.find(x=>x.title==='Brot kaufen');ok('quick add: no date by default',!!a&&a.due===null&&a.prio==='n'&&q('#f-quick').value==='');
   click('[data-a="qdue"][data-v="1"]');click('[data-a="qimp"]');await quick('Müll raus');a=S.todos.find(x=>x.title==='Müll raus');
   ok('quick add: Morgen + Wichtig',!!a&&a.due===tm&&a.prio==='h'&&UI.qa.imp===false&&UI.qa.due==='1');
-  ok('groups by date, own cards with priority',qa('.gh').map(x=>x.firstChild.textContent).includes('Nächste 7 Tage')&&!!qa('.tcards .todo').find(r=>r.textContent.includes('Müll raus')&&r.textContent.includes('Hoch')).querySelector('.pdot.p-h'));
-  {const O=S.todos.filter(x=>!x.done),n=qa('.ov3 b').map(b=>+b.textContent),pn=k=>O.filter(x=>(x.prio||'n')===k).length;
-   ok('overview counts',n.join()===[O.filter(x=>x.due&&x.due<t).length,O.filter(x=>x.due===t).length,O.length].join(),n.join());
+  ok('groups by date, own cards with priority',qa('.gh').map(x=>x.firstChild.textContent).includes('Nächste 7 Tage')&&!!qa('.list .todo').find(r=>r.textContent.includes('Müll raus')).querySelector('.check.p-h'));
+  {const O=S.todos.filter(x=>!x.done),ov=O.filter(x=>x.due&&x.due<t).length,du=O.filter(x=>x.due===t).length,dt=S.todos.filter(x=>x.done&&x.doneAt===t).length,sum=q('.day-line .sum').textContent,pn=k=>O.filter(x=>(x.prio||'n')===k).length;
+   ok('overview: sentence and counts',q('.day-line .big').textContent===taskLine(ov+du,O.length)&&(!ov||sum.includes(ov+' überfällig'))&&(!(dt+ov+du)||sum.startsWith(`${dt} von ${dt+ov+du} erledigt`)&&!!q('.bow')),sum);
+   ok('overview: words',taskLine(1,1)==='Noch eine Sache'&&taskLine(3,3)==='Noch drei Dinge'&&taskLine(14,14)==='Noch 14 Dinge'&&taskLine(0,2)==='Heute ist frei');
    ok('priority tiles count',qa('.prio b').map(b=>+b.textContent).join()===['h','n','l'].map(pn).join());
-   click('.prio.h');ok('tile filters the list',UI.prio==='h'&&qa('.tcards .todo').length===pn('h')&&qa('.tcards .pdot').every(d=>d.classList.contains('p-h'))&&q('.prio.h').getAttribute('aria-pressed')==='true');
-   await quick('Ohne Filter');ok('new task never hidden by the filter',UI.prio===''&&qa('.tcards .todo').some(r=>r.textContent.includes('Ohne Filter')));
-   click('.prio.l');click('.prio.l');ok('tile again = all',!UI.prio);S.todos=S.todos.filter(x=>x.title!=='Ohne Filter');touch('state')}
+   click('.prio.p-h');ok('tile filters the list',UI.prio==='h'&&qa('.list .todo').length===pn('h')&&qa('.list .check').every(d=>d.classList.contains('p-h'))&&q('.prio.p-h').getAttribute('aria-pressed')==='true');
+   await quick('Ohne Filter');ok('new task never hidden by the filter',UI.prio===''&&qa('.list .todo').some(r=>r.textContent.includes('Ohne Filter')));
+   click('.prio.p-l');click('.prio.p-l');ok('tile again = all',!UI.prio);S.todos=S.todos.filter(x=>x.title!=='Ohne Filter');touch('state')}
   {const n=S.todos.length;await quick('   ');ok('empty quick add blocked',S.todos.length===n)}
   click('[data-a="qdue"][data-v="1"]');ok('chip again = no date',UI.qa.due==='');
   for(const n of ['Brot kaufen','Müll raus'])S.todos=S.todos.filter(x=>x.title!==n);touch('state');render();
@@ -419,7 +420,7 @@ await step('gebet',async()=>{
   click(chip(2));click('#sheet [data-a="ptedit"]');click('[data-a="ptdel"]');await wait(300);ok('time page: remove works, with undo',!labelsOf(hraw(x,t)).includes(2)&&!UI.page&&!!q('#toast [data-a="undo"]'));
   // Isha nach Mitternacht: am nächsten Tag vor Fajr für gestern abhaken
   window.__now=at(0,30,1);
-  const d1=addDays(t,1);UI.sel=null;render();ok('clock moved to next day',today()===d1&&q('h1').textContent==='Heute');
+  const d1=addDays(t,1);UI.sel=null;render();ok('clock moved to next day',today()===d1&&curSel()===d1&&q('.titlebar .sub').textContent===fmtMid(d1));
   const yl=q(`.link.pyest[data-d="${t}"][data-i="4"]`);ok('Isha von gestern link',!!yl,qa('.pyest').map(b=>b.outerHTML).join());
   if(yl){click(yl);await wait(300)}
   ok('Isha after midnight = 20',dayGet(t).pt[4]===1470&&prayerDay(t).items[4].sc===20,JSON.stringify(dayGet(t).pt));
@@ -442,6 +443,18 @@ await step('gebet',async()=>{
   UI.page=null;UI.stack=[];click('#tab-habits');ok('stats card',qa('#view .sec h2').some(h=>h.textContent==='Gebet')&&!!q('.pbars'));
   window.__now=at(13,0);UI.sel=null;click('#tab-heute');click('.hstats [data-a="gstat"]');ok('tap on Gebet opens the prayer statistics',UI.tab==='habits'&&!!q('#pstat'));
   window.__now=null;click('#tab-heute');
+});
+await step('Farben, hell und dunkel',async()=>{
+  const H=document.documentElement,bg=()=>getComputedStyle(document.body).backgroundColor;UI.page=null;UI.stack=[];UI.sel=null;
+  for(const [tab,tone] of [['heute','gruen'],['habits','gruen'],['training','rot'],['aufgaben','blau']]){click('#tab-'+tab);ok('tone '+tab,H.dataset.tone===tone&&document.querySelector('meta[name=theme-color]').content===TONE[tone],H.dataset.tone)}
+  go({t:'thist',f:''});ok('training subpage keeps the red tone',H.dataset.tone==='rot');UI.page=null;UI.stack=[];
+  localStorage.removeItem('sabrly-theme');setTheme();const auto=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';ok('automatic follows the phone',H.dataset.theme===auto);
+  setg();ok('Darstellung: Automatisch is default',q('#s-theme .on').dataset.v==='');
+  click('#s-theme [data-v="dark"]');const d=bg();ok('dark by hand',H.dataset.theme==='dark'&&q('#s-theme .on').dataset.v==='dark'&&localStorage.getItem('sabrly-theme')==='dark');
+  click('#s-theme [data-v="light"]');ok('light by hand, other background',H.dataset.theme==='light'&&bg()!==d,bg()+' '+d);
+  click('#s-theme [data-v=""]');ok('back to automatic',H.dataset.theme===auto&&!localStorage.getItem('sabrly-theme'));
+  UI.page=null;UI.stack=[];click('#tab-heute');
+  const L=S.settings.quotes;ok('quote stands large in the header',!q('.quote')||(!!q('.top .quote')&&parseFloat(getComputedStyle(q('.quote .qt')||q('.quote')).fontSize)>=26));
 });
 await wait(1500);
 ok('localStorage written',(localStorage.getItem(lsKey())||'').includes('Reifen abholen'));
