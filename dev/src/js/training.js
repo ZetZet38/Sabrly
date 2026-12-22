@@ -4,7 +4,7 @@
    Pro Tag in LOGS: tr:[{id,day,n,st,en,feel,wu?:{m?,t:[…]},x:[{b,e,s:[{k,r,q?}],ws?:[{k,r}],nq?:[Index],n?:Text,ss?} | {b,em:{v,n,it,ok}}]}]  (ws = Aufwärmsätze, zählen nirgends mit; wu = Aufwärmen: Minuten bis zum 1. Arbeitssatz + was gemacht wurde; nq/n = Notiz zur Übung), run:[{id,t,dur,km,hr,max,iv,g}]
    Garmin (vom Widget): run[].g = Werte der Uhr (km-Splits, Zonen …), ga:[{id,k:'str'|'oth',n,st,ts,dur,hr,max,kcal,te,z}], gdel:[gelöschte Garmin-IDs]
    Firestore kennt keine Arrays in Arrays – darum überall Objekte in Listen. */
-const TCOL={g:'#3CCB7A',b:'#6FA8FF',o:'#FF9F4A',p:'#B48CFF',r:'#FF7A85',y:'#E3D26F'};
+const TCOL={g:'#63BE8C',b:'#8DB3E8',o:'#E2A56E',p:'#B3A0E0',r:'#E3949B',y:'#D6C987'};
 // Orange und Gelb wirken als getönte Fläche auf dunklem Grund bräunlich – etwas mehr Tönung gleicht das aus
 const TTA={o:'22%',y:'22%'};
 const RUNK={'@L':{n:'Lauf locker',s:'Lauf',col:'b'},'@I':{n:'Intervalle',s:'Int.',col:'o'}};
@@ -71,7 +71,7 @@ function gaPair(d){const ses=sessOf(d).slice().sort((a,b)=>(a.st||0)-(b.st||0)),
   return {bySess:m,free:gaOf(d).filter(x=>!used.has(x.id))}}
 const GTEL={RECOVERY:'Erholung',BASE:'Grundlage',AEROBIC_BASE:'Grundlage',TEMPO:'Tempo',LACTATE_THRESHOLD:'Laktatschwelle',THRESHOLD:'Schwelle',VO2MAX:'VO2max',ANAEROBIC_CAPACITY:'anaerobe Kapazität',SPEED:'Schnelligkeit',SPRINT:'Sprint',NO_BENEFIT:'kein Effekt'};
 const gLbl=l=>l?(GTEL[l]||String(l).toLowerCase().replace(/_/g,' ')):'';
-const ZC=['#8A9391','#6FA8FF','#3CCB7A','#FF9F4A','#FF6169'];
+const ZC=['#8A9391','#8DB3E8','#63BE8C','#E2A56E','#E5878A'];
 const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${zb[i]+1}–${zb[i+1]}`:'';
 function zoneBar(z,zb){if(!Array.isArray(z))return '';const tot=z.reduce((a,b)=>a+(+b||0),0);if(!tot)return '';
   return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>v?`<i style="flex:${v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
@@ -204,7 +204,7 @@ function vTraining(){const T=TR();if(!T)return vTSetup();wRestore();
   // Krafttrainings und Läufe gemischt, neueste zuerst
   const L=[...allSess('tr').slice(0,8).map(x=>({...x,k:'tr'})),...allSess('run').slice(0,8).map(x=>({...x,k:'run'}))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,5);
   if(L.length)h+=`<section class="sec"><h2>Letzte Trainings</h2><div class="list">${L.map(({d,s,k})=>k==='run'?runRow(d,s,1):sessRow(d,s)).join('')}</div></section>`;
-  h+=`<section class="sec"><h2>Planen und auswerten</h2><div class="list set">${srow('cal','#2F6FE0','Woche planen','','data-a="tplan" data-ws="'+ws+'"')}${srow('list','#0B8643','Trainingstage',T.days.length,'data-a="tdays"')}${srow('run','#C2571F','Laufen','','data-a="truns"')}${srow('trophy','#A9782B','Übungen und Bestwerte','','data-a="texl"')}${srow('copy','#5B6460','Woche für Claude kopieren','','data-a="copyweek" data-ws="'+ws+'"')}</div></section>`;
+  h+=`<section class="sec"><h2>Planen und auswerten</h2><div class="list set">${srow('cal','#4E78B5','Woche planen','','data-a="tplan" data-ws="'+ws+'"')}${srow('list','#23794A','Trainingstage',T.days.length,'data-a="tdays"')}${srow('run','#B06E48','Laufen','','data-a="truns"')}${srow('trophy','#9C7A43','Übungen und Bestwerte','','data-a="texl"')}${srow('copy','#5B6460','Woche für Claude kopieren','','data-a="copyweek" data-ws="'+ws+'"')}</div></section>`;
   return h}
 function runRow(d,r){const T=TR();
   return swipeRow(`<button type="button" class="trow" data-a="runedit" data-d="${d}" data-id="${esc(r.id)}"><span class="si" style="--c:${TCOL[r.t==='iv'?'o':'b']}">${ICO.run}</span><span class="tt"><b>${r.t==='iv'?'Intervalle':'Lauf'}${r.t!=='iv'&&r.hr&&T&&r.hr<T.hr?' · locker':''}</b><span>${fmtShort(d)} · ${esc(runLine(r))}</span></span>${ICO.right}</button>`,
@@ -240,7 +240,7 @@ function heuteTraining(sel){if(!TR())return '';wRestore();const t=today(),fut=se
   for(const r of runs)if(!usedR.has(r.id))rows.push(row(' ok',TCOL[r.t==='iv'?'o':'b'],ICO.run,r.t==='iv'?'Intervalle':'Lauf',runLine(r),`<button type="button" class="go" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}" aria-label="Lauf ansehen">${CHECK}</button>`));
   if(run&&!rows.some(r=>r.includes('data-a="wresume"')))rows.unshift(row('',TCOL.g,ICTR,UI.w.n,'läuft gerade','<button type="button" class="go" data-a="wresume">Weiter</button>'));
   if(!rows.length)return '';
-  return `<section class="sec hl"><div class="sec-h"><h2>Training</h2><button type="button" class="link" data-a="tab" data-t="training">Alle ${ICO.right.replace('class="ic"','class="ic" style="width:14px;height:14px"')}</button></div><div class="list">${rows.join('')}</div></section>`}
+  return `<section class="sec hl"><div class="sec-h"><h2>Training</h2><button type="button" class="link quiet" data-a="tab" data-t="training">Alle${ICO.right}</button></div><div class="list">${rows.join('')}</div></section>`}
 
 /* ---------- Trainingsmodus ---------- */
 function blockOf(dayId,bid){const D=TDAY(dayId);return D?D.blocks.find(b=>b.id===bid)||null:null}

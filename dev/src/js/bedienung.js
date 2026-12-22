@@ -42,6 +42,10 @@ function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.
 document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
+// Kopfzeile und Statusleiste bekommen erst beim Scrollen einen Grund, oben liegt der Verlauf frei
+const onScroll=()=>document.body.classList.toggle('scrolled',window.scrollY>6);
+window.addEventListener('scroll',onScroll,{passive:true});
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
@@ -67,7 +71,7 @@ document.addEventListener('keydown',e=>{
 // text fields on Heute: kept in memory on every keystroke, saved for good when you leave the field
 function commitField(el){const f=el.dataset.f,d=el.dataset.d;if(!f||!d)return null;
   const e=dayEnsure(d),v=el.value;
-  if(f==='okay'){if(v)e.okay=v;else delete e.okay}
+  if(f==='okay'){if(v)e.okay=v;else delete e.okay;const a=$('#note-add');if(a)a.hidden=!v&&!(Array.isArray(e.n)&&e.n.length)}
   else if(f==='task'){const tk={text:v,done:!!(e.task&&e.task.done)};if(!v&&!tk.done)delete e.task;else e.task=tk}
   else return null;
   return mkey(d)}

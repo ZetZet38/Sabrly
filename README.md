@@ -12,12 +12,15 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 
 ## Aufbau der App
 
-Vier Reiter: **Heute** (Ringe, Gebet, Habits, Training, Aufgaben, Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
+Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
 Einstellungen öffnet der runde Knopf oben rechts auf Heute.
 
-- **Liegen geblieben:** Wird ein Habit ausgelassen, steht oben ein Hinweis mit der Zahl der Tage. Er zählt weiter, bis der Habit wieder abgehakt ist
-  (direkt im Hinweis möglich). Wochen-Habits erscheinen, sobald das Wochenziel knapp wird.
-- **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen.
+- **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
+- **Liegen geblieben:** Wird ein Habit ausgelassen, steht es direkt auf seiner Karte („gestern ausgelassen“, „seit 4 Tagen offen“). Es zählt weiter, bis er wieder
+  abgehakt ist. Wochen-Habits erscheinen, sobald das Wochenziel knapp wird.
+- **Gebet abhaken:** Kreis antippen. Ein abgehaktes Gebet geht durch Antippen nicht mehr verloren: Es öffnet sich ein Blatt mit Uhrzeit, Wertung, „Uhrzeit oder Moschee ändern“
+  und „Haken entfernen“. „Rückgängig“ stellt die ursprüngliche Uhrzeit wieder her.
+- **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen. Die Kacheln Hoch, Normal, Niedrig filtern die Liste.
 
 ## Mitteilungen
 

@@ -12,13 +12,13 @@ function pMehr(){const P=PS(),pn=Object.values(S.plan.days||{}).reduce((a,b)=>a+
   return `${topbar('Einstellungen')}
   <div class="list set"><label class="srow" for="s-name"><span class="si" style="--c:#3A413D">${ICO.user}</span><span class="sx">Name</span><input class="tinput" id="s-name" data-set="userName" value="${esc(S.settings.userName)}" placeholder="Dein Vorname" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="list set">
-    ${srow('mosque','#0B8643','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
-    ${srow('bell','#C8433F','Mitteilungen',notifWarn()?'<span style="color:var(--amber)">Pausiert</span>':notifOn()?(notifAge()==null?'Einrichten':'An'):'Aus','data-a="spage" data-v="snotif"')}
-    ${srow('book','#A9782B','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
-    ${TR()?srow('gym','#2F6FE0','Training','','data-a="tset"'):''}
+    ${srow('mosque','#23794A','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
+    ${srow('bell','#B2605D','Mitteilungen',notifWarn()?'<span style="color:var(--amber)">Pausiert</span>':notifOn()?(notifAge()==null?'Einrichten':'An'):'Aus','data-a="spage" data-v="snotif"')}
+    ${srow('book','#9C7A43','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
+    ${TR()?srow('gym','#4E78B5','Training','','data-a="tset"'):''}
     ${S.plan.text||pn?srow('cal','#5B6460','Tagesplan',pn+(pn===1?' Eintrag':' Einträge'),'data-a="spage" data-v="splan"'):''}
   </div>
-  <div class="list set"><div class="srow"><span class="si" style="--c:#4B4FA3">${ICO.moon}</span><span class="sx">Neuer Tag beginnt<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
+  <div class="list set"><div class="srow"><span class="si" style="--c:#62659F">${ICO.moon}</span><span class="sx">Tagesbeginn<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
   <div class="list set">${srow('sync','#3A413D','Konto und Backup','','data-a="spage" data-v="skonto"',USER?esc(USER.email||''):'Ohne Konto')}</div>`}
 function pSKonto(){return `${topbar('Konto und Backup')}
   <div class="card glass stack" style="gap:14px">${USER?`<div><span class="label">Angemeldet als</span><div class="pval">${esc(USER.email||'…')}</div></div>${syncHTML()}<button type="button" class="btn danger" data-a="alogout">Abmelden</button>`
@@ -45,7 +45,7 @@ function pSGebet(){const P=PS(),x=prayerHabit(),t=today(),L=S.habits.filter(h=>!
   return `${topbar('Gebet')}
   <div class="list set flat"><div class="srow"><span class="sx">Gebetszeiten nutzen</span>${swBtn(P.on,'pon','Gebetszeiten nutzen')}</div>
   ${P.on?`<button type="button" class="srow" data-a="pcity" data-m="home"><span class="sx">Stadt</span><span class="sv">${P.city?esc(P.city.name):'Wählen'}</span>${ICO.right}</button>
-    ${tr?`<div class="srow"><span class="sx">Unterwegs<small>${esc(tr.name)} bis ${fmtShort(tr.until)}</small></span><button type="button" class="txtbtn sec2" data-a="ptend">Beenden</button></div>`:`<button type="button" class="srow" data-a="pcity" data-m="travel"><span class="sx">Unterwegs</span><span class="sv">Andere Stadt auf Zeit</span>${ICO.right}</button>`}
+    ${tr?`<div class="srow"><span class="sx">Unterwegs<small>${esc(tr.name)} bis ${fmtShort(tr.until)}</small></span><button type="button" class="txtbtn sec2" data-a="ptend">Beenden</button></div>`:`<button type="button" class="srow" data-a="pcity" data-m="travel"><span class="sx">Unterwegs</span><span class="sv">Andere Stadt</span>${ICO.right}</button>`}
     <div class="srow"><span class="sx">Asr endet vor Maghrib</span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="pbuf" data-dir="-5" aria-label="Weniger">−</button><b style="font-size:20px;min-width:62px">${P.buf} min</b><button type="button" class="cbtn" data-a="pbuf" data-dir="5" aria-label="Mehr">+</button></div></div>
     ${L.length>1?`<label class="srow" for="p-hab"><span class="sx">Gebets-Habit</span><select class="tinput" id="p-hab" data-pset="habit">${L.map(h=>`<option value="${h.id}"${x===h?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`:''}`:''}</div>
   ${P.on&&!x?`<div class="card glass stack"><b>Es fehlt noch ein Gebets-Habit</b><span class="hint">Leg den Habit „Beten“ mit den fünf Gebeten an, dann erscheint die Gebetskarte auf Heute.</span><button type="button" class="btn pri" data-a="pmk">Beten anlegen</button></div>`:''}

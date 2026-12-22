@@ -29,7 +29,7 @@ const ICO={
   info:ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8h.01" stroke-width="2.2"/>'),
   more:ic('<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/>'),
   note:ic('<path d="M5 4h14v11l-5 5H5zM19 15h-5v5M9 9h6M9 12.5h3"/>'),
-  check:ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>','stroke-width="3"'),
+  check:ic('<path d="M5.2 12.4l4.4 4.4 9.2-9.6"/>','stroke-width="3"'),
   star:ic('<path d="M12 3.5l2.5 5.3 5.800.8-4.2 4 1 5.8L12 16.6l-5.1 2.8 1-5.8-4.2-4 5.8-.8z"/>'),
   play:ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
   link:ic('<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/>','stroke-width="2.2"'),
@@ -38,6 +38,6 @@ const ICO={
   heart:ic('<path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/>'),
   mosque:ic('<path d="M4 20.5v-7h16v7zM5.5 13.5c0-4 5-5 6.5-8.5 1.5 3.5 6.5 4.5 6.5 8.5M10 20.5V18a2 2 0 0 1 4 0v2.5M12 5V2.5"/>')};
 // Stimmung 1–5: gezeichnete Gesichter in einer Farbreihe von Rot bis Grün
-const MOODC=['#FF6169','#F2934A','#E3C65E','#8FCB62','#3CCB7A'];
+const MOODC=['#E5878A','#DE9F70','#D8C47C','#9CC485','#63BE8C'];
 const moodIc=v=>{const m=['M15.5 32c2-4.5 5-6.5 8.5-6.5s6.5 2 8.5 6.5','M16 30.5c2-2.5 5-3.5 8-3.5s6 1 8 3.5','M16.5 29h15','M16 27.5c2 2.7 5 3.9 8 3.9s6-1.2 8-3.9','M14.5 26c1.5 5 5.5 7.6 9.5 7.6s8-2.6 9.5-7.6z'][v-1];
   return `<svg viewBox="0 0 48 48" aria-hidden="true" style="--mc:${MOODC[v-1]}"><circle class="f" cx="24" cy="24" r="20"/><circle class="e" cx="17.5" cy="19.5" r="2.3" fill="${MOODC[v-1]}"/><circle class="e" cx="30.5" cy="19.5" r="2.3" fill="${MOODC[v-1]}"/><path class="l" d="${m}" fill="none" stroke="${MOODC[v-1]}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`};

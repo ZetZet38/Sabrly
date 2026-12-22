@@ -32,9 +32,13 @@ await step('tagesaufgabe entfernt',async()=>{
   ok('old task data kept',dayGet(y)?.task?.text==='Gestern-Aufgabe');
 });
 await step('rueckblick',async()=>{
-  {const card=q('#moodcard');ok('mood, sentence and notes in one card at the end',card&&card.closest('.sec').querySelector('h2').textContent==='Wie war dein Tag?'&&card.querySelectorAll('.mood button').length===5&&card.contains(q('#f-okay'))&&card.contains(q('#f-note'))&&qa('#moodcard').length===1);
-   const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Wie war dein Tag?')&&secs[secs.length-1]==='Wie war dein Tag?',secs.join(','))}
-  typeIn('#f-okay','Training war gut');await wait(400);
+  {const card=q('#moodcard');ok('mood, sentence and notes in one card at the end',card&&card.closest('.sec').querySelector('h2').textContent==='Dein Tag'&&!!card.querySelector('.hero svg')&&card.querySelectorAll('.mood button').length===5&&card.contains(q('#f-okay'))&&card.contains(q('#f-note'))&&qa('#moodcard').length===1);
+   const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
+  ok('note field only after the sentence',q('#note-add').hidden);
+  typeIn('#f-okay','Training war gut');await wait(400);ok('note field appears',!q('#note-add').hidden);
+  {const w=q('.weekbar');ok('calendar bar: month, 7 days with progress, day ring',q('#view').firstElementChild===w&&w.querySelector('.mon').textContent===MS[pdate(t).getMonth()]+t.slice(0,4)&&w.querySelectorAll('.day .db').length===7&&w.querySelector('.dring b').textContent===String(Math.round(dayScore(t)*100))&&w.querySelector('.day.sel').dataset.d===t,w&&w.textContent);
+   ok('body is no scroll container (sticky headers on iPhone)',getComputedStyle(document.body).overflowX==='visible'&&getComputedStyle(document.documentElement).overflowX==='clip');
+   ok('ring button jumps to the day card',(click('.dring'),true)&&!!q('#recap .hstats'))}
   ok('okay local+cloud',dayGet(t).okay==='Training war gut'&&cloud(mk)?.days?.[t]?.okay==='Training war gut');
 });
 await step('habit chips + toggle',async()=>{
@@ -103,14 +107,20 @@ await step('aufgaben',async()=>{
   await quick('Brot kaufen');let a=S.todos.find(x=>x.title==='Brot kaufen');ok('quick add: no date by default',!!a&&a.due===null&&a.prio==='n'&&q('#f-quick').value==='');
   click('[data-a="qdue"][data-v="1"]');click('[data-a="qimp"]');await quick('Müll raus');a=S.todos.find(x=>x.title==='Müll raus');
   ok('quick add: Morgen + Wichtig',!!a&&a.due===tm&&a.prio==='h'&&UI.qa.imp===false&&UI.qa.due==='1');
-  ok('groups by date, important with flag',qa('.gh').map(x=>x.firstChild.textContent).includes('Nächste 7 Tage')&&!!qa('.todo').find(r=>r.textContent.includes('Müll raus')).querySelector('.flag'));
+  ok('groups by date, own cards with priority',qa('.gh').map(x=>x.firstChild.textContent).includes('Nächste 7 Tage')&&!!qa('.tcards .todo').find(r=>r.textContent.includes('Müll raus')&&r.textContent.includes('Hoch')).querySelector('.pdot.p-h'));
+  {const O=S.todos.filter(x=>!x.done),n=qa('.ov3 b').map(b=>+b.textContent),pn=k=>O.filter(x=>(x.prio||'n')===k).length;
+   ok('overview counts',n.join()===[O.filter(x=>x.due&&x.due<t).length,O.filter(x=>x.due===t).length,O.length].join(),n.join());
+   ok('priority tiles count',qa('.prio b').map(b=>+b.textContent).join()===['h','n','l'].map(pn).join());
+   click('.prio.h');ok('tile filters the list',UI.prio==='h'&&qa('.tcards .todo').length===pn('h')&&qa('.tcards .pdot').every(d=>d.classList.contains('p-h'))&&q('.prio.h').getAttribute('aria-pressed')==='true');
+   await quick('Ohne Filter');ok('new task never hidden by the filter',UI.prio===''&&qa('.tcards .todo').some(r=>r.textContent.includes('Ohne Filter')));
+   click('.prio.l');click('.prio.l');ok('tile again = all',!UI.prio);S.todos=S.todos.filter(x=>x.title!=='Ohne Filter');touch('state')}
   {const n=S.todos.length;await quick('   ');ok('empty quick add blocked',S.todos.length===n)}
   click('[data-a="qdue"][data-v="1"]');ok('chip again = no date',UI.qa.due==='');
   for(const n of ['Brot kaufen','Müll raus'])S.todos=S.todos.filter(x=>x.title!==n);touch('state');render();
   q('#f-quick').value='Reifen ab';click('[data-a="tnew"]');ok('form takes over the typed text',q('#t-title').value==='Reifen ab');
   typeIn('#t-title','Reifen abholen');click('[data-a="tdue"][data-v="0"]');
   ok('due set + title kept',UI.page.due===t&&q('#t-title').value==='Reifen abholen');
-  typeIn('#t-time','17:30');click('[data-a="tprio"]');
+  typeIn('#t-time','17:30');ok('form: three priorities, normal first choice',qa('[data-a="tprio"]').length===3&&q('[data-a="tprio"].on').dataset.p==='n');click('[data-a="tprio"][data-p="h"]');
   ok('time kept after prio',q('#t-time').value==='17:30');
   click('.ptopbar [data-a="tsave"]');await wait(350);
   const x=S.todos.find(q=>q.title==='Reifen abholen');todoId=x&&x.id;
@@ -141,7 +151,7 @@ await step('zukunft',async()=>{
   ok('future todo shown, check disabled',!!row&&row.querySelector('[data-a="tdone"]').disabled);
   ACT.wk({dataset:{dir:1}});ok('week forward',curSel()===addDays(tm,7));
   ACT.wk({dataset:{dir:1}});ok('two weeks forward',curSel()===addDays(tm,14));
-  click('.head .txtbtn[data-a="sel"]');ok('back to today',curSel()===t&&UI.sel===null&&!q('.head .txtbtn[data-a="sel"]'));
+  click('.titlebar .txtbtn[data-a="sel"]');ok('back to today',curSel()===t&&UI.sel===null&&!q('.titlebar .txtbtn[data-a="sel"]'));
 });
 await step('vergangenheit',async()=>{
   ACT.wk({dataset:{dir:-1}});ok('week back',curSel()===addDays(t,-7));
@@ -273,9 +283,8 @@ await step('v6 neu',async()=>{
 await step('v7 sätze & situationen',async()=>{
   click('#tab-heute');const t=today();
   ok('no quote without entries',S.quotes.length===0&&!q('.quote'));
-  // situation: both habits missed yesterday and day before → red box with default sentence
-  let b=q('.nudge');ok('one hint for what was left lying',qa('.nudge').length===1&&b.dataset.sit==='missed2'&&b.classList.contains('crit')&&+b.dataset.n>=2,b&&b.outerHTML.slice(0,200));
-  ok('worst habit first, others behind it',neglected(t)[0].x.name===b.querySelector('.tx b').textContent&&(neglected(t).length<2||b.textContent.includes('Auch offen')),b.textContent);
+  // liegen geblieben steht direkt am Habit, kein eigener Kasten
+  ok('missed habits marked in their own card, no extra box',!q('#view .nudge')&&qa('.hrow .miss').length>0&&qa('.hrow').every(r=>!!r.querySelector('.miss')===(r.classList.contains('m1')||r.classList.contains('m2'))));
   setg('squote');
   click('[data-a="qsug"][data-i="1"]');await wait(500);
   ok('suggestion added',S.quotes.length===1&&S.quotes[0].t==='Allah ist der beste Planer.'&&cloud('state').quotes.length===1);
@@ -301,19 +310,22 @@ await step('v7 sätze & situationen',async()=>{
   // liegen geblieben: der Hinweis zählt weiter und verschwindet erst nach dem Abhaken
   UI.page=null;UI.stack=[];click('#tab-heute');
   const keep=clone(S.habits),lk=clone(LOGS),X=normHabit({id:'h-x',name:'Dehnen',freq:'daily',target:1,created:addDays(t,-60)});
-  for(const n of [1,2,3,4,10,40]){S.habits=[X];LOGS={};const e=dayEnsure(addDays(t,-n-1));e.h={'h-x':1};render();b=q('.nudge');
-    ok('hint on day '+(n+1)+' without the habit',!!b&&+b.dataset.n===n&&b.querySelector('.days-n').textContent===n+(n===1?'Tag':'Tage')&&(n===1||b.textContent.includes('Zuletzt am')),b&&b.textContent)}
-  click('.nudge [data-a="tog"]');ok('tick right in the hint → hint gone',isDone(X,t)&&!q('.nudge'));
-  {const w=wd(t);S.habits=[normHabit({id:'h-x',name:'Dehnen',freq:'daily',target:1,created:addDays(t,-60),days:[w]})];LOGS={};const e=dayEnsure(addDays(t,-21));e.h={'h-x':1};render();b=q('.nudge');ok('habit once a week: counts its days, not calendar days',b&&b.dataset.n==='2'&&b.querySelector('.days-n').textContent==='2Mal',b&&b.textContent)}
+  const ms=()=>q('.hrow .miss');
+  for(const n of [1,2,3,4,10,40]){S.habits=[X];LOGS={};const e=dayEnsure(addDays(t,-n-1));e.h={'h-x':1};render();
+    ok('day '+(n+1)+' without the habit is shown',!!ms()&&+ms().dataset.n===n&&ms().textContent===(n===1?'gestern ausgelassen':`seit ${n} Tagen offen`)&&ms().closest('.hrow').classList.contains(n===1?'m1':'m2'),ms()&&ms().textContent)}
+  click('.hrow [data-a="tog"]');ok('tick → mark gone',isDone(X,t)&&!ms());
+  {const w=wd(t);S.habits=[normHabit({id:'h-x',name:'Dehnen',freq:'daily',target:1,created:addDays(t,-60),days:[w]})];LOGS={};const e=dayEnsure(addDays(t,-21));e.h={'h-x':1};render();ok('habit once a week: counts its days, not calendar days',ms()&&ms().dataset.n==='2'&&ms().textContent==='zuletzt 2× ausgelassen',ms()&&ms().textContent)}
+  {const left=7-wd(t);S.habits=[normHabit({id:'h-x',name:'Dehnen',freq:'weekly',target:left,created:addDays(t,-60)})];LOGS={};render();ok('week getting tight: target only reachable with every remaining day',left<2||(ms()&&ms().textContent===`0 von ${left}, noch ${left}× bis Sonntag`),ms()&&ms().textContent);
+   if(wd(t)<6){S.habits=[normHabit({id:'h-x',name:'Dehnen',freq:'weekly',target:1,created:addDays(t,-60)})];render();ok('week with room: no mark',!ms())}}
   S.habits=keep;LOGS=lk;render();
   // all done → done or best (green)
   for(const x of active(t))if(x.freq==='daily'){const e=dayEnsure(t);e.h??={};e.h[x.id]=fullVal(x);touch(mkey(t))}render();
-  const g=q('.cheer');ok('all done → praise in the hero card',!!g&&g.dataset.sit==='done'&&g.textContent.includes('Alles geschafft')&&!q('.nudge'),g&&g.textContent);
+  const g=q('.cheer');ok('all done → praise in the hero card',!!g&&g.dataset.sit==='done'&&g.textContent.includes('Alles geschafft')&&g.closest('#recap')&&!q('.miss')&&q('.pill.ok')?.textContent==='erledigt',g&&g.textContent);
   // force best streak: 4-day streak on a fresh habit
   const hb=normHabit({id:'h-bs',name:'Serie',freq:'daily',target:1,created:addDays(t,-3)});S.habits.push(hb);for(let i=0;i<4;i++){const e=dayEnsure(addDays(t,-i));e.h??={};e.h['h-bs']=1;touch(mkey(addDays(t,-i)))}touch('state');render();
-  {const hl=active(t).filter(x=>x.freq==='daily'&&x.id!=='h-bs')[0],e=dayEnsure(t),old=e.h[hl.id];delete e.h[hl.id];render();ok('best streak line',q('.cheer')?.dataset.sit==='best'&&/Bestserie, \d+ Tage/.test(q('.cheer').textContent),q('.cheer')?.textContent);e.h[hl.id]=old}
+  {const row=qa('.hrow').find(r=>r.textContent.includes('Serie'));ok('best streak in the habit card',/4 Tage, Bestserie/.test(row.textContent),row.textContent)}
   S.habits=S.habits.filter(x=>x.id!=='h-bs');touch('state');render();
-  ok('only one hint and one praise line',qa('.nudge').length<=1&&qa('.cheer').length<=1);
+  ok('one praise line',qa('.cheer').length===1);
   const cs=el=>parseFloat(getComputedStyle(el).fontSize);
   ok('all inputs >=16px in every settings page',['mehr','sgebet','snotif','squote','splan','skonto'].every(p=>{UI.page={t:p};render();return qa('#view input,#view textarea,#view select').every(i=>cs(i)>=16)}));UI.page=null;render();
 });
@@ -351,23 +363,26 @@ await step('gebet',async()=>{
   const HD=()=>q('.pray-h .l b').textContent+'|'+q('.pray-h .l span').textContent+'|'+q('.pray-h .r').textContent;
   const ringOf=c=>{const r=c.querySelectorAll('.pr circle')[1];return r?Math.round((1-r.getAttribute('stroke-dashoffset')/r.getAttribute('stroke-dasharray'))*100):null};
   ok('prayer has its own card, not a second row',qa('#pray').length===1&&!q(`.hrow [data-h="${x.id}"]`)&&!!q('#pray svg.arc'));
-  ok('card before Fajr',HD()==='Fajr|Beginnt um 05:00 · Teststadt|in1:00 h',HD());
+  ok('card before Fajr',HD()==='Fajr|Beginnt um 05:00|in1:00 h',HD());
   ACT.lab(chip(0));ok('locked tick blocked',!labelsOf(hraw(x,t)).includes(0)&&q('#toast').textContent.includes('beginnt um 05:00'));
   // abhaken mit Uhrzeit
   window.__now=at(5,40);render();
-  ok('card: best time',HD()==='Fajr|Sonnenaufgang 07:00 · Teststadt|beste Zeit ab06:20',HD());
+  ok('card: best time',HD()==='Fajr|Sonnenaufgang 07:00|beste Zeit ab06:20',HD());
   click(chip(0));await wait(800);
   ok('Fajr ticked with time',labelsOf(hraw(x,t)).includes(0)&&dayGet(t).pt[0]===340&&dayGet(t).pz===T0+'|0501'&&dayGet(t).pc===99999,JSON.stringify(dayGet(t)));
   ok('time saved to cloud',cloud(mk).days[t].pt[0]===340&&cloud(mk).days[t].pz===T0+'|0501');
   ok('chip score ring 75',ringOf(chip(0))===75,String(ringOf(chip(0))));
   ok('gold ring + punctuality in the hero card',+q('[data-rg="p"]').dataset.p===0.2&&q('.hstats [data-a="gstat"]').textContent==='Gebet75 % pünktlich1/5',q('.hstats [data-a="gstat"]').textContent);
   window.__now=at(13,0);render();
-  ok('card: Dhuhr countdown',HD()==='Dhuhr|Bis 14:30 · Teststadt|noch1:30 h',HD());
+  ok('card: Dhuhr countdown',HD()==='Dhuhr|Bis 14:30|noch1:30 h',HD());
   ok('avg ignores running prayer',Math.round(prayerDay(t).avg*100)===75);
   window.__now=at(15,0);render();
   ok('missed Dhuhr counts 0, chip marked',Math.round(prayerDay(t).avg*100)===38&&chip(1).classList.contains('pmiss'),String(prayerDay(t).avg));
   click(chip(1));await wait(300);ok('late Dhuhr = 10',dayGet(t).pt[1]===900&&prayerDay(t).items[1].sc===10);
-  click(chip(1));await wait(300);ok('untick removes time',!labelsOf(hraw(x,t)).includes(1)&&!(dayGet(t).pt&&1 in dayGet(t).pt));
+  const rm=async i=>{click(chip(i));click('#sheet [data-a="premove"]');await wait(300)};
+  click(chip(1));await wait(100);ok('tap on a ticked prayer only opens a sheet',labelsOf(hraw(x,t)).includes(1)&&dayGet(t).pt[1]===900&&q('#sheet h3')?.textContent==='Dhuhr'&&q('#sheet .pshv b').textContent==='10%'&&q('#sheet').textContent.includes('um 15:00 gebetet'),q('#sheet').textContent);
+  click('#sheet [data-a="ptedit"]');ok('sheet leads to time and mosque',UI.page?.t==='ptime'&&UI.page.i===1&&!q('#sheet h3'));click('[data-a="back"]');
+  await rm(1);ok('removing on purpose clears tick and time',!labelsOf(hraw(x,t)).includes(1)&&!(dayGet(t).pt&&1 in dayGet(t).pt)&&!q('#sheet h3'));
   // Uhrzeit ändern (lange drücken)
   const c1=chip(1);c1.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5}));await wait(650);
   ok('long press opens time page',UI.page&&UI.page.t==='ptime'&&UI.page.i===1,JSON.stringify(UI.page));
@@ -378,7 +393,10 @@ await step('gebet',async()=>{
   typeIn('#pt-time','12:10');click('[data-a="ptsave"]');await wait(800);
   ok('edited time saved + marked',!UI.page&&dayGet(t).pt[1]===730&&dayGet(t).pe[1]===true&&labelsOf(hraw(x,t)).includes(1)&&cloud(mk).days[t].pe[1]===true);
   ok('edit mark on chip',!!chip(1).querySelector('.pe'));
-  click(chip(1));await wait(300);ok('untick clears edit mark',!(dayGet(t).pe&&dayGet(t).pe[1]));
+  window.__now=at(15,20);await rm(1);ok('removing clears edit mark',!(dayGet(t).pe&&dayGet(t).pe[1]));
+  click('#toast [data-a="undo"]');await wait(800);ok('undo brings back tick, time and mark exactly',labelsOf(hraw(x,t)).join()==='0,1'&&dayGet(t).pt[1]===730&&dayGet(t).pe[1]===true&&cloud(mk).days[t].pt[1]===730,JSON.stringify(dayGet(t)));
+  await rm(0);click('#toast [data-a="undo"]');await wait(300);ok('undo sets no edit mark of its own',dayGet(t).pt[0]===340&&!(dayGet(t).pe&&dayGet(t).pe[0])&&!chip(0).querySelector('.pe'),JSON.stringify(dayGet(t)));
+  ACT.calday({dataset:{h:x.id,d:t}});await wait(100);ok('calendar of the prayer habit never deletes a day',labelsOf(hraw(x,t)).length===2&&curSel()===t);UI.page=null;UI.stack=[];click('#tab-heute');await rm(1);window.__now=at(15,0);render();
   // In der Moschee (lange drücken → Schalter)
   const lpress=async c=>{c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:5,clientY:5}));await wait(650);c.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await wait(450)};
   await lpress(chip(0));ok('mosque switch on time page, off',UI.page&&UI.page.t==='ptime'&&!!q('#pt-mosq')&&!q('#pt-mosq').classList.contains('on'));
@@ -396,7 +414,9 @@ await step('gebet',async()=>{
   click('#tab-heute');
   await lpress(chip(0));click('#pt-mosq');click('[data-a="ptsave"]');await wait(300);
   ok('mosque removed again, score back',!dayGet(t).pm[0]&&dayGet(t).pm[2]===true&&!chip(0).querySelector('.pm')&&prayerDay(t).items[0].sc===75&&prayerDay(t).items[2].sc===100);
-  click(chip(2));await wait(300);ok('untick clears mosque',!dayGet(t).pm,JSON.stringify(dayGet(t)));
+  await rm(2);ok('removing clears mosque',!dayGet(t).pm,JSON.stringify(dayGet(t)));
+  click('#toast [data-a="undo"]');await wait(300);ok('undo brings back the mosque',dayGet(t).pm?.[2]===true&&!!chip(2).querySelector('.pm'));
+  click(chip(2));click('#sheet [data-a="ptedit"]');click('[data-a="ptdel"]');await wait(300);ok('time page: remove works, with undo',!labelsOf(hraw(x,t)).includes(2)&&!UI.page&&!!q('#toast [data-a="undo"]'));
   // Isha nach Mitternacht: am nächsten Tag vor Fajr für gestern abhaken
   window.__now=at(0,30,1);
   const d1=addDays(t,1);UI.sel=null;render();ok('clock moved to next day',today()===d1&&q('h1').textContent==='Heute');
