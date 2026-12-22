@@ -10,8 +10,9 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **App:** eine einzige Datei `index.html` (Vanilla JS, keine Bibliotheken), als PWA auf dem iPhone-Home-Bildschirm.
   Live unter https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
 - **Sync:** Firebase Auth + Firestore (`config.js`, `firestore.rules`).
-- **Widget:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Widgets, Mitteilungen, Garmin-Import).
-- **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Widget und von dort nach Firestore.
+- **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
+- **Claude-Widget:** „Gebetszeiten“, privates Artefakt in Zeynels Claude-Konto (siehe unten).
+- **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel ist Schichtarbeiter (Tagesbeginn einstellbar, siehe `dayStart`).
 
 ## Arbeitsweise mit Zeynel
@@ -19,6 +20,9 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - Antworten auf Deutsch, kurz und direkt, mit genauen Schritten. Keine Prototypen, wenn er „los“ sagt – direkt bauen.
 - Er testet auf dem iPhone. Nach App-Änderungen muss er Sabrly **komplett schließen und neu öffnen**.
   Widget-Änderungen kommen von selbst (der Loader holt die neue Version).
+- Anspruch seit 22.12.2026: „absolut premium“ im Stil von Apple und Garmin, Fokus auf das Wichtigste, nichts Überflüssiges. Kein Komplett-Redesign, die App an sich gefällt.
+  Neue Funktionen nur, wenn man sie wirklich benutzt; Texte kurz, keine Emojis in der Oberfläche (außer den Habit-Symbolen, die Zeynel selbst wählt).
+- Den Garmin-Schlüssel lässt Zeynel vorerst aus (22.12.2026): nicht von selbst ansprechen.
 - Visuelle Änderungen vor dem Veröffentlichen per Screenshot prüfen (iPhone-Breite 390 px, siehe Testen).
 - Der Garmin-Schlüssel gehört **nie** in den Chat, ins Repo oder nach Firestore – nur in den iPhone-Schlüsselbund.
 
@@ -27,15 +31,22 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | Pfad | Was | Bearbeiten? |
 |---|---|---|
 | `index.html` | **gebaute** App | nein – wird von `dev/build.py` erzeugt |
-| `dev/base/index.base.html` | Basis-App (Habits, Heute, Statistik, Gebete, Aufgaben, Sync …), Stand vor dem Training-Modul | ja, für Änderungen an der Basis-App |
-| `dev/build.py` | baut `index.html`: Basis + ~100 gezielte `rep()`-Ersetzungen + Module aus `dev/src/` | ja; `rep()` bricht ab, wenn ein Suchtext nicht genau 1× vorkommt |
-| `dev/src/lib.js` | Übungsbibliothek `LIB` (56 Übungen, Muskeln, Tipps) | ja |
-| `dev/src/main.js` | Training-Modul (Plan, Tage, Workout-Modus, Läufe, Garmin-Anzeige) + Habit-Sortierung | ja |
-| `dev/src/week.js` | Pausen-Ton, Wachhalten, Wochenrückblick, „Für Claude kopieren“-Texte | ja |
-| `dev/src/tr.css`, `week.css` | Styles der Module | ja |
-| `widget/sabrly-widget.js` | Scriptable-Widget (einzige Quelle, inkl. Garmin) | ja – erste Zeile `// SABRLY_WIDGET vN` bei jeder Änderung hochzählen |
+| `dev/build.py` | setzt `index.html` aus `dev/src/` zusammen (Reihenfolge der Dateien steht oben im Skript) | ja |
+| `dev/src/shell.html` | Gerüst der Seite | ja |
+| `dev/src/css/` | `app` (Farben, Grundbausteine, Heute, Habits, Aufgaben, Gebet), `training`, `week`, `bars` (Leiste, Pausenleiste) | ja |
+| `dev/src/js/symbole.js` | alle Symbole (`ICO`) – eine Strichstärke | ja |
+| `dev/src/js/core.js`, `store.js` | Helfer, Datenmodell, Normalisieren; Anmeldung und Sync | ja |
+| `dev/src/js/views.js` | Heute, Habits, Aufgaben, Hinweise („liegen geblieben“) | ja |
+| `dev/src/js/gebet.js` | Gebetszeiten, Wertung, Gebetskarte, allgemeine Aktionen (`ACT`) | ja |
+| `dev/src/js/uebungen.js` | Übungsbibliothek `LIB` (56 Übungen, Muskeln, Tipps) | ja |
+| `dev/src/js/training.js`, `training-seiten.js`, `training-aktionen.js` | Training: Logik + Ansicht + Trainingsmodus; Unterseiten; Aktionen | ja |
+| `dev/src/js/laufen.js`, `rueckblick.js` | Läufe und Garmin-Anzeige; Wochenrückblick, Pausen-Ton, „Für Claude kopieren“ | ja |
+| `dev/src/js/einstellungen.js`, `bedienung.js` | Einstellungen; Gesten, Ereignisse, Start | ja |
+| `dev/icon/icon.svg` | Vorlage des App-Symbols (PNGs in 512/192/180 daraus gerendert) | ja |
+| `fonts/` | Barlow Condensed 600/700 (Ziffern), OFL | selten |
+| `widget/sabrly-widget.js` | Scriptable-Skript (einzige Quelle, inkl. Garmin) | ja – erste Zeile `// SABRLY_WIDGET vN` bei jeder Änderung hochzählen |
 | `widget/loader.js` | Mini-Skript in Scriptable, lädt das Widget von GitHub Pages | selten |
-| `sw.js` | Service Worker (network-first) | selten |
+| `sw.js` | Service Worker (network-first); neue feste Dateien in `SHELL` eintragen und `CACHE` hochzählen | selten |
 | `gebetszeiten/`, `scripts/gebetszeiten.mjs` | Gebetszeiten-Daten | selten |
 | `README.md` | Doku für Zeynel | bei neuen Funktionen ergänzen |
 | `dev/tests/…` | alle Tests (siehe unten) | bei neuen Funktionen Tests ergänzen |
@@ -50,7 +61,8 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` umfasst (Stand Übergabe): Widget 449 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 650 Tests.
+- `test.sh` führt alles gleichzeitig aus (~40 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 645 Tests.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `auth`, `nav`, `nocfg`).
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_tests.js` = Basis-App.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
@@ -67,49 +79,70 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
    Geht das nicht (Push auf `main` verweigert), einen Pull Request erstellen und Zeynel sagen, dass er ihn auf GitHub mit „Merge“ übernimmt.
 3. GitHub Pages braucht ~1 min. Prüfen: Datei mit Cache-Buster laden, z. B. `…/widget/sabrly-widget.js?t=<zeit>` (erste Zeile = Version).
    **Hängt Pages länger als ~5 min** (kam vor): leeren Commit pushen – `git commit --allow-empty -m "GitHub Pages neu veröffentlichen"`.
-4. Zeynel Bescheid geben: App neu öffnen; bei Garmin-Änderungen in Scriptable „⌚ Garmin → Jetzt abrufen“.
+4. Zeynel Bescheid geben: App neu öffnen; bei Garmin-Änderungen in Scriptable „Garmin → Jetzt abrufen“.
 
 ## Datenmodell (Firestore `users/{uid}/data/…`)
 
-- `state`: Habits, Einstellungen (`settings.dayStart`, `weekNotify`, `revSeen` …), `training`. Wird beim Laden normalisiert
+- `state`: Habits, Einstellungen (`settings.dayStart`, `nudge:{on,at}` = tägliche Erinnerung in Minuten, `weekNotify`, `revSeen` …), `training`. Wird beim Laden normalisiert
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),
   `gdel` (gelöschte Garmin-IDs). Monatsdokumente werden **nicht** normalisiert.
 - Gebet je Tag (Monatsdokument): `pt` (Minute des Abhakens), `pe` (Uhrzeit von Hand geändert, ✎), `pm` (in der Moschee, `{Index:true}`),
   `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.
-- Gebets-Mitteilungen (Widget `syncPrayerNotifs`, seit v14): Adhan zu Beginn (`sabrly-p-{d}-{i}`), danach alle 15 Min. (`PREP`) Erinnerungen `…-r{k}`, solange nicht abgehakt,
-  bis `remindEnd` (Fajr: Sonnenaufgang, Isha: Mitternacht, sonst Fensterende; < 5 Min. davor keine mehr). Planung gestern/heute/morgen, 36 h, höchstens `PNMAX` = 50
-  (iOS-Grenze 64; Adhan zuerst, Erinnerungen nach Zeit). `sabrly-notif.json` merkt geplante + gezeigte (24 h); abgehakt → `removePending` + `removeDelivered`
-  (sofort per `dropPrayerNotifs` beim Abhaken im Widget, sonst beim nächsten Widget-Update).
-- `garmin`: Status vom Widget (`at`, `err`, `n`, `last`) – die App liest ihn nur (Training → ⚙︎).
+- `notif`: Status vom Skript (`at` zuletzt geplant, `until` letzte geplante Mitteilung, `n`) – die App liest ihn nur (`NST`, Einstellungen → Mitteilungen, Punkt am Avatar).
+- `garmin`: Status vom Skript (`at`, `err`, `n`, `last`) – die App liest ihn nur (Einstellungen → Training).
 - Sync: lokale Änderungen → `touch(key)` → Flush schreibt das ganze Dokument. Kommt ein Snapshot für ein Dokument mit
   ungespeicherten lokalen Änderungen, gewinnt lokal.
 - **Firestore: keine Arrays direkt in Arrays, kein `undefined`.** Darum überall Objekte in Listen.
 
-### Training (`S.training`, siehe Kopf von `dev/src/main.js`)
+### Oberfläche (seit 22.12.2026)
+
+- 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`); Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
+- Farben in `app.css :root`: Akzent `--accent #0B8643` (islamisches Grün), Text darauf bezogen `--accent-t #3CCB7A`, Gebet/Bestwerte `--gold`. Ziffern in Barlow Condensed (`.num`).
+- Heute: Karte mit Ringen (Habits, Gebet, Training) `.hstats`, Hinweis `.nudge`, Vers, Gebetskarte `#pray`, Habits, Training, Aufgaben (`#f-quick`), Tagesplan nur wenn vorhanden, „Wie war dein Tag?“ `#moodcard`.
+- „Liegen geblieben“: `missedRun(x,d)` zählt ausgelassene **geplante** Tage in Folge, `neglected(d)` sortiert, `situationBox` zeichnet `.nudge[data-sit=missed1|missed2|week]` mit `data-n`. Der Hinweis zählt weiter, bis abgehakt ist.
+- Entfernt und nicht wieder einbauen, außer Zeynel fragt danach: Reiter „Mehr“ und „Statistik“, eigene Hinweistexte, einklappbare Einstellungen, alte Scriptable-Widgets samt Parametern, Morgen-/Abend-Box.
+
+### Mitteilungen (Skript, seit v15)
+
+- `syncNotifs()` baut mit `buildPlan(now)` den ganzen Plan neu und gleicht ihn mit den geplanten Mitteilungen ab. iOS erlaubt 64 → `NMAX = 62`.
+  Vorrang, wenn es eng wird: Woche, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
+- Kennungen: `sabrly-n-<tag>` tägliche Erinnerung (Text aus `nudgeFor`, wird mit der Zahl der Tage dringlicher), `sabrly-h-<habit>-<tag>` Habit-Uhrzeit, `sabrly-t-<id>` Aufgabe mit Uhrzeit,
+  `sabrly-p-<tag>-<i>` Adhan (bis 6 Tage), `…-r<k>` Erinnerung alle 15 Min. (nächste 24 h), `sabrly-p-ende` „laufen aus“, `sabrly-week-<montag>`.
+- Aktuell bleibt der Plan nur, wenn das Skript läuft: Kurzbefehle-Automation mit Parameter `sync` (Anleitung in der App, Seite `snotif`) oder Status-Widget. Ohne Lauf gelten die vorausgeplanten bis zu 21 Tage.
+- Zeiten immer über die Wanduhr (`atMin`, `nowMin`), sonst liegt an Umstellungstagen alles eine Stunde daneben. Fehler beim Planen stehen in `sabrly-sync.json` (`err`) und im Menü.
+
+### Claude-Widget „Gebetszeiten“
+
+- Privates Artefakt (in `list_artifacts` unter diesem Titel), gebaut mit dem Skill `iphone-widget-builder`; Änderungen nur darüber: Dateien des Artefakts lesen, ändern, prüfen, neue Version.
+- Liest `gebetszeiten/orte.json` und `gebetszeiten/z/<id>.json` von GitHub Pages: **Format und Pfade nicht ändern**, ohne das Widget mitzuziehen.
+- Claude-Widgets können nicht ins Sabrly-Konto (kein Passwort im Widget) und keine Mitteilungen senden. Darum bleibt Scriptable nötig.
+
+### Training (`S.training`, siehe Kopf von `dev/src/js/training.js`)
 
 - `days:[{id,name,sub,col,blocks}]`, `ex` (eigene Übungen), `weeks:{Montag:{d:{0..6:[ids]}, s:{0..6:'F'|'S'|'N'}}}` (Plan + Schicht),
   `habit`/`rhabit` (Habit für Training/Lauf, automatisch abhaken), `hr` (Pulsgrenze locker), `snd`, `wake`.
 - Baustein: `{k:'ex',id,e,p:[{k,r}],lo,hi,rest,note}` oder EMOM `{k:'emom',id,v,n,it:[{e,r,k}],note}`.
+  EMOM hinzufügen: Auswahlseite `pick` (Modus `add` = Trainingstag, `wadd` = nur heute) zeigt „EMOM“ oben (`pkemom` → `newEmom()` → Seite `blk`, gespeichert erst mit „Sichern“).
 - Session pro Tag: `tr:[{id,day,n,st,en,lt?,feel,x:[{b,e,s:[{k,r,q?,t?}]} | {b,em:{v,n,it,ok}}]}]`. `q` = RIR 0–4 (4 = „4+“), fehlt, wenn nicht gewählt.
   `t` = Sekunden seit Start `st`, gesetzt beim Abhaken (nicht beim Nachtragen/Bearbeiten; Abhaken zurücknehmen löscht es). `lt:1` = nachgetragen (Minuten geschätzt).
 - Aufwärmen: `tr[].wu:{m?,t:['rad'|'band'|'mob'|'sets']}` – `m` = Minuten von Trainingsstart bis zum ersten abgehakten Arbeitssatz **oder EMOM-Beginn** (`wFs`/`emBegun`, `UI.w.fs`, nur für heute;
-  Uhr `#wwu`), `t` = Auswahl. Aufwärmsätze liegen **getrennt** in `x.ws:[{k,r}]` (im Trainingsmodus `sets[].w=1`, Satznummer antippen = Schalter, „+ Aufwärmsatz“ fügt vorn ein) –
+  Uhr `#wwu`), `t` = Auswahl. Aufwärmsätze liegen **getrennt** in `x.ws:[{k,r}]` (im Trainingsmodus `sets[].w=1`, Satznummer antippen = Schalter, ⋯ → „Aufwärmsatz davor“ fügt vorn ein) –
   `x.s` enthält nur Arbeitssätze, darum ignorieren Progression, PRs, Tonnen, Wochensätze, `lastFor`/`histFor` sie automatisch. Im Trainingsmodus überall `wDone(s)` (= erledigt und nicht `w`) und `wNo(x,j)` (Arbeitssatz-Index) benutzen.
 - Notiz pro Übung: `x.nq:[Index in NQ]` (Schnellauswahl) + `x.n` (Freitext, ≤ 200); Trainingsmodus: `nq`/`nt`, `UI.wno` = geöffnetes Feld. `noteTxt()`, `wuTxt()` für Anzeige und Claude-Text. Beim nächsten Training „Notiz letztes Mal“ (`ln`). Nur für normale Übungen, nicht für EMOM-Blöcke.
 - RIR: Reihe `.trir` unter jedem abgehakten Satz (`wrir`); beim Abhaken vorbelegt mit dem vorigen Satz derselben Übung, sonst dem letzten Training.
   `suggest()`: RIR 0 → halten; alle ≥ 3 → +2 Wdh./+10 s, alle 4+ am oberen Ende → doppelter Gewichtsschritt. `feelFromRir()` belegt „Wie schwer war's?“
   beim Beenden vor (Ø ≤ 1 hart, ≥ 3 leicht; `UI.w.feelAuto`, wird nicht gespeichert). „Für Claude kopieren“: `× 10 (RIR 2)`.
 - Lauf: `run:[{id,t:'easy'|'iv',dur,km,hr,max,iv,g}]`; Plan-Einträge `@L` (locker) / `@I` (Intervalle).
-- **Zeiten** (`wTimes(W)`, `timesCard(W)` in `main.js`; Text in `sessText`): Sätze mit `t` nach Zeit sortiert, Lücke zwischen zwei Sätzen derselben Übung = Pause,
+- **Zeiten** (`wTimes(W)`, `timesCard(W)` in `training.js`; Text in `sessText`): Sätze mit `t` nach Zeit sortiert, Lücke zwischen zwei Sätzen derselben Übung = Pause,
   zwischen verschiedenen = Wechsel, erster `t` = „bis zum ersten Satz“ (Aufwärmen/Aufbau – Grundlage für Punkt „Aufwärmen“). Lücken > 15 min (`TCAP`) zählen nicht in die Schnitte.
   Zeit je Übung = Summe der Lücken, die an ihren Sätzen enden.
   Haken = Satz**ende** → Pause/Wechsel/`lead` ziehen die geschätzte Dauer des nächsten Satzes ab (`setDur`: 3 s je Wdh. `SREP`, bei `time` die Sekunden, `sd` ×2, + 5 s `SSET`); `span` und `dur` bleiben echte Zeit (seit 15.11.2026). Braucht ≥ 2 Sätze mit `t`; sonst keine Anzeige (alte Einheiten).
 - **Zusammenfassung** (`pWSum`, Seite `wsum`, Aktion `wview`): Antippen eines gespeicherten Trainings; „Bearbeiten“ → `wedit` (Swipe „Ändern“ geht direkt dorthin).
   `wFromSess(d,s,edit)` baut den Arbeitszustand aus einer gespeicherten Einheit (für Bearbeiten und Zusammenfassung). Bestwerte dort nur gegen frühere Einheiten (`histFor(e,b,bef)`).
   Nach „Sichern“ im Bearbeiten kehrt man in die Zusammenfassung zurück, wenn man von dort kam.
-- **Letzte Trainings** (Ende von `vTraining`): Krafttrainings (`sessRow`) und Läufe (`runRow(d,r,1)`, mit 🏃) gemischt nach Datum, max. 8. `runRow` nutzt auch „Letzte Läufe“ (`pRuns`).
+- **Letzte Trainings** (Ende von `vTraining`): Krafttrainings (`sessRow`) und Läufe (`runRow(d,r)`) gemischt nach Datum, max. 5. `runRow` nutzt auch „Letzte Läufe“ (`pRuns`).
 - **Supersatz:** `ss` (Kennung) auf Baustein, Trainingsmodus-Eintrag und gespeichertem `x[]` – gilt nur für **direkt aufeinanderfolgende** Einträge mit gleichem `ss`
   (`ssRun(L,i)` liefert die Indizes, `ssClean(L)` entfernt verwaiste `ss`; nach jedem Umsortieren/Entfernen aufrufen). Im Training: `wCur` wählt abwechselnd die Übung mit den wenigsten
   erledigten Arbeitssätzen, `wRestAfter` startet die Pause erst nach der Runde (Pause der letzten Übung, nur dort das Pausen-Rad). `wTimes`: Rückkehr zur ersten Übung = Pause, Wechsel im Supersatz zählt nicht als Übungswechsel.
@@ -126,7 +159,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Genutzt: Aktivitätsliste (`/activitylist-service/activities/search/activities`), Details (`/activity-service/activity/{id}`),
   Aufzeichnung als ZIP (`/download-service/files/activity/{id}`). `/splits`, `/exerciseSets`, `/hrTimeInZones` gibt es **nicht** (404).
 - Das Widget entpackt das ZIP (eigenes inflate) und liest die FIT-Datei selbst (`fitParse`); getestet gegen den offiziellen Garmin-Decoder.
-- Ablauf: Widget prüft höchstens alle 20 min (2 Einheiten pro Aktualisierung); in Scriptable „⌚ Garmin → Jetzt abrufen“ holt alles der
+- Ablauf: Widget prüft höchstens alle 20 min (2 Einheiten pro Aktualisierung); in Scriptable „Garmin → Jetzt abrufen“ holt alles der
   letzten 14 Tage. Ob eine Einheit schon da ist, entscheidet **nur** Firestore (+ `gdel`) – so kommt ein Import zurück, falls die App ihn
   beim gleichzeitigen Speichern überschrieben hat. Habit-Haken nur für heute/gestern.
 - Läufe → `run[]` mit `g` (Uhrwerte): `km` (Splits mit Puls, Kadenz, Höhe), `seg` (Abschnitte), `lap`, `z`/`zb` (Zonen), `cv` (Verlauf je Minute:
@@ -137,7 +170,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   schnelle Blöcke (2, wenn Plan `@I`). Davor/danach = Ein-/Auslaufen (`seg[].p = 'e'/'a'`). Plan `@L`/`@I` entscheidet den Typ.
 - Kraft und Sonstiges (ab 20 min, kein Gehen) → `ga[]`; die App ordnet Garmin-Kraft der Sabrly-Session mit der nächsten Startzeit zu.
 - Zeynels Stand: Uhr mit metrischen Einheiten, Auto-Lap 1 km. Erster Schlüssel am 10.11.2026 für 30 Tage erstellt
-  (läuft ~10.12.2026 ab → in Garmin Connect neu erstellen, in Scriptable „Schlüssel ersetzen“).
+  (seit ~10.12.2026 abgelaufen; neu erstellen in Garmin Connect, in Scriptable „Schlüssel ersetzen“ – erst, wenn Zeynel wieder will).
 
 ## iPhone-/PWA-/Scriptable-Eigenheiten (hart erarbeitet)
 
@@ -148,15 +181,17 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Datumsfelder: `-webkit-appearance:none` und `min-width:0`, sonst ragen sie über den Rand.
 - Ton: Web Audio erst nach Tipp entsperren, `navigator.audioSession.type='transient'`; im Lautlos-Modus evtl. stumm → grünes Aufleuchten als Ersatz.
 - Bildschirm an: Wake Lock API während des Trainings.
+- Seiten breiter als der Schirm nach Übergängen: `html{overflow-x:clip}` (nicht `hidden`).
+- Kleine Kreise (Haken, +, ×) haben per `::before` eine größere Tippfläche.
 - Mitteilungen/Widgets können die Home-Bildschirm-PWA **nicht** öffnen → Inhalte direkt in die Mitteilung schreiben.
 - Orange/Gelb als Tönung auf dunklem Grund wirkt bräunlich → stärkere Tönung (`TTA`).
 - Scriptable: Widgets haben wenig Zeit/Speicher → Garmin-Import im Widget begrenzt (Zeitbudget, wenige Einheiten).
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
-(Liste leer – nächste Wünsche mit Zeynel klären.)
+- Rückmeldung von Zeynel zur Überarbeitung einholen (Design, Automation `sync`, Claude-Widget auf dem iPhone).
 
-Später / Ideen: alternative Übungen (erst wenn Zeynel regelmäßig im Gym trackt), Trainings-Widget, Körpergewicht/Bauchumfang,
+Später / Ideen: alternative Übungen (erst wenn Zeynel regelmäßig im Gym trackt), Körpergewicht/Bauchumfang,
 Intervall-Farbe Pink statt Orange (falls es ihn stört). Aufräumen auf GitHub: Branch „probe“ löschen (macht Zeynel).

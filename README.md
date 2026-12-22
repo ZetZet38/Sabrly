@@ -7,47 +7,60 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 - `firestore.rules` – Datenbank-Regeln (in der Firebase-Konsole einfügen)
 - `sw.js`, `manifest.webmanifest`, Icons – Home-Bildschirm und Offline
 - `gebetszeiten/` – offizielle Diyanet-Gebetszeiten (täglich aktualisiert von `scripts/gebetszeiten.mjs` über die GitHub Action „Gebetszeiten“)
-- `widget/` – Home-Bildschirm-Widgets für die App „Scriptable“ (`loader.js` einmal in Scriptable einfügen, es lädt `sabrly-widget.js`)
+- `fonts/` – Ziffernschrift Barlow Condensed (freie Lizenz, liegt bei)
+- `widget/` – Skript für die App „Scriptable“: Mitteilungen und Garmin (`loader.js` einmal in Scriptable einfügen, es lädt `sabrly-widget.js`)
 
-## Widgets
+## Aufbau der App
 
-Im Widget unter „Parameter“ eintragen:
+Vier Reiter: **Heute** (Ringe, Gebet, Habits, Training, Aufgaben, Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
+Einstellungen öffnet der runde Knopf oben rechts auf Heute.
 
-| Parameter | Widget |
-|---|---|
-| (leer) | klein: Tagesring · mittel/groß: alle Habits von heute |
-| `heute` | alle Habits von heute als Liste |
-| `woche` | Wochenraster mit Häkchen pro Tag |
-| `habit: Name` | ein Habit zum Abhaken |
-| `aufgaben` | offene Aufgaben |
-| `vers` | Vers bzw. Satz des Tages |
-| `monat` | Monatskalender mit Erfüllung pro Tag |
-| `serie` / `serie: Name` | längste Serie bzw. Serie eines Habits |
-| `stimmung` | Stimmung des Tages |
+- **Liegen geblieben:** Wird ein Habit ausgelassen, steht oben ein Hinweis mit der Zahl der Tage. Er zählt weiter, bis der Habit wieder abgehakt ist
+  (direkt im Hinweis möglich). Wochen-Habits erscheinen, sobald das Wochenziel knapp wird.
+- **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen.
 
-Ein Tipp auf einen Habit, eine Aufgabe oder eine Stimmung öffnet kurz Scriptable und trägt direkt ein (Bestätigung mit „Rückgängig“). Ein Tipp auf eine freie Stelle zeigt die Liste „Heute abhaken“. Die Sabrly-App selbst lässt sich aus Scriptable nicht öffnen (`webapp://` funktioniert nur aus Notizen).
+## Mitteilungen
 
-### Abhaken ohne dass sich etwas öffnet (Kurzbefehle)
+Eine Web-App auf dem Home-Bildschirm kann sich ohne eigenen Server nicht selbst melden. Das übernimmt das Scriptable-Skript:
 
-Kurzbefehl mit der Aktion „Run Script“ (Scriptable): Script `Sabrly`, Parameter = Habit-Name (z. B. `Beten`) oder `stimmung: 4`, „Run In App“ aus. Die Kurzbefehle in einen Ordner legen und das Kurzbefehle-Widget mit diesem Ordner auf den Home-Bildschirm setzen.
+- **Habits und Aufgaben:** jeden Tag zur eingestellten Uhrzeit (Standard 20:00), solange etwas offen ist – auch nach dem 3., 10. oder 21. ausgelassenen Tag.
+  Dazu Habits und Aufgaben mit eigener Uhrzeit.
+- **Gebete:** zum Beginn, danach alle 15 Minuten, bis abgehakt ist.
+- **Woche planen:** Sonntag um 18 Uhr, wenn die nächste Woche noch leer ist.
+
+Das Skript plant im Voraus: die Erinnerung an Habits bis zu 21 Tage, die Gebete bis zu 6 Tage. Damit alles aktuell bleibt, muss es regelmäßig laufen. Einmal einrichten:
+
+1. App „Kurzbefehle“ → „Automation“ → „+“ → „Tageszeit“, 15 Minuten vor der täglichen Erinnerung, täglich, „Sofort ausführen“.
+2. „Neue leere Automation“ → Aktion „Run Script“ von Scriptable → Skript „Sabrly“, „Run In App“ aus, Parameter `sync`.
+3. Empfohlen: dieselbe Automation noch einmal mit Auslöser „App“ (z. B. beim Öffnen von WhatsApp). Dann verstummen Gebets-Erinnerungen bald, nachdem in Sabrly abgehakt wurde.
+
+Ob es läuft, zeigt Sabrly unter Einstellungen → Mitteilungen. Statt der Automation geht auch das kleine Scriptable-Widget
+(nächstes Gebet, offene Habits): iOS aktualisiert es von selbst.
+
+Abhaken per Kurzbefehl: „Run Script“ mit einem Habit-Namen (z. B. `Beten`) oder `stimmung: 4` als Parameter, „Run In App“ aus.
+
+## Claude-Widget „Gebetszeiten“
+
+Home- und Sperrbildschirm-Widget der Claude-App (iOS 26.4 oder neuer): nächstes Gebet mit Countdown, Sonnenbogen, alle fünf Zeiten, in groß auch die nächsten Tage.
+Es nimmt den Ort des iPhones und liest dieselben Tabellen wie die App (`gebetszeiten/`). Es ist ein privates Artefakt im Claude-Konto; geändert wird es im Chat mit Claude.
+Claude-Widgets haben keinen Zugriff auf das Sabrly-Konto, zeigen also keine Habits, und können nicht klingeln.
 
 ## Gebet
 
-In Sabrly unter Mehr → Gebet einschalten und die Stadt wählen. Je früher im Zeitfenster abgehakt wird, desto mehr Prozent
+In Sabrly unter Einstellungen → Gebet einschalten und die Stadt wählen. Je früher im Zeitfenster abgehakt wird, desto mehr Prozent
 (Fajr: am besten in den letzten 40 Minuten vor Sonnenaufgang; Asr endet 30 Minuten vor Maghrib; Isha bis Mitternacht 100 → 20,
 dann 20, im letzten Drittel der Nacht 10; nachgeholt 10). Gesperrt vor Beginn, Uhrzeit ändern per langem Druck (✎).
 In der Moschee gebetet: lange auf das Gebet drücken → Schalter „In der Moschee“ → Sichern. Das Gebet bekommt eine kleine
 goldene Kuppel; die Statistik zeigt pro Gebet und insgesamt (7/30 Tage), wie oft, der Wochenrückblick ebenfalls. Ein Gebet in der Moschee zählt immer 100 %.
 Adhan-Mitteilungen plant das Scriptable-Skript: zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
 bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken über die Mitteilung
-oder das Widget stoppt die Erinnerungen sofort und räumt die Mitteilungszentrale auf; in der App abgehakt spätestens beim nächsten
-Widget-Update (≤ 15 Min.).
+stoppt die Erinnerungen sofort; in der App abgehakt, sobald das Skript das nächste Mal läuft (siehe Mitteilungen).
 
 ## Training
 
-Eigener Tab in der Leiste (Statistik steckt dann oben in Habits; unter Mehr → Ansicht wieder als eigener Tab einstellbar).
 Beim ersten Öffnen eine Vorlage wählen (Push · Pull · Tag C, Push · Pull · Beine, Oberkörper · Unterkörper, Ganzkörper oder leer),
-danach ist alles änderbar: Trainingstage, Übungen aus der Bibliothek oder eigene, Sätze, Wiederholungsbereich, Pause (Zeitrad), EMOM-Blöcke.
+danach ist alles änderbar: Trainingstage, Übungen aus der Bibliothek oder eigene, Sätze, Wiederholungsbereich, Pause (Zeitrad).
+**EMOM:** steht beim Hinzufügen einer Übung ganz oben und lässt sich suchen – im Trainingstag und im laufenden Training (nur für heute). Takt, Runden und Übungen sind frei.
 Die Woche wird pro Woche geplant (mit Schicht pro Tag). Im Training: Sätze abhaken, Pausen-Timer (±10 s), ⓘ für Ausführung und Video,
 ⇄ für Alternativen. Vorschläge nach doppelter Progression, Plateau-Hinweis ab 5 Einheiten ohne Fortschritt.
 Nach dem Abhaken eines Satzes erscheint die Reserve-Reihe (RIR) `0 · 1 · 2 · 3 · 4+` – optional, der letzte Wert ist vorbelegt, nochmal
@@ -58,51 +71,51 @@ in der Zusammenfassung und im Text „Für Claude kopieren“. Weil du einen Sat
 „Bis zum ersten Satz“ die geschätzte Satzdauer ab (ca. 3 s pro Wdh. + 5 s Ansetzen, bei Übungen auf Zeit die Sekunden, je Seite doppelt).
 Nachgetragene Trainings haben keine Zeiten (Minuten sind dann geschätzt).
 Ein gespeichertes Training antippen öffnet die **Zusammenfassung** (Minuten, Sätze, Tonnen, Bestwerte, Zeiten, Übungen, Garmin, Vorschläge);
-oben rechts „Bearbeiten“, nach dem Speichern bist du wieder in der Zusammenfassung. Wischen → „Ändern“ öffnet wie bisher direkt die Bearbeitung.
-Unter „Letzte Trainings“ stehen Krafttrainings und Läufe (🏃) gemeinsam, neueste zuerst; einen Lauf antippen öffnet ihn.
+oben rechts „Bearbeiten“, nach dem Speichern bist du wieder in der Zusammenfassung. Wischen → „Ändern“ öffnet direkt die Bearbeitung.
+Unter „Letzte Trainings“ stehen die letzten fünf Krafttrainings und Läufe, neueste zuerst; einen Lauf antippen öffnet ihn.
 **Aufwärmen:** Oben im Training läuft die Aufwärmzeit bis zu deinem ersten abgehakten Arbeitssatz oder bis du einen EMOM startest; tippe an, was du gemacht hast
-(Rad, Laufband, Mobility, Aufwärmsätze). Die Satznummer antippen macht den Satz zum Aufwärmsatz (blaues „A“), „+ Aufwärmsatz“ fügt einen mit halbem Gewicht ein.
+(Rad, Laufband, Mobility, Aufwärmsätze). Die Satznummer antippen macht den Satz zum Aufwärmsatz (blaues „A“), ⋯ → „Aufwärmsatz davor“ fügt einen mit halbem Gewicht ein.
 Aufwärmsätze zählen nicht für Progression, Bestwerte, Tonnen und Wochensätze.
 „Letztes Mal“ und der Vorschlag kommen immer vom letzten Mal, als du die Übung gemacht hast – egal an welchem Trainingstag.
 **Notiz pro Übung:** „+ Notiz“ unter der Übung – Schnellauswahl (Pause verlängert, links/rechts ungleich, Technik unsauber) und Freitext.
 Die Notiz erscheint in der Zusammenfassung, beim nächsten Training („Notiz letztes Mal“) und im Text für Claude.
 Das Notizfeld wächst mit dem Text (mehrere Zeilen, kein Scrollen zur Seite).
-**⋯ an jeder Übung im Training:** Übung für heute entfernen (mit „Rückgängig“) oder als **Supersatz** mit einer anderen Übung verbinden.
+**⋯ an jeder Übung im Training:** Aufwärmsatz davor, letzten Satz entfernen, Übung für heute entfernen (mit „Rückgängig“) oder als **Supersatz** mit einer anderen Übung verbinden.
 Im Supersatz stehen beide Übungen in einem Rahmen, du machst abwechselnd je einen Satz – die Pause startet erst, wenn beide dran waren
-(„Pause nach der Runde“ unter der zweiten Übung). Mit „Auch im Trainingstag speichern“ bleibt der Supersatz für die nächsten Trainings;
+(„Pause je Runde“ unter der zweiten Übung). Mit „Auch im Trainingstag speichern“ bleibt der Supersatz für die nächsten Trainings;
 im Trainingstag verbindet bzw. trennt das Ketten-Symbol zwischen zwei Übungen den Supersatz.
 Läufe (locker/lang oder Intervalle nach Zeit oder Strecke) mit Auswertung „Pace bei Puls unter …“, Kilometer pro KW und Intervall-Verlauf.
 Nach dem Speichern wird der Habit „Training“ (bzw. „Laufen“) automatisch abgehakt.
-Am Ende der Pause gibt es einen kurzen Ton und der Bildschirm leuchtet grün auf; während des Trainings bleibt der Bildschirm an (beides unter Training → ⚙︎).
+Am Ende der Pause gibt es einen kurzen Ton und der Bildschirm leuchtet grün auf; während des Trainings bleibt der Bildschirm an (beides unter Einstellungen → Training).
 „Für Claude kopieren“ (Woche, einzelnes Training, einzelner Lauf) erzeugt einen kompakten Text mit allen Sätzen, Gewichten, Läufen und Habits zum Einfügen in einen Chat.
 
 ## Wochenrückblick
 
 Sonntags (und montags für die vergangene Woche) zeigt Heute einen Rückblick: Habits in % mit Vergleich zur Vorwoche, Training, Kilometer,
-Stimmung, was gut lief und was ausbaufähig ist – mit „Nächste Woche planen“. Das Widget plant dazu sonntags um 18 Uhr eine Mitteilung
-„Woche planen“ mit Kurzfassung (abschaltbar unter Mehr → Ansicht; entfällt, wenn die nächste Woche schon geplant ist).
+Stimmung, was gut lief und wo mehr drin ist – mit „Nächste Woche planen“. Sonntags um 18 Uhr kommt dazu eine Mitteilung
+mit Kurzfassung (abschaltbar unter Einstellungen → Mitteilungen; entfällt, wenn die nächste Woche schon geplant ist).
 
 ## Garmin
 
-Läufe und Trainings kommen automatisch von der Garmin-Uhr. Einrichten: in Scriptable das Sabrly-Skript öffnen → „⌚ Garmin“ →
+Läufe und Trainings kommen automatisch von der Garmin-Uhr. Einrichten: in Scriptable das Sabrly-Skript öffnen → „Garmin“ →
 Schlüssel eingeben (Garmin Connect im Browser → Einstellungen → Personal API Key, direkt: connect.garmin.com/app/settings/personalApiToken).
 Der Schlüssel liegt nur im Schlüsselbund des iPhones, nie im Code oder in Firestore.
 
-- Das Widget prüft höchstens alle 20 Minuten auf neue Einheiten (2 pro Aktualisierung), „Jetzt abrufen“ im Skript holt alles der letzten 14 Tage.
+- Das Skript prüft bei jedem Lauf, höchstens alle 20 Minuten, auf neue Einheiten (2 pro Lauf), „Jetzt abrufen“ im Skript holt alles der letzten 14 Tage.
 - Läufe werden Lauf-Einträge mit den Werten der Uhr (`run[].g`): km-Splits (aus der Aufzeichnung berechnet), Lauf/Geh-Abschnitte,
   Runden, Pulszonen, Kadenz, Höhenmeter, Trainingseffekt. Intervalle erkennt Sabrly aus Runden mit Pause oder aus den Lauf/Geh-Abschnitten –
   dort nur bei echten Gehpausen (≥ 40 s) zwischen mindestens zwei gleich langen, direkt aufeinanderfolgenden Läufen. Was davor bzw. danach liegt,
   ist Ein- bzw. Auslaufen (`seg[].p` = 'e'/'a') und steht auf der Lauf-Seite getrennt. Der Wochenplan entscheidet, ob ein Lauf als locker oder
   Intervall zählt. Intervalle mit Trabpausen (die Uhr erkennt nur Gehen) findet Sabrly am Tempo: zwei klar getrennte Tempos (≥ 22 %),
   mindestens 3 gleich lange schnelle Blöcke (2, wenn der Plan „Intervalle“ sagt). Bei lockeren Läufen zeigt die Lauf-Seite keine Tabelle,
-  nur die Summe der kurzen Gehpausen. Läufe mit älterer Auswertung (`g.v` < 3) lädt das Widget einmal neu; selbst geänderte Intervalle bleiben.
+  nur die Summe der kurzen Gehpausen. Läufe mit älterer Auswertung (`g.v` < 3) lädt das Skript einmal neu; selbst geänderte Intervalle bleiben.
 - Für die Auswertung mit Claude speichert Sabrly je Lauf einen Minuten-Verlauf (`g.cv`: Pace, Puls, Kadenz, Höhe), die aerobe Entkopplung
   (`g.dc`, nur bei Läufen ohne Intervalle), die Puls-Erholung in Gehpausen (`seg[].d`) sowie Kadenz und Höhenänderung je km.
   „Für Claude kopieren“ nimmt alles mit. Ein selbst eingetragener Lauf am selben Tag bekommt die Werte dazu.
 - Krafttraining und sonstige Einheiten (z. B. Indoor-Radfahren, ab 20 min; Gehen nicht) landen in `ga` und werden der Sabrly-Session
   mit der nächsten Startzeit zugeordnet. Gelöschte oder ausgeblendete Einheiten merkt sich der Tag in `gdel`.
 - Für heute und gestern hakt der Import den Lauf- bzw. Trainings-Habit ab, ältere Tage bleiben unverändert.
-- Status für die App: Dokument `garmin` (zuletzt geprüft, Fehler, letzte Einheiten), sichtbar unter Training → ⚙︎.
+- Status für die App: Dokument `garmin` (zuletzt geprüft, Fehler, letzte Einheiten), sichtbar unter Einstellungen → Training.
 - „Bericht für Claude (Test)“ im Skript zeigt, was die Garmin-Schnittstelle liefert (ohne Standort und Personendaten).
 
 ## Entwicklung
