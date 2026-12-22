@@ -1,12 +1,15 @@
 // Web-Tests: alle Testseiten gleichzeitig im Browser. PORT = lokaler Server (siehe dev/test.sh), Argument = nur Seiten mit diesem Text.
 const { chromium } = require('playwright');
+// Manche Tests stellen die Uhr ein paar Minuten vor: kurz vor Mitternacht laufen sie darum in einer anderen Zeitzone
+const NACHT = new Date().getHours() >= 23;
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
   await Promise.all(pages.map(async ([p, to]) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: p === 'web_ern.html' ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
+    await pg.route(/\/(essen|scanner)\//, r => { const f = require('path').join(__dirname, '../../..', new URL(r.request().url()).pathname); require('fs').existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
     // echtes Netz sperren (gstatic), damit auch der Weg ohne Konfiguration geprüft wird
     await pg.route(/gstatic|googleapis/, r => r.abort());
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -26,8 +29,10 @@ const { chromium } = require('playwright');
    
     const bad = await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'thist', 'tform']) {
-        UI.page = t === 'tform' ? { t, id: null, title: '', prio: 'n', due: '', time: '' } : { t }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
+      ERN.on = 1; const E = { d: today(), m: 'f' }, F = normFood({ n: 'Testkeks', v: [480, 6, 60, 20, 22] });
+      const X = { tform: { id: null, title: '', prio: 'n', due: '', time: '' }, ein: { ...E, q: '', tab: 'z' }, escan: { ...E, nr: '', st: '' }, esuch: { ...E, code: '20724696', st: 'none' }, emenge: { ...E, id: '', f: F, q: '50', s: '' }, efood: eForm({}, E), efrei: eFreiP(E), erez: { ...E, n: '', w: '', z: [] }, eziele: eZForm(), ewoche: { ws: weekStart(today()) } };
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche']) {
+        UI.page = { t, ...X[t] }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = document.querySelector('.blatt').firstElementChild.getBoundingClientRect();
         if (Math.round(a.top) !== 79 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
         document.querySelector('.wrap').style.minHeight = '1600px'; window.scrollTo(0, 300); await raf();
@@ -38,7 +43,7 @@ const { chromium } = require('playwright');
     bad.push(...await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), R = s => document.querySelector(s).getBoundingClientRect();
       const k = getComputedStyle(document.querySelector('#kappe')); if (k.position !== 'fixed' || R('#kappe').height !== 59 || !/^(rgb|color)\(/.test(k.backgroundColor)) out.push('Statusleiste ohne festen Grund ' + k.backgroundColor);
-      for (const t of ['heute', 'habits', 'training', 'aufgaben']) {
+      for (const t of ['heute', 'habits', 'essen', 'training', 'aufgaben']) {
         UI.page = null; UI.stack = []; UI.tab = t; render(); window.scrollTo(0, 0); await raf();
         const y = document.querySelector('.top h1').getBoundingClientRect().top, b = R('.blatt').top, h = R('.top');
         if (y < 87) out.push(`${t}: Überschrift bei ${Math.round(y)}`); if (Math.abs(h.bottom - b) > 1) out.push(`${t}: Lücke zwischen Kopf und Blatt`);

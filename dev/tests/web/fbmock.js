@@ -12,13 +12,14 @@
     setTimeout(()=>{if(listeners.includes(l))next(snap(path,{fromCache:true,hasPendingWrites:false}))},5);
     setTimeout(()=>{if(listeners.includes(l))next(snap(path,{fromCache:false,hasPendingWrites:false}))},60);
     return()=>{const i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1)}}}}
-  function docRef(path){return{collection(sub){return colRef(path+'/'+sub)},async set(data){
+  function docRef(path){return{collection(sub){return colRef(path+'/'+sub)},async get(){await new Promise(r=>setTimeout(r,10));if(window.__denyReads)throw{code:'unavailable'};const d=store.get(path);return{exists:!!d,data:()=>d&&cp(d)}},async set(data,opts){
     if(window.__denyWrites)throw{code:'permission-denied'};
     // wie Firestore: keine Arrays direkt in Arrays, kein undefined
     const bad=(v,inArr,pth)=>{if(v===undefined)return pth+' undefined';if(Array.isArray(v)){if(inArr)return pth+' nested array';for(let i=0;i<v.length;i++){const r=bad(v[i],true,pth+'['+i+']');if(r)return r}return ''}
       if(v&&typeof v==='object'){for(const k of Object.keys(v)){const r=bad(v[k],false,pth+'.'+k);if(r)return r}}return ''};
     const why=bad(data,false,path);if(why){__errors.push('firestore invalid: '+why);throw{code:'invalid-argument'}}
-    __writes.push(path);store.set(path,cp(data));emit({fromCache:false,hasPendingWrites:true});
+    __writes.push(path);const mix=(a,b)=>{const o={...a};for(const k of Object.keys(b)){const v=b[k];o[k]=v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length&&a&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])?mix(a[k],v):v}return o}; // wie {merge:true}: {} ersetzt das ganze Feld
+    if(opts&&opts.merge&&store.has(path))data=mix(store.get(path),cp(data));store.set(path,cp(data));emit({fromCache:false,hasPendingWrites:true});
     await new Promise(r=>setTimeout(r,25));setTimeout(()=>emit({fromCache:false,hasPendingWrites:false}),15)}}}
   const FS={enablePersistence:async()=>{},collection:p=>colRef(p)};
   const users={'z@x.de':{uid:'u1',pw:'geheim1'}};let cur=window.__AUTH_START||null;const cbs=[];

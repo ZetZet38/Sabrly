@@ -8,16 +8,19 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 - `sw.js`, `manifest.webmanifest`, Icons – Home-Bildschirm und Offline
 - `gebetszeiten/` – offizielle Diyanet-Gebetszeiten (täglich aktualisiert von `scripts/gebetszeiten.mjs` über die GitHub Action „Gebetszeiten“)
 - `fonts/` – Barlow Condensed für Ziffern, Instrument Serif für Überschriften (freie Lizenzen, liegen bei)
+- `essen/` – Nährwerte für Lebensmittel ohne Barcode und türkische Gerichte (gebaut von `dev/essen/bauen.py`)
+- `scanner/` – freie Bibliothek zum Lesen von Barcodes (zxing-wasm, Lizenz liegt bei)
 - `widget/` – Skript für die App „Scriptable“: Mitteilungen und Garmin (`loader.js` einmal in Scriptable einfügen, es lädt `sabrly-widget.js`)
 
 ## Aufbau der App
 
 Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
+Wer „Ernährung“ einschaltet, bekommt dazu **Essen**.
 Einstellungen öffnet der runde Knopf oben links auf Heute.
 
 - **Hell oder dunkel:** Sabrly richtet sich nach dem Handy. Fest einstellen: Einstellungen → Darstellung → Hell oder Dunkel (gilt nur auf diesem Gerät).
 - **Animationen:** Einstellungen → Darstellung → Animationen. Ohne eigene Wahl richtet sich Sabrly nach „Bewegung reduzieren“ auf dem iPhone; eingeschaltet laufen sie auch dann, wenn das an ist (gilt nur auf diesem Gerät). App-Start und „Alles geschafft“ lassen sich mit einem Tipp überspringen.
-- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau. Erledigtes ist überall grün.
+- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau, Essen orange. Erledigtes ist überall grün.
 - **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
 - **Dein Tag:** Die Rose füllt sich mit dem Tag: innen der goldene Stern für die fünf Gebete, außen die grünen Blätter für deine Habits, der rote Rahmen für die Trainings der Woche.
 - **Profilbild:** Einstellungen → großen Kreis antippen, Foto wählen, Ausschnitt schieben (zwei Finger vergrößern), „Sichern“. Nochmal antippen: neues Foto oder entfernen. Es liegt in deinem Konto und erscheint auf all deinen Geräten.
@@ -64,6 +67,26 @@ goldene Kuppel; die Statistik zeigt pro Gebet und insgesamt (7/30 Tage), wie oft
 Adhan-Mitteilungen plant das Scriptable-Skript: zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
 bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken über die Mitteilung
 stoppt die Erinnerungen sofort; in der App abgehakt, sobald das Skript das nächste Mal läuft (siehe Mitteilungen).
+
+## Ernährung
+
+Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter **Essen** und eine Zeile auf Heute. Beim ersten Einschalten legt Sabrly eine Kopie aller bisherigen Daten ab.
+
+- **Scannen:** „Scannen“ tippen, Barcode in den Rahmen halten. Die Kamera geht nach dem Treffer sofort aus. Geht es nicht: Nummer eintippen oder ein Foto vom Barcode wählen.
+  Fragt das iPhone nach jedem Neustart wieder nach der Kamera: Das legt iOS für Apps vom Home-Bildschirm so fest.
+- **Eintragen:** suchen (Reis, Lahmacun, Mercimek …) oder unter „Zuletzt“ das Plus tippen, dann kommt dieselbe Menge wie beim letzten Mal. „Mahlzeiten“ trägt ein ganzes Essen auf einmal ein,
+  „Wie gestern“ steht direkt in der leeren Mahlzeit.
+- **Roh oder gekocht:** Bei Reis, Nudeln oder Fleisch fragt Sabrly beim ersten Mal, wie du gewogen hast, und merkt es sich.
+- **Produkt fehlt:** Werte einmal vom Etikett abtippen, danach kennt Sabrly es. Falsche Werte: „Werte korrigieren“. Deine Korrektur gilt ab dann immer. Leere Felder heißen „unbekannt“, nicht 0.
+- **Rezepte:** Zutaten eintragen, fertigen Topf wiegen (ohne Topfgewicht), dann nach Gramm oder als Anteil eintragen („¼ vom Topf“). Beim nächsten Kochen das Gewicht anpassen; alte Einträge bleiben, wie sie waren.
+- **Auswärts und bei der Familie:** 180 türkische Gerichte mit üblichen Größen, gerechnet aus üblichen Zutaten mit einem Viertel mehr Öl und Butter. Sie stehen mit „ca.“ da. Für Hochzeit und Kantine reicht „Nur Kalorien“.
+- **Nach Mitternacht** fragt Sabrly, zu welchem Tag das Essen gehört.
+- **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu.
+- **Tag fertig:** Nur Tage mit diesem Schalter zählen für den Wochenschnitt.
+- **Export:** Einstellungen → Ernährung → „Als CSV exportieren“.
+
+Werte: Fertigprodukte von [Open Food Facts](https://de.openfoodfacts.org) (ODbL), alles andere vom Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0,
+DOI 10.25826/Data20251217-134202-0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), gerundet und ausgewählt. Die Gerichte hat Sabrly daraus berechnet.
 
 ## Training
 
