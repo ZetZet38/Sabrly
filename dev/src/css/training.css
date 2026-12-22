@@ -51,7 +51,7 @@
 .tday.ok .go svg{width:18px;height:18px}
 .tday.ok .tx b{color:var(--muted)}
 /* Trainingsmodus */
-.tclock{color:rgba(255,255,255,.86);font-size:22px}
+.tclock{color:var(--muted);font-size:22px}.ptopbar .tclock{color:rgba(255,255,255,.95)}
 .texc{border-radius:var(--r-lg);padding:16px 14px 13px 16px;display:flex;flex-direction:column;gap:11px;transition:box-shadow .2s}
 .texc.cur{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent-t) 55%,transparent)}
 .texh{display:flex;align-items:center;gap:8px}
@@ -71,7 +71,7 @@
 .trir span{font-size:11.5px;color:var(--muted);margin-right:2px;white-space:nowrap}
 .trir button{flex:1;min-height:36px;border-radius:11px;background:var(--fill);color:var(--muted);font-family:var(--num);font-size:17px}
 .trir button.on{background:var(--accent);color:#fff}
-.tsrow .no{font-size:17px;color:var(--faint);text-align:center}
+.tsrow .no{font-size:17px;color:var(--muted);text-align:center}
 .tsrow label{display:flex;align-items:baseline;gap:4px;background:var(--fill);border-radius:13px;padding:0 12px;min-height:48px;min-width:0}
 .tsrow input{width:100%;min-width:0;background:transparent;border:0;outline:none;font-family:var(--num);font-size:24px;font-weight:600;color:var(--fg);padding:8px 0}
 .tsrow label span{font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -182,7 +182,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .opt>.ic{width:16px;height:16px;color:var(--faint)}
 .tsheet .btn{background:var(--fill)}.tsheet .btn.pri{background:var(--accent)}.tsheet .btn .ic{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:6px}
 .head .sub{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
-.top .head .sub{color:rgba(255,255,255,.88);font-size:14px;font-weight:500}
+.top .head .sub{color:rgba(255,255,255,.96);font-size:14px;font-weight:500}
 .tfgrid .tinput::placeholder,.tmini input::placeholder,.tsrow input::placeholder{color:rgb(var(--ink)/.26)}
 /* Datum/Uhrzeit: iOS gibt den Feldern sonst eine feste Breite und zentriert den Wert */
 .tinput[type=date],.tinput[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
@@ -268,7 +268,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .wst>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .wst b{font-family:var(--num);font-size:58px;font-weight:700;line-height:.88;letter-spacing:-.015em}
 .wst b small{font-size:30px;font-weight:600;color:rgba(255,255,255,.76);letter-spacing:0}
-.wst span{font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.9)}
+.wst span{font-size:12.5px;font-weight:650;letter-spacing:.01em;color:#fff}
 .thist .gh{justify-content:space-between}.thist .gh span{font-family:var(--ui);font-size:13px;font-weight:500}
 .phero .kpis{width:100%;margin-top:2px}.phero .kpis>*{border-left:0;padding:0 6px;align-items:center}
 .phero .kpi b{font-size:58px;font-weight:700;line-height:.88}.phero .kpi span{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.9)}

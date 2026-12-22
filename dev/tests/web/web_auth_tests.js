@@ -18,6 +18,14 @@ ok('guest mode app visible',MODE==='guest'&&!!q('#tab-heute')&&getComputedStyle(
 q('#tab-habits').click();q('[data-a="hnew"]').click();type('#h-name','Gast Habit');q('.ptopbar [data-a="hsave"]').click();await w(100);
 ok('guest habit stored on device',(localStorage.getItem('sabrly-v1:guest')||'').includes('Gast Habit'));
 q('#tab-heute').click();q('[data-a="settings"]').click();ok('guest: settings say no account',q('#view').textContent.includes('Ohne Konto'));q('[data-v="skonto"]').click();ok('guest sees account offer',!!q('[data-a="alogin"]')&&q('#syncline').textContent.includes('Ohne Konto'));
+// picture as guest: choose, crop, save; stays on the device
+const mkPic=(w,h)=>new Promise(r=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#c00';x.fillRect(0,0,w,h);x.fillStyle='#00c';x.fillRect(w/2,0,w/2,h);c.toBlob(b=>r(new File([b],'x.png',{type:'image/png'})),'image/png')});
+UI.page={t:'mehr'};UI.stack=[];render();ok('picture button in settings',!!q('.phero.me [data-a="foto"]')&&!q('.avatar.pic'));
+fotoLoad(await mkPic(600,300));await w(120);ok('crop page',UI.page.t==='foto'&&!!q('#foto-img')&&q('#foto-img').style.width==='200%'&&q('#foto-img').style.left==='-50%',q('#foto-img')?.style.cssText);
+UI.page.x=9;fotoPlace();ok('picture always fills the circle',q('#foto-img').style.left==='0%',q('#foto-img').style.left);
+q('[data-a="fotosave"]').click();await w(250);const GPIC=PIC;ok('picture saved small, back in settings',/^data:image\/jpeg;base64,/.test(PIC)&&PIC.length<60000&&UI.page.t==='mehr'&&!!q('.avatar.pic')&&localStorage.getItem('sabrly-v1:guest:pic')===PIC,PIC.length);
+{const im=new Image();im.src=PIC;await im.decode();const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(160,160,1,1).data;ok('saved crop is the chosen part, 320 px',im.naturalWidth===320&&im.naturalHeight===320&&d[0]>180&&d[2]<40,[...d].join())}
+q('[data-v="skonto"]').click();
 // signup from guest adopts data
 q('[data-a="alogin"]').click();ok('signup screen',MODE==='auth'&&q('[data-a="amode"][data-v="signup"]').classList.contains('on'));
 type('#a-mail','freund@x.de');type('#a-pw','sport123');q('[data-a="asubmit"]').click();await w(700);
@@ -27,15 +35,18 @@ ok('guest store cleared',!localStorage.getItem('sabrly-v1:guest'));
 ok('sync ok',SYNC==='cloud',SYNC);
 // tick + persists
 q('#tab-heute').click();const b=q('[data-a="tog"][data-h="h-lesen"]');b.click();await w(500);
-const mk=mkey(today());ok('tick saved to cloud',__store.get('users/'+USER.uid+'/data/'+mk)?.days?.[today()]?.h?.['h-lesen']===1);
+const mk=mkey(today());ok('guest picture moved into the account',PIC===GPIC&&__store.get('users/'+USER.uid+'/data/pic')?.img===GPIC&&localStorage.getItem('sabrly-v1:'+USER.uid+':pic')===GPIC);
+ok('tick saved to cloud',__store.get('users/'+USER.uid+'/data/'+mk)?.days?.[today()]?.h?.['h-lesen']===1);
 const uid2=USER.uid;
 // logout
 q('[data-a="settings"]').click();q('[data-v="skonto"]').click();q('[data-a="alogout"]').click();ok('logout needs confirm',MODE==='cloud');q('[data-a="alogout"]').click();await w(100);
 ok('logged out → auth screen',MODE==='auth'&&!USER&&!!q('#a-mail'));
 ok('local cache removed',!localStorage.getItem('sabrly-v1:'+uid2)&&getLast()===null);
+ok('picture gone after logout',!PIC&&!localStorage.getItem('sabrly-v1:'+uid2+':pic')&&!localStorage.getItem('sabrly-v1:guest:pic'));
 // login other user: no leak
 type('#a-mail','z@x.de');type('#a-pw','geheim1');q('[data-a="asubmit"]').click();await w(700);
 ok('login u1',MODE==='cloud'&&USER.uid==='u1'&&SYNC==='cloud',SYNC);
+ok('no picture leak from other account',!PIC&&!__store.has('users/u1/data/pic'));
 ok('u1 data loaded',S.todos.some(x=>x.id==='t-old'));
 ok('no data leak from other account',!S.habits.some(h=>h.name==='Gast Habit')&&!(LOGS[mk]?.days?.[today()]?.h?.['h-lesen']));
 ok('u1 cloud untouched by guest',!__store.get('users/u1/data/state').habits.some(h=>h.name==='Gast Habit'));

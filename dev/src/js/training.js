@@ -179,8 +179,7 @@ function tagHTML(id,done){const k=itemKey(id);return `<span class="ttag${done?' 
 const doneItem=(d,id)=>RUNK[id]?runsOf(d).some(r=>(r.t==='iv')===(id==='@I')):sessOf(d).some(s=>s.day===id);
 function weekCounts(ws){let kp=0,kd=0,lp=0,ld=0;for(let i=0;i<7;i++){const d=addDays(ws,i);for(const id of planDay(ws,i)){if(RUNK[id])lp++;else kp++}kd+=sessOf(d).length;ld+=runsOf(d).length}return {kp,kd,lp,ld}}
 function vTSetup(){
-  return `<div class="head"><h1>Wie trainierst du?</h1></div>
-  <span class="hint" style="font-size:15px;margin-top:-14px">Wähle eine Vorlage. Ändern kannst du später alles.</span>
+  return `<header class="top"><div class="head"><div><h1>Wie trainierst du?</h1><span class="sub">Wähle eine Vorlage. Ändern kannst du später alles.</span></div></div></header>
   ${TPLS.map(t=>`<button type="button" class="tpl-big glass press" data-a="tsetup" data-v="${t.id}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${t.days.length?`<span class="ttags">${t.days.map(d=>`<span class="ttag" style="--c:${TCOL[d.col]}">${esc(d.name)}</span>`).join('')}</span>`:''}</button>`).join('')}`}
 function vTraining(){const T=TR();if(!T)return vTSetup();wRestore();
   const t=today(),sel=UI.tsel||t,ws=weekStart(sel),de=pdate(addDays(ws,6)),dsd=pdate(ws);

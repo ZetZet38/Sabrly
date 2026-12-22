@@ -295,7 +295,7 @@ function vPStats(){const P=PS(),t=today();if(!P.on||!prayerHabit())return '';
   let bars='';for(let k=6;k>=0;k--){const d=addDays(t,-k),pd=prayerDay(d),v=pd&&pd.avg!=null?Math.round(pd.avg*100):null;
     bars+=`<div class="pbcol"><div class="pbt"><i style="height:${v??0}%"></i></div><small>${DN[wd(d)]}</small></div>`}
   return `<section class="sec" id="pstat"><h2>Gebet</h2><div class="card glass stack" style="gap:20px">
-    <div class="kpis"><div class="kpi"><b style="color:var(--gold)">${a7??'–'}<small>%</small></b><span>pünktlich in 7 Tagen</span></div><div class="kpi"><b>${a30??'–'}<small>%</small></b><span>pünktlich in 30 Tagen</span></div><div class="kpi pmstat"><b>${mq30}<small>×</small></b><span>Moschee in 30 Tagen</span></div></div>
+    <div class="kpis"><div class="kpi"><b style="color:var(--gold-2)">${a7??'–'}<small>%</small></b><span>pünktlich in 7 Tagen</span></div><div class="kpi"><b>${a30??'–'}<small>%</small></b><span>pünktlich in 30 Tagen</span></div><div class="kpi pmstat"><b>${mq30}<small>×</small></b><span>Moschee in 30 Tagen</span></div></div>
     <div class="pbars">${bars}</div>
     <div class="ptimes">${per.map((v,i)=>`<span><small>${esc(pLabel(i))}</small><b class="num">${v??'–'}${v==null?'':' %'}</b>${mq[i]?`<i class="pmq" title="in der Moschee">${MOSQ}${mq[i]}</i>`:''}</span>`).join('')}</div></div></section>`}
 

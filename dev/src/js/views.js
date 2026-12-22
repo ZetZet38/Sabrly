@@ -4,18 +4,28 @@ function editing(){const a=document.activeElement;return a&&$('#view').contains(
 function renderIdle(){if(editing()||sw||openSw){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
 // Farbton der Seite: Training rot, Aufgaben blau, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#1D6A41',rot:'#AE2842',blau:'#1565B8'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'];
+const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'];
 function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':'gruen'}
-function setTone(){const t=toneOf(),h=document.documentElement;if(h.dataset.tone===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t]}
+function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
+// Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
+// Dass dabei feste Elemente dazukommen und gehen, bringt iOS auch dazu, die Farbe der Statusleiste neu zu lesen.
+let TIP=[0,0];document.addEventListener('pointerdown',e=>{TIP=[e.clientX,e.clientY]},{capture:true,passive:true});
+function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove());const w=innerWidth,[x,y]=TIP[1]?TIP:[w/2,innerHeight],R=Math.hypot(Math.max(x,w-x),y)+20,r0=Math.max(0,y-430),P=r=>`circle(${Math.round(r)}px at ${Math.round(x)}px ${Math.round(y)}px)`;
+  for(const e of document.querySelectorAll('.bgfx,.kante,.kappe')){if(!e.animate||RM()){e.replaceWith(e.cloneNode());continue}
+    const c=e.cloneNode();c.removeAttribute('id');c.classList.add('alt');c.dataset.tone=alt;e.before(c);
+    const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
+// alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet
+function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero')));view.append(b)}
 function render(anim){
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
-  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();if(anim){view.classList.remove('enter','push');void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
+  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
-  const view=$('#view');view.innerHTML=v();decorateHaptics(view);
-  if(anim){view.classList.remove('enter','push');void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();ringsAnim(anim);
+  const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
+  view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
+  if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
+  document.body.classList.toggle('paged',!!UI.page);restbar();ringsAnim(anim);roseAnim();
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -26,14 +36,24 @@ const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12"
 const TABN={heute:'Heute',habits:'Habits',training:'Training',aufgaben:'Aufgaben'};
 function tabsRender(){const nav=$('#tabbar');if(!nav||nav.dataset.k)return;nav.dataset.k='1';
   nav.innerHTML=Object.keys(TABN).map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
-/* Fortschrittsringe: außen Habits (grün), dann Gebet (gold), innen Training der Woche (rot) */
-const RINGC={h:['var(--ok)','var(--ok-t)'],p:['var(--gold-f)','var(--gold-f)'],t:['#C62F48','var(--c-r)']};
-const RINGP={}; // zuletzt gezeichneter Stand, damit sich Ringe weich weiterdrehen
-function rings(L,size=132){const w=L.length>2?13:15,gap=3,m=size/2;let defs='',c='';
-  L.forEach((o,i)=>{const r=m-w/2-i*(w+gap),C=2*Math.PI*r,p=Math.max(0,Math.min(1,o.p)),[a,b]=RINGC[o.k];
-    defs+=`<linearGradient id="rg-${o.k}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${b}"/><stop offset="1" style="stop-color:${a}"/></linearGradient>`;
-    c+=`<circle cx="${m}" cy="${m}" r="${r}" style="stroke:${b}" stroke-opacity=".18" stroke-width="${w}"/>${p>0?`<circle data-rg="${o.k}" data-p="${p}" cx="${m}" cy="${m}" r="${r}" stroke="url(#rg-${o.k})" stroke-width="${w}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-p)).toFixed(2)}" transform="rotate(-90 ${m} ${m})"/>`:''}`});
-  return `<div class="rings" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${L.map(o=>o.n+' '+Math.round(o.p*100)+' %').join(', ')}"><defs>${defs}</defs>${c}</svg>${L.every(o=>o.p>=1)?`<span class="mid">${ICO.check}</span>`:''}</div>`}
+/* Fensterrose „Dein Tag“: jedes Feld ist eine Sache von heute. Innen der Stern der fünf Gebete (gold), außen die Habits (grün,
+   je nach Anzahl mehrere Felder pro Habit, damit das Fenster immer voll ist), der Rahmen ist das Training der Woche (rot).
+   H = Anteil je Habit 0–1, P = fünf Gebete true/false oder null, T = [erledigt, geplant] oder null */
+const RINGP={}; // zuletzt gezeichneter Stand des Tagesrings, damit er sich weich weiterdreht
+function rose(H,P,T,pc,label){const f=n=>n.toFixed(2),PI=Math.PI,N=H.length,m=N?Math.max(1,Math.ceil(10/N)):0,n=N*m;let s='',i=0;
+  const add=(deg,d,k,on)=>{s+=`<g transform="rotate(${f(deg)})"><path class="${k}" d="${d}"/>${on?`<path class="${k} on" d="${d}" style="--i:${i++}"/>`:''}</g>`};
+  if(P){const x=15*Math.sin(PI/5),y=15*Math.cos(PI/5)+1.5,d=`M0 -2.6L${f(x)} ${f(-y)}L0 -30L${f(-x)} ${f(-y)}Z`;P.forEach((on,j)=>add(j*72,d,'p',on))}
+  if(n){const a=PI/n,W=r=>f(r*Math.tan(a)-1.5/Math.cos(a)),d=`M0 -32.5L${W(39.5)} -39.5L${W(53)} -53L0 -64L-${W(53)} -53L-${W(39.5)} -39.5Z`;
+    H.forEach((p,j)=>{const k=p>0?Math.max(1,Math.floor(p*m+1e-9)):0;for(let q=0;q<m;q++)add((j*m+q)*360/n,d,'h',q<k&&(m>1||p>=1))})}
+  if(T){const g=Math.max(1,T[1]),C=2*PI*68.5,gap=g>1?6:0,seg=C/g-gap;for(let j=0;j<g;j++)s+=`<circle class="t${j<T[0]?' on':''}" r="68.5" stroke-dasharray="${f(seg)} ${f(C)}" transform="rotate(${f(-90+(gap/2)/C*360+j*360/g)})"${j<T[0]?` style="--i:${i++}"`:''}/>`}
+  return `<div class="rose${pc>=100?' voll':''}"><svg viewBox="-71 -71 142 142" role="img" aria-label="${label}"><defs><radialGradient id="ro-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="30"><stop offset=".1"/><stop offset="1"/></radialGradient><radialGradient id="ro-h" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="64"><stop offset=".5"/><stop offset="1"/></radialGradient></defs>${s}</svg>${P?'':`<b class="num">${pc}<small>%</small></b>`}</div>`}
+// die Felder gehen auf, sobald die Rose zu sehen ist: beim ersten Mal alle, danach nur, was dazugekommen ist
+let ROSE=null,roseIO=null;
+function roseAnim(){const r=document.querySelector('.rose');if(roseIO){roseIO.disconnect();roseIO=null}if(!r||RM()||!window.IntersectionObserver)return;
+  const day=curSel(),on=[...r.querySelectorAll('.on')],key=e=>e.classList[0]+[...r.querySelectorAll('g,circle')].indexOf(e.closest('g')||e),old=ROSE&&ROSE.day===day?ROSE.k:[],neu=on.filter(e=>!old.includes(key(e)));
+  if(!neu.length){ROSE={day,k:on.map(key)};return}
+  neu.forEach((e,j)=>{e.classList.add('neu');e.style.setProperty('--i',j)});
+  roseIO=new IntersectionObserver(E=>{if(!E.some(x=>x.isIntersecting))return;roseIO.disconnect();roseIO=null;ROSE={day,k:on.map(key)};r.classList.add('auf')},{threshold:.55});roseIO.observe(r)}
 function ringsAnim(anim){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
     const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function swipeRow(front,actions){return `<div class="swipe" data-swipe><div class="swipe-actions">${actions}</div><div class="swipe-front">${front}</div></div>`}
@@ -48,21 +68,22 @@ function heuteTop(sel){const t=today(),ws=weekStart(sel),f0=sel>t,un=S.settings.
   for(let i=0;i<7;i++){const d=addDays(ws,i),f=d>t,p=f||!hasHabits(d)?0:dayScore(d);
     h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span></button>`}
   const nm=sel===t?(un?`${gr}, ${esc(un)}`:gr):sel===addDays(t,-1)?'Gestern':sel===addDays(t,1)?'Morgen':DL[wd(sel)],q=pickQuote(sel);
-  return `<header class="top weekbar" data-wswipe><div class="titlebar"><button type="button" class="avatar" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${un?esc(Array.from(un)[0].toUpperCase()):ICO.gear}${warn?'<i class="dot"></i>':''}</button>
+  return `<header class="top weekbar" data-wswipe><div class="titlebar"><button type="button" class="avatar${PIC?' pic':''}" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${PIC?'':initial()||ICO.gear}${warn?'<i class="dot"></i>':''}</button>
     <div class="tb-l"><h1>${nm}</h1><span class="sub">${sel===t?fmtMid(sel):`${Math.abs(pdate(sel)-pdate(t))<1.5*864e5?DN[wd(sel)]+', ':''}${pdate(sel).getDate()}. ${MN[pdate(sel).getMonth()]}${sel.slice(0,4)===t.slice(0,4)?'':' '+sel.slice(0,4)}`}</span></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn" data-a="sel" data-d="${t}">Heute</button>`:''}${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></div>
     <div class="days">${h}</div>${q?quoteHTML(q,sel):''}</header>`}
 // kleiner Tagesring: außen alles erledigt (weiß), innen Gebet pünktlich (gelb)
 function dayRing(p,g,fut){const C=2*Math.PI*23.5,c=2*Math.PI*17,pc=Math.round(p*100),arc=(k,r,L,v,st,w)=>v>0?`<circle data-rg="${k}" data-p="${v}" cx="27" cy="27" r="${r}" stroke="${st}" stroke-width="${w}" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${(L*(1-Math.min(1,v))).toFixed(2)}" transform="rotate(-90 27 27)"/>`:'';
   return `<button type="button" class="dring" data-a="recap" ${fut?'disabled ':''}aria-label="${fut?'Noch nichts erledigt':`Dein Tag: ${pc} Prozent${g==null?'':`, Gebet ${Math.round(g*100)} Prozent pünktlich`}`}"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="23.5" stroke="rgba(255,255,255,.28)" stroke-width="5"/>${arc('d',23.5,C,p,'#fff',5)}${g==null?'':`<circle cx="27" cy="27" r="17" stroke="rgba(255,213,102,.3)" stroke-width="3"/>${arc('g',17,c,g,'#FFD566',3)}`}</svg><b>${fut?'–':pc}</b></button>`}
-// Ringe mit Zahlen: Habits und Gebet des Tages, Training der Woche
-function ringRows(sel){const t=today(),pd=prayerDay(sel),L=[],rows=[];
+// Fensterrose mit Zahlen: Habits und Gebet des Tages, Training der Woche
+const RIC={h:'<path d="M8 1.2L13 4.8v6.4L8 14.8 3 11.2V4.8z"/>',p:'<path d="M8 .8l2.1 4.7 5.1.5-3.8 3.4 1.1 5L8 11.8l-4.5 2.6 1.1-5L.8 6l5.1-.5z"/>',t:'<path d="M2.2 11.5a7 7 0 0 1 11.6 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'};
+function ringRows(sel){const t=today(),pd=prayerDay(sel),rows=[];let H=[],P=null,T=null;
   const hs=active(sel).filter(x=>x.freq==='daily'&&!(pd&&x===pd.x)),all=active(sel).filter(x=>x.freq==='daily');
-  if(hs.length){const dn=hs.filter(x=>isDone(x,sel)).length;L.push({k:'h',p:hs.reduce((s,x)=>s+frac(x,sel),0)/hs.length,n:'Habits'});rows.push(['var(--ok-t)','Habits',sel===t?(dn===hs.length?'alle erledigt':(hs.length-dn)+' offen'):'erledigt',dn,hs.length,'data-a="tab" data-t="habits"'])}
-  if(pd){const n=pd.items.filter(i=>i.tk).length;L.push({k:'p',p:n/5,n:'Gebet'});rows.push(['var(--gold)','Gebet',pd.avg==null?'noch nichts fällig':Math.round(pd.avg*100)+' % pünktlich',n,5,'data-a="gstat"'])}
-  if(TR()){const C=weekCounts(weekStart(sel)),k=C.kd+C.ld,g=C.kp+C.lp;if(g||k){L.push({k:'t',p:g?Math.min(1,k/g):1,n:'Training'});rows.push(['var(--c-r)','Training','diese Woche',k,g||k,'data-a="tab" data-t="training"'])}}
-  if(!L.length)return '';
+  if(hs.length){const dn=hs.filter(x=>isDone(x,sel)).length;H=hs.map(x=>Math.min(1,frac(x,sel)));rows.push(['h','Habits',sel===t?(dn===hs.length?'alle erledigt':(hs.length-dn)+' offen'):'erledigt',dn,hs.length,'data-a="tab" data-t="habits"'])}
+  if(pd){const n=pd.items.filter(i=>i.tk).length;P=pd.items.map(i=>!!i.tk);rows.push(['p','Gebet',pd.avg==null?'noch nichts fällig':Math.round(pd.avg*100)+' % pünktlich',n,5,'data-a="gstat"'])}
+  if(TR()){const C=weekCounts(weekStart(sel)),k=C.kd+C.ld,g=C.kp+C.lp;if(g||k){T=[k,g||k];rows.push(['t','Training','diese Woche',k,g||k,'data-a="tab" data-t="training"'])}}
+  if(!rows.length)return '';
   const cheer=sel===t&&all.length&&all.every(x=>isDone(x,t))?`<div class="cheer" data-sit="done">${ICO.star}<span><b>Alles geschafft.</b>${S.settings.sit.on?' '+esc(sitText('done')):''}</span></div>`:'';
-  return `<div class="hero">${rings(L,L.length>1?118:104)}<div class="hstats">${rows.map(([c,n,sub,v,T,a])=>`<button type="button" style="--c:${c}" ${a}><span class="lb">${n}<small>${sub}</small></span><span class="v num">${v}<small>/${T}</small></span></button>`).join('')}</div>${cheer}</div>`}
+  return `<div class="hero">${rose(H,P,T,Math.round(dayScore(sel)*100),rows.map(r=>`${r[1]} ${r[3]} von ${r[4]}`).join(', '))}<div class="hstats">${rows.map(([c,n,sub,v,T,a])=>`<button type="button" class="r-${c}" ${a}><svg viewBox="0 0 16 16" aria-hidden="true">${RIC[c]}</svg><span class="lb">${n}<small>${sub}</small></span><span class="v num">${v}<small>/${T}</small></span></button>`).join('')}</div>${cheer}</div>`}
 function vHeute(){
   const t=today(),sel=curSel(),fut=sel>t,e=dayGet(sel)||{};
   let h=heuteTop(sel);

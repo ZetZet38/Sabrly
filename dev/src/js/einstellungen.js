@@ -12,6 +12,7 @@ const srow=(i,c,t,v,a,sub)=>`<button type="button" class="srow" ${a}><span class
 const themeOf=()=>{try{const v=localStorage.getItem('sabrly-theme');return v==='light'||v==='dark'?v:''}catch(e){return ''}};
 function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).reduce((a,b)=>a+b.length,0);
   return `${topbar('Einstellungen')}
+  <div class="phero me"><button type="button" class="avatar big${PIC?' pic':''}" data-a="foto" aria-label="${PIC?'Profilbild ändern':'Profilbild hinzufügen'}">${PIC?'':initial()||ICO.user}<i class="cam">${cam}</i></button>${PIC?'':'<span class="muted">Tippe für ein Profilbild</span>'}</div>
   <div class="list set"><label class="srow" for="s-name"><span class="si" style="--c:var(--i-n)">${ICO.user}</span><span class="sx">Name</span><input class="tinput" id="s-name" data-set="userName" value="${esc(S.settings.userName)}" placeholder="Dein Vorname" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="list set">
     ${srow('mosque','var(--i-g)','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}

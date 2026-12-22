@@ -4,7 +4,7 @@ import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 SRC=os.path.join(HERE,'src')
 CSS=['app','training','week','bars']
-JS=['symbole','core','store','views','gebet','uebungen','training','training-seiten','laufen','training-aktionen','rueckblick','einstellungen','bedienung']
+JS=['symbole','core','store','views','gebet','uebungen','training','training-seiten','laufen','training-aktionen','rueckblick','einstellungen','foto','bedienung']
 read=lambda *p:open(os.path.join(SRC,*p),encoding='utf-8').read()
 s=read('shell.html')
 for mark,text in [('/*{{css}}*/',''.join(read('css',n+'.css') for n in CSS)),('/*{{js}}*/',''.join(read('js',n+'.js') for n in JS))]:
