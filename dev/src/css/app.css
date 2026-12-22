@@ -84,10 +84,11 @@ body.paged .tabbar,body.authmode .tabbar{display:none}
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
    .bgfx = Farbfläche hinter allem · .kante = dieselbe Fläche über dem Blatt, ausgeschnitten bis auf Kopfzeile und runde Ecken ·
    .kappe = Statusleiste. Sie muss ein echtes festes Element mit background-color sein: dann legt iOS dort keinen Schleier über die Seite. */
-.bgfx,.kante{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
-.bgfx,.kante{--gl:80%;--gd:100%;--gr:var(--h1)}
-html[data-theme="dark"] :is(.bgfx,.kante){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
+.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
+.bgfx,.kante,.fg{--gl:80%;--gd:100%;--gr:var(--h1)}
+html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
 .bgfx{height:var(--mh);z-index:0}
+html.start .bgfx,.fg{height:100vh;height:100lvh;background-color:var(--gr)}
 .kante{--kh:var(--sat);height:calc(var(--kh) + 26px);z-index:14;
   -webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 26px) no-repeat,radial-gradient(circle at 26px 26px,transparent 25.5px,#000 26px) 0 100%/26px 26px no-repeat,radial-gradient(circle at 0 26px,transparent 25.5px,#000 26px) 100% 100%/26px 26px no-repeat;
   mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 26px) no-repeat,radial-gradient(circle at 26px 26px,transparent 25.5px,#000 26px) 0 100%/26px 26px no-repeat,radial-gradient(circle at 0 26px,transparent 25.5px,#000 26px) 100% 100%/26px 26px no-repeat}
@@ -391,10 +392,9 @@ html[data-theme="dark"]{--mk:#0B120E}
 .hrow.locked{opacity:.6}
 .hrow .chips{margin-left:47px}
 .circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s,transform .2s var(--spring)}
-.circle.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .32s var(--spring)}
+.circle.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .circle:disabled,.chip:disabled,.cbtn:disabled,.check:disabled{opacity:.45}
 .pcols .chip:disabled{opacity:1}
-@keyframes pop2{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .circle svg,.check svg{position:absolute;inset:0;margin:auto}
 .circle svg{width:17px;height:17px}
 /* Zähler: ein Ring, der sich mit jedem Tippen füllt */
@@ -415,7 +415,7 @@ html[data-theme="dark"]{--mk:#0B120E}
 
 /* Eingaben */
 .check{width:25px;height:25px;border-radius:9px;border:2px solid var(--pc,var(--faint));display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
-.check.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .3s var(--spring)}
+.check.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .check svg{width:15px;height:15px}
 /* kleine Kreise: Tippfläche rundum größer als das Symbol */
 .check,.circle,.nx,.qadd .plus,.cmin{position:relative}
@@ -657,3 +657,35 @@ code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;backgro
 .txtbtn{padding:9px 15px;border-radius:999px;font-weight:650;font-size:15px;white-space:nowrap}
 .txtbtn.pri{background:var(--accent);color:#fff}
 .txtbtn.sec2{background:var(--fill);color:var(--fg)}
+
+/* ---------- Bewegung (bewegung.js) ---------- */
+/* App-Start: Rose zeichnet sich auf der Farbe, Inhalt und Leiste warten */
+#start{display:none}
+html.start #start{display:grid;place-items:center;position:fixed;inset:0;z-index:70}
+html.zu :is(.wrap,.tabbar){visibility:hidden}
+.rl{display:block;width:152px;height:152px;overflow:visible}
+.rl path{--f:#fff;fill:rgba(255,255,255,.24);stroke:var(--f);stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:1}
+.rl .p{--f:#FFD566;fill:var(--f)}
+.rl circle{fill:none;stroke:rgba(255,255,255,.42);stroke-width:2.4;stroke-dasharray:1}
+#start .rl>*{animation:zeichne .34s calc(var(--i)*14ms) cubic-bezier(.4,0,.2,1) both}
+@keyframes zeichne{0%{stroke-dashoffset:1;fill-opacity:0}62%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+/* Abhaken: Rand schließt sich nach innen, dann zeichnet sich der Haken. Die Klasse .frisch bekommt nur, was gerade angetippt wurde */
+.frisch:is(.circle,.check,.cring,.ck),.chip.frisch{animation:schliess .3s cubic-bezier(.3,0,.2,1) both}
+@keyframes schliess{0%{background-color:transparent;box-shadow:inset 0 0 0 0 var(--fk,var(--ok-2))}99%{background-color:transparent;box-shadow:inset 0 0 0 23px var(--fk,var(--ok-2))}}
+.chip.frisch{animation:none}
+.frisch>svg:not(.r) path,.frisch svg.ck path{stroke-dasharray:20;animation:haken .3s .16s cubic-bezier(.35,.4,.25,1) both}
+@keyframes haken{from{stroke-dashoffset:20;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.pcols .chip.frisch .pr circle+circle{animation:pring .5s var(--spring) both}@keyframes pring{from{stroke-dashoffset:97.4}}
+.todo.neu-ab .tt b{animation:strich .3s .2s both}@keyframes strich{from{text-decoration-color:transparent;color:var(--fg)}}
+/* „Alles geschafft“ */
+.feier{position:fixed;inset:0;z-index:80;color:#fff}
+.feier .fi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:4vh}
+.feier .rl{width:212px;height:212px;animation:fein .42s .2s var(--spring) both}
+@keyframes fein{from{opacity:0;transform:scale(.72) rotate(-18deg)}}
+.feier .rl path{--f:rgba(255,255,255,.2);fill:var(--f);stroke-width:1;animation:gold .42s calc(.52s + var(--i)*40ms) ease-out forwards}
+.feier .rl .p{--g:#FFE9AE}
+@keyframes gold{45%{fill:#fff;stroke:#fff}100%{fill:var(--g,#FFCB4D);stroke:var(--g,#FFCB4D)}}
+.feier .rl circle{stroke-width:2.6;stroke:#FFCB4D;stroke-dashoffset:1;animation:rahmen .62s .62s cubic-bezier(.4,0,.2,1) forwards}@keyframes rahmen{to{stroke-dashoffset:0}}
+.feier .ft{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:ein .4s 1s ease-out both}
+.feier .ft b{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em}
+.feier .ft span{font-size:15px;font-weight:550;color:rgba(255,255,255,.94)}

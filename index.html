@@ -17,7 +17,15 @@
 (function(){var h=document.documentElement,q=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
   window.setTheme=function(){var v='';try{v=localStorage.getItem('sabrly-theme')||''}catch(e){}
     h.setAttribute('data-theme',v==='light'||v==='dark'?v:q&&q.matches?'dark':'light')};
-  setTheme();if(q&&q.addEventListener)q.addEventListener('change',setTheme)})();
+  setTheme();if(q&&q.addEventListener)q.addEventListener('change',setTheme);
+  /* Bewegung an oder aus, genauso: wie das Handy („Bewegung reduzieren“), außer in den Einstellungen steht etwas anderes */
+  var m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
+  window.setMotion=function(){var v='';try{v=localStorage.getItem('sabrly-motion')||''}catch(e){}
+    h.setAttribute('data-motion',v==='an'||v==='aus'?v:m&&m.matches?'aus':'an')};
+  setMotion();if(m&&m.addEventListener)m.addEventListener('change',setMotion);
+  /* App-Start: Farbe über den ganzen Schirm, bis die App steht (bewegung.js, auftakt). Nach 6 s auf jeden Fall frei. */
+  if(h.getAttribute('data-motion')==='an'){h.classList.add('start','zu');requestAnimationFrame(function(){START0=performance.now()});
+    setTimeout(function(){if(h.classList.contains('zu'))h.classList.remove('start','zu')},6000)}})();
 </script>
 <style>
 /* Sabrly – Gestaltung
@@ -106,10 +114,11 @@ body.paged .tabbar,body.authmode .tabbar{display:none}
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
    .bgfx = Farbfläche hinter allem · .kante = dieselbe Fläche über dem Blatt, ausgeschnitten bis auf Kopfzeile und runde Ecken ·
    .kappe = Statusleiste. Sie muss ein echtes festes Element mit background-color sein: dann legt iOS dort keinen Schleier über die Seite. */
-.bgfx,.kante{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
-.bgfx,.kante{--gl:80%;--gd:100%;--gr:var(--h1)}
-html[data-theme="dark"] :is(.bgfx,.kante){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
+.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
+.bgfx,.kante,.fg{--gl:80%;--gd:100%;--gr:var(--h1)}
+html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
 .bgfx{height:var(--mh);z-index:0}
+html.start .bgfx,.fg{height:100vh;height:100lvh;background-color:var(--gr)}
 .kante{--kh:var(--sat);height:calc(var(--kh) + 26px);z-index:14;
   -webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 26px) no-repeat,radial-gradient(circle at 26px 26px,transparent 25.5px,#000 26px) 0 100%/26px 26px no-repeat,radial-gradient(circle at 0 26px,transparent 25.5px,#000 26px) 100% 100%/26px 26px no-repeat;
   mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 26px) no-repeat,radial-gradient(circle at 26px 26px,transparent 25.5px,#000 26px) 0 100%/26px 26px no-repeat,radial-gradient(circle at 0 26px,transparent 25.5px,#000 26px) 100% 100%/26px 26px no-repeat}
@@ -413,10 +422,9 @@ html[data-theme="dark"]{--mk:#0B120E}
 .hrow.locked{opacity:.6}
 .hrow .chips{margin-left:47px}
 .circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s,transform .2s var(--spring)}
-.circle.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .32s var(--spring)}
+.circle.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .circle:disabled,.chip:disabled,.cbtn:disabled,.check:disabled{opacity:.45}
 .pcols .chip:disabled{opacity:1}
-@keyframes pop2{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .circle svg,.check svg{position:absolute;inset:0;margin:auto}
 .circle svg{width:17px;height:17px}
 /* Zähler: ein Ring, der sich mit jedem Tippen füllt */
@@ -437,7 +445,7 @@ html[data-theme="dark"]{--mk:#0B120E}
 
 /* Eingaben */
 .check{width:25px;height:25px;border-radius:9px;border:2px solid var(--pc,var(--faint));display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
-.check.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .3s var(--spring)}
+.check.on{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .check svg{width:15px;height:15px}
 /* kleine Kreise: Tippfläche rundum größer als das Symbol */
 .check,.circle,.nx,.qadd .plus,.cmin{position:relative}
@@ -679,6 +687,38 @@ code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;backgro
 .txtbtn{padding:9px 15px;border-radius:999px;font-weight:650;font-size:15px;white-space:nowrap}
 .txtbtn.pri{background:var(--accent);color:#fff}
 .txtbtn.sec2{background:var(--fill);color:var(--fg)}
+
+/* ---------- Bewegung (bewegung.js) ---------- */
+/* App-Start: Rose zeichnet sich auf der Farbe, Inhalt und Leiste warten */
+#start{display:none}
+html.start #start{display:grid;place-items:center;position:fixed;inset:0;z-index:70}
+html.zu :is(.wrap,.tabbar){visibility:hidden}
+.rl{display:block;width:152px;height:152px;overflow:visible}
+.rl path{--f:#fff;fill:rgba(255,255,255,.24);stroke:var(--f);stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:1}
+.rl .p{--f:#FFD566;fill:var(--f)}
+.rl circle{fill:none;stroke:rgba(255,255,255,.42);stroke-width:2.4;stroke-dasharray:1}
+#start .rl>*{animation:zeichne .34s calc(var(--i)*14ms) cubic-bezier(.4,0,.2,1) both}
+@keyframes zeichne{0%{stroke-dashoffset:1;fill-opacity:0}62%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+/* Abhaken: Rand schließt sich nach innen, dann zeichnet sich der Haken. Die Klasse .frisch bekommt nur, was gerade angetippt wurde */
+.frisch:is(.circle,.check,.cring,.ck),.chip.frisch{animation:schliess .3s cubic-bezier(.3,0,.2,1) both}
+@keyframes schliess{0%{background-color:transparent;box-shadow:inset 0 0 0 0 var(--fk,var(--ok-2))}99%{background-color:transparent;box-shadow:inset 0 0 0 23px var(--fk,var(--ok-2))}}
+.chip.frisch{animation:none}
+.frisch>svg:not(.r) path,.frisch svg.ck path{stroke-dasharray:20;animation:haken .3s .16s cubic-bezier(.35,.4,.25,1) both}
+@keyframes haken{from{stroke-dashoffset:20;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.pcols .chip.frisch .pr circle+circle{animation:pring .5s var(--spring) both}@keyframes pring{from{stroke-dashoffset:97.4}}
+.todo.neu-ab .tt b{animation:strich .3s .2s both}@keyframes strich{from{text-decoration-color:transparent;color:var(--fg)}}
+/* „Alles geschafft“ */
+.feier{position:fixed;inset:0;z-index:80;color:#fff}
+.feier .fi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-bottom:4vh}
+.feier .rl{width:212px;height:212px;animation:fein .42s .2s var(--spring) both}
+@keyframes fein{from{opacity:0;transform:scale(.72) rotate(-18deg)}}
+.feier .rl path{--f:rgba(255,255,255,.2);fill:var(--f);stroke-width:1;animation:gold .42s calc(.52s + var(--i)*40ms) ease-out forwards}
+.feier .rl .p{--g:#FFE9AE}
+@keyframes gold{45%{fill:#fff;stroke:#fff}100%{fill:var(--g,#FFCB4D);stroke:var(--g,#FFCB4D)}}
+.feier .rl circle{stroke-width:2.6;stroke:#FFCB4D;stroke-dashoffset:1;animation:rahmen .62s .62s cubic-bezier(.4,0,.2,1) forwards}@keyframes rahmen{to{stroke-dashoffset:0}}
+.feier .ft{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:ein .4s 1s ease-out both}
+.feier .ft b{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em}
+.feier .ft span{font-size:15px;font-weight:550;color:rgba(255,255,255,.94)}
 /* Training */
 .tpl-big{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%;border-radius:var(--r-lg);padding:17px 18px}
 .tpl-big b{font-size:17px}.tpl-big>span{font-size:13.5px;color:var(--muted)}
@@ -758,7 +798,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;backgro
 .tsrow label span{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .tsrow .ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;color:transparent;justify-self:end}
 .tsrow .ck svg{width:20px;height:20px}
-.tsrow.done .ck{background:var(--ok-2);border-color:var(--ok-2);color:#fff;animation:pop2 .3s var(--spring)}
+.tsrow.done .ck{background:var(--ok-2);border-color:var(--ok-2);color:#fff}
 .tsrow.done label{background:color-mix(in srgb,var(--ok-t) var(--tint),var(--card))}
 .texf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .texf .link{font-size:14px}
@@ -927,7 +967,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tsrow .no{min-height:36px;border-radius:9px;touch-action:manipulation}
 .tsrow.warm .no{background:color-mix(in srgb,var(--blue) var(--tint),transparent);color:var(--blue);font-weight:700}
 .tsrow.warm.done label{background:color-mix(in srgb,var(--blue) 11%,var(--card))}
-.tsrow.warm.done .ck{background:var(--blue);border-color:var(--blue)}
+.tsrow.warm.done .ck{--fk:var(--blue);background:var(--blue);border-color:var(--blue)}
 /* Notizfeld wächst mit dem Text */
 .tnta{display:block;resize:none;line-height:1.4;min-height:64px;max-height:190px;padding:10px 12px;font-size:16px;field-sizing:content}
 /* Supersatz: zwei Übungen in einem Rahmen */
@@ -977,7 +1017,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .wrl{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:14.5px;line-height:1.4}.wrl b{font-weight:600;color:var(--muted)}
 body.tflash::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;background:rgba(79,203,138,.32);animation:tflashk .95s ease-out forwards}
 @keyframes tflashk{from{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){body.tflash::after{animation:tflashk .95s ease-out forwards!important}}
+html[data-motion="aus"] body.tflash::after{animation:tflashk .95s ease-out forwards!important}
 
 /* Leiste unten, kurze Meldungen */
 /* schwarzer Sockel: die Seite liegt mit runden Ecken darüber (die Ecken malt ::before) */
@@ -990,8 +1030,9 @@ body.tflash::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:n
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 18px + var(--sab));color:#fff;width:max-content;max-width:calc(100% - 32px);padding:13px 18px;border-radius:999px;background:var(--toast);font-size:14.5px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.32);display:flex;align-items:center;gap:16px;animation:enter .25s var(--spring)}
 body.paged .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .toast .undo{color:#6FE0A5;font-weight:650;flex:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
-  .wrap.enter,.wrap.push,.tovl,.toast,.trest{animation:rmfade .2s ease-out!important}}
+/* Animationen aus: Schalter in den Einstellungen oder „Bewegung reduzieren“ auf dem Handy, siehe setMotion in shell.html */
+html[data-motion="aus"] *{animation:none!important;transition:none!important}
+html[data-motion="aus"] :is(.wrap.enter,.wrap.push,.tovl,.toast,.trest){animation:rmfade .2s ease-out!important}
 @keyframes rmfade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
@@ -1005,6 +1046,15 @@ body.paged .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 <div class="toast" id="toast" hidden></div>
 <div id="restbar"></div>
 <div id="sheet"></div>
+<div id="start" aria-hidden="true"></div>
+<script>
+/* Rose als Zeichnung: Stern (5 Gebete), Blätter (Habits), Rahmen (Training). Für App-Start und „Alles geschafft“. */
+function roseLin(){var s='',i=0,k,p=function(c,d,a){s+='<path class="'+c+'" pathLength="1" style="--i:'+(i++)+'" transform="rotate('+a+')" d="'+d+'"/>'};
+  for(k=0;k<5;k++)p('p','M0 -2.6L8.82 -13.64L0 -30L-8.82 -13.64Z',k*72);
+  for(k=0;k<10;k++)p('h','M0 -32.5L11.26 -39.5L15.64 -53L0 -64L-15.64 -53L-11.26 -39.5Z',k*36);
+  return '<svg class="rl" viewBox="-71 -71 142 142" aria-hidden="true">'+s+'<circle pathLength="1" style="--i:'+i+'" r="68.5" transform="rotate(-90)"/></svg>'}
+document.getElementById('start').innerHTML=roseLin();
+</script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1288,7 +1338,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero')));view.append(b)}
-function render(anim){
+function render(anim){const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
@@ -1297,7 +1347,7 @@ function render(anim){
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();ringsAnim(anim);roseAnim();
+  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim()}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -1326,8 +1376,8 @@ function roseAnim(){const r=document.querySelector('.rose');if(roseIO){roseIO.di
   if(!neu.length){ROSE={day,k:on.map(key)};return}
   neu.forEach((e,j)=>{e.classList.add('neu');e.style.setProperty('--i',j)});
   roseIO=new IntersectionObserver(E=>{if(!E.some(x=>x.isIntersecting))return;roseIO.disconnect();roseIO=null;ROSE={day,k:on.map(key)};r.classList.add('auf')},{threshold:.55});roseIO.observe(r)}
-function ringsAnim(anim){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
-    const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+function ringsAnim(anim,delay=0){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
+    const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function swipeRow(front,actions){return `<div class="swipe" data-swipe><div class="swipe-actions">${actions}</div><div class="swipe-front">${front}</div></div>`}
 const sa=(cls,a,attrs,icon,label)=>`<button type="button" class="sa ${cls}" data-a="${a}" ${attrs}><i>${icon}</i>${label}</button>`;
 function dayTitle(d){const t=today();return d===t?'Heute':d===addDays(t,1)?'Morgen':d===addDays(t,-1)?'Gestern':fmtShort(d)}
@@ -1574,6 +1624,65 @@ function setH(x,d,val){if(!x||lockedMsg(d))return;
   if(pb)prayerSync(d,pb,labelsOf(val));
   if(val&&d<x.created){x.created=d;touch('state')}touch(mkey(d));render()}
 const H=id=>S.habits.find(x=>x.id===id);
+/* ---------- Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ ----------
+   An oder aus steht in html[data-motion] (setMotion im Kopf von shell.html): wie das Handy, außer in den Einstellungen steht etwas anderes. */
+const RM=()=>document.documentElement.dataset.motion==='aus';
+const motionSys=()=>{try{return !matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}}; // true = das Handy erlaubt Bewegung
+function motionSub(){const sys=motionSys();return RM()?(sys?'Gilt nur auf diesem Gerät.':'Aus, weil „Bewegung reduzieren“ an ist.'):sys?'Beim Start, Wechseln und Abhaken.':'Laufen trotz „Bewegung reduzieren“.'}
+
+/* Aufzug: Der Schirm ist ganz farbig, in der Mitte steht die Rose. Dann steigt das Blatt auf, die Farbe bleibt als Kopf stehen und die Rose
+   wird zum Tagesring oben rechts. Läuft beim App-Start und am Ende von „Alles geschafft“.
+   html.start = Farbfläche füllt den Schirm, html.zu = Inhalt noch verborgen. t0 = Beginn, null = wartet noch */
+const AUFZ=540;let AUFZUG=null;
+function aufzugBild(){ // nach jedem Zeichnen: Bewegung auf den neuen Elementen an derselben Stelle fortsetzen
+  if(!AUFZUG){auftakt();return}
+  const Z=AUFZUG;if(Z.t0==null)return;const el=performance.now()-Z.t0,v=$('#view'),A=(n,k,o)=>{if(!n||!n.animate)return;const a=n.animate(k,{fill:'both',...o});a.currentTime=el;Z.A.push(a)};
+  const b=v.querySelector('.blatt'),r=v.querySelector('.dring svg'),y=b?b.getBoundingClientRect().top:0,ro=Z.rose&&!Z.flug?Z.rose.getBoundingClientRect():null,zi=r&&window.scrollY<40?r.getBoundingClientRect():null;
+  if(ro){Z.flug=true;const e='cubic-bezier(.55,0,.2,1)';
+    if(zi)A(Z.rose,[{transform:'none',opacity:1},{opacity:1,offset:.72},{transform:`translate(${zi.left+zi.width/2-ro.left-ro.width/2}px,${zi.top+zi.height/2-ro.top-ro.height/2}px) rotate(72deg) scale(${zi.width/ro.width})`,opacity:0}],{duration:AUFZ,easing:e});
+    else A(Z.rose,[{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:260,easing:'ease-in'})}
+  A(b,[{transform:`translateY(${Math.max(80,innerHeight-y)}px)`},{transform:'none'}],{duration:AUFZ,easing:'cubic-bezier(.3,.55,.15,1)'});
+  A($('#tabbar'),[{transform:'translateY(calc(100% + 30px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});
+  v.querySelectorAll('.top>*,.phero>*,.ptopbar>*').forEach((n,i)=>A(n,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:120+i*50,easing:'ease-out'}));
+  for(const k in RINGP)delete RINGP[k];ringsAnim('enter',360-el)}
+function aufzugLos(){const Z=AUFZUG;if(!Z||Z.t0!=null)return;Z.t0=performance.now();document.documentElement.classList.remove('zu');aufzugBild();setTimeout(()=>{if(AUFZUG===Z)aufzugEnde()},AUFZ+30)}
+function aufzugEnde(){const Z=AUFZUG;AUFZUG=null;document.documentElement.classList.remove('start','zu');if(!Z)return;Z.A.forEach(a=>a.cancel());Z.el.remove();roseAnim();
+  const k=$('#kappe');if(k)k.replaceWith(k.cloneNode())} // iOS liest die Farbe der Statusleiste neu
+const tippWeg=()=>{swallowUntil=Date.now()+400}; // der Tipp zum Überspringen soll darunter nichts auslösen
+// App-Start: Die Rose hat sich ab dem ersten Bild gezeichnet (CSS, siehe shell.html), hier geht sie auf, sobald die App steht
+function auftakt(){const s=$('#start');if(!s){aufzugEnde();return}
+  AUFZUG={el:s,rose:s.firstElementChild,t0:null,A:[]};const Z=AUFZUG;s.addEventListener('pointerdown',()=>{tippWeg();if(AUFZUG===Z)aufzugEnde()},{once:true});
+  const los=()=>{if(AUFZUG!==Z||Z.t0!=null)return;if(!document.documentElement.classList.contains('start')){aufzugEnde();return}
+    const t=window.START0;if(!t){requestAnimationFrame(los);return}const w=400-(performance.now()-t);if(w>0){setTimeout(los,w);return}aufzugLos()};los()}
+
+/* Abhaken: Nur was gerade angetippt wurde, bewegt sich. Der Rand schließt sich nach innen, dann zeichnet sich der Haken; Zähler drehen weiter. */
+const TICKA=new Set(['tog','inc','dec','lab','tdone','ptick','wset']),anQ=e=>e.classList.contains('on')||(e.classList.contains('ck')&&!!e.closest('.done'));
+function tickVor(el){if(!TICKA.has(el.dataset.a)||RM())return null;const c=el.closest('.hrow')?.querySelector('.cring circle+circle');
+  return {kl:el.dataset.a==='dec'?'cring':['circle','cring','check','ck','chip'].find(k=>el.classList.contains(k)),an:anQ(el),off:c?+c.getAttribute('stroke-dashoffset'):null,
+    q:'#view '+['h','d','i','j','id'].filter(k=>el.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('')}}
+function tickNach(v){if(!v||!v.kl)return;const n=[...document.querySelectorAll(v.q)].find(e=>e.classList.contains(v.kl));if(!n)return;
+  if(anQ(n)&&!v.an){n.classList.add('frisch');n.closest('.todo')?.classList.add('neu-ab');return}
+  const c=v.off!=null&&n.querySelector('circle+circle');if(c&&c.animate)c.animate([{strokeDashoffset:v.off},{strokeDashoffset:+c.getAttribute('stroke-dashoffset')}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}
+// Aufgaben-Seite: Erledigtes verschwindet erst, wenn der Haken zu sehen war
+function abWeg(el){const li=el.closest&&(el.closest('.swipe')||el.closest('.todo')),td=el.closest&&el.closest('.todo');if(RM()||!li||!li.animate)return false;
+  el.innerHTML=CHECK;el.classList.add('on','frisch');td.classList.add('done','neu-ab');
+  const allein=li.parentElement.children.length===1&&li.closest('section.sec'),n=allein||li,h=n.offsetHeight+'px',m=allein?'-26px':'0px';n.style.overflow='hidden'; // die letzte einer Gruppe nimmt die Überschrift mit
+  n.animate([{height:h,opacity:1,marginBottom:'0px'},{height:h,opacity:1,marginBottom:'0px',offset:.6},{height:'0px',opacity:0,marginBottom:m}],{duration:680,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{if(n.isConnected)renderIdle()};return true}
+
+/* „Alles geschafft“: einmal am Tag, wenn der letzte tägliche Habit abgehakt ist. Die Farbe wächst aus dem Haken, eine goldene Welle läuft durch die Rose,
+   dann steigt die Seite wieder auf. Ein Tipp überspringt es. */
+const tagVoll=()=>{if(MODE==='auth')return false;const t=today(),a=active(t).filter(x=>x.freq==='daily');return a.length>0&&a.every(x=>isDone(x,t))};
+let FEIER=null;
+function feier(){const t=today();if(RM()||UI.page||AUFZUG||FEIER||!document.body.animate)return;
+  try{if(localStorage.getItem('sabrly-voll')===t)return;localStorage.setItem('sabrly-voll',t)}catch(e){}
+  const f=document.createElement('div'),[x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2],R=Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)))+10,P=r=>`circle(${r}px at ${Math.round(x)}px ${Math.round(y)}px)`;
+  f.className='feier';f.dataset.tone='gruen';f.setAttribute('role','status');f.innerHTML=`<div class="fg"></div><div class="fi">${roseLin()}<div class="ft"><b>Alles geschafft</b><span>${fmtMid(t)}</span></div></div>`;document.body.append(f);
+  const F=FEIER={el:f,weg:false},g=f.firstElementChild;g.animate([{clipPath:P(0)},{clipPath:P(R)}],{duration:460,easing:'cubic-bezier(.35,0,.2,1)',fill:'both'});
+  F.ende=()=>{if(F.weg)return;F.weg=true;const rose=f.querySelector('.rl');f.querySelector('.ft').animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+    if(document.documentElement.dataset.tone==='gruen'&&!UI.page){document.documentElement.classList.add('start');g.remove();FEIER=null;AUFZUG={el:f,rose,t0:null,A:[]};aufzugLos();return}
+    f.lastElementChild.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});g.animate([{clipPath:P(R)},{clipPath:P(0)}],{duration:420,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>{f.remove();FEIER=null}};
+  f.addEventListener('pointerdown',()=>{tippWeg();if(!F.weg)F.ende();else if(AUFZUG&&AUFZUG.el===f)aufzugEnde()});
+  setTimeout(F.ende,2150)}
 /* ---------- Gebet: Zeiten (Diyanet), Wertung nach Uhrzeit, goldener Ring ---------- */
 const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='var(--gold)';
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
@@ -1772,7 +1881,7 @@ const ACT={
     if(UI.page)back();else render();
     toast('Aufgabe gelöscht',()=>{S.todos.splice(Math.min(i,S.todos.length),0,x);touch('state');render()})},
   tdone:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(!x)return;if(!x.done&&x.due&&x.due>today()&&UI.tab==='heute'&&UI.sel&&UI.sel>today()){lockedMsg(UI.sel);return}
-    x.done=!x.done;x.doneAt=x.done?today():null;touch('state');render()},
+    x.done=!x.done;x.doneAt=x.done?today():null;touch('state');if(x.done&&UI.tab==='aufgaben'&&!UI.page&&abWeg(el))return;render()},
   togdone:()=>{UI.showDone=!UI.showDone;render()},
   togarch:()=>{UI.showArch=!UI.showArch;render()},
   statw:el=>{UI.statW=addDays(UI.statW||weekStart(today()),7*+el.dataset.dir);render()},
@@ -2890,7 +2999,8 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${S.plan.text||pn?srow('cal','var(--i-b)','Tagesplan',pn+(pn===1?' Eintrag':' Einträge'),'data-a="spage" data-v="splan"'):''}
   </div>
   <div class="list set" id="s-theme"><div class="srow"><span class="si" style="--c:var(--i-t)">${ICO.sun}</span><span class="sx">Darstellung<small>${th?'Gilt nur auf diesem Gerät.':'Hell oder dunkel, wie dein Handy.'}</small></span></div>
-    <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div></div>
+    <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div>
+    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div></div>
   <div class="list set"><div class="srow"><span class="si" style="--c:var(--i-p)">${ICO.moon}</span><span class="sx">Tagesbeginn<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
   <div class="list set">${srow('sync','var(--i-n)','Konto und Backup','','data-a="spage" data-v="skonto"',USER?esc(USER.email||''):'Ohne Konto')}</div>`}
 function pSKonto(){return `${topbar('Konto und Backup')}
@@ -2940,6 +3050,7 @@ Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,spl
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),
   spage:el=>go({t:el.dataset.v}),
+  motion:()=>{const an=RM();try{if(an===motionSys())localStorage.removeItem('sabrly-motion');else localStorage.setItem('sabrly-motion',an?'an':'aus')}catch(e){}if(window.setMotion)setMotion();render()},
   theme:el=>{const v=el.dataset.v;try{if(v)localStorage.setItem('sabrly-theme',v);else localStorage.removeItem('sabrly-theme')}catch(e){}if(window.setTheme)setTheme();render()},
   nudge:()=>{const n=NUD();n.on=!n.on;touch('state',200);render()},
   pmk:()=>{const t=TPL[0];S.habits.unshift(normHabit({...clone(t),id:'h-'+newId(),created:today()}));touch('state',200);render();toast('Beten angelegt')},
@@ -2991,7 +3102,6 @@ Object.assign(ACT,{
 /* ---------- Wochenleiste: sauberes Wechseln von Woche und Tag ---------- */
 const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)
-const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function slideIn(dir,week){const v=$('#view');if(!v||!v.animate)return;
   const L=[...v.querySelectorAll('.blatt>*')];
   if(RM()){L.forEach(c=>c.animate([{opacity:.35},{opacity:1}],{duration:200,easing:'ease-out'}));return}
@@ -3049,7 +3159,7 @@ document.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
   if(row&&el.closest('.swipe-actions'))closeSwipe(row);
   if(HAPTIC.has(el.dataset.a))haptic();
-  try{fn(el,e)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
+  try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(UI.page)back()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}

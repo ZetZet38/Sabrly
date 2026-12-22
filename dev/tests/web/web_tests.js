@@ -478,6 +478,31 @@ await step('Profilbild',async()=>{
   click('#toast .undo');await wait(250);ok('undo brings it back',PIC===px&&D().img===px);ok('from another device',applyDoc('pic',{img:''})===true&&PIC==='');
   applyDoc('pic',{img:''});touch('pic',10);await wait(80);UI.page=null;UI.stack=[];click('#tab-heute');
 });
+await step('Animationen: Schalter',async()=>{
+  const H=document.documentElement,css=()=>[...document.styleSheets].flatMap(s=>[...s.cssRules]).some(r=>/reduced-motion/.test(r.conditionText||''));
+  ok('motion follows the phone by default',H.dataset.motion===(motionSys()?'an':'aus')&&!RM());ok('no rule bypasses the switch',!css());
+  setg();const b=()=>q('[data-a="motion"]');ok('switch in the settings, on',b().getAttribute('aria-checked')==='true');
+  b().click();ok('off: stored on this device, nothing moves',H.dataset.motion==='aus'&&RM()&&localStorage.getItem('sabrly-motion')==='aus'&&b().getAttribute('aria-checked')==='false'&&getComputedStyle(q('.switch')).transitionDuration==='0s');
+  b().click();ok('on again = like the phone, nothing stored',!RM()&&localStorage.getItem('sabrly-motion')===null);
+  const mm=window.matchMedia;window.matchMedia=x=>/reduced-motion/.test(x)?{matches:true}:mm.call(window,x);localStorage.removeItem('sabrly-motion');H.dataset.motion='aus';render();
+  ok('phone reduces motion: says why it is off',q('#s-theme').textContent.includes('Bewegung reduzieren'));b().click();ok('own choice wins over the phone',localStorage.getItem('sabrly-motion')==='an'&&H.dataset.motion==='an'&&!RM());
+  b().click();ok('off = like the phone again',localStorage.getItem('sabrly-motion')===null&&H.dataset.motion==='aus'===RM());window.matchMedia=mm;setMotion();UI.page=null;UI.stack=[];click('#tab-heute');
+});
+await step('Abhaken und „Alles geschafft“',async()=>{
+  const t=today(),D=active(t).filter(x=>x.freq==='daily'),keep=JSON.stringify(dayEnsure(t)),x=D.find(x=>!x.labels.length&&tgt(x)===1),fr=()=>qa('.frisch').length,F=()=>q('.feier');UI.sel=null;
+  setH(x,t,0);const B=()=>q(`.circle[data-h="${x.id}"]`);const alle=v=>{for(const h of D)if(h!==x)dayEnsure(t).h[h.id]=v?fullVal(h):0;render()};alle(false);
+  ok('nothing moves before tapping',fr()===0&&!tagVoll());B().click();ok('only the tapped one draws its tick',fr()===1&&B().classList.contains('frisch'));render();ok('drawn once, not on every redraw',fr()===0);
+  B().click();ok('taking a tick away does not celebrate',fr()===0&&!B().classList.contains('on'));alle(true);localStorage.removeItem('sabrly-voll');
+  B().click();ok('day complete',tagVoll());await wait(450);ok('celebration grows out of the tick',!!F()&&F().textContent.includes('Alles geschafft')&&F().querySelectorAll('.rl path').length===15);
+  await wait(3000);ok('goes away by itself and leaves nothing',!F()&&!FEIER&&!AUFZUG&&!document.documentElement.classList.contains('start')&&q('.blatt').getAnimations().length===0);
+  B().click();B().click();await wait(450);ok('only once a day',tagVoll()&&!F());
+  localStorage.removeItem('sabrly-voll');B().click();B().click();await wait(500);F().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await wait(750);ok('a tap skips it',!F()&&!FEIER);await wait(400);
+  localStorage.removeItem('sabrly-voll');click('#tab-aufgaben');TIP=[200,400];feier();await wait(300);ok('on another page the colour goes back into the point',!!F());FEIER.ende();await wait(520);ok('… and is gone',!F()&&!FEIER&&!AUFZUG);
+  click('#tab-heute');document.documentElement.dataset.motion='aus';localStorage.removeItem('sabrly-voll');B().click();B().click();await wait(100);ok('animations off: no celebration, no drawn tick',!F()&&fr()===0&&tagVoll());setMotion();
+  S.todos.push(normTodo({id:'t-weg',title:'Weg damit',prio:'n',due:null,done:false,created:t}));click('#tab-aufgaben');click('[data-a="tdone"][data-id="t-weg"]');const td=q('.check[data-id="t-weg"]');
+  ok('task page: tick is seen before the row leaves',S.todos.find(q=>q.id==='t-weg').done&&!!td&&td.classList.contains('frisch'));await wait(800);ok('then the row is gone',!q('.check[data-id="t-weg"]'));
+  S.todos=S.todos.filter(x=>x.id!=='t-weg');LOGS[mkey(t)].days[t]=JSON.parse(keep);localStorage.removeItem('sabrly-voll');click('#tab-heute');
+});
 await step('Farbwechsel',async()=>{
   click('#tab-habits');ok('sheet rises on a page change',q('.wrap').classList.contains('enter'));render();ok('no movement when only redrawing',!q('.wrap').classList.contains('enter')&&q('.blatt').getAnimations().length===0);
   click('#tab-training');ok('old colour stays below while the new one rises',qa('.alt').length===3&&qa('.alt').every(e=>e.dataset.tone==='gruen'));click('#tab-aufgaben');ok('fast switching leaves no leftovers',qa('.alt').length===3);

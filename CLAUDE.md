@@ -27,7 +27,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
   etwas Verspieltes (Ringe, runde farbige Symbole, großer Satz), dabei schlicht und seriös. Mag nicht: lila-orange Überzüge, gedämpfte Grautöne, dicke Karten. Der Haupt-Grünton gefällt ihm.
   Auf Heute: Spruch groß, Gebetskarte flach, Habits schmal. Seiten dürfen nicht „mager“ wirken.
 - Vierte Runde (22.12.2026): „Mega geworden“. Wünsche: Farbe oben bleibt beim Scrollen stehen, Emojis **ohne** farbige Kachel, Aufgaben-Kästchen auf Heute grün und nur auf der Aufgaben-Seite blau,
-  helleres Grün im Kalender, Zahl und Balken im selben Gold, Profilbild. **Kein „AI Slop“:** nichts, was nach jeder anderen App aussieht (z. B. die üblichen Aktivitätsringe); eigene Formen statt Standard-Bausteine. Mehr Animationen gern, aber passend – Vorschläge erst nennen, dann bauen.
+  helleres Grün im Kalender, Zahl und Balken im selben Gold, Profilbild. **Kein „AI Slop“:** nichts, was nach jeder anderen App aussieht (z. B. die üblichen Aktivitätsringe); eigene Formen statt Standard-Bausteine. Mehr Animationen gern, aber passend – Vorschläge erst nennen, dann bauen. Zeynel hat auf dem iPhone „Bewegung reduzieren“ an und will es anlassen, Sabrly soll sich trotzdem bewegen (Schalter „Animationen“).
 - Den Garmin-Schlüssel lässt Zeynel vorerst aus (22.12.2026): nicht von selbst ansprechen.
 - Visuelle Änderungen vor dem Veröffentlichen per Screenshot prüfen (iPhone-Breite 390 px, siehe Testen).
 - Der Garmin-Schlüssel gehört **nie** in den Chat, ins Repo oder nach Firestore – nur in den iPhone-Schlüsselbund.
@@ -48,6 +48,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/training.js`, `training-seiten.js`, `training-aktionen.js` | Training: Logik + Ansicht + Trainingsmodus; Unterseiten; Aktionen | ja |
 | `dev/src/js/laufen.js`, `rueckblick.js` | Läufe und Garmin-Anzeige; Wochenrückblick, Pausen-Ton, „Für Claude kopieren“ | ja |
 | `dev/src/js/einstellungen.js`, `bedienung.js` | Einstellungen; Gesten, Ereignisse, Start | ja |
+| `dev/src/js/bewegung.js` | Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ | ja |
 | `dev/src/js/foto.js` | Profilbild: Auswahl, Ausschnitt, Verkleinern, Entfernen | ja |
 | `dev/icon/icon.svg` | Vorlage des App-Symbols (PNGs in 512/192/180 daraus gerendert) | ja |
 | `fonts/` | Barlow Condensed 600/700 (Ziffern) und Instrument Serif 400 (Überschriften, Spruch), beide OFL mit Lizenzdatei | selten |
@@ -68,8 +69,8 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~45 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 720 Tests.
-- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `auth`, `nav`, `nocfg`, `rand`).
+- `test.sh` führt alles gleichzeitig aus (~45 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 743 Tests.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `auth`, `nav`, `nocfg`, `rand`, `start`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_tests.js` = Basis-App.
@@ -112,6 +113,12 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Schalter „Darstellung“ `#s-theme` in den Einstellungen, gilt je Gerät (nicht in Firestore). Helle Werte in `:root`, dunkle in `html[data-theme="dark"]`. Neue Farben immer als Variable für beide anlegen, nie fest in JS oder CSS.
 - **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
   „Erledigt“ und Verbesserungen sind auf jeder Seite grün (`--ok`, `--ok-t`), nicht im Seitenton.
+- **Bewegung an/aus:** `html[data-motion]` = `an`/`aus`, gesetzt von `setMotion()` im Kopf von `shell.html`: `localStorage sabrly-motion` (`an`/`aus`, leer = wie das Handy), je Gerät. In JS immer `RM()` fragen, in CSS `html[data-motion="aus"]` –
+  **nie** `@media (prefers-reduced-motion)`, das würde den Schalter umgehen (Test prüft das).
+- **App-Start** (nur echter Neustart der Seite): `html.start` = Farbe füllt den Schirm, `html.zu` = Inhalt noch verborgen; die Rose `roseLin()` (in `shell.html`, steht vor den Firebase-Skripten) zeichnet sich ab dem ersten Bild. Steht die App, läuft der `AUFZUG` (0,54 s):
+  Blatt und Leiste steigen auf, die Rose fliegt an den Platz des Tagesrings. Zeichnet die App währenddessen neu (Sync), setzt `aufzugBild()` an derselben Stelle fort. Tipp überspringt; nach 6 s ist auf jeden Fall frei.
+- **Abhaken:** `tickVor`/`tickNach` im Klick-Verteiler geben nur dem gerade Angetippten `.frisch` (Rand schließt sich, Haken zeichnet sich), Zähler drehen weiter; auf der Aufgaben-Seite klappt die Zeile erst danach ein (`abWeg`). Keine Animation direkt an `.on` hängen, sonst läuft sie bei jedem Neuzeichnen.
+- **„Alles geschafft“** (`feier()`): wenn durch einen Tipp der letzte tägliche Habit von heute fertig wird (`tagVoll`), einmal am Tag (`localStorage sabrly-voll`). Farbe wächst aus dem Haken, goldene Welle durch die Rose, dann derselbe `AUFZUG`; auf roten und blauen Seiten zieht sie sich in den Punkt zurück.
 - 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`); Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
 - Farbpalette `--c-g,b,o,r,t,y,p` (Habits über `hcol(x)`, Trainingstage `TCOL`, Pulszonen `ZC`), Symbolkacheln `--i-*`, Gebet/Bestwerte `--gold`. Überschriften und Spruch in Instrument Serif (`--serif`), Ziffern in Barlow Condensed (`.num`).
   `--fill` = Fläche von Feldern, Knöpfen, Chips: auf der Seite wie eine Karte, in Karten eine Stufe abgesetzt (setzt `.card,.list,…` selbst um).
@@ -208,7 +215,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Zeit-Rad: transparentes `<input type=time>` über dem Feld (Minuten:Sekunden).
 - Haptik-Overlays (iOS-Schalter-Trick) blockieren das Scrollen → nur auf Elementen ≤ 120×64 px.
 - Gummiband-Scrollen überall: `body` `min-height: calc(100dvh + 1px)`; Zeilen mit `touch-action: pan-y`.
-- „Bewegung reduzieren“: Seitenwechsel als kurzes Überblenden (`rmfade`) statt ohne Übergang.
+- Animationen aus (`data-motion="aus"`): Seitenwechsel als kurzes Überblenden (`rmfade`) statt ohne Übergang.
 - Datumsfelder: `-webkit-appearance:none` und `min-width:0`, sonst ragen sie über den Rand.
 - Ton: Web Audio erst nach Tipp entsperren, `navigator.audioSession.type='transient'`; im Lautlos-Modus evtl. stumm → grünes Aufleuchten als Ersatz.
 - Bildschirm an: Wake Lock API während des Trainings.
@@ -223,7 +230,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild). Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
 - Rückmeldung von Zeynel zur vierten Runde einholen: **Ist der Schleier oben auf dem iPhone weg?** (sonst siehe „iOS-Schleier“), Fensterrose, stehende Farbe, Profilbild; dazu Automation `sync` und Claude-Widget.
-- Animationen: gebaut sind Blatt über stehender Farbe, Farbwechsel vom Reiter aus, aufblühende Rose. Vorgeschlagen und noch offen (Zeynel wählt): App-Start (Rose zeichnet sich, Farbe zieht sich zum Kopf zurück), Moment beim Abhaken, Zahlen zählen hoch. Ideenquelle von Zeynel: prompt-motion.com (in Claude Code nur mit Netzfreigabe erreichbar).
+- Animationen: gebaut sind Blatt über stehender Farbe, Farbwechsel vom Reiter aus, aufblühende Rose. Dazu seit der fünften Runde App-Start, Haken und „Alles geschafft“ samt Schalter „Animationen“. Nicht gebaut, weil zu gewöhnlich: Zahlen zählen hoch. Ideenquelle von Zeynel: prompt-motion.com (in Claude Code nur mit Netzfreigabe erreichbar).
 
 Später / Ideen: alternative Übungen (erst wenn Zeynel regelmäßig im Gym trackt), Körpergewicht/Bauchumfang,
 Intervall-Farbe Pink statt Orange (falls es ihn stört). Aufräumen auf GitHub: Branch „probe“ löschen (macht Zeynel).

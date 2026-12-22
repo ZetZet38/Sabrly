@@ -52,5 +52,17 @@ const { chromium } = require('playwright');
     await pg.evaluate(() => { localStorage.setItem('sabrly-theme', 'light'); setTheme(); }); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== 'light') bad.push('Hell von Hand greift nicht');
     total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();
   }
+  // App-Start: Farbe füllt den Schirm, dann steigt das Blatt auf; danach bleibt nichts übrig. Bei „Bewegung reduzieren“ sofort da, außer der Schalter in Sabrly steht auf an.
+  if (!process.argv[2] || 'start'.includes(process.argv[2])) {
+    const bad = []; await Promise.all([['no-preference', '', true], ['reduce', '', false], ['reduce', 'an', true], ['no-preference', 'aus', false]].map(async ([rm, v, an]) => {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm }), pg = await ctx.newPage(), n = `${rm}/${v || 'wie Handy'}`; pg.on('pageerror', e => bad.push(n + ': ' + e.message));
+      await pg.route(/gstatic|googleapis/, r => r.abort());
+      await pg.addInitScript(v => { if (v) localStorage.setItem('sabrly-motion', v); window.K = []; new MutationObserver(() => { const c = document.documentElement.className; if (K.at(-1) !== c) K.push(c); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); }, v);
+      await pg.goto(base + 'web_shot.html'); await pg.waitForTimeout(100); const vis = await pg.evaluate(() => getComputedStyle(document.querySelector('#view')).visibility); if (!an && vis !== 'visible') bad.push(n + ': Inhalt nicht sofort da');
+      await pg.waitForTimeout(2200); const r = await pg.evaluate(() => ({ K, c: document.documentElement.className, h1: !!document.querySelector('#view h1'), v: getComputedStyle(document.querySelector('#view')).visibility, s: getComputedStyle(document.querySelector('#start') || document.head).display, a: document.querySelector('.blatt').getAnimations().length, t: getComputedStyle(document.querySelector('.tabbar')).transform, k: document.querySelectorAll('#kappe').length }));
+      if (an !== (r.K.includes('start zu') && r.K.includes('start'))) bad.push(n + ': Auftakt ' + JSON.stringify(r.K));
+      if (r.c || !r.h1 || r.v !== 'visible' || r.s !== 'none' || r.a || r.t !== 'none' || r.k !== 1) bad.push(n + ': Rest ' + JSON.stringify(r)); await ctx.close(); }));
+    total += 1; fails += bad.length ? 1 : 0; console.log('App-Start 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join(''));
+  }
   console.log('ALL', total, 'FAIL', fails); await b.close();
 })();

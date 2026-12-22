@@ -22,7 +22,8 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${S.plan.text||pn?srow('cal','var(--i-b)','Tagesplan',pn+(pn===1?' Eintrag':' Einträge'),'data-a="spage" data-v="splan"'):''}
   </div>
   <div class="list set" id="s-theme"><div class="srow"><span class="si" style="--c:var(--i-t)">${ICO.sun}</span><span class="sx">Darstellung<small>${th?'Gilt nur auf diesem Gerät.':'Hell oder dunkel, wie dein Handy.'}</small></span></div>
-    <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div></div>
+    <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div>
+    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div></div>
   <div class="list set"><div class="srow"><span class="si" style="--c:var(--i-p)">${ICO.moon}</span><span class="sx">Tagesbeginn<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
   <div class="list set">${srow('sync','var(--i-n)','Konto und Backup','','data-a="spage" data-v="skonto"',USER?esc(USER.email||''):'Ohne Konto')}</div>`}
 function pSKonto(){return `${topbar('Konto und Backup')}
@@ -72,6 +73,7 @@ Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,spl
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),
   spage:el=>go({t:el.dataset.v}),
+  motion:()=>{const an=RM();try{if(an===motionSys())localStorage.removeItem('sabrly-motion');else localStorage.setItem('sabrly-motion',an?'an':'aus')}catch(e){}if(window.setMotion)setMotion();render()},
   theme:el=>{const v=el.dataset.v;try{if(v)localStorage.setItem('sabrly-theme',v);else localStorage.removeItem('sabrly-theme')}catch(e){}if(window.setTheme)setTheme();render()},
   nudge:()=>{const n=NUD();n.on=!n.on;touch('state',200);render()},
   pmk:()=>{const t=TPL[0];S.habits.unshift(normHabit({...clone(t),id:'h-'+newId(),created:today()}));touch('state',200);render();toast('Beten angelegt')},
