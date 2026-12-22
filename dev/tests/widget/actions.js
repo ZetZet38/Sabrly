@@ -9,7 +9,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     const docs = new Map(); let clock = 1; const ts = () => '2026-11-08T10:00:00.' + String(clock++).padStart(6, '0') + 'Z';
     docs.set('state', { fields: tv(s).mapValue.fields, updateTime: ts() });
     for (const [k, v] of Object.entries(l)) docs.set(k, { fields: tv(v).mapValue.fields, updateTime: ts() });
-    return { docs, ts, failNext: 0, netFail: false, patches: [], gets: [] };
+    return { docs, ts, failNext: 0, netFail: false, patches: [], status: [], gets: [] };
   }
   function parsePath(p) {
     const segs = []; let cur = '', inq = false, quoted = false;
@@ -32,7 +32,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     if (r.method === 'GET') { st.gets.push(id); const d = st.docs.get(id); if (!d) return { status: 404, json: { error: { code: 404, status: 'NOT_FOUND', message: 'no' } } }; return { status: 200, json: { name: 'x/' + id, fields: clone(d.fields), updateTime: d.updateTime } }; }
     if (r.method === 'PATCH') {
       if (st.netFail) return { throw: true };
-      if (st.failNext) { st.failNext--; return { status: 400, json: { error: { code: 400, status: 'FAILED_PRECONDITION', message: 'changed' } } }; }
+      if (st.failNext && id !== 'notif') { st.failNext--; return { status: 400, json: { error: { code: 400, status: 'FAILED_PRECONDITION', message: 'changed' } } }; }
       const masks = u.searchParams.getAll('updateMask.fieldPaths'), pre = u.searchParams.get('currentDocument.updateTime'), ex = u.searchParams.get('currentDocument.exists');
       let segsList; try { segsList = masks.map(parsePath); } catch (e) { return { status: 400, json: { error: { code: 400, status: 'INVALID_ARGUMENT', message: e.message } } }; }
       if (!masks.length) return { status: 400, json: { error: { code: 400, status: 'INVALID_ARGUMENT', message: 'no mask (would replace whole doc)' } } };
@@ -41,7 +41,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
       if (ex === 'false' && d) return { status: 409, json: { error: { code: 409, status: 'ALREADY_EXISTS' } } };
       const body = JSON.parse(r.body), doc = d || { fields: {} };
       for (const segs of segsList) { const v = getAt(body.fields || {}, segs); if (v === undefined) delAt(doc.fields, segs); else setAt(doc.fields, segs, clone(v)); }
-      doc.updateTime = st.ts(); st.docs.set(id, doc); st.patches.push({ id, masks, pre, ex });
+      doc.updateTime = st.ts(); st.docs.set(id, doc); (id === 'notif' ? st.status : st.patches).push({ id, masks, pre, ex });
       return { status: 200, json: { name: 'x/' + id, fields: clone(doc.fields), updateTime: doc.updateTime } };
     }
     return { status: 405, json: { error: { code: 405, status: 'X' } } };
@@ -164,13 +164,13 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     await S2('sc offline', { sp: 'Beten', store: st }, ({ err, log }) => ok('shortcut offline → error', err && /Internetverbindung/.test(err.message) && !log.length, err && err.message)); }
   await S2('sc new habit not in cache', { sp: 'Neu', files: [['/docs/sabrly-widget-data.json', JSON.stringify({ state, logs: {}, at: Date.now() })]], store: makeStore(s => { s.habits.push({ id: 'h-neu', name: 'Neu', emoji: '⭐', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-1), archived: false }); }) },
     ({ st, err }) => ok('shortcut finds new habit after fresh load', !err && val(st, mk, ['days', T, 'h', 'h-neu']) === 1, err && err.message));
-  await S2('sc empty param → normal app', { sp: '', alerts: [] }, ({ log }) => ok('empty parameter shows menu', titles(log) === 'Sabrly-Widget', titles(log)));
+  await S2('sc empty param → normal app', { sp: '', alerts: [] }, ({ log }) => ok('empty parameter shows menu', titles(log) === 'Sabrly', titles(log)));
 
 
   // ---------- Gebet (Uhrzeit, Sperre, Isha nach Mitternacht, Mitteilungen) ----------
   {
     const T0 = '050007001200143017001830', T1 = '050107011200142917001829';
-    const at = (h, m, off = 0) => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() + off); return d.getTime() + (h * 60 + m) * 60000; };
+    const at = (h, m, off = 0) => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() + off); d.setHours(h, m); return d.getTime(); };
     const day = off => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const D0 = day(0), D1 = day(1), Dm1 = day(-1), mk0 = 'm-' + D0.slice(0, 7), mk1 = 'm-' + D1.slice(0, 7);
     const pStore = mut => makeStore((s, l) => {
@@ -218,7 +218,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
         store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0, 1] }) })) }, (ctx, st, log, out, ns, rm, dr) => {
         const f = JSON.parse(ctx.files.get('/docs/sabrly-notif.json'));
         ok('prayer tick: pending + shown Asr reminders removed at once', ptv(st, D0, 2) === 900 && rm.includes('sabrly-p-' + D0 + '-2-r3') && dr.includes('sabrly-p-' + D0 + '-2') && dr.includes('sabrly-p-' + D0 + '-2-r3')
-          && !rm.includes('sabrly-p-' + D0 + '-3') && f.length === 1 && f[0].i === 3, JSON.stringify({ rm, dr, f }));
+          && !rm.includes('sabrly-p-' + D0 + '-3') && !f.some(o => o.d === D0 && o.i === 2) && f.some(o => o.d === D0 && o.i === 3) && !ns.some(n => n.id.startsWith('sabrly-p-' + D0 + '-2')), JSON.stringify({ rm, dr }));
       }); }
     { const nf = [{ id: 'sabrly-p-' + D0 + '-1-r2', at: at(12, 30), d: D0, i: 1, title: 'a', body: 'b' }, { id: 'sabrly-p-' + D0 + '-1-r6', at: at(13, 30), d: D0, i: 1, title: 'a', body: 'b' },
         { id: 'sabrly-p-' + D0 + '-2', at: at(14, 30), d: D0, i: 2, title: 'a', body: 'b' }];
@@ -235,144 +235,117 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
       }); }
     await PA('prayer notif action early', { now: at(15, 0), query: { a: 'ptick', d: D0, i: '3' }, alerts: [{ index: 0 }], store: pStore() }, (ctx, st, log) =>
       ok('prayer: Maghrib not yet', !st.patches.length && log[0].message === 'Maghrib beginnt um 17:00.', JSON.stringify(log[0])));
-    await PA('prayer notif tap', { now: at(14, 40), notification: { title: '🕌 Asr · 14:30', userInfo: { sabrly: 'p', d: D0, i: 2 } }, alerts: [{ index: 0 }, { index: 0 }], store: pStore() }, (ctx, st, log) =>
-      ok('prayer: tap asks, then ticks', log[0].title === '🕌 Asr · 14:30' && log[0].message === 'Hast du gebetet?' && ptv(st, D0, 2) === 880, JSON.stringify(log.map(a => a.title))));
-    await PA('prayer notif tap later', { now: at(14, 40), notification: { title: '🕌 Asr · 14:30', userInfo: { sabrly: 'p', d: D0, i: 2 } }, alerts: [{ index: -1 }], store: pStore() }, (ctx, st) =>
+    await PA('prayer notif tap', { now: at(14, 40), notification: { title: 'Asr · 14:30', userInfo: { sabrly: 'p', d: D0, i: 2 } }, alerts: [{ index: 0 }, { index: 0 }], store: pStore() }, (ctx, st, log) =>
+      ok('prayer: tap asks, then ticks', log[0].title === 'Asr' && log[0].message === 'Hast du gebetet?' && ptv(st, D0, 2) === 880, JSON.stringify(log.map(a => a.title))));
+    await PA('prayer notif tap later', { now: at(14, 40), notification: { title: 'Asr · 14:30', userInfo: { sabrly: 'p', d: D0, i: 2 } }, alerts: [{ index: -1 }], store: pStore() }, (ctx, st) =>
       ok('prayer: Später = nothing', !st.patches.length));
     { await PA('prayer shortcut', { now: at(13, 0), siri: true, sp: 'Beten', store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }), pt: { 0: 340 }, pz: T0 + '|0501' })) }, (ctx, st, log, o) =>
         ok('prayer: shortcut ticks Dhuhr', o[0] === '„Beten“: Dhuhr ✓ – Wertung 68 %' && !log.length, JSON.stringify(o))); }
     // Widget: Pille, Restzeit, Mitteilungen, Aktualisierung
     const notifs = [];
-    await PA('prayer widget', { now: at(13, 0), inWidget: true, family: 'small', param: 'habit: Beten', notifs,
+    await PA('prayer widget', { now: at(13, 0), inWidget: true, family: 'small', notifs,
       store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }), pt: { 0: 340 }, pz: T0 + '|0501' })) }, (ctx, st, log, out, ns) => {
-      ok('prayer widget: pill + countdown', ctx.texts.includes('Dhuhr abhaken') && ctx.texts.includes('noch 1:30 h') && ctx.setW.url === RUN + '?a=tick&h=h-beten', ctx.texts.join('|'));
-      const pn = ns.filter(n => n.id.startsWith('sabrly-p-')), ids = pn.filter(n => !n.id.includes('-r')).map(n => n.id).sort();
-      const exp = [2, 3, 4].map(i => 'sabrly-p-' + D0 + '-' + i).concat([0, 1, 2, 3, 4].map(i => 'sabrly-p-' + D1 + '-' + i)).sort();
-      ok('prayer widget: 8 Adhan notifications', JSON.stringify(ids) === JSON.stringify(exp), JSON.stringify(ids));
-      ok('prayer widget: capped at 50', pn.length === 50, String(pn.length));
+      ok('status widget: running prayer with end, count, open habits', ctx.texts.join('|') === 'Jetzt Dhuhr|bis 14:30|1 von 5 Gebeten|Alles erledigt' && ctx.setW.url === RUN + '?a=heute', ctx.texts.join('|'));
+      const pn = ns.filter(n => /^sabrly-p-\d/.test(n.id)), ids = pn.filter(n => !n.id.includes('-r')).map(n => n.id).sort();
+      const exp = [2, 3, 4].map(i => 'sabrly-p-' + D0 + '-' + i).concat([0, 1, 2, 3, 4].map(i => 'sabrly-p-' + D1 + '-' + i), [0, 1, 2, 3, 4].map(i => 'sabrly-p-' + day(2) + '-' + i)).sort();
+      ok('prayer widget: every Adhan of the next 3 days', JSON.stringify(ids) === JSON.stringify(exp), JSON.stringify(ids));
+      ok('all notifications stay below the iOS limit of 64', ns.length === 62, String(ns.length));
       const rp = (d, i) => pn.filter(n => n.id.startsWith('sabrly-p-' + d + '-' + i + '-r')).sort((a, b) => a.at - b.at);
       const dh = rp(D0, 1);
       ok('prayer reminders: running Dhuhr every 15 min from now until 14:15', dh.map(n => n.at).join() === [75, 90, 105, 120, 135].map(m => at(12, m)).join(), JSON.stringify(dh.map(n => n.id)));
-      ok('prayer reminder content', dh[0].title === '🕌 Dhuhr · noch 1:15 h' && dh[0].body === 'Noch nicht abgehakt · Zeit bis 14:30' && dh[0].actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=1' && dh[0].userInfo.d === D0 && dh[0].userInfo.i === 1, JSON.stringify(dh[0]));
+      ok('prayer reminder content', dh[0].title === 'Dhuhr · noch 1:15 h' && dh[0].body === 'Noch nicht abgehakt · Zeit bis 14:30' && dh[0].actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=1' && dh[0].userInfo.d === D0 && dh[0].userInfo.i === 1, JSON.stringify(dh[0]));
       const asrR = rp(D0, 2);
-      ok('prayer reminders: Asr 14:45–16:15', asrR.length === 7 && asrR[0].at === at(14, 45) && asrR[6].at === at(16, 15) && asrR[6].title === '🕌 Asr · noch 15 Min.', JSON.stringify(asrR.map(n => n.title)));
+      ok('prayer reminders: Asr 14:45–16:15', asrR.length === 7 && asrR[0].at === at(14, 45) && asrR[6].at === at(16, 15) && asrR[6].title === 'Asr · noch 15 Min.', JSON.stringify(asrR.map(n => n.title)));
       const isha = rp(D0, 4);
-      ok('prayer reminders: Isha until midnight (23:01), not all night', isha.length === 17 && isha[16].at === at(22, 45) && isha[0].body === 'Noch nicht abgehakt · Mitternacht 23:01', JSON.stringify(isha.slice(-1)));
+      ok('prayer reminders: Isha until midnight (23:01), not all night', isha.length >= 14 && isha.every((n, i) => n.at === at(18, 45 + 15 * i) && n.at <= at(22, 45)) && isha[0].body === 'Noch nicht abgehakt · Mitternacht 23:01', JSON.stringify(isha.slice(-1)));
       const fr = rp(D1, 0);
-      ok('prayer reminders: Fajr until sunrise', fr.length === 7 && fr[0].at === at(5, 16, 1) && fr[6].at === at(6, 46, 1) && fr[0].body === 'Noch nicht abgehakt · Sonnenaufgang 07:01', JSON.stringify(fr.map(n => n.at)));
+      ok('prayer reminders: when it gets tight, the last Fajr reminder still comes', fr.some(n => n.at === at(6, 31, 1) && n.title === 'Fajr · noch 30 Min.'), JSON.stringify(fr.map(n => n.title)));
       ok('prayer reminders: none for the ticked Fajr', !pn.some(n => n.id.startsWith('sabrly-p-' + D0 + '-0')));
       const asr = ns.find(n => n.id === 'sabrly-p-' + D0 + '-2');
-      ok('prayer notif content', asr && asr.title === '🕌 Asr · 14:30' && asr.body === 'Zeit bis 16:30' && asr.at === at(14, 30) && asr.actions[0][0] === 'Gebetet ✓' && asr.actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=2' && asr.userInfo.sabrly === 'p', JSON.stringify(asr));
+      ok('prayer notif content', asr && asr.title === 'Asr · 14:30' && asr.body === 'Zeit bis 16:30' && asr.at === at(14, 30) && asr.actions[0][0] === 'Gebetet' && asr.actions[0][1] === RUN + '?a=ptick&d=' + D0 + '&i=2' && asr.userInfo.sabrly === 'p', JSON.stringify(asr));
       const fajr = ns.find(n => n.id === 'sabrly-p-' + D1 + '-0');
-      ok('prayer notif Fajr text', fajr && fajr.body === 'Am besten 06:21–06:51 · Sonnenaufgang 07:01' && fajr.title === '🕌 Fajr · 05:01', JSON.stringify(fajr));
+      ok('prayer notif Fajr text', fajr && fajr.body === 'Am besten 06:21–06:51 · Sonnenaufgang 07:01' && fajr.title === 'Fajr · 05:01', JSON.stringify(fajr));
       ok('prayer widget refresh before next prayer', ctx.setW.refreshAfterDate.getTime() === at(13, 15), String(ctx.setW.refreshAfterDate.getTime() - at(13, 0)));
       ok('notif file saved', !!ctx.files.get('/docs/sabrly-notif.json'));
     });
     { const ns = [];
       await PA('prayer menu schedules', { now: at(13, 0), alerts: [], notifs: ns, store: pStore() }, (ctx, st, log, out, n) =>
-        ok('prayer: opening the script plans notifications', n.filter(x => x.id.startsWith('sabrly-p-') && !x.id.includes('-r')).length === 8 && log[0] && log[0].title === 'Sabrly-Widget', n.length + ' ' + (log[0] && log[0].title))); }
+        ok('prayer: opening the script plans notifications', n.filter(x => x.id.startsWith('sabrly-p-') && !/-r\d/.test(x.id)).length === 14 && log[0] && log[0].title === 'Sabrly' && /geplant\.$/.test(log[0].message), n.length + ' ' + (log[0] && log[0].title))); }
     // Sonntags-Erinnerung „Woche planen“
     { const dd = new Date(D0 + 'T12:00:00'), wdi = (dd.getDay() + 6) % 7, ws = new Date(dd.getTime() - wdi * 864e5), sun = new Date(ws.getTime() + 6 * 864e5);
       const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), WS = iso(ws), NWS = iso(new Date(ws.getTime() + 7 * 864e5));
       const sunAt = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate(), 18, 0).getTime();
       await PA('week notif', { now: at(13, 0), inWidget: true, family: 'small', param: '', store: pStore((s, l) => { setDay(l, D0, { mood: 4 }); }) }, (ctx, st, log, out, ns) => {
         const w = ns.find(n => n.id === 'sabrly-week-' + WS);
-        ok('week notif: Sunday 18:00 with review', w && w.at === sunAt && w.title === '📅 Woche planen' && /Habits \d+ %/.test(w.body) && w.body.includes('Stimmung 🙂') && w.userInfo.sabrly === 'w', JSON.stringify(w));
-        ok('week notif file saved', !!ctx.files.get('/docs/sabrly-week.json'));
+        ok('week notif: Sunday 18:00 with review', w && w.at === sunAt && w.title === 'Deine Woche' && /Habits \d+ %/.test(w.body) && w.body.includes('Stimmung 🙂') && w.userInfo.sabrly === 'w', JSON.stringify(w));
+        ok('week notif remembered', JSON.parse(ctx.files.get('/docs/sabrly-notif.json')).some(o => o.id === 'sabrly-week-' + WS));
       });
       await PA('week notif off', { now: at(13, 0), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-week.json', JSON.stringify({ id: 'sabrly-week-' + WS, at: sunAt, body: 'x' })]],
         store: pStore(s => { s.settings.weekNotify = false; }) }, (ctx, st, log, out, ns, rm) =>
-        ok('week notif: switched off removes it', rm.includes('sabrly-week-' + WS) && !ns.some(n => n.id.startsWith('sabrly-week')), JSON.stringify(rm)));
+        ok('week notif: switched off removes it', rm.includes('sabrly-week-' + WS) && !ctx.files.has('/docs/sabrly-week.json') && !ns.some(n => n.id.startsWith('sabrly-week')), JSON.stringify(rm)));
       await PA('week notif planned', { now: at(13, 0), inWidget: true, family: 'small', param: '', store: pStore(s => { s.training = { days: [], weeks: { [NWS]: { d: { 0: ['d-1'] } } } }; }) }, (ctx, st, log, out, ns) =>
         ok('week notif: none when next week is planned', !ns.some(n => n.id.startsWith('sabrly-week')), JSON.stringify(ns.map(n => n.id))));
       await PA('week notif tap', { now: at(18, 5), notification: { title: '📅 Woche planen', body: 'Habits 80 %', userInfo: { sabrly: 'w', ws: WS } }, alerts: [{ index: 0 }], store: pStore() }, (ctx, st, log) =>
-        ok('week notif: tap shows review', log[0] && log[0].title === '📅 Woche planen' && log[0].message.includes('Habits 80 %') && !st.patches.length, JSON.stringify(log[0])));
+        ok('week notif: tap shows review', log[0] && log[0].title === 'Deine Woche' && log[0].message.includes('Habits 80 %') && !st.patches.length, JSON.stringify(log[0])));
     }
-    await PA('prayer widget refresh hint', { now: at(14, 20), inWidget: true, family: 'small', param: 'habit: Beten', store: pStore() }, ctx =>
+    await PA('prayer widget refresh hint', { now: at(14, 20), inWidget: true, family: 'small', store: pStore() }, ctx =>
       ok('prayer widget: refresh at Asr start', ctx.setW.refreshAfterDate.getTime() === at(14, 31), String((ctx.setW.refreshAfterDate.getTime() - at(14, 20)) / 60000)));
-    await PA('prayer widget locked', { now: at(4, 0), inWidget: true, family: 'small', param: 'habit: Beten', store: pStore(yDone) }, ctx =>
-      ok('prayer widget: locked pill', ctx.texts.includes('Fajr ab 05:00') && ctx.setW.url === RUN + '?a=heute', ctx.texts.join('|')));
+    await PA('prayer widget locked', { now: at(4, 0), inWidget: true, family: 'small', store: pStore(yDone) }, ctx =>
+      ok('status widget: next prayer', ctx.texts.slice(0, 2).join('|') === 'Fajr|05:00' && ctx.setW.url === RUN + '?a=heute', ctx.texts.join('|')));
     await PA('prayer notify off', { now: at(13, 0), inWidget: true, family: 'small', param: '', files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-p-x-1', at: at(15, 0), title: 'a', body: 'b' }])]],
       store: pStore(s => { s.settings.prayer.notify = false; }) }, (ctx, st, log, out, ns, rm) =>
-      ok('prayer: notify off removes pending', rm.includes('sabrly-p-x-1') && ctx.files.get('/docs/sabrly-notif.json') === '[]', JSON.stringify(rm)));
+      ok('prayer: notify off removes pending', rm.includes('sabrly-p-x-1') && !ns.some(n => n.id.startsWith('sabrly-p')), JSON.stringify(rm)));
     await PA('prayer picker label', { now: at(13, 0), query: { a: 'heute' }, alerts: [], store: pStore((s, l) => setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }), pt: { 0: 340 } })) }, (ctx, st, log) =>
       ok('prayer: picker shows current prayer', log[0] && log[0].actions[0] === '🤲  Beten · Dhuhr  (1/5)', JSON.stringify(log[0] && log[0].actions)));
     await PA('prayer off fallback', { now: at(13, 0), query: { a: 'tick', h: 'h-beten' }, alerts: [{ index: 0 }], store: pStore((s, l) => { s.settings.prayer.on = false; setDay(l, D0, { h: Object.assign(l[mk0].days[D0].h, { 'h-beten': [0] }) }); }) }, (ctx, st) =>
       ok('prayer off: plain next step, no time', hb(st, D0) === '[0,1]' && ptv(st, D0, 1) === undefined));
   }
-  // ---------- widget variants ----------
-  const W = async (name, fam, param, check, store) => A(name, { inWidget: true, family: fam, param, store }, ctx => { ok(name + ' set', !!ctx.setW); check(ctx, ctx.texts.join(' | ')); });
-  for (const fam of ['small', 'medium', 'large', 'extraLarge'])
-    for (const p of ['woche', 'habit', 'habit: lesen', 'Training', 'stimmung', 'aufgaben', 'heute', 'Mood', 'WOCHE', 'vers', 'Satz', 'monat', 'serie', 'serie: lesen', 'übersicht', ''])
-      await W('variant ' + fam + ' ' + p, fam, p, (ctx, t) => ok('variant ' + fam + ' ' + p + ' has bg', ctx.setW.backgroundImage && ctx.setW.backgroundImage.img === true));
-  const wt = (() => { const ms = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']; const d = new Date(); const wd = (d.getDay() + 6) % 7; const a = new Date(d); a.setDate(d.getDate() - wd); const b = new Date(a); b.setDate(a.getDate() + 6);
-    return a.getMonth() === b.getMonth() ? ms[a.getMonth()] + ' ' + a.getDate() + '–' + b.getDate() : ms[a.getMonth()] + ' ' + a.getDate() + ' – ' + ms[b.getMonth()] + ' ' + b.getDate(); })();
+  // ---------- offene Habits: Erinnerungen, die auch nach Tag 3 weiterkommen ----------
+  {
+    const at = (h, m, off = 0) => { const d = new Date(T + 'T00:00:00'); d.setDate(d.getDate() + off); d.setHours(h, m); return d.getTime(); };
+    const N = (list, d) => list.find(n => n.id === 'sabrly-n-' + d);
+    const clean = (s, l, n) => { s.habits = [{ id: 'h-lesen', name: 'Lesen', emoji: '📚', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-20), archived: false }]; s.todos = [];
+      for (const k of Object.keys(l)) delete l[k]; for (let i = n + 1; i <= 15; i++) { const d = ad(-i), k = 'm-' + d.slice(0, 7); l[k] = l[k] || { days: {} }; l[k].days[d] = { h: { 'h-lesen': 1 } }; } };
+    const NN = async (name, opts, check) => { const notifs = opts.notifs || [], removed = [], delivRemoved = []; await A(name, Object.assign({ inWidget: true, family: 'small', now: at(10, 0), removed, delivRemoved }, opts, { notifs }), (ctx, st, log, full) => check(notifs, st, ctx, removed, delivRemoved, log)); };
+    for (const miss of [0, 1, 2, 3, 5, 12]) await NN('nudge after ' + miss, { store: makeStore((s, l) => clean(s, l, miss)) }, ns => {
+      const n = N(ns, T); ok('nudge comes on day ' + (miss + 1) + ' of missing', !!n && n.at === at(20, 0), JSON.stringify(n));
+      ok('nudge text after ' + miss + ' missed days', n && n.title === (miss === 0 ? 'Heute noch offen' : miss === 1 ? 'Lesen nicht zweimal auslassen' : 'Lesen fehlt seit ' + miss + ' Tagen'), n && n.title);
+    });
+    await NN('nudge horizon', { store: makeStore((s, l) => clean(s, l, 2)) }, (ns, st) => {
+      ok('nudges go on for three weeks without a new run', [0, 1, 2, 3, 4, 5, 6, 9, 14, 21].every(n => N(ns, ad(n)) && N(ns, ad(n)).at === at(20, 0, n)), ns.map(n => n.id).join(' '));
+      ok('nudge counts on by itself', N(ns, ad(3)).title === 'Lesen fehlt seit 5 Tagen' && N(ns, ad(21)).title === 'Lesen fehlt seit 23 Tagen', N(ns, ad(3)).title);
+      ok('far nudges say how old the data is', !/Stand vom/.test(N(ns, ad(1)).body) && /Stand vom .*Scriptable/.test(N(ns, ad(3)).body), N(ns, ad(3)).body);
+      ok('status for the app', val(st, 'notif', ['n']) === ns.length && !!Date.parse(val(st, 'notif', ['at'])) && !!Date.parse(val(st, 'notif', ['until'])), JSON.stringify(st.status)); });
+    await NN('nudge done today', { store: makeStore((s, l) => { clean(s, l, 0); const k = 'm-' + T.slice(0, 7); l[k] = l[k] || { days: {} }; l[k].days[T] = { h: { 'h-lesen': 1 } }; }), files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-n-' + T, at: at(20, 0), d: T, title: 'x', body: 'y' }, { id: 'sabrly-n-' + ad(-1), at: at(20, 0, -1), d: ad(-1), title: 'x', body: 'y' }])]] }, (ns, st, ctx, rm) => {
+      ok('done today → no nudge today, tomorrow planned', !N(ns, T) && rm.includes('sabrly-n-' + T) && N(ns, ad(1)).title === 'Heute noch offen' && N(ns, ad(1)).body === 'Lesen.', JSON.stringify(rm)); });
+    await NN('nudge settings', { store: makeStore((s, l) => { clean(s, l, 3); s.settings.nudge = { on: true, at: 1290 }; }) }, ns => ok('nudge at the chosen time', N(ns, T).at === at(21, 30)));
+    await NN('nudge off', { store: makeStore((s, l) => { clean(s, l, 3); s.settings.nudge = { on: false, at: 1200 }; s.habits[0].time = '19:00'; }) }, ns => ok('nudge switched off', !ns.some(n => /^sabrly-[nht]-/.test(n.id)), ns.map(n => n.id).join(' ')));
+    await NN('nudge several', { store: makeStore((s, l) => { clean(s, l, 4); s.habits.push({ id: 'h2', name: 'Wasser', emoji: '💧', freq: 'daily', target: 8, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-3), archived: false }, { id: 'h3', name: 'Alt', emoji: 'x', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-30), archived: true }); s.todos = [{ id: 't1', title: 'Reifen', prio: 'n', due: ad(-1), time: '', done: false }]; }) }, ns => {
+      const n = N(ns, T); ok('worst first, others and due tasks behind it', n.title === 'Lesen fehlt seit 4 Tagen' && n.body.includes('Auch offen: Wasser (3 Tage).') && n.body.includes('Aufgabe: Reifen.') && !n.body.includes('Alt'), JSON.stringify(n)); });
+    await NN('nudge weekly', { store: makeStore((s, l) => { clean(s, l, 0); s.habits = [{ id: 'hw', name: 'Laufen', emoji: '🏃', freq: 'weekly', target: 2, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-30), archived: false }]; }) }, ns => {
+      const mon = ad(7 - (new Date(T + 'T12:00:00').getDay() + 6) % 7), dayOf = i => { const d = new Date(mon + 'T12:00:00'); d.setDate(d.getDate() + i - 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      const left = [0, 1, 2, 3, 4, 5, 6].map(dayOf).filter(d => d >= T);
+      ok('weekly goal: reminder only when it gets tight (Sat, Sun for 2×)', left.every(d => !!N(ns, d) === [dayOf(5), dayOf(6)].includes(d)), ns.map(n => n.id).join(' '));
+      const x = N(ns, dayOf(6)); ok('weekly goal text', x && x.title === 'Laufen: 0 von 2 diese Woche' && x.body.startsWith('Noch 2× bis Sonntag.'), JSON.stringify(x)); });
+    await NN('nudge partial days', { store: makeStore((s, l) => { clean(s, l, 20); const w = (new Date(T + 'T12:00:00').getDay() + 6) % 7; s.habits[0].days = [w, (w + 5) % 7]; }) }, ns => ok('habit on some weekdays: counts its days, not calendar days', N(ns, T).title === 'Lesen: 5× in Folge ausgelassen' && !N(ns, ad(1)), N(ns, T) && N(ns, T).title));
+    await NN('habit time', { store: makeStore((s, l) => { clean(s, l, 0); s.habits[0].time = '18:15'; s.todos = [{ id: 't9', title: 'Zahnarzt', prio: 'n', due: ad(1), time: '09:30', done: false }, { id: 't8', title: 'Vorbei', prio: 'n', due: ad(-1), time: '09:30', done: false }]; }) }, ns => {
+      const h = ns.filter(n => n.id.startsWith('sabrly-h-')), t = ns.filter(n => n.id.startsWith('sabrly-t-'));
+      ok('habit with a time: reminder today, tomorrow, day after', h.map(n => n.at).join() === [0, 1, 2].map(i => at(18, 15, i)).join() && h[0].actions[0][1] === RUN + '?a=tick&h=h-lesen&d=' + T, JSON.stringify(h[0]));
+      ok('task with date and time: one reminder', t.length === 1 && t[0].at === at(9, 30, 1) && t[0].title === 'Zahnarzt' && t[0].actions[0][1] === RUN + '?a=todo&t=t9', JSON.stringify(t)); });
+    await A('nudge tap', { now: at(20, 5), notification: { title: 'Lesen fehlt seit 3 Tagen', userInfo: { sabrly: 'n', d: T } }, alerts: [], store: makeStore((s, l) => clean(s, l, 3)) }, (ctx, st, log) => ok('nudge tap opens the list of open habits', log[0].title === 'Heute abhaken' && log[0].actions[0].includes('Lesen'), JSON.stringify(log[0])));
+    await A('old habit action', { now: at(8, 0), query: { a: 'tick', h: 'h-lesen', d: ad(-1) }, alerts: [], store: makeStore((s, l) => clean(s, l, 3)) }, (ctx, st, log) => ok('action from yesterday does not tick today by mistake', !st.patches.length && log[0].title === 'Heute abhaken', JSON.stringify(log)));
+    // Kurzbefehl „sync“: still, plant alles, höchstens alle 5 Minuten
+    { const notifs = []; let fl = null;
+      await S2('sync', { sp: 'sync', notifs, now: at(19, 45), store: makeStore((s, l) => clean(s, l, 3)) }, ({ ctx, log, out, err }) => { fl = [...ctx.files]; ok('sync runs silently and plans', !err && !log.length && out[0] === 'Mitteilungen aktualisiert.' && !!N(notifs, T) && !!N(notifs, ad(21)), (err && err.message) + JSON.stringify(out)); });
+      await S2('sync again', { sp: 'Sync', now: at(19, 48), files: fl }, ({ ctx, out, st }) => ok('sync within 5 minutes does nothing', out[0] === 'Schon aktuell.' && !ctx.reqLog.length, JSON.stringify(ctx.reqLog)));
+      await S2('sync logged out', { sp: 'sync', keychain: [] }, ({ err, log }) => ok('sync logged out → clear error, no window', err && /Nicht angemeldet/.test(err.message) && !log.length)); }
+    { const rm = []; await A('logout clears notifications', { removed: rm, files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-n-x', at: at(23, 0), d: T, title: 'a', body: 'b' }])]], alerts: [{ index: 2 }, { index: 0 }] }, ctx => ok('logout removes planned notifications', rm.includes('sabrly-n-x') && !ctx.keychain.has('sabrly.refresh'), JSON.stringify(rm))); }
+  }
 
-  // ---------- minimal variants ----------
-  await W('list large', 'large', 'heute', (ctx, t) => {
-    ok('list order = app order', t.indexOf('Beten') < t.indexOf('1 Seite lesen') && t.indexOf('1 Seite lesen') < t.indexOf('Training'), t);
-    ok('list count + dots', ctx.texts.includes('2/3') && ctx.texts.includes('2/5') && ctx.placed.length === 3, t + ' ' + ctx.placed.length);
-    ok('list tick only open', ctx.urls.includes(RUN + '?a=tick&h=h-beten') && !ctx.urls.some(u => /h=h-lesen|h=h-sport/.test(u)), ctx.urls.join(' '));
-  });
-  await W('list medium cols', 'medium', 'heute', (ctx, t) => ok('medium 2 columns, +weitere', ctx.placed.length === 5 && t.includes('+3 weitere'), ctx.placed.length + ' ' + t),
-    makeStore(s => { for (let i = 0; i < 5; i++) s.habits.push({ id: 'x' + i, name: 'Extra ' + i, emoji: '⭐', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-2), archived: false }); }));
-  await W('list large many', 'large', '', (ctx, t) => ok('large 8 rows + weitere', ctx.placed.length === 8 && t.includes('+4 weitere'), ctx.placed.length + ' ' + t),
-    makeStore(s => { for (let i = 0; i < 9; i++) s.habits.push({ id: 'x' + i, name: 'Extra ' + i, emoji: '⭐', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-2), archived: false }); }));
-  await W('list empty', 'large', 'heute', (ctx, t) => ok('list empty text', t.includes('Heute keine Habits geplant'), t), makeStore(s => { s.habits = []; }));
-  await W('list stale', 'large', 'heute', (ctx, t) => ok('no stale note when fresh', !t.includes('Offline'), t));
-  await W('quote medium', 'medium', 'vers', (ctx, t) => ok('quote shows verse + source', ctx.texts.includes('VERS DES TAGES') && t.includes('Wahrlich, mit der Erschwernis') && t.includes('— Sure 94:6'), t));
-  await W('quote satz', 'large', 'satz', (ctx, t) => ok('quote satz label', ctx.texts.includes('SATZ DES TAGES') && t.includes('Klein anfangen') && !t.includes('—'), t),
-    makeStore(s => { s.quotes = [{ id: 'q2', type: 'satz', t: 'Klein anfangen.', src: '' }]; }));
-  await W('quote none', 'small', 'vers', (ctx, t) => ok('quote none hint', t.includes('Noch keine Sätze'), t), makeStore(s => { s.quotes = []; }));
-  await W('quote long', 'small', 'vers', (ctx, t) => ok('long quote renders', t.includes('xxxx'), t), makeStore(s => { s.quotes = [{ id: 'q3', type: 'vers', t: 'x'.repeat(400), src: 'Lang' }]; }));
-  await W('month medium', 'medium', 'monat', (ctx, t) => {
-    const mn = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][new Date().getMonth()];
-    ok('month name + avg', ctx.texts.includes(mn) && ctx.texts.some(x => /^\d+%$/.test(x)) && t.includes('Ø diesen Monat'), t);
-    ok('month grid image', ctx.images.length > 0 && ctx.placed.length === 1, ctx.placed.length);
-  });
-  await W('month large', 'large', 'monat', (ctx, t) => ok('month large stats line', /perfekte Tage|perfekter Tag/.test(t) && ctx.texts.includes('ring:1') && ctx.texts.includes('ring:30') && ctx.texts.includes('ring:M'), t));
-  await W('month small', 'small', 'kalender', (ctx, t) => ok('month small', t.includes('Ø') && ctx.placed.length === 1, t));
-  await W('streak small', 'small', 'serie', (ctx, t) => ok('streak best habit', ctx.texts.includes('5') && t.includes('Tage Serie') && t.includes('1 Seite lesen'), t));
-  await W('streak named', 'small', 'serie: Beten', (ctx, t) => ok('streak named habit', t.includes('Beten') && !t.includes('lesen'), t));
-  await W('streak weekly', 'small', 'serie: Training', (ctx, t) => ok('streak weekly unit', t.includes('Training') && (t.includes('Wochen Serie') || t.includes('Heute starten')), t));
-  await W('streak medium', 'medium', 'serie', (ctx, t) => ok('streak medium top 3', t.includes('Serien') && t.includes('Beten') && t.includes('Training'), t));
-  await W('streak large', 'large', 'serie', (ctx, t) => ok('streak large list', t.includes('Wochen') && t.includes('Tage'), t));
-  await W('streak unknown', 'small', 'serie: Joggen', (ctx, t) => ok('streak unknown', t.includes('Kein Habit gefunden'), t));
-  await W('default medium = list', 'medium', '', (ctx, t) => ok('default medium is list', ctx.texts.includes('Heute') && !ctx.texts.some(x => x.startsWith('ring:')), t));
-  await W('default small = ring', 'small', '', (ctx, t) => ok('default small is ring', ctx.texts.some(x => x.startsWith('ring:')), t));
-
-  await W('week medium', 'medium', 'woche', (ctx, t) => {
-    ok('week title ' + wt, ctx.texts.includes(wt), t);
-    ok('week letters', ['M', 'D', 'F', 'S'].every(l => ctx.texts.includes(l)) && ctx.texts.filter(x => x === 'M').length === 2);
-    ok('week rows', t.includes('🤲  Beten') && t.includes('📚  1 Seite lesen') && t.includes('🏋️  Training') && !t.includes('Archiviert'), t);
-    ok('week 21 dots', ctx.placed.length === 21, ctx.placed.length);
-    ok('week row tick only open', ctx.urls.includes(RUN + '?a=tick&h=h-beten') && !ctx.urls.some(u => /h=h-lesen|h=h-sport/.test(u)), ctx.urls.join(' '));
-    ok('week widget url', ctx.setW.url === RUN + '?a=heute', ctx.setW.url);
-  });
-  await W('week small', 'small', 'woche', (ctx, t) => ok('week small emoji only', !t.includes('Beten') && ctx.texts.includes('🤲') && ctx.placed.length === 21, t));
-  await W('week large many', 'large', 'woche', (ctx, t) => ok('week large caps 8 rows', ctx.placed.length === 56 && t.includes('+4 weitere'), ctx.placed.length + ' ' + t),
-    makeStore(s => { for (let i = 0; i < 9; i++) s.habits.push({ id: 'x' + i, name: 'Extra ' + i, emoji: '⭐', freq: 'daily', target: 1, labels: [], days: [0, 1, 2, 3, 4, 5, 6], time: '', created: ad(-2), archived: false }); }));
-  await W('habit auto', 'small', 'habit', (ctx, t) => {
-    ok('habit picks open Beten', t.includes('Beten') && ctx.texts.includes('Asr abhaken') && ctx.texts.includes('ring:2/5'), t);
-    ok('habit url tick', ctx.setW.url === RUN + '?a=tick&h=h-beten', ctx.setW.url);
-  });
-  await W('habit named done', 'small', 'habit: lesen', (ctx, t) => ok('named done habit', t.includes('1 Seite lesen') && ctx.texts.includes('Erledigt ✓') && ctx.setW.url === RUN + '?a=heute', t + ' ' + ctx.setW.url));
-  await W('habit bare name', 'medium', 'Training', (ctx, t) => ok('bare name finds Training', t.includes('Training') && ctx.texts.includes('Erledigt ✓'), t));
-  await W('habit single open', 'small', 'habit: 1 Seite', (ctx, t) => ok('single open shows Abhaken', ctx.texts.includes('Abhaken') && ctx.setW.url === RUN + '?a=tick&h=h-lesen', t),
-    makeStore((s, l) => { delete l[mk].days[T].h['h-lesen']; }));
-  await W('habit none', 'small', 'habit', (ctx, t) => ok('no habits message', t.includes('Kein Habit gefunden'), t), makeStore(s => { s.habits = []; }));
-  const MOODS5 = ctx => ['😞', '😕', '😐', '🙂', '😄'].every(m => ctx.texts.includes(m));
-  await W('mood small', 'small', 'stimmung', (ctx, t) => ok('mood small', t.includes('Heute: 🙂') && ctx.setW.url === RUN + '?a=mood' && MOODS5(ctx), t));
-  await W('mood medium', 'medium', 'stimmung', (ctx, t) => ok('mood chip urls', [1, 2, 3, 4, 5].every(n => ctx.urls.includes(RUN + '?a=mood&v=' + n)), ctx.urls.join(' ')));
-  await W('mood empty', 'small', 'stimmung', (ctx, t) => ok('mood empty prompt', t.includes('Wie fühlst du dich?'), t), makeStore((s, l) => { delete l[mk].days[T].mood; }));
-  await W('todos medium', 'medium', 'aufgaben', (ctx, t) => {
-    ok('todos list', t.includes('Reifen') && t.includes('1 offen') && t.includes('Aufgaben'), t);
-    ok('todo row url', ctx.urls.includes(RUN + '?a=todo&t=t1') && ctx.setW.url === RUN + '?a=aufgaben', ctx.urls.join(' '));
-  });
-  await W('todos large meta', 'large', 'aufgaben', (ctx, t) => ok('todos overdue + later', t.includes('überfällig') && t.includes('Alt') && t.includes('Neu') && t.indexOf('Alt') < t.indexOf('Reifen') && t.indexOf('Reifen') < t.indexOf('Neu'), t),
-    makeStore(s => { s.todos.push({ id: 't3', title: 'Neu', prio: 'l', due: ad(2), time: '09:00', done: false }, { id: 't4', title: 'Alt', prio: 'n', due: ad(-2), time: '', done: false }, { id: 't5', title: 'Fertig', prio: 'n', due: null, time: '', done: true }); }));
-  await W('todos empty', 'medium', 'aufgaben', (ctx, t) => ok('todos empty', t.includes('Alles erledigt') && t.includes('0 offen'), t), makeStore(s => { s.todos = []; }));
-  await W('overview row urls', 'medium', '', (ctx, t) => ok('overview ticks open rows only', ctx.urls.includes(RUN + '?a=tick&h=h-beten') && !ctx.urls.some(u => /h=h-lesen|h=h-sport/.test(u)) && ctx.setW.url === RUN + '?a=heute', ctx.urls.join(' ')));
+  // ---------- Status-Widget ----------
+  const W = async (name, fam, check, store) => A(name, { inWidget: true, family: fam, store }, ctx => { ok(name + ' set', !!ctx.setW); check(ctx, ctx.texts.join(' | ')); });
+  await W('status small', 'small', (ctx, t) => ok('status widget without prayer times', t === 'Heute | 1 Habit offen' && !!ctx.setW.backgroundGradient, t));
+  await W('status empty', 'medium', (ctx, t) => ok('status widget: nothing open', t === 'Heute | Alles erledigt', t), makeStore(s => { s.habits = []; }));
   await A('lock url', { inAccessory: true, family: 'accessoryCircular' }, ctx => ok('lock url runs script', ctx.setW.url === RUN + '?a=heute'));
   await A('login msg url', { inWidget: true, family: 'small', keychain: [] }, ctx => ok('login widget url', ctx.setW.url === RUN, ctx.setW.url));
   await require('./garmin_sync_tests.js')({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn });

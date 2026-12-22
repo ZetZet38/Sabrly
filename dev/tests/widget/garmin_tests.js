@@ -125,6 +125,6 @@ module.exports = async ({ run, ok, loggedIn, goodRoute }) => {
   { const g = mk();
     await run('garmin cancel', { keychain: keyed(), route: g.route, alerts: [{ index: 1 }, { index: -1 }] }, ctx => ok('garmin: cancel does nothing', g.calls.paths.length === 0 && ctx.board.v == null)); }
   // 12) Abmelden entfernt auch den Garmin-Schlüssel
-  await run('logout clears garmin', { keychain: keyed([['sabrly.garmin.tok', JWT], ['sabrly.garmin.texp', '1']]), route: goodRoute, alerts: [{ index: 15 }, { index: 0 }] }, ctx =>
+  await run('logout clears garmin', { keychain: keyed([['sabrly.garmin.tok', JWT], ['sabrly.garmin.texp', '1']]), route: goodRoute, alerts: [{ index: 2 }, { index: 0 }] }, ctx =>
     ok('logout clears garmin key', !ctx.keychain.has('sabrly.garmin.key') && !ctx.keychain.has('sabrly.garmin.tok') && !ctx.keychain.has('sabrly.refresh')));
 };

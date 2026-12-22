@@ -61,3 +61,4 @@ const LIB={
  abroll:{n:'Ab-Roller',t:'bw',m:{Core:1},i:2.5,tp:['Auf den Knien, Bauch fest','So weit raus, wie der Rücken gerade bleibt','Mit dem Bauch zurückziehen'],er:'Ins Hohlkreuz fallen.',al:['plank','beinheben']},
  burpees:{n:'Burpees',t:'bw',m:{Beine:.5,Brust:.5,Core:.5},i:2.5,tp:['Hände auf den Boden, Füße zurück','Brust zum Boden, wieder hoch','Strecksprung zum Schluss'],er:'Der Rücken hängt durch.',al:[]}
 };
+

@@ -1,4 +1,3 @@
-
 /* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ---------- */
 let AC=null,WL=null;
 // Audio muss auf dem iPhone einmal durch einen Tipp freigeschaltet werden (passiert beim Abhaken eines Satzes)
@@ -22,17 +21,16 @@ function weekReview(ws){const t=today(),end=addDays(ws,6),last=end<t?end:t,days=
   return {ws,days,hp:pct(ws),hpPrev:pct(addDays(ws,-7)),per,good:per.filter(o=>o.p>=1),weak:per.filter(o=>o.p<.6).sort((a,b)=>a.p-b.p).slice(0,3),
     pr:pa.length?Math.round(pa.reduce((a,b)=>a+b,0)/pa.length*100):null,mq,mood:ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:null,
     todos:S.todos.filter(x=>x.done&&x.doneAt&&x.doneAt>=ws&&x.doneAt<=end).length,C:TR()?weekCounts(ws):null,km:Math.round(km*10)/10}}
-function weekCard(ws){const R=weekReview(ws),C=R.C,nws=addDays(ws,7),M=R.mood?MOODS[Math.max(0,Math.min(4,Math.round(R.mood)-1))]:'–';
+function weekCard(ws){const R=weekReview(ws),C=R.C,nws=addDays(ws,7),M=R.mood?`<span class="moodic">${moodIc(Math.max(1,Math.min(5,Math.round(R.mood))))}</span>`:'–';
   const good=R.good.map(o=>o.x.name),weak=R.weak.map(o=>`${o.x.name} ${fk(o.v)}/${o.T}`);
   if(C&&C.kp){if(C.kd>=C.kp)good.push('alle Krafteinheiten');else weak.push(`Kraft ${C.kd}/${C.kp}`)}
   if(C&&C.lp){if(C.ld>=C.lp)good.push('alle Läufe');else weak.push(`Laufen ${C.ld}/${C.lp}`)}
   const dh=R.hp!=null&&R.hpPrev!=null?R.hp-R.hpPrev:null;
-  return `<section class="sec"><div class="card glass stack wrev" style="gap:12px"><div class="row between"><span class="label">Wochenrückblick · KW ${kw(ws)}</span><button type="button" class="link muted" data-a="revhide" data-ws="${ws}" style="font-size:13px">Ausblenden</button></div>
-    <div class="wrk"><div><b class="num">${R.hp??'–'}${R.hp!=null?'<small>%</small>':''}</b><span>Habits${dh!=null?` <em class="${dh>=0?'up':'dn'}">${dh>=0?'+':''}${dh}</em>`:''}</span></div>
-      ${C?`<div><b class="num">${C.kp?C.kd+'/'+C.kp:C.kd}</b><span>Kraft</span></div><div><b class="num">${fk(R.km)||'0'}<small>km</small></b><span>Laufen</span></div>`:''}<div><b>${M}</b><span>Stimmung</span></div></div>
-    ${good.length?`<div class="wrl"><b>👍 Lief gut</b><span>${esc(good.slice(0,5).join(', '))}</span></div>`:''}
-    ${weak.length?`<div class="wrl"><b>👎 Ausbaufähig</b><span>${esc(weak.slice(0,4).join(', '))}</span></div>`:''}
-    ${R.pr!=null?`<div class="wrl"><b>🕌 Gebete</b><span>Ø ${R.pr} % pünktlich${R.mq?` · ${R.mq}× in der Moschee`:''}</span></div>`:''}${R.todos?`<div class="wrl"><b>✅ Aufgaben</b><span>${R.todos} erledigt</span></div>`:''}
+  const L=[good.length?['Lief gut',good.slice(0,5).join(', ')]:null,weak.length?['Mehr drin',weak.slice(0,4).join(', ')]:null,R.pr!=null?['Gebete',`Ø ${R.pr} % pünktlich${R.mq?` · ${R.mq}× in der Moschee`:''}`]:null,R.todos?['Aufgaben',`${R.todos} erledigt`]:null].filter(Boolean);
+  return `<section class="sec"><div class="card glass stack wrev"><div class="row between"><h3>${ws===weekStart(today())?'Deine Woche':'Letzte Woche'}</h3><button type="button" class="nx" data-a="revhide" data-ws="${ws}" aria-label="Rückblick ausblenden">${ICO.x}</button></div>
+    <div class="wrk"><div><b class="num">${R.hp??'–'}${R.hp!=null?'<small>%</small>':''}</b><span>Habits${dh!=null?` <em class="${dh>=0?'up':'dn'}">${dh>=0?'+':'−'}${Math.abs(dh)}</em>`:''}</span></div>
+      ${C?`<div><b class="num">${C.kd}${C.kp?`<small>/${C.kp}</small>`:''}</b><span>Kraft</span></div><div><b class="num">${fk(R.km)||'0'}<small>km</small></b><span>Laufen</span></div>`:''}<div><b>${M}</b><span>Stimmung</span></div></div>
+    ${L.length?`<div class="wrls">${L.map(([a,b])=>`<div class="wrl"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div>`:''}
     <div class="btns">${TR()&&!hasPlan(nws)?`<button type="button" class="btn pri" data-a="tplan" data-ws="${nws}">Nächste Woche planen</button>`:''}<button type="button" class="btn" data-a="copyweek" data-ws="${ws}">Für Claude kopieren</button></div></div></section>`}
 // Sonntag: diese Woche · Montag: die vergangene (bis ausgeblendet)
 function weekCardHeute(t){const w=wd(t),ws=w===6?weekStart(t):w===0?addDays(weekStart(t),-7):null;if(!ws||S.settings.revSeen===ws)return '';if(!S.habits.some(x=>!x.archived)&&!TR())return '';return weekCard(ws)}
@@ -98,3 +96,4 @@ Object.assign(ACT,{
   tsndtest:()=>{acUnlock();setTimeout(()=>beep(true),60);tflash()},
   weeknotify:()=>{S.settings.weekNotify=S.settings.weekNotify===false;touch('state',300);render()},
   gahide:el=>gaHide(el.dataset.d,el.dataset.id)});
+

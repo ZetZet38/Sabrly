@@ -1,0 +1,15 @@
+.wrev{gap:16px!important;position:relative}
+.wrev h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.wrk{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:0}
+.wrk>div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 10px;border-left:1px solid var(--line)}
+.wrk>div:first-child{padding-left:0;border-left:0}
+.wrk b{font-size:27px;font-weight:600;line-height:1.05;min-height:32px;display:flex;align-items:baseline}.wrk b small{font-size:16px;color:var(--muted);margin-left:2px}
+.wrk b .moodic svg{width:28px;height:28px}
+.wrk span{font-size:13px;color:var(--muted);white-space:nowrap}
+.wrk em{font-style:normal;font-weight:650}.wrk em.up{color:var(--accent-t)}.wrk em.dn{color:var(--amber)}
+.wrls{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:13px}
+.wrl{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:14.5px;line-height:1.4}.wrl b{font-weight:600;color:var(--muted)}
+body.tflash::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;background:rgba(60,203,122,.28);animation:tflashk .95s ease-out forwards}
+@keyframes tflashk{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){body.tflash::after{animation:tflashk .95s ease-out forwards!important}}
+

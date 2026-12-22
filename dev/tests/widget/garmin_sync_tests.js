@@ -40,7 +40,7 @@ module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }
   await G('garmin sync first', { keychain: loggedIn, alerts: [{ index: 1 }, { index: 0, fields: [KEY] }, { index: 0 }] }, (ctx, st, log, c) => {
     afterFirst = { st, files: files(ctx) };
     const A = day(st, T), r = (A.run || [])[0] || {}, g = r.g || {};
-    ok('gsync: result title', log.some(a => a.title === '⌚ 5 Einheiten übernommen'), log.map(a => a.title + ': ' + a.message).join(' || '));
+    ok('gsync: result title', log.some(a => a.title === '5 Einheiten übernommen'), log.map(a => a.title + ': ' + a.message).join(' || '));
     ok('gsync: run A imported as interval (planned @I)', r.id === 'g-25018176793' && r.t === 'iv' && r.km === 5.05 && r.dur === 2035 && r.hr === 164 && r.max === 181, JSON.stringify(r).slice(0, 300));
     ok('gsync: intervals from run/walk', r.iv && r.iv.n === 3 && r.iv.len === 8 && r.iv.u === 'min' && r.iv.pz === '2 min gehen' && r.iv.r.length === 3 && r.iv.r.every(x => /^\d+:\d\d$/.test(x.v) && x.h > 160), JSON.stringify(r.iv));
     ok('gsync: interval pace ≈ 5:54/km', r.iv && r.iv.r[0].v === '5:54', r.iv && r.iv.r[0].v);
@@ -74,12 +74,12 @@ module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }
   // 2) gleich nochmal: nichts Neues, keine Schreibvorgänge
   if (afterFirst) await G('garmin sync again', { store: afterFirst.st, files: afterFirst.files, alerts: [{ index: 1 }, { index: 0 }, { index: 0 }] }, (ctx, st, log) => {
     const n0 = afterFirst.st.patches.length;
-    ok('gsync again: nothing new', log.some(a => a.title === '⌚ Nichts Neues'), log.map(a => a.title).join(' | '));
+    ok('gsync again: nothing new', log.some(a => a.title === 'Nichts Neues'), log.map(a => a.title).join(' | '));
     ok('gsync again: no month writes', !st.patches.slice(n0).some(p => p.id.startsWith('m-')), JSON.stringify(st.patches.slice(n0)));
   });
   // 3) ohne lokalen Merkzettel (neu installiert): Firestore-Daten verhindern Doppelte
   if (afterFirst) await G('garmin sync no local file', { store: afterFirst.st, alerts: [{ index: 1 }, { index: 0 }, { index: 0 }] }, (ctx, st, log) => {
-    ok('gsync fresh install: no duplicates', log.some(a => a.title === '⌚ Nichts Neues') && (day(st, T).run || []).length === 1 && (day(st, ad(-1)).ga || []).length === 1, log.map(a => a.title).join(' | '));
+    ok('gsync fresh install: no duplicates', log.some(a => a.title === 'Nichts Neues') && (day(st, T).run || []).length === 1 && (day(st, ad(-1)).ga || []).length === 1, log.map(a => a.title).join(' | '));
   });
   // 3b) App hat den Monat gleichzeitig gespeichert und den Import überschrieben → nächster Abruf holt ihn wieder
   if (afterFirst) { const st = afterFirst.st, m = st.docs.get(mkOf(T)); const f = JSON.parse(JSON.stringify(m.fields)); delete f.days.mapValue.fields[T].mapValue.fields.run; st.docs.set(mkOf(T), { fields: f, updateTime: st.ts() });
@@ -90,7 +90,7 @@ module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }
     await G('garmin widget auto', { store: st, g, inWidget: true, family: 'medium' }, (ctx, st2) => { fl = files(ctx);
       const n = [T, ad(-1), ad(-2), ad(-3), ad(-4)].reduce((a, d) => a + (day(st, d).run || []).filter(r => r.g).length + (day(st, d).ga || []).length, 0);
       ok('gwidget: imports 2 oldest first', n === 2 && (day(st, ad(-4)).ga || []).length === 1 && ((day(st, ad(-3)).run || [])[0] || {}).id === 'g-24995649438', String(n));
-      ok('gwidget: widget still renders', !!ctx.setW && ctx.texts.includes('Beten'), ctx.texts.join('|')); });
+      ok('gwidget: widget still renders', !!ctx.setW && ctx.texts.includes('Heute'), ctx.texts.join('|')); });
     await G('garmin widget throttle', { store: st, g, inWidget: true, family: 'medium', files: fl }, (ctx) => ok('gwidget: second refresh within 20 min skips Garmin', g.c.list === 1, String(g.c.list)));
     const L = JSON.parse(new Map(fl).get('/docs/sabrly-garmin.json')); L.last = Date.now() - 21 * 60e3;
     await G('garmin widget later', { store: st, g, inWidget: true, family: 'medium', files: fl.map(([k, v]) => [k, k.endsWith('sabrly-garmin.json') ? JSON.stringify(L) : v]) }, () => {
