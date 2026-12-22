@@ -1,5 +1,5 @@
 /* ---------- Gebet: Zeiten (Diyanet), Wertung nach Uhrzeit, goldener Ring ---------- */
-const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='#D9BE8A';
+const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='var(--gold)';
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
 const MOSQ='<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7.6 0h.8v1.5h-.8zM8 1.6c0 1.3 4 2.2 4 5.9H4c0-3.7 4-4.6 4-5.9zM3.2 8h9.6v3.4H3.2zM.5 3.4l1-1.9 1 1.9v8H.5zM13.5 3.4l1-1.9 1 1.9v8h-2z"/></svg>';
 const PDEF={on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''};
@@ -50,19 +50,19 @@ function prayerDay(d){const P=PS();if(!P.on||!P.since||d<P.since)return null;con
 function prayerHead(d){const pd=prayerDay(d);if(!pd)return null;const nm=nowMin(d),z=pd.z,cur=pd.items.find(it=>it.st==='now');
   if(cur){const i=cur.i,n=pLabel(i),left=(to,s)=>({n,s,l:'noch',v:dur(to-nm),now:1});
     if(i===0){const B1=z.S-40,B2=z.S-10;return nm<B1?{n,s:`Sonnenaufgang ${hm(z.S)}`,l:'beste Zeit ab',v:hm(B1),now:1}:nm<B2?left(B2,'Jetzt ist die beste Zeit'):left(z.S,`Sonnenaufgang ${hm(z.S)}`)}
-    if(i===4){const N=z.M+(z.F2-z.M)/2,T=z.M+2*(z.F2-z.M)/3;return nm<N?left(N,`Am besten bis Mitternacht, ${hm(N)}`):nm<T?left(T,`Noch bis ${hm(T)}`):{n,s:'Letztes Drittel der Nacht',l:'Fajr',v:hm(z.F2),now:1}}
+    if(i===4){const N=z.M+(z.F2-z.M)/2,T=z.M+2*(z.F2-z.M)/3;return nm<N?left(N,`Am besten bis ${hm(N)}`):nm<T?left(T,`Noch bis ${hm(T)}`):{n,s:'Letztes Drittel der Nacht',l:'Fajr',v:hm(z.F2),now:1}}
     return left(cur.end,`Bis ${hm(cur.end)}`)}
   const nx=pd.items.find(it=>it.st==='wait');if(nx)return {n:pLabel(nx.i),s:`Beginnt um ${hm(nx.s)}`,l:'in',v:dur(nx.s-nm)};
-  const n=pd.items.filter(it=>it.tk).length;return n===5?{n:'Alle Gebete verrichtet',s:d===today()?`Fajr morgen um ${hm(z.F2)}`:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}:{n:`${n} von 5 Gebeten`,s:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}}
+  const n=pd.items.filter(it=>it.tk).length;return n===5?{n:'Alle verrichtet',s:d===today()?`Fajr um ${hm(z.F2)}`:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}:{n:`${n} von 5 Gebeten`,s:'',l:'pünktlich',v:Math.round((pd.avg||0)*100)+' %'}}
 // Tagesbogen: die fünf Gebete sitzen selbst auf der flachen Sonnenbahn, dazwischen wandert die Sonne bzw. der Mond
-const PY=[17,3,4,12,20]; // Höhe der Kreise (34 px) je Gebet, von oben
-function sunPath(pd,d){const R=17,Y=PY.map(y=>y+R),P=[[0,Y[0]+7],...Y.map((y,i)=>[10+20*i,y]),[100,Y[4]+5]],sl=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return (b[1]-a[1])/(b[0]-a[0])});
+const PY=[8,1,2,5,10]; // Höhe der Kreise (30 px) je Gebet, von oben
+function sunPath(pd,d){const R=15,Y=PY.map(y=>y+R),P=[[0,Y[0]+4],...Y.map((y,i)=>[10+20*i,y]),[100,Y[4]+3]],sl=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return (b[1]-a[1])/(b[0]-a[0])});
   const seg=i=>{const [x0,y0]=P[i],[x1,y1]=P[i+1],h=(x1-x0)/3;return [y0,y0+sl[i]*h,y1-sl[i+1]*h,y1]};
   let path=`M0 ${P[0][1]}`;for(let i=0;i<P.length-1;i++){const [,a,b,y1]=seg(i),[x0]=P[i],[x1]=P[i+1],h=(x1-x0)/3;path+=`C${(x0+h).toFixed(2)} ${a.toFixed(2)} ${(x1-h).toFixed(2)} ${b.toFixed(2)} ${x1} ${y1}`}
   const nm=nowMin(d),T=pd.items.map(it=>it.s),z=pd.z;let u=0; // u = Stand auf der Bahn in %
   if(nm>=T[4])u=90+10*Math.min(1,(nm-T[4])/Math.max(1,z.F2-T[4]));else if(nm>=T[0]){let i=0;while(i<3&&nm>=T[i+1])i++;u=10+20*(i+(nm-T[i])/(T[i+1]-T[i]))}
   const k=P.findIndex((p,i)=>i<P.length-1&&u<=P[i+1][0]),[y0,a,b,y1]=seg(Math.max(0,k)),x0=P[Math.max(0,k)][0],t=(u-x0)/(P[Math.max(0,k)+1][0]-x0),q=1-t,y=q*q*q*y0+3*q*q*t*a+3*q*t*t*b+t*t*t*y1,night=nm>=z.M||nm<z.S;
-  return `<svg class="arc" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><clipPath id="pcl"><rect width="${u.toFixed(2)}" height="60"/></clipPath><path d="${path}" stroke="rgba(246,243,234,.2)"/>${u?`<path d="${path}" stroke="${GOLD}" stroke-opacity=".75" clip-path="url(#pcl)"/>`:''}</svg>${u&&u<100&&d===today()?`<i class="sun${night?' moon':''}" style="left:${u.toFixed(2)}%;top:${y.toFixed(1)}px"></i>`:''}`}
+  return `<svg class="arc" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true"><clipPath id="pcl"><rect width="${u.toFixed(2)}" height="42"/></clipPath><path d="${path}" />${u?`<path d="${path}" clip-path="url(#pcl)"/>`:''}</svg>${u&&u<100&&d===today()?`<i class="sun${night?' moon':''}" style="left:${u.toFixed(2)}%;top:${y.toFixed(1)}px"></i>`:''}`}
 function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';const h=prayerHead(d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
   return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>

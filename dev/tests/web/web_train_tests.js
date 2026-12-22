@@ -133,8 +133,14 @@ await step('history + edit',async()=>{
   const yd=addDays(t,-1),ey=dayEnsure(yd);ey.run=[{id:'r-lt1',t:'easy',dur:1800,km:5,hr:140}];touch(mkey(yd));render();
   const LT=[...qa('.sec')].find(x=>x.querySelector('h2')&&x.querySelector('h2').textContent==='Letzte Trainings'),LR=LT?[...LT.querySelectorAll('.swipe .trow')]:[];
   ok('last trainings include runs',LR.length===2&&LR[0].dataset.a==='wview'&&LR[1].dataset.a==='runedit'&&LR[1].textContent.includes('Lauf')&&LR[1].textContent.includes('5 km'),LR.map(b=>b.textContent).join('|'));
+  ok('last trainings stand at the very end',!!LT&&[...qa('#view > .sec, #view > .card, #view > .list')].pop()===LT);
+  {ok('no history button while everything is visible',!q('[data-a="thist"]'));for(let i=2;i<8;i++){const dd=addDays(t,-i*9);dayEnsure(dd).run=[{id:'r-h'+i,t:'easy',dur:1800,km:5,hr:140}]}render();ok('five newest on the page',qa('#tlast .trow').length===5);
+   click('[data-a="thist"]');const n=allSess('tr').length+allSess('run').length,rows=()=>qa('.thist .trow').length;ok('full history: all sessions, grouped by month',UI.page.t==='thist'&&rows()===n&&qa('.thist').every(x=>/^\d{4}-\d{2}$/.test(x.dataset.m)&&/Einheit/.test(x.querySelector('.gh span').textContent)),rows()+' '+n);
+   click('[data-a="thistf"][data-v="run"]');ok('history: only runs',rows()===allSess('run').length&&qa('.thist .trow').every(b=>b.dataset.a==='runedit'));
+   click('[data-a="thistf"][data-v="tr"]');ok('history: only strength',rows()===allSess('tr').length);
+   click('.thist .trow[data-a="wview"]');ok('history opens the summary',UI.page.t==='wsum');click('.ptopbar [data-a="back"]');ok('back to the history, filter kept',UI.page.t==='thist'&&UI.page.f==='tr');click('.ptopbar [data-a="back"]');for(let i=2;i<8;i++)delete dayGet(addDays(t,-i*9)).run;render()}
   ok('run row has delete',!!LT.querySelector('.swipe-actions [data-a="rundelq"][data-id="r-lt1"]'));
-  LR[1].click();await wait(20);ok('run row opens run',UI.page&&UI.page.t==='run'&&UI.page.r.id==='r-lt1');click('.ptopbar [data-a="back"]');
+  click('#tlast .trow[data-id="r-lt1"]');await wait(20);ok('run row opens run',UI.page&&UI.page.t==='run'&&UI.page.r.id==='r-lt1');click('.ptopbar [data-a="back"]');
   ACT.rundelq({dataset:{d:yd,id:'r-lt1'}});await wait(20);ok('run row delete',!runsOf(yd).length&&qa('.swipe .trow[data-a="runedit"]').length===0);
 });
 await step('second workout uses history',async()=>{

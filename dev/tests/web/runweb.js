@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
    
     const bad = await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'tform']) {
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'thist', 'tform']) {
         UI.page = t === 'tform' ? { t, id: null, title: '', prio: 'n', due: '', time: '' } : { t }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = h.nextElementSibling.getBoundingClientRect();
         if (Math.round(a.top) !== 59 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
@@ -34,6 +34,9 @@ const { chromium } = require('playwright');
         if (Math.round(h.getBoundingClientRect().top) !== 59) out.push(`${t}: klebt nach dem Scrollen bei ${Math.round(h.getBoundingClientRect().top)}`);
         document.querySelector('.wrap').style.minHeight = ''; }
       return out });
+    // Darstellung folgt dem Handy, solange „Automatisch“ gewählt ist
+    for (const c of ['dark', 'light', 'dark']) { await pg.emulateMedia({ colorScheme: c }); await pg.waitForTimeout(60); const got = await pg.evaluate(() => document.documentElement.dataset.theme); if (got !== c) bad.push(`Darstellung ${got} statt ${c}`); }
+    await pg.evaluate(() => { localStorage.setItem('sabrly-theme', 'light'); setTheme(); }); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== 'light') bad.push('Hell von Hand greift nicht');
     total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();
   }
   console.log('ALL', total, 'FAIL', fails); await b.close();

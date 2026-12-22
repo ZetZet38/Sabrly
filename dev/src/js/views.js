@@ -3,8 +3,12 @@ let pendingRender=false;
 function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function renderIdle(){if(editing()||sw||openSw){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
+// Farbton der Seite: Training rot, Aufgaben blau, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
+const TONE={gruen:'#1D6A41',rot:'#AE2842',blau:'#1565B8'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'];
+function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':'gruen'}
+function setTone(){const t=toneOf(),h=document.documentElement;if(h.dataset.tone===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t]}
 function render(anim){
-  pendingRender=false;openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
+  pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();if(anim){view.classList.remove('enter','push');void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben}[UI.tab]||vHeute);
@@ -14,20 +18,21 @@ function render(anim){
   document.body.classList.toggle('paged',!!UI.page);restbar();ringsAnim(anim);
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
-const TABIC={heute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.3"/></svg>',
-  habits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l1.7 1.7L8.5 5M3.5 16.5l1.7 1.7L8.5 15M12.5 7h8M12.5 17h8"/></svg>',
-  training:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
-  aufgaben:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.3l2.8 2.8L16.2 9"/></svg>'};
+const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/>'),
+  habits:tic('<path d="M3.5 6.5l1.7 1.7L8.5 5M3.5 16.5l1.7 1.7L8.5 15M12.5 7h8M12.5 17h8"/>'),
+  training:tic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'),
+  aufgaben:tic('<rect x="3.7" y="3.7" width="16.6" height="16.6" rx="5"/><path d="M8.2 12.2l2.7 2.7L16 9.2"/>')};
 const TABN={heute:'Heute',habits:'Habits',training:'Training',aufgaben:'Aufgaben'};
 function tabsRender(){const nav=$('#tabbar');if(!nav||nav.dataset.k)return;nav.dataset.k='1';
   nav.innerHTML=Object.keys(TABN).map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
-/* Fortschrittsringe: außen Habits (grün), dann Gebet (gold), innen Training der Woche (blau) */
-const RINGC={h:['#23794A','#63BE8C'],p:['#A98C55','#E3CB98'],t:['#4E78B5','#94B8EA']};
+/* Fortschrittsringe: außen Habits (grün), dann Gebet (gold), innen Training der Woche (rot) */
+const RINGC={h:['var(--ok)','var(--ok-t)'],p:['var(--gold-f)','var(--gold-f)'],t:['#C62F48','var(--c-r)']};
 const RINGP={}; // zuletzt gezeichneter Stand, damit sich Ringe weich weiterdrehen
 function rings(L,size=132){const w=L.length>2?13:15,gap=3,m=size/2;let defs='',c='';
   L.forEach((o,i)=>{const r=m-w/2-i*(w+gap),C=2*Math.PI*r,p=Math.max(0,Math.min(1,o.p)),[a,b]=RINGC[o.k];
-    defs+=`<linearGradient id="rg-${o.k}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient>`;
-    c+=`<circle cx="${m}" cy="${m}" r="${r}" stroke="${b}" stroke-opacity=".17" stroke-width="${w}"/>${p>0?`<circle data-rg="${o.k}" data-p="${p}" cx="${m}" cy="${m}" r="${r}" stroke="url(#rg-${o.k})" stroke-width="${w}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-p)).toFixed(2)}" transform="rotate(-90 ${m} ${m})"/>`:''}`});
+    defs+=`<linearGradient id="rg-${o.k}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${b}"/><stop offset="1" style="stop-color:${a}"/></linearGradient>`;
+    c+=`<circle cx="${m}" cy="${m}" r="${r}" style="stroke:${b}" stroke-opacity=".18" stroke-width="${w}"/>${p>0?`<circle data-rg="${o.k}" data-p="${p}" cx="${m}" cy="${m}" r="${r}" stroke="url(#rg-${o.k})" stroke-width="${w}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-p)).toFixed(2)}" transform="rotate(-90 ${m} ${m})"/>`:''}`});
   return `<div class="rings" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${L.map(o=>o.n+' '+Math.round(o.p*100)+' %').join(', ')}"><defs>${defs}</defs>${c}</svg>${L.every(o=>o.p>=1)?`<span class="mid">${ICO.check}</span>`:''}</div>`}
 function ringsAnim(anim){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
     const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})})}
@@ -38,29 +43,30 @@ const daysLabel=h=>h.freq==='weekly'||!h.days||h.days.length>=7?'':h.days.length
 
 /* --- Heute --- */
 const curSel=()=>UI.sel||today();
-// Kalenderleiste: Monat, Woche, kleiner Tagesring (außen alles erledigt, innen Gebet pünktlich)
-function dayStrip(sel){const t=today(),ws=weekStart(sel),sd=pdate(sel),f0=sel>t;let h='';
+// Kopf der Heute-Seite: Gruß und Datum, die Woche als Ringe, darunter der Spruch als Überschrift
+function heuteTop(sel){const t=today(),ws=weekStart(sel),f0=sel>t,un=S.settings.userName,warn=notifWarn(),hr=new Date(NOW()).getHours(),gr=hr>=5&&hr<11?'Guten Morgen':hr>=17&&hr<23?'Guten Abend':'Hallo',C=2*Math.PI*18;let h='';
   for(let i=0;i<7;i++){const d=addDays(ws,i),f=d>t,p=f||!hasHabits(d)?0:dayScore(d);
-    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dd">${pdate(d).getDate()}</span><span class="db"><i style="width:${Math.round(p*100)}%"></i></span></button>`}
-  return `<header class="weekbar" data-wswipe><div class="wb-in"><div class="mon"><b>${MS[sd.getMonth()]}</b><span class="num">${sd.getFullYear()}</span></div><div class="days">${h}</div>${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></header>`}
-function dayRing(p,g,fut){const C=2*Math.PI*23,c=2*Math.PI*16.6,pc=Math.round(p*100),arc=(k,r,L,v,st,w)=>v>0?`<circle data-rg="${k}" data-p="${v}" cx="27" cy="27" r="${r}" stroke="${st}" stroke-width="${w}" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${(L*(1-Math.min(1,v))).toFixed(2)}" transform="rotate(-90 27 27)"/>`:'';
-  return `<button type="button" class="dring" data-a="recap" ${fut?'disabled ':''}aria-label="${fut?'Noch nichts erledigt':`Dein Tag: ${pc} Prozent${g==null?'':`, Gebet ${Math.round(g*100)} Prozent pünktlich`}`}"><svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="wg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RINGC.h[1]}"/><stop offset="1" stop-color="${RINGC.h[0]}"/></linearGradient></defs><circle cx="27" cy="27" r="23" stroke="rgba(255,255,255,.1)" stroke-width="5.5"/>${arc('d',23,C,p,'url(#wg)',5.5)}${g==null?'':`<circle cx="27" cy="27" r="16.6" stroke="rgba(217,190,138,.16)" stroke-width="3"/>${arc('g',16.6,c,g,GOLD,3)}`}</svg><b>${fut?'–':pc}</b></button>`}
+    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span></button>`}
+  const nm=sel===t?(un?`${gr}, ${esc(un)}`:gr):sel===addDays(t,-1)?'Gestern':sel===addDays(t,1)?'Morgen':DL[wd(sel)],q=pickQuote(sel);
+  return `<header class="top weekbar" data-wswipe><div class="titlebar"><button type="button" class="avatar" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${un?esc(Array.from(un)[0].toUpperCase()):ICO.gear}${warn?'<i class="dot"></i>':''}</button>
+    <div class="tb-l"><h1>${nm}</h1><span class="sub">${sel===t?fmtMid(sel):`${Math.abs(pdate(sel)-pdate(t))<1.5*864e5?DN[wd(sel)]+', ':''}${pdate(sel).getDate()}. ${MN[pdate(sel).getMonth()]}${sel.slice(0,4)===t.slice(0,4)?'':' '+sel.slice(0,4)}`}</span></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn" data-a="sel" data-d="${t}">Heute</button>`:''}${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></div>
+    <div class="days">${h}</div>${q?quoteHTML(q,sel):''}</header>`}
+// kleiner Tagesring: außen alles erledigt (weiß), innen Gebet pünktlich (gelb)
+function dayRing(p,g,fut){const C=2*Math.PI*23.5,c=2*Math.PI*17,pc=Math.round(p*100),arc=(k,r,L,v,st,w)=>v>0?`<circle data-rg="${k}" data-p="${v}" cx="27" cy="27" r="${r}" stroke="${st}" stroke-width="${w}" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${(L*(1-Math.min(1,v))).toFixed(2)}" transform="rotate(-90 27 27)"/>`:'';
+  return `<button type="button" class="dring" data-a="recap" ${fut?'disabled ':''}aria-label="${fut?'Noch nichts erledigt':`Dein Tag: ${pc} Prozent${g==null?'':`, Gebet ${Math.round(g*100)} Prozent pünktlich`}`}"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="23.5" stroke="rgba(255,255,255,.28)" stroke-width="5"/>${arc('d',23.5,C,p,'#fff',5)}${g==null?'':`<circle cx="27" cy="27" r="17" stroke="rgba(255,213,102,.3)" stroke-width="3"/>${arc('g',17,c,g,'#FFD566',3)}`}</svg><b>${fut?'–':pc}</b></button>`}
 // Ringe mit Zahlen: Habits und Gebet des Tages, Training der Woche
 function ringRows(sel){const t=today(),pd=prayerDay(sel),L=[],rows=[];
   const hs=active(sel).filter(x=>x.freq==='daily'&&!(pd&&x===pd.x)),all=active(sel).filter(x=>x.freq==='daily');
-  if(hs.length){const dn=hs.filter(x=>isDone(x,sel)).length;L.push({k:'h',p:hs.reduce((s,x)=>s+frac(x,sel),0)/hs.length,n:'Habits'});rows.push(['var(--accent-t)','Habits',sel===t?(dn===hs.length?'alle erledigt':(hs.length-dn)+' offen'):'erledigt',dn,hs.length,'data-a="tab" data-t="habits"'])}
+  if(hs.length){const dn=hs.filter(x=>isDone(x,sel)).length;L.push({k:'h',p:hs.reduce((s,x)=>s+frac(x,sel),0)/hs.length,n:'Habits'});rows.push(['var(--ok-t)','Habits',sel===t?(dn===hs.length?'alle erledigt':(hs.length-dn)+' offen'):'erledigt',dn,hs.length,'data-a="tab" data-t="habits"'])}
   if(pd){const n=pd.items.filter(i=>i.tk).length;L.push({k:'p',p:n/5,n:'Gebet'});rows.push(['var(--gold)','Gebet',pd.avg==null?'noch nichts fällig':Math.round(pd.avg*100)+' % pünktlich',n,5,'data-a="gstat"'])}
-  if(TR()){const C=weekCounts(weekStart(sel)),k=C.kd+C.ld,g=C.kp+C.lp;if(g||k){L.push({k:'t',p:g?Math.min(1,k/g):1,n:'Training'});rows.push(['var(--blue)','Training','diese Woche',k,g||k,'data-a="tab" data-t="training"'])}}
+  if(TR()){const C=weekCounts(weekStart(sel)),k=C.kd+C.ld,g=C.kp+C.lp;if(g||k){L.push({k:'t',p:g?Math.min(1,k/g):1,n:'Training'});rows.push(['var(--c-r)','Training','diese Woche',k,g||k,'data-a="tab" data-t="training"'])}}
   if(!L.length)return '';
   const cheer=sel===t&&all.length&&all.every(x=>isDone(x,t))?`<div class="cheer" data-sit="done">${ICO.star}<span><b>Alles geschafft.</b>${S.settings.sit.on?' '+esc(sitText('done')):''}</span></div>`:'';
   return `<div class="hero">${rings(L,L.length>1?118:104)}<div class="hstats">${rows.map(([c,n,sub,v,T,a])=>`<button type="button" style="--c:${c}" ${a}><span class="lb">${n}<small>${sub}</small></span><span class="v num">${v}<small>/${T}</small></span></button>`).join('')}</div>${cheer}</div>`}
 function vHeute(){
   const t=today(),sel=curSel(),fut=sel>t,e=dayGet(sel)||{};
-  const un=S.settings.userName,warn=notifWarn(),hr=new Date(NOW()).getHours(),gr=hr>=5&&hr<11?'Guten Morgen':hr>=17&&hr<23?'Guten Abend':'Hallo';
-  let h=dayStrip(sel);
-  h+=`<div class="titlebar"><div class="tb-l">${sel===t&&un?`<span class="eyebrow">${gr}, ${esc(un)}</span>`:''}<div class="tb-row"><h1>${sel===t?'Heute':sel===addDays(t,-1)?'Gestern':sel===addDays(t,1)?'Morgen':DL[wd(sel)]}</h1><span class="sub">${sel===t||Math.abs(pdate(sel)-pdate(t))<1.5*864e5?fmtMid(sel):fmtLong(sel).replace(/^\w+, /,'')}</span></div></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn sec2" data-a="sel" data-d="${t}">Heute</button>`:''}<button type="button" class="avatar" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${un?esc(Array.from(un)[0].toUpperCase()):ICO.gear}${warn?'<i class="dot"></i>':''}</button></div></div>`;
+  let h=heuteTop(sel);
   if(fut)h+=`<div class="futnote">Hier planst du voraus. Abhaken geht ${sel===addDays(t,1)?'ab morgen':'an diesem Tag'}.</div>`;
-  const qq=pickQuote(sel);if(qq)h+=quoteHTML(qq,sel);
   if(sel===t)h+=weekCardHeute(t);
   // Habits: das Herzstück, das Gebet als Erstes mit eigener Karte
   const pc=prayerCard(sel,fut),pd=pc?prayerDay(sel):null,all=active(sel),hs=all.filter(x=>!(pd&&x===pd.x)),op=all.filter(x=>x.freq==='daily'?!isDone(x,sel):sel===t&&!!missOf(x,t)).length; // Wochen-Habits zählen erst, wenn es knapp wird
@@ -71,7 +77,7 @@ function vHeute(){
   h+='</section>'+heuteTraining(sel);
   // Aufgaben
   const td=dayTodos(sel),openTd=td.filter(x=>!x.done).length;
-  h+=`<section class="sec"><div class="sec-h"><div class="row"><h2>Aufgaben</h2>${openTd?`<span class="pill">${openTd} offen</span>`:''}</div><button type="button" class="link quiet" data-a="tab" data-t="aufgaben">Alle${ICO.right}</button></div><div class="list" style="--li:58px">${td.map(x=>todoRow(x,fut,1)).join('')}${quickAdd(sel===t?'':sel)}</div></section>`;
+  h+=`<section class="sec"><div class="sec-h"><div class="row"><h2>Aufgaben</h2>${openTd?`<span class="pill">${openTd} offen</span>`:''}</div><button type="button" class="link quiet" data-a="tab" data-t="aufgaben">Alle${ICO.right}</button></div><div class="list" style="--li:50px">${td.map(x=>todoRow(x,fut,1)).join('')}${quickAdd(sel===t?'':sel)}</div></section>`;
   // eingetragener Wochenplan
   const tl=timeline(sel);
   if(tl.length)h+=`<section class="sec"><h2>Tagesplan</h2><div class="list" style="--li:75px">${tl.map(it=>tlItem(it,sel,fut)).join('')}</div></section>`;
@@ -88,7 +94,7 @@ function addNote(d,input){const v=(input.value||'').trim();if(!v)return;const e=
   input.value='';const ul=$('#nlist');if(ul)ul.insertAdjacentHTML('beforeend',noteLi(n,d));}
 function dayHash(d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function quoteHTML(q,d){const v=q.type==='vers',L=q.t.length;
-  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" aria-label="Spruch des Tages, antippen für den nächsten"><span class="qt${L>150?' l':L>70?' m':''}">${esc(q.t)}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
+  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" aria-label="Spruch des Tages, antippen für den nächsten"><span class="ql">${v?'Vers':'Satz'} des Tages</span><span class="qt${L>150?' l':L>64?' m':''}">${esc(q.t)}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
 function pickQuote(d){const n=S.quotes.length;if(!n)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
 // Wie viele geplante Tage in Folge fehlt ein täglicher Habit (bis gestern)? last = zuletzt erledigt
 function missedRun(x,t){let n=0,d=addDays(t,-1);for(let i=0;i<400&&d>=x.created;i++,d=addDays(d,-1)){if(!scheduled(x,d))continue;if(isDone(x,d))return {n,last:d};n++}return {n,last:null}}
@@ -104,21 +110,24 @@ function dayTodos(sel){const t=today();
 function timeline(d){return (S.plan.days?.[wd(d)]||[]).map((it,i)=>({time:validTime(it.t?.slice(0,5))||'',label:it.t||'',x:it.x,i})).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'))}
 function tlItem(it,d,fut){const dn=(dayGet(d)?.p||[]).includes(it.i);return `<div class="tl-item${dn?' done':''}"><span class="t num">${esc(it.label||'–')}</span><span class="x2">${esc(it.x)}</span><button type="button" class="check${dn?' on':''}" data-a="ptick" data-d="${d}" data-i="${it.i}" aria-label="Erledigt" ${fut?'disabled':''}>${dn?CHECK:''}</button></div>`}
 
+// Farbe je Habit: passend zum Symbol, sonst fest aus der Kennung
+const HCOL={'🤲':'g','📖':'g','🥗':'g','✅':'g','💧':'b','📝':'b','🏋️':'r','🎯':'r','💊':'r','🤍':'r','🏃':'o','📚':'o','🚶':'t','🧘':'t','🧪':'t','⏰':'y','🌙':'p','📵':'p'};
+const hcol=x=>`var(--c-${HCOL[x.emoji]||'gbortyp'[dayHash(String(x.id))%7]})`;
 function habitRow(x,d,locked){
   const v=hv(x,d),T=tgt(x),dn=v>=T,raw=hraw(x,d),dis=locked?'disabled':'',st=locked||d!==today()?0:streak(x);
   const ms=!locked&&d===today()?missOf(x,d):null,bits=[];if(ms)bits.push(`<span class="miss" data-n="${ms.n}">${ms.t}</span>`);if(x.time)bits.push(esc(x.time));
-  if(x.freq==='weekly'&&!ms){const c=weekCount(x,weekStart(d),d);bits.push(c>=x.target?'<span style="color:var(--accent-t)">Wochenziel geschafft</span>':st>=3?`${c} von ${x.target}`:`${c} von ${x.target} diese Woche`)};
+  if(x.freq==='weekly'&&!ms){const c=weekCount(x,weekStart(d),d);bits.push(c>=x.target?'<span style="color:var(--ok-t)">Wochenziel geschafft</span>':st>=3?`${c} von ${x.target}`:`${c} von ${x.target} diese Woche`)};
   if(st>=3)bits.push(`<span class="fl">${ICO.flame}${st} ${x.freq==='weekly'?'Wochen':'Tage'}${dn&&st===bestStreak(x)?', Bestserie':''}</span>`);
   const sub=bits.join('<i style="opacity:.5;font-style:normal">·</i>');
   let ctrl='',below='';
   const cring=(a,lbl)=>{const C=131.95;return `<button type="button" class="cring${dn?' on':''}" ${a} data-h="${x.id}" data-d="${d}" aria-label="${lbl}" ${dis}><svg class="r" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="21" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-Math.min(1,v/T))).toFixed(1)}"${v?'':' stroke="none" style="stroke:none"'}/></svg>${dn?ICO.check:v?v:ICO.plus}</button>`};
   if(x.freq==='daily'&&x.labels?.length){const on=Array.isArray(raw)?raw:[],isP=isPrayerH(x);
     below=`<div class="chips">${x.labels.map((l,i)=>`<button type="button" class="chip${on.includes(i)?' on':''}" data-a="lab" data-h="${x.id}" data-d="${d}" data-i="${i}" aria-pressed="${on.includes(i)}" ${dis}>${esc(l)}</button>`).join('')}</div>`;
-    if(isP&&!PS().city)below+=`<button type="button" class="link" style="margin-left:53px;align-self:flex-start" data-a="pcity" data-m="home">Stadt für Gebetszeiten wählen</button>`;
-    ctrl=`<span class="cnt num" style="font-size:19px;color:var(--muted)">${v}/${T}</span>`}
+    if(isP&&!PS().city)below+=`<button type="button" class="link" style="margin-left:47px;align-self:flex-start" data-a="pcity" data-m="home">Stadt für Gebetszeiten wählen</button>`;
+    ctrl=`<span class="cnt num" style="font-size:18px;color:var(--muted)">${v}/${T}</span>`}
   else if(x.freq==='daily'&&T>1)ctrl=`${v?`<button type="button" class="cmin" data-a="dec" data-h="${x.id}" data-d="${d}" aria-label="Weniger" ${dis}>${ICO.minus}</button>`:''}${cring('data-a="inc"',`${esc(x.name)}: ${v} von ${T}, eins mehr`)}`;
   else ctrl=`<button type="button" class="circle${dn?' on':''}" data-a="tog" data-h="${x.id}" data-d="${d}" aria-label="${esc(x.name)} abhaken" aria-pressed="${dn}" ${dis}>${dn?CHECK:''}</button>`;
-  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}"><div class="top"><span class="emo">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${x.id}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
+  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}" style="--c:${hcol(x)}"><div class="top-r"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${x.id}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
 
 /* --- Habits: Woche, Liste, Monat, Gebet --- */
 function weekPanel(){const t=today(),ws=UI.statW||weekStart(t),cur=ws===weekStart(t),dsd=pdate(ws),de=pdate(addDays(ws,6));
@@ -126,20 +135,21 @@ function weekPanel(){const t=today(),ws=UI.statW||weekStart(t),cur=ws===weekStar
   const A=avgOf(ws),B=avgOf(addDays(ws,-7)),df=A!=null&&B!=null?A-B:null;let bars='';
   for(let i=0;i<7;i++){const d=addDays(ws,i),f=d>t,p=f?0:Math.round(dayScore(d)*100);
     bars+=`<button type="button" class="bcol${d===t?' today':''}${f?' fut':''}" data-a="openday" data-d="${d}" aria-label="${fmtLong(d)}: ${f?'noch offen':p+' Prozent'}"><span class="btrack"><i style="height:${p}%"></i></span><span class="bl">${DN[i]}</span></button>`}
-  return `<div class="card glass stack" style="gap:18px"><div class="row between" style="align-items:flex-start"><div><span class="label">${cur?'Diese Woche':`${dsd.getDate()}. ${MS[dsd.getMonth()]} – ${de.getDate()}. ${MS[de.getMonth()]}`}</span><div class="row" style="align-items:baseline;gap:10px;margin-top:4px"><div class="bigpct">${A==null?'–':A}<small>%</small></div>${df!=null?`<span class="trend ${df>=0?'up':'dn'}">${df>0?'+':df<0?'−':'±'}${Math.abs(df)} zur Vorwoche</span>`:''}</div></div><div class="wknav"><button type="button" class="rbtn" data-a="statw" data-dir="-1" aria-label="Vorherige Woche">${ICO.left}</button><button type="button" class="rbtn" data-a="statw" data-dir="1" aria-label="Nächste Woche"${cur?' disabled':''}>${ICO.right}</button></div></div><div class="bars">${bars}</div></div>`}
+  return `<div class="wkp"><div class="row between" style="align-items:flex-end"><div><span class="label">${cur?'Diese Woche':`${dsd.getDate()}. ${MS[dsd.getMonth()]} – ${de.getDate()}. ${MS[de.getMonth()]}`}</span><div class="row" style="align-items:baseline;gap:12px;margin-top:6px"><div class="bigpct">${A==null?'–':A}<small>%</small></div>${df!=null?`<span class="trend ${df>=0?'up':'dn'}">${df>0?'+':df<0?'−':'±'}${Math.abs(df)} zur Vorwoche</span>`:''}</div></div><div class="wknav"><button type="button" class="rbtn" data-a="statw" data-dir="-1" aria-label="Vorherige Woche">${ICO.left}</button><button type="button" class="rbtn" data-a="statw" data-dir="1" aria-label="Nächste Woche"${cur?' disabled':''}>${ICO.right}</button></div></div><div class="bars">${bars}</div></div>`}
 function monthPanel(){const t=today(),M=UI.statM||t.slice(0,7),[yy,mm]=M.split('-').map(Number),dim=new Date(yy,mm,0).getDate();
   let n=0,sum=0,full=0,act=0;for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||!hasHabits(d))continue;const sc=dayScore(d);n++;sum+=sc;if(sc>=1)full++;if(sc>0)act++}
   return `<section class="sec"><h2>Monat</h2><div class="card glass stack" style="gap:18px">${monthNav(M,'statm')}${dayCal(M)}
     <div class="kpis"><div class="kpi"><b>${n?Math.round(sum/n*100):0}<small>%</small></b><span>im Schnitt</span></div><div class="kpi"><b>${full}</b><span>volle Tage</span></div><div class="kpi"><b>${act}</b><span>aktive Tage</span></div></div></div></section>`}
 function habitCard(x){const t=today(),wk=x.freq==='weekly',ws=weekStart(t),s=streak(x),meta=[wk?`${weekCount(x,ws,t)} von ${x.target} diese Woche`:tgt(x)>1&&!x.labels.length?`${x.target}× täglich`:daysLabel(x)||'Täglich',x.time].filter(Boolean).join(' · ');
   const wk7=DN.map((n,i)=>{const d=addDays(ws,i);return d>t?'<i class="fut"></i>':d<x.created||(!wk&&!scheduled(x,d))?'<i class="off"></i>':`<i style="--p:${Math.round(frac(x,d)*100)}"></i>`}).join('');
-  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen"><span class="emo">${esc(x.emoji||'•')}</span><span class="mid"><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="wd7" aria-hidden="true">${wk7}</span></span><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span></div>`,
+  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="rt"><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span><span class="wd7" aria-hidden="true">${wk7}</span></span></div>`,
     sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-arch','harchq',`data-h="${x.id}"`,IC.arch,'Archivieren')+sa('sa-edit','heditq',`data-h="${x.id}"`,IC.edit,'Ändern'))}
 function vHabits(){const list=S.habits.filter(x=>!x.archived),arch=S.habits.filter(x=>x.archived),sort=UI.hsort&&list.length>1;
-  let h=`<div class="head"><h1>Habits</h1><div class="acts">${sort?`<button type="button" class="txtbtn pri" data-a="hsort">Fertig</button>`:`${list.length>1?`<button type="button" class="iconbtn" data-a="hsort" aria-label="Reihenfolge ändern">${SORTIC}</button>`:''}<button type="button" class="iconbtn pri" data-a="hnew" aria-label="Neuer Habit">${ICO.plus}</button>`}</div></div>`;
+  const W=list.length&&!sort?weekPanel():'';
+  let h=`<header class="top"><div class="head"><div><h1>Habits</h1>${sort?'<span class="sub">Am Griff ziehen, gilt auch auf Heute</span>':''}</div><div class="acts">${sort?`<button type="button" class="txtbtn pri" data-a="hsort">Fertig</button>`:`${list.length>1?`<button type="button" class="iconbtn" data-a="hsort" aria-label="Reihenfolge ändern">${SORTIC}</button>`:''}<button type="button" class="iconbtn pri" data-a="hnew" aria-label="Neuer Habit">${ICO.plus}</button>`}</div></div>${W}</header>`;
   if(sort)return h+vHabitSort(list);
   if(!list.length)h+=`<div class="card glass empty">${ICO.star}<b>Womit fängst du an?</b><span class="muted">Ein kleiner Habit, jeden Tag, reicht für den Anfang.</span><button type="button" class="btn pri" data-a="hnew" style="margin-top:8px">Habit anlegen</button></div>`;
-  else h+=weekPanel()+`<div class="list">${list.map(habitCard).join('')}</div>`+monthPanel()+vPStats();
+  else h+=`<div class="list">${list.map(habitCard).join('')}</div>`+monthPanel()+vPStats();
   if(arch.length){h+=`<section class="sec"><button type="button" class="link quiet" data-a="togarch" style="align-self:flex-start">Archiv (${arch.length})${UI.showArch?ICO.up:ICO.down}</button>`;
     if(UI.showArch)h+=`<div class="list">${arch.map(x=>swipeRow(`<div class="todo" data-a="hopen" data-h="${x.id}" role="button" tabindex="0"><span class="emo">${esc(x.emoji)}</span><span class="tt"><b>${esc(x.name)}</b></span></div>`,
       sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-ok','harchq',`data-h="${x.id}"`,IC.undo,'Zurückholen'))).join('')}</div>`;h+='</section>'}
@@ -166,7 +176,7 @@ function dayCal(M){const t=today();return calCells(M,(d,i)=>{
 function pHabit(){const x=S.habits.find(q=>q.id===UI.page.id);if(!x){UI.page=null;UI.stack=[];return vHabits()}
   const M=UI.calM||today().slice(0,7),wk=x.freq==='weekly',meta=[wk?`${x.target}× pro Woche`:(tgt(x)>1&&!x.labels.length?`${tgt(x)}× täglich`:'')||daysLabel(x)||'Täglich',x.time?x.time+' Uhr':''].filter(Boolean).join(' · ');
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${x.id}">Bearbeiten</button></div>
-  <div class="habithero"><span class="emo">${esc(x.emoji)}</span><h1 style="font-size:28px">${esc(x.name)}</h1><span class="muted">${esc(meta)}</span></div>
+  <div class="phero"><span class="emo">${esc(x.emoji)}</span><h1>${esc(x.name)}</h1><span class="muted">${esc(meta)}</span></div>
   <div class="card glass"><div class="kpis"><div class="kpi"><b>${ICO.flame}${streak(x)}</b><span>${wk?'Wochen':'Tage'} Serie</span></div><div class="kpi"><b>${bestStreak(x)}</b><span>Beste Serie</span></div><div class="kpi"><b>${monthRate(x,M)}<small>%</small></b><span>${MN[+M.slice(5)-1]}</span></div></div></div>
   <div class="card glass stack" style="gap:16px">${monthNav(M,'calm')}${habitCal(x,M)}<span class="hint" style="text-align:center">${isPrayerH(x)?'Tippe auf einen Tag, um ihn zu öffnen.':'Tippe auf einen Tag, um ihn nachzutragen.'}</span></div>
   <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${x.id}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${x.id}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
@@ -191,7 +201,7 @@ const labelList=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean).sli
 function pHForm(){const f=UI.page,isNew=!f.id,hasLab=f.freq==='daily'&&labelList(f.labels).length>0;
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${isNew?'Neuer Habit':'Bearbeiten'}</h2><button type="button" class="r txtbtn pri" data-a="hsave">${isNew?'Anlegen':'Sichern'}</button></div>
   ${isNew?`<div class="tpls">${TPL.map((t,i)=>`<button type="button" class="tpl press" data-a="tpl" data-i="${i}"><span>${t.emoji}</span>${esc(t.name)}</button>`).join('')}</div>`:''}
-  <div class="row" style="gap:12px"><span class="emo" id="emo-prev" style="width:56px;height:56px;border-radius:17px;font-size:30px">${esc(f.emoji)}</span><input class="tinput" id="h-name" data-ff="name" value="${esc(f.name)}" placeholder="Name, z. B. Quran lesen" aria-label="Name" maxlength="40" autocomplete="off" enterkeyhint="done" style="min-height:56px;font-size:18px;font-weight:600"></div>
+  <div class="row" style="gap:12px"><span class="emo" id="emo-prev" style="width:54px;height:54px;font-size:28px">${esc(f.emoji)}</span><input class="tinput" id="h-name" data-ff="name" value="${esc(f.name)}" placeholder="Name, z. B. Quran lesen" aria-label="Name" maxlength="40" autocomplete="off" enterkeyhint="done" style="min-height:56px;font-size:18px;font-weight:600"></div>
   <div class="fgroup"><div class="emojis">${EMO.map(e=>`<button type="button" class="${f.emoji===e?'on':''}" data-a="emo" data-e="${e}">${e}</button>`).join('')}<input class="tinput emoinput" id="h-emo" data-emo="1" value="${EMO.includes(f.emoji)?'':esc(f.emoji)}" placeholder="…" autocomplete="off" aria-label="Eigenes Emoji eintippen" style="width:auto"></div></div>
   <div class="fgroup"><span class="label">Wann</span><div class="seg"><button type="button" class="${f.freq==='daily'?'on':''}" data-a="freq" data-v="daily">An festen Tagen</button><button type="button" class="${f.freq==='weekly'?'on':''}" data-a="freq" data-v="weekly">X-mal pro Woche</button></div>
   ${f.freq==='daily'?`<div class="daypick" style="margin-top:6px">${DN.map((n,i)=>`<button type="button" class="${f.days.includes(i)?'on':''}" data-a="hday" data-i="${i}" aria-pressed="${f.days.includes(i)}">${n}</button>`).join('')}</div>`:''}</div>
@@ -202,11 +212,11 @@ function pHForm(){const f=UI.page,isNew=!f.id,hasLab=f.freq==='daily'&&labelList
 /* --- Aufgaben --- */
 const PR={h:'Hoch',n:'Normal',l:'Niedrig'},PW={h:0,n:1,l:2};
 function todoSort(a,b){const da=a.due||'9999-99-99',dbb=b.due||'9999-99-99';if(da!==dbb)return da<dbb?-1:1;const ta=a.time||'99:99',tb=b.time||'99:99';if(ta!==tb)return ta<tb?-1:1;return PW[a.prio||'n']-PW[b.prio||'n']}
-// card = eigene Karte auf der Seite „Aufgaben“ (mit Priorität), sonst Zeile in einer Liste
-function todoRow(x,locked,noDate,card){const t=today(),m=card&&!x.done?[PR[x.prio||'n']]:[];let cls='';
-  if(x.due){if(!x.done&&x.due<t){m.push((m.length?'über':'Über')+'fällig seit '+fmtShort(x.due));cls='over'}else if(!noDate||x.due>t)m.push(x.due===t?(m.length?'heute':'Heute'):dayTitle(x.due))}
-  if(x.time)m.push(x.time+' Uhr');
-  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check${x.done?' on':''}" data-a="tdone" data-id="${x.id}" aria-label="${esc(x.title)} erledigt" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${x.id}"><b>${esc(x.title)}</b>${m.length?`<span class="${cls}">${esc(m.join(' · '))}</span>`:''}</button>${x.done?'':card?`<i class="pdot p-${x.prio||'n'}"></i>`:x.prio==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
+// page = Zeile auf der Seite „Aufgaben“: Datum steht rechts, die Farbe des Kästchens zeigt die Priorität
+function todoRow(x,locked,noDate,page){const t=today(),m=[],p=x.prio||'n',late=!x.done&&x.due&&x.due<t;let r='';
+  if(page){if(x.due&&!(noDate&&x.due===t))r=late?fmtShort(x.due).slice(4):x.due===t?'Heute':dayTitle(x.due);if(x.time)r+=(r?', ':'')+x.time}
+  else{if(late)m.push('Überfällig seit '+fmtShort(x.due));else if(x.due&&(!noDate||x.due>t))m.push(x.due===t?'Heute':dayTitle(x.due));if(x.time)m.push(x.time+' Uhr')}
+  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${x.id}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${x.id}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
     sa('sa-del','tdelq',`data-id="${x.id}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${x.id}"`,IC.edit,'Ändern'))}
 // Aufgabe tippen, Enter – fertig. Auf Heute landet sie im gezeigten Tag, unter „Aufgaben“ entscheidet die Auswahl.
 const quickAdd=d=>`<div class="qadd"><button type="button" class="plus" data-a="qtodo" aria-label="Aufgabe hinzufügen">${ICO.plus}</button><input class="field" id="f-quick" data-quick="${d==null?'page':d||'heute'}" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" maxlength="120" autocomplete="off" enterkeyhint="done"></div>`;
@@ -214,19 +224,24 @@ function addQuick(){const i=$('#f-quick');if(!i)return;const v=(i.value||'').tri
   const due=m==='page'?(q.due===''?null:addDays(t,+q.due)):m==='heute'?t:m;
   S.todos.push(normTodo({id:'t-'+newId(),title:v.slice(0,120),prio:m==='page'&&q.imp?'h':'n',due,done:false,created:t}));if(m==='page')q.imp=false;
   touch('state',200);i.value='';i.blur();render()}
+// Ein Satz statt einer Tabelle: was heute noch ansteht
+const ZW=['','eine','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf'];
+const taskLine=(left,open)=>left===1?'Noch eine Sache':left?`Noch ${ZW[left]||left} Dinge`:open?'Heute ist frei':S.todos.length?'Alles erledigt':'Kopf frei';
+// flacher Bogen, der sich mit jeder erledigten Aufgabe füllt
+function taskBow(p){const R=300,A=Math.asin(140/R),L=2*R*A,a=-A+2*A*p,x=150+R*Math.sin(a),y=6+R-R*Math.cos(a),d='M10 40.7A300 300 0 0 1 290 40.7';
+  return `<svg class="bow" viewBox="0 0 300 48" aria-hidden="true"><path d="${d}"/>${p>0?`<path d="${d}" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L*(1-p)).toFixed(1)}"/>`:''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5"/></svg>`}
 function vAufgaben(){const t=today(),open=S.todos.filter(x=>!x.done).sort(todoSort),q=UI.qa,wk=addDays(t,7),F=UI.prio,pr=x=>x.prio||'n',show=F?open.filter(x=>pr(x)===F):open;
   const over=open.filter(x=>x.due&&x.due<t).length,due=open.filter(x=>x.due===t).length,dt=S.todos.filter(x=>x.done&&x.doneAt===t).length,all=dt+over+due;
   const G=[['Überfällig',show.filter(x=>x.due&&x.due<t),'over'],['Heute',show.filter(x=>x.due===t)],['Nächste 7 Tage',show.filter(x=>x.due&&x.due>t&&x.due<=wk)],['Später',show.filter(x=>x.due&&x.due>wk)],['Ohne Datum',show.filter(x=>!x.due)]].filter(g=>g[1].length);
-  let h=`<div class="head"><h1>Aufgaben</h1><div class="acts"><button type="button" class="iconbtn pri" data-a="tnew" aria-label="Neue Aufgabe">${ICO.plus}</button></div></div>
-  <div class="card glass ovw"><div class="ov3"><div><b class="num"${over?' style="color:var(--crit)"':''}>${over}</b><span>Überfällig</span></div><div><b class="num">${due}</b><span>Heute fällig</span></div><div><b class="num">${open.length}</b><span>Offen</span></div></div>
-    ${all?`<div class="ovp"><div class="bar"><i style="width:${Math.round(dt/all*100)}%"></i></div><span>${dt===all?'Für heute alles erledigt':`${dt} von ${all} für heute erledigt`}</span></div>`:''}</div>
-  <div class="prios">${['h','n','l'].map(p=>`<button type="button" class="prio ${p}${F===p?' on':''}" data-a="pfilter" data-p="${p}" aria-pressed="${F===p}"><b class="num">${open.filter(x=>pr(x)===p).length}</b><span>${PR[p]}</span></button>`).join('')}</div>
+  let h=`<header class="top"><div class="head"><h1>Aufgaben</h1><div class="acts"><button type="button" class="iconbtn pri" data-a="tnew" aria-label="Neue Aufgabe">${ICO.plus}</button></div></div>
+    <div class="day-line${all?'':' leer'}"><span class="ql">Für heute</span><span class="big">${taskLine(over+due,open.length)}</span>${all?taskBow(dt/all):''}<span class="sum">${all?`${dt} von ${all} erledigt`:open.length?`${open.length} ${open.length===1?'Aufgabe':'Aufgaben'} ohne Eile`:'Genieß die Ruhe'}${over?`<em> · ${over} überfällig</em>`:''}</span></div></header>
+  <div class="prios">${['h','n','l'].map(p=>`<button type="button" class="prio p-${p}${F===p?' on':''}" data-a="pfilter" data-p="${p}" aria-pressed="${F===p}"><span>${PR[p]}</span><b class="num">${open.filter(x=>pr(x)===p).length}</b></button>`).join('')}</div>
   <div class="card glass qbox">${quickAdd(null)}<div class="qchips">${[['0','Heute'],['1','Morgen']].map(([v,n])=>`<button type="button" class="${q.due===v?'on':''}" data-a="qdue" data-v="${v}" aria-pressed="${q.due===v}">${n}</button>`).join('')}<button type="button" class="imp${q.imp?' on':''}" data-a="qimp" aria-pressed="${q.imp}">${ICO.flag}Wichtig</button><button type="button" data-a="tnew" aria-label="Datum und Uhrzeit wählen" title="Datum und Uhrzeit">${ICO.cal}</button></div></div>`;
   if(F)h+=`<div class="sec-h"><h2>Priorität ${PR[F].toLowerCase()}</h2><button type="button" class="link quiet" data-a="pfilter" data-p="">Alle zeigen</button></div>`;
-  if(!G.length)h+=`<div class="card glass empty">${ICO.check}<b>${F?'Nichts offen':S.todos.length?'Alles erledigt':'Kopf frei'}</b><span class="muted">${F?'In dieser Priorität ist nichts mehr zu tun.':S.todos.length?'Nichts mehr offen.':'Schreib auf, was du nicht vergessen willst.'}</span></div>`;
-  for(const [n,L,c] of G)h+=`<section class="sec" style="gap:10px"><div class="gh ${c||''}">${n}<span>${L.length}</span></div><div class="tcards">${L.map(x=>todoRow(x,false,n==='Heute',1)).join('')}</div></section>`;
+  if(!G.length)h+=`<div class="card glass empty">${ICO.check}<span class="muted">${F?'In dieser Priorität ist nichts mehr zu tun.':S.todos.length?'Nichts mehr offen.':'Schreib auf, was du nicht vergessen willst.'}</span></div>`;
+  for(const [n,L,c] of G)h+=`<section class="sec" style="gap:9px"><div class="gh ${c||''}">${n}<span>${L.length}</span></div><div class="list" style="--li:50px">${L.map(x=>todoRow(x,false,n==='Heute',1)).join('')}</div></section>`;
   const dn=S.todos.filter(x=>x.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
-  if(dn.length)h+=`<section class="sec" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" style="align-self:flex-start">Erledigt (${dn.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="list" style="--li:58px">${dn.slice(0,40).map(x=>todoRow(x,false,1)).join('')}</div>`:''}</section>`;
+  if(dn.length)h+=`<section class="sec" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" style="align-self:flex-start">Erledigt (${dn.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="list" style="--li:50px">${dn.slice(0,40).map(x=>todoRow(x,false,1,1)).join('')}</div>`:''}</section>`;
   return h}
 function pTForm(){const f=UI.page,isNew=!f.id,t=today();
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${isNew?'Neue Aufgabe':'Aufgabe'}</h2><button type="button" class="r txtbtn pri" data-a="tsave">Sichern</button></div>

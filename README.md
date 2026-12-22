@@ -7,20 +7,23 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 - `firestore.rules` – Datenbank-Regeln (in der Firebase-Konsole einfügen)
 - `sw.js`, `manifest.webmanifest`, Icons – Home-Bildschirm und Offline
 - `gebetszeiten/` – offizielle Diyanet-Gebetszeiten (täglich aktualisiert von `scripts/gebetszeiten.mjs` über die GitHub Action „Gebetszeiten“)
-- `fonts/` – Ziffernschrift Barlow Condensed (freie Lizenz, liegt bei)
+- `fonts/` – Barlow Condensed für Ziffern, Instrument Serif für Überschriften (freie Lizenzen, liegen bei)
 - `widget/` – Skript für die App „Scriptable“: Mitteilungen und Garmin (`loader.js` einmal in Scriptable einfügen, es lädt `sabrly-widget.js`)
 
 ## Aufbau der App
 
 Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
-Einstellungen öffnet der runde Knopf oben rechts auf Heute.
+Einstellungen öffnet der runde Knopf oben links auf Heute.
 
+- **Hell oder dunkel:** Sabrly richtet sich nach dem Handy. Fest einstellen: Einstellungen → Darstellung → Hell oder Dunkel (gilt nur auf diesem Gerät).
+- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau. Erledigtes ist überall grün.
 - **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
 - **Liegen geblieben:** Wird ein Habit ausgelassen, steht es direkt auf seiner Karte („gestern ausgelassen“, „seit 4 Tagen offen“). Es zählt weiter, bis er wieder
   abgehakt ist. Wochen-Habits erscheinen, sobald das Wochenziel knapp wird.
 - **Gebet abhaken:** Kreis antippen. Ein abgehaktes Gebet geht durch Antippen nicht mehr verloren: Es öffnet sich ein Blatt mit Uhrzeit, Wertung, „Uhrzeit oder Moschee ändern“
   und „Haken entfernen“. „Rückgängig“ stellt die ursprüngliche Uhrzeit wieder her.
 - **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen. Die Kacheln Hoch, Normal, Niedrig filtern die Liste.
+  Oben steht, wie viel heute noch offen ist; der Bogen füllt sich mit jeder erledigten Aufgabe.
 
 ## Mitteilungen
 
@@ -75,7 +78,8 @@ in der Zusammenfassung und im Text „Für Claude kopieren“. Weil du einen Sat
 Nachgetragene Trainings haben keine Zeiten (Minuten sind dann geschätzt).
 Ein gespeichertes Training antippen öffnet die **Zusammenfassung** (Minuten, Sätze, Tonnen, Bestwerte, Zeiten, Übungen, Garmin, Vorschläge);
 oben rechts „Bearbeiten“, nach dem Speichern bist du wieder in der Zusammenfassung. Wischen → „Ändern“ öffnet direkt die Bearbeitung.
-Unter „Letzte Trainings“ stehen die letzten fünf Krafttrainings und Läufe, neueste zuerst; einen Lauf antippen öffnet ihn.
+Ganz unten unter „Letzte Trainings“ stehen die letzten fünf Krafttrainings und Läufe, neueste zuerst; einen Lauf antippen öffnet ihn.
+„Ganzer Verlauf“ zeigt alle Einheiten nach Monaten, auf Wunsch nur Kraft oder nur Läufe.
 **Aufwärmen:** Oben im Training läuft die Aufwärmzeit bis zu deinem ersten abgehakten Arbeitssatz oder bis du einen EMOM startest; tippe an, was du gemacht hast
 (Rad, Laufband, Mobility, Aufwärmsätze). Die Satznummer antippen macht den Satz zum Aufwärmsatz (blaues „A“), ⋯ → „Aufwärmsatz davor“ fügt einen mit halbem Gewicht ein.
 Aufwärmsätze zählen nicht für Progression, Bestwerte, Tonnen und Wochensätze.

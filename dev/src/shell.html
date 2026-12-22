@@ -8,10 +8,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sabrly">
-<meta name="theme-color" content="#26302B">
+<meta name="theme-color" content="#1D6A41">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<script>
+/* Darstellung vor dem ersten Bild setzen: hell/dunkel wie das Handy, außer in den Einstellungen steht etwas anderes */
+(function(){var h=document.documentElement,q=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+  window.setTheme=function(){var v='';try{v=localStorage.getItem('sabrly-theme')||''}catch(e){}
+    h.setAttribute('data-theme',v==='light'||v==='dark'?v:q&&q.matches?'dark':'light')};
+  setTheme();if(q&&q.addEventListener)q.addEventListener('change',setTheme)})();
+</script>
 <style>
 /*{{css}}*/</style>
 </head>
