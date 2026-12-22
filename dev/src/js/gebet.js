@@ -106,7 +106,7 @@ function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
-  tab:el=>{const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
+  tab:el=>{UI.ed=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
   wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
@@ -206,7 +206,7 @@ const ACT={
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
   planclear:()=>{const old=S.plan;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
   ds:el=>{S.settings.dayStart=Math.max(0,Math.min(6,S.settings.dayStart+ +el.dataset.dir));touch('state');render()},
-  copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS});
+  copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{})});
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
     const manual=()=>{const a=$('#f-bk');if(a){a.focus();a.select()}};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Backup kopiert.'),manual)}catch(e){manual()}},
@@ -214,7 +214,7 @@ const ACT={
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);toast('Backup geladen.');render()},
+    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);toast('Backup geladen.');render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
@@ -242,7 +242,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
 const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
-function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training)}
+function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0)}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 
 /* --- Gebet: Seiten (Uhrzeit ändern, Stadt wählen) --- */

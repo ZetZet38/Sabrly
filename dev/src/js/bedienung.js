@@ -67,6 +67,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('#q-text,#q-src')){e.preventDefault();UI.qDraft.t=$('#q-text')?.value||'';if($('#q-src'))UI.qDraft.src=$('#q-src').value;ACT.qadd();return}
   if(e.key==='Enter'&&e.target.matches('#f-quick')){e.preventDefault();if(e.target.value.trim())haptic();addQuick();return}
   if(e.key==='Enter'&&e.target.matches('input[data-note]')){e.preventDefault();if(e.target.value.trim())haptic();addNote(e.target.dataset.d,e.target);return}
+  if(e.key==='Enter'&&e.target.matches('#sc-nr')){e.preventDefault();e.target.blur();scNr();return}
   if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 
 // text fields on Heute: kept in memory on every keystroke, saved for good when you leave the field
@@ -99,7 +100,7 @@ function trInput(el,commit){const P=UI.page;
   return false}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('tw-in')&&t.showPicker){try{t.showPicker()}catch(err){}}},true);
 document.addEventListener('input',e=>{const el=e.target;
-  if(trInput(el,false))return;
+  if(trInput(el,false)||eInput(el,false))return;
   if(el.dataset.af){if(!UI.auth)readAuth();UI.auth[el.dataset.af]=el.value;return}
   if(el.dataset.emo&&UI.page){const g=lastGrapheme(el.value);if(g){el.value=g;UI.page.emoji=g;const pv=$('#emo-prev');if(pv)pv.textContent=g;document.querySelectorAll('.emojis button').forEach(b=>b.classList.toggle('on',b.dataset.e===g))}return}
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30);touch('state',900);return}
@@ -111,7 +112,7 @@ document.addEventListener('input',e=>{const el=e.target;
     if(el.dataset.ff==='labels'){const box=$('#tgtbox');if(box)box.hidden=labelList(el.value).length>0}return}
   const k=commitField(el);if(k)touch(k,1200)});
 document.addEventListener('change',e=>{const el=e.target;
-  if(trInput(el,true))return;
+  if(trInput(el,true)||eInput(el,true))return;
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30).trim();touch('state',150);flashSaved('set');return}
   if(el.dataset.qd)return;
   if(el.dataset.pset){PS()[el.dataset.pset]=el.value;touch('state',150);render();return}
@@ -136,9 +137,10 @@ function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).tr
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
+  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
   render('enter');window.scrollTo(0,0);
   if(k==='mood')setTimeout(()=>{const m=document.getElementById('moodcard');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},80)}
 LINK=parseLink();
 window.addEventListener('hashchange',()=>{const l=parseLink();if(l){LINK=l;runLink()}});
 boot().then(runLink);
+setTimeout(()=>{if(ernOn())eVorladen()},3000); // Lebensmittelliste und Scanner bereithalten

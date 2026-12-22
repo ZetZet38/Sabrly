@@ -4,7 +4,7 @@ const ICO={
   plus:ic('<path d="M12 5v14M5 12h14"/>','stroke-width="2.4"'),minus:ic('<path d="M5 12h14"/>','stroke-width="2.4"'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>','stroke-width="2.4"'),
   right:ic('<path d="M9 5l7 7-7 7"/>','stroke-width="2.4"'),left:ic('<path d="M15 5l-7 7 7 7"/>','stroke-width="2.4"'),
   up:ic('<path d="M6 14l6-6 6 6"/>','stroke-width="2.4"'),down:ic('<path d="M6 10l6 6 6-6"/>','stroke-width="2.4"'),
-  flame:ic('<path d="M12.4 2.2c.5 3-1 4.6-2.7 6.4C8 10.5 6 12.4 6 15.5 6 19.2 8.8 22 12.2 22S18 19.3 18 15.8c0-2.6-1.3-4.7-2.8-6.3-.2 1.3-.8 2.2-1.7 2.800.5-3.700.4-7.5-1.1-10.1z" fill="currentColor" stroke="none"/>'),
+  flame:ic('<path d="M12.4 2.2c.5 3-1 4.6-2.7 6.4C8 10.5 6 12.4 6 15.5 6 19.2 8.8 22 12.2 22S18 19.3 18 15.8c0-2.6-1.3-4.7-2.8-6.3-.2 1.3-.8 2.2-1.7 2.800.5-3.7.4-7.5-1.1-10.1z" fill="currentColor" stroke="none"/>'),
   flag:ic('<path d="M6 21V4M6 5c4-2.5 7 2 12 0v9c-5 2-8-2.5-12 0"/>'),
   gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5l1.6 1.3-1.9 3.3-2-.8a7.6 7.6 0 0 1-2.4 1.4l-.4 2.1h-3.8l-.4-2.1a7.6 7.6 0 0 1-2.4-1.4l-2 .8-1.9-3.3 1.6-1.3a7.6 7.6 0 0 1 0-3l-1.6-1.3 1.9-3.3 2 .8a7.6 7.6 0 0 1 2.4-1.4l.4-2.1h3.8l.4 2.1a7.6 7.6 0 0 1 2.4 1.4l2-.8 1.9 3.3-1.6 1.3a7.6 7.6 0 0 1 0 3z"/>','stroke-width="1.8"'),
   run:ic('<circle cx="15" cy="4.3" r="1.9" fill="currentColor" stroke="none"/><path d="M8 9l3.5-2 3 2.5L12 14l3 2.5-1 4.5M14.5 9.5L17 12h2.5M11 15.5L9 18.5H5"/>'),
@@ -37,6 +37,10 @@ const ICO={
   chart:ic('<path d="M4.5 20V12M12 20V4M19.5 20V9"/>','stroke-width="2.6"'),
   sync:ic('<path d="M20 11.5A8 8 0 0 0 6 6.5L4 8.5M4 4v4.5h4.5M4 12.5a8 8 0 0 0 14 5l2-2M20 20v-4.5h-4.5"/>'),
   heart:ic('<path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/>'),
+  scan:ic('<path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2M7.5 8v8M11 8v8M14 8v8M16.8 8v8"/>'),
+  bowl:ic('<path d="M3 11h18a9 9 0 0 1-5.6 8.3V21H8.6v-1.7A9 9 0 0 1 3 11zM8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3"/>'),
+  photo:ic('<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17l4.7-4 3 2.5 3.6-3.7 4.2 4.2"/>'),
+  bulb:ic('<path d="M9 17.5h6M10 20.5h4M8.7 14.5a6 6 0 1 1 6.6 0c-.6.5-.8 1.2-.8 2h-5c0-.8-.2-1.5-.8-2z"/>'),
   mosque:ic('<path d="M4 20.5v-7h16v7zM5.5 13.5c0-4 5-5 6.5-8.5 1.5 3.5 6.5 4.5 6.5 8.5M10 20.5V18a2 2 0 0 1 4 0v2.5M12 5V2.5"/>')};
 // Stimmung 1–5: gezeichnete Gesichter in einer Farbreihe von Rot bis Grün
 const MOODC=['var(--m1)','var(--m2)','var(--m3)','var(--m4)','var(--m5)'];

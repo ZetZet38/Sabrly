@@ -12,6 +12,7 @@ auth='window.__AUTH_START={uid:"u1",email:"z@x.de"};'
 open('web_run.html','w').write(inject(strip(src),auth,open('web_tests.js').read()))
 open('web_train.html','w').write(inject(strip(src),auth,open('web_train_tests.js').read()))
 open('web_shot.html','w').write(inject(strip(src),auth,''))
+open('web_ern.html','w').write(inject(strip(src),auth,open('web_ern_tests.js').read()))
 open('web_auth.html','w').write(inject(strip(src),'',open('web_auth_tests.js').read()))
 for t in ['aufgaben','statistik','heute']:
     open('web_nav_'+t+'.html','w').write(inject(strip(src),auth+'window.__WANT="'+t+'";',open('web_nav_tests.js').read()))

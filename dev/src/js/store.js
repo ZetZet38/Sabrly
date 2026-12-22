@@ -16,20 +16,21 @@ let PIC='';
 function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';let st=document.getElementById('picst');if(!st){st=document.createElement('style');st.id='picst';document.head.append(st)}
   st.textContent=PIC?`.avatar.pic{background-image:url(${PIC})}`:'';if(!keep)try{if(PIC)localStorage.setItem(lsKey()+':pic',PIC);else localStorage.removeItem(lsKey()+':pic')}catch(e){}}
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
-function loadLocal(key){loadPic(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
+function loadLocal(key){loadPic(key);ernLoadLocal(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
-function touch(k,delay=450){rev[k]=(rev[k]||0)+1;saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
 function flush(){
   if(!USER||!fs||!cloudReady)return;
   const ks=pendingKeys();if(!ks.length)return;
   hadErr=false;setSync(navigator.onLine===false?'offline':'saving');
   const uid=USER.uid;
-  for(const k of ks){const r=rev[k],body=k==='state'?S:k==='pic'?{img:PIC}:LOGS[k];saved[k]=r;if(!body)continue;
+  for(const k of ks){const r=rev[k],E=isE(k),body=k==='state'?S:k==='pic'?{img:PIC}:E?ernSenden(k):LOGS[k];saved[k]=r;if(!body){if(E)ernDa(k);continue}
     outstanding++;
     // Firestore queues the write offline and sends it as soon as there is a connection
-    dataCol().doc(k).set(clone(body)).then(()=>{outstanding--;if(USER&&USER.uid===uid&&!outstanding&&!hadErr&&!pendingKeys().length)setSync('cloud')})
-      .catch(e=>{outstanding--;if(USER&&USER.uid===uid)fail(e)})}}
+    // Ernährung wird zusammengeführt (merge): So überschreibt kein Gerät die Einträge eines anderen
+    const ref=dataCol().doc(k);(E?ref.set(clone(body),{merge:true}):ref.set(clone(body))).then(()=>{outstanding--;if(E&&USER&&USER.uid===uid)ernDa(k,1);if(USER&&USER.uid===uid&&!outstanding&&!hadErr&&!pendingKeys().length)setSync('cloud')})
+      .catch(e=>{outstanding--;if(USER&&USER.uid===uid){if(E)ernNein(k);fail(e)}})}}
 function fail(e){hadErr=true;setSync('err');const c=e&&e.code;
   toast(c==='resource-exhausted'?'Tageslimit des kostenlosen Speichers erreicht. Lokal ist alles gesichert.':c==='permission-denied'?'Keine Berechtigung. Melde dich bitte neu an.':'Speichern hat nicht geklappt. Deine Einträge sind auf diesem Gerät gesichert.')}
 function setSync(s){SYNC=s;const el=document.getElementById('syncline');if(el)el.outerHTML=syncHTML()}
@@ -42,6 +43,7 @@ function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
   if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
+  if(isE(k))return ernApply(k,data);
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
 function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null}
@@ -53,7 +55,7 @@ function startCloud(){
       if(!USER||USER.uid!==uid)return;
       if(snap.metadata.hasPendingWrites)return; // echo of our own write
       if(first&&snap.metadata.fromCache){
-        for(const doc of snap.docs){if(!localPending(doc.id))applyDoc(doc.id,doc.data())}
+        for(const doc of snap.docs){if(isE(doc.id)||!localPending(doc.id))applyDoc(doc.id,doc.data())}
         renderIdle();return}
       if(first){first=false;clearTimeout(timer);
         const cloudKeys=new Set();
@@ -62,30 +64,33 @@ function startCloud(){
           else if(k==='garmin')GST=data;
           else if(k==='notif')NST=data;
           else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
+          else if(isE(k))ernApply(k,data);
           else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
             if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
             LOGS[k]=merged}}
         if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
         for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
+        for(const k of ernKeys())if(!cloudKeys.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
         if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
-        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();renderIdle();if(pendingKeys().length)flush();return}
+        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();return}
       let changed=false;
-      for(const doc of snap.docs){const k=doc.id;if(localPending(k))continue;if(applyDoc(k,doc.data()))changed=true}
-      if(changed){saveLocal();renderIdle()}
+      for(const doc of snap.docs){const k=doc.id;if(localPending(k)&&!isE(k))continue;if(applyDoc(k,doc.data()))changed=true}
+      if(changed){saveLocal();renderIdle()}if(pendingKeys().some(isE)){clearTimeout(flushT);flushT=setTimeout(flush,450)}
     }catch(err){console.error(err)}
   },err=>{clearTimeout(timer);setSync('err');cloudReady=false});
 }
 let ADOPTED=false;
 function enterAccount(u){
-  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC}:null;ADOPT=false;
+  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG}:null;ADOPT=false;
   stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';resetRev();
   S=defaultState();LOGS={};loadLocal();
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};rev.state=1;for(const k of Object.keys(LOGS))rev[k]=1;ADOPTED=true;
     if(guest.PIC){setPic(guest.PIC);rev.pic=1}
-    try{localStorage.removeItem(LSK_BASE+'guest');localStorage.removeItem(LSK_BASE+'guest:pic')}catch(e){};saveLocal()}
+    ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
+    try{for(const x of ['',':pic',':ern'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
-function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};setPic('',true);
-  if(old){try{localStorage.removeItem(LSK_BASE+old.uid);localStorage.removeItem(LSK_BASE+old.uid+':pic')}catch(e){}}setLast(null);SYNC='local'}
+function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();setPic('',true);
+  if(old){try{for(const x of ['',':pic',':ern',':ernsich'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
 async function boot(){
   const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
   const last=getLast();

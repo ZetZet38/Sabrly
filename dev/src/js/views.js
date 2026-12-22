@@ -1,11 +1,11 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw){pendingRender=true;return}render()}
+function renderIdle(){if(editing()||sw||openSw||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
-// Farbton der Seite: Training rot, Aufgaben blau, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'];
-function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':'gruen'}
+// Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
+const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'];
+function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':'gruen'}
 function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
 // Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
 // Dass dabei feste Elemente dazukommen und gehen, bringt iOS auch dazu, die Farbe der Statusleiste neu zu lesen.
@@ -19,23 +19,26 @@ function blatt(view){const K=[...view.children],b=document.createElement('div');
 function render(anim){const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
+  if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
-  const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben}[UI.tab]||vHeute);
+  if(UI.tab==='essen'&&!ernOn())UI.tab='heute';
+  const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim()}
+  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();if(SC)scPaint()}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/>'),
   habits:tic('<path d="M3.5 6.5l1.7 1.7L8.5 5M3.5 16.5l1.7 1.7L8.5 15M12.5 7h8M12.5 17h8"/>'),
+  essen:tic('<path d="M3.2 11.2h17.6a8.8 8.8 0 0 1-5.5 8.1v1.5H8.7v-1.5a8.8 8.8 0 0 1-5.5-8.1zM9 7.6c0-1.5 1.5-1.5 1.5-3.2M13.5 7.6c0-1.5 1.5-1.5 1.5-3.2"/>'),
   training:tic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'),
   aufgaben:tic('<rect x="3.7" y="3.7" width="16.6" height="16.6" rx="5"/><path d="M8.2 12.2l2.7 2.7L16 9.2"/>')};
-const TABN={heute:'Heute',habits:'Habits',training:'Training',aufgaben:'Aufgaben'};
-function tabsRender(){const nav=$('#tabbar');if(!nav||nav.dataset.k)return;nav.dataset.k='1';
-  nav.innerHTML=Object.keys(TABN).map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
+const TABN={heute:'Heute',habits:'Habits',essen:'Essen',training:'Training',aufgaben:'Aufgaben'};
+function tabsRender(){const nav=$('#tabbar'),T=Object.keys(TABN).filter(t=>t!=='essen'||ernOn()),k=T.join();if(!nav||nav.dataset.k===k)return;nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
+  nav.innerHTML=T.map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
 /* Fensterrose „Dein Tag“: jedes Feld ist eine Sache von heute. Innen der Stern der fünf Gebete (gold), außen die Habits (grün,
    je nach Anzahl mehrere Felder pro Habit, damit das Fenster immer voll ist), der Rahmen ist das Training der Woche (rot).
    H = Anteil je Habit 0–1, P = fünf Gebete true/false oder null, T = [erledigt, geplant] oder null */
@@ -95,7 +98,7 @@ function vHeute(){
   h+=`<section class="sec main" id="habits"><div class="sec-h"><div class="row"><h2>Habits</h2>${pill}</div><div class="right">${all.length?`<button type="button" class="mini" data-a="hnew" aria-label="Neuer Habit">${ICO.plus}</button>`:''}<button type="button" class="link quiet" data-a="tab" data-t="habits">Alle${ICO.right}</button></div></div>${pc}`;
   if(hs.length)h+=`<div class="hlist">${hs.map(x=>habitRow(x,sel,fut)).join('')}</div>`;
   else if(!S.habits.some(x=>!x.archived))h+=`<button type="button" class="addrow glass press" data-a="hnew">${ICO.plus}Ersten Habit anlegen</button>`;
-  h+='</section>'+heuteTraining(sel);
+  h+='</section>'+heuteEssen(sel)+heuteTraining(sel);
   // Aufgaben
   const td=dayTodos(sel),openTd=td.filter(x=>!x.done).length;
   h+=`<section class="sec"><div class="sec-h"><div class="row"><h2>Aufgaben</h2>${openTd?`<span class="pill">${openTd} offen</span>`:''}</div><button type="button" class="link quiet" data-a="tab" data-t="aufgaben">Alle${ICO.right}</button></div><div class="list" style="--li:50px">${td.map(x=>todoRow(x,fut,1)).join('')}${quickAdd(sel===t?'':sel)}</div></section>`;

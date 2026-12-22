@@ -1,6 +1,6 @@
 /* Leiste unten, kurze Meldungen */
 /* schwarzer Sockel: die Seite liegt mit runden Ecken darüber (die Ecken malt ::before) */
-.tabbar{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(var(--sab) - 4px);min-height:calc(var(--tabh) + var(--sab));display:grid;grid-template-columns:repeat(4,1fr);align-items:start;background:#050706}
+.tabbar{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(var(--sab) - 4px);min-height:calc(var(--tabh) + var(--sab));display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);align-items:start;background:#050706}
 .tabbar::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:26px;pointer-events:none;
   background:radial-gradient(circle at 26px 0,transparent 25.5px,#050706 26px) left/26px 26px no-repeat,radial-gradient(circle at 0 0,transparent 25.5px,#050706 26px) right/26px 26px no-repeat}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;font-size:11px;font-weight:550;color:#8B9490;transition:color .2s}

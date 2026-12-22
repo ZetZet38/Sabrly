@@ -5,7 +5,7 @@ Lies diese Datei zuerst. Sie enthält alles, was eine neue Sitzung braucht, um a
 
 ## Worum es geht
 
-Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, Aufgaben und Wochenrückblick.
+Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, Aufgaben, Ernährung (abschaltbar) und Wochenrückblick. Auch Freunde nutzen die App, jeder mit eigenem Konto.
 
 - **App:** eine einzige Datei `index.html` (Vanilla JS, keine Bibliotheken), als PWA auf dem iPhone-Home-Bildschirm.
   Live unter https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
@@ -13,6 +13,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
 - **Claude-Widget:** „Gebetszeiten“, privates Artefakt in Zeynels Claude-Konto (siehe unten).
 - **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
+- **Umgebung:** Für Sitzungen in Claude Code die Umgebung „Sabrly“ wählen: Dort sind Open Food Facts, blsdb.de und GitHub Pages freigegeben.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel ist Schichtarbeiter (Tagesbeginn einstellbar, siehe `dayStart`).
 
 ## Arbeitsweise mit Zeynel
@@ -29,6 +30,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - Vierte Runde (22.12.2026): „Mega geworden“. Wünsche: Farbe oben bleibt beim Scrollen stehen, Emojis **ohne** farbige Kachel, Aufgaben-Kästchen auf Heute grün und nur auf der Aufgaben-Seite blau,
   helleres Grün im Kalender, Zahl und Balken im selben Gold, Profilbild. **Kein „AI Slop“:** nichts, was nach jeder anderen App aussieht (z. B. die üblichen Aktivitätsringe); eigene Formen statt Standard-Bausteine. Mehr Animationen gern, aber passend – Vorschläge erst nennen, dann bauen. Zeynel hat auf dem iPhone „Bewegung reduzieren“ an und will es anlassen, Sabrly soll sich trotzdem bewegen (Schalter „Animationen“).
 - Den Garmin-Schlüssel lässt Zeynel vorerst aus (22.12.2026): nicht von selbst ansprechen.
+- Ernährung (22.12.2026): Zeynel wollte keinen Pull Request bestätigen müssen, Entscheidungen durfte Claude selbst treffen – das galt für diesen einen Auftrag, sonst fragen. Ton dort neutral: kein Rot, keine Serien, keine Strafen, Ziele nie vorschlagen.
 - Visuelle Änderungen vor dem Veröffentlichen per Screenshot prüfen (iPhone-Breite 390 px, siehe Testen).
 - Der Garmin-Schlüssel gehört **nie** in den Chat, ins Repo oder nach Firestore – nur in den iPhone-Schlüsselbund.
 
@@ -39,7 +41,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `index.html` | **gebaute** App | nein – wird von `dev/build.py` erzeugt |
 | `dev/build.py` | setzt `index.html` aus `dev/src/` zusammen (Reihenfolge der Dateien steht oben im Skript) | ja |
 | `dev/src/shell.html` | Gerüst der Seite | ja |
-| `dev/src/css/` | `app` (Farben, Grundbausteine, Heute, Habits, Aufgaben, Gebet), `training`, `week`, `bars` (Leiste, Pausenleiste) | ja |
+| `dev/src/css/` | `app` (Farben, Grundbausteine, Heute, Habits, Aufgaben, Gebet), `training`, `week`, `essen`, `bars` (Leiste, Pausenleiste) | ja |
 | `dev/src/js/symbole.js` | alle Symbole (`ICO`) – eine Strichstärke | ja |
 | `dev/src/js/core.js`, `store.js` | Helfer, Datenmodell, Normalisieren; Anmeldung und Sync | ja |
 | `dev/src/js/views.js` | Heute, Habits, Aufgaben, Hinweise („liegen geblieben“) | ja |
@@ -50,11 +52,16 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/einstellungen.js`, `bedienung.js` | Einstellungen; Gesten, Ereignisse, Start | ja |
 | `dev/src/js/bewegung.js` | Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ | ja |
 | `dev/src/js/foto.js` | Profilbild: Auswahl, Ausschnitt, Verkleinern, Entfernen | ja |
+| `dev/src/js/essen-daten.js` | Ernährung: Datenmodell, Zusammenführen, Rechnen, Open Food Facts, Suche, CSV | ja |
+| `dev/src/js/essen.js`, `scanner.js` | Ernährung: Seiten, Aktionen, Eingaben; Barcode-Scanner | ja |
+| `dev/essen/` | Quellen der Lebensmittelliste: `alltag.py` (212 Lebensmittel), `gerichte_haus.py`, `gerichte_aus.py` (180 Gerichte), `bauen.py` baut `essen/lebensmittel-1.json` | ja |
+| `essen/lebensmittel-1.json` | **gebaute** Lebensmittelliste | nein |
+| `scanner/` | zxing-wasm 3.1.9 (MIT, enthält zxing-cpp Apache-2.0), unverändert | nein |
 | `dev/icon/icon.svg` | Vorlage des App-Symbols (PNGs in 512/192/180 daraus gerendert) | ja |
 | `fonts/` | Barlow Condensed 600/700 (Ziffern) und Instrument Serif 400 (Überschriften, Spruch), beide OFL mit Lizenzdatei | selten |
 | `widget/sabrly-widget.js` | Scriptable-Skript (einzige Quelle, inkl. Garmin) | ja – erste Zeile `// SABRLY_WIDGET vN` bei jeder Änderung hochzählen |
 | `widget/loader.js` | Mini-Skript in Scriptable, lädt das Widget von GitHub Pages | selten |
-| `sw.js` | Service Worker (network-first); neue feste Dateien in `SHELL` eintragen und `CACHE` hochzählen | selten |
+| `sw.js` | Service Worker (network-first); neue feste Dateien in `SHELL` eintragen und `CACHE` hochzählen. `FESTE` (Scanner, Lebensmittelliste) kommen immer zuerst vom Handy: Inhalt geändert = **neuer Dateiname** in `sw.js` und `EFILE`/`scanner.js` | selten |
 | `gebetszeiten/`, `scripts/gebetszeiten.mjs` | Gebetszeiten-Daten | selten |
 | `README.md` | Doku für Zeynel | bei neuen Funktionen ergänzen |
 | `dev/tests/…` | alle Tests (siehe unten) | bei neuen Funktionen Tests ergänzen |
@@ -69,11 +76,11 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~45 s). Stand 22.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 743 Tests.
-- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `auth`, `nav`, `nocfg`, `rand`, `start`).
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 991 Tests.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `auth`, `nav`, `nocfg`, `rand`, `start`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
-  das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_tests.js` = Basis-App.
+  das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_tests.js` = Basis-App.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
   `actions.js` enthält einen Firestore-REST-Emulator; `garmin_tests.js` / `garmin_sync_tests.js` testen Garmin mit Aufzeichnungen
   aus `fixtures/` (erzeugt von `dev/tests/garmin/gen_*.mjs`).
@@ -107,11 +114,33 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   ungespeicherten lokalen Änderungen, gewinnt lokal.
 - **Firestore: keine Arrays direkt in Arrays, kein `undefined`.** Darum überall Objekte in Listen.
 
+### Ernährung (seit 23.12.2026, Kopf von `dev/src/js/essen-daten.js`)
+
+- Eigene Dokumente, `state` und `m-…` werden **nie** angefasst (Test vergleicht Zeichen für Zeichen): `ern` = `{on, z: Ziele, p:{id: Lebensmittel}}`, `e-JJJJ-MM` = `{days:{Tag:{ok, e:{id: Eintrag}}}}`.
+  Jedes Lebensmittel und jeder Eintrag steht in Firestore als JSON-**Text** und wird mit `{merge:true}` geschrieben. Zusammengeführt wird je Kennung nach Zeitstempel `t` (`eMerge`), Gelöschtes bleibt als `{x:1}`. Schalter (`on`, `ok`) sind ±Zeit.
+- Bei Lebensmitteln haben die **Werte** einen eigenen Stand `tv` (`eBeide`): Eintragen ändert nur `t`, darum überschreibt ein zweites Gerät nie eine Korrektur. `eKeep(id,f,delay,'hand'|'auto')` – automatisch Geholtes zählt immer weniger als Handarbeit.
+- Geschrieben wird nur der Unterschied zum Server (`ernBody` gegen `eSrv`), **nie eine leere Liste**: `{}` ersetzt in Firestore auch mit merge das ganze Feld. Der Testnachbau verhält sich genauso.
+- Noch nicht bestätigte Dokumente merkt `eOffen` im localStorage (`lsKey()+':ern'`, Feld `D`): So überlebt ein Eintrag ohne Netz auch das Schließen der App. Nach einem abgelehnten Schreiben eine Minute Ruhe (`eStop`), sonst Endlosschleife.
+- Beim ersten Einschalten kopiert `ernSichern()` alles nach `users/{uid}/backup/vor-ernaehrung-…`: nur, wenn dort noch nichts liegt, und erst nach dem ersten Abgleich (Merker `:ernsich`).
+- Nährwerte `v` = 8 Zahlen (kcal, Protein, KH, Zucker, Fett, gesättigt, Ballaststoffe, Salz), **null = unbekannt, nie 0** (Summen und Schnitte nur über `eGes`, `eKz`, `eGz` ausgeben); Bezug `u`: 100 `g`, 100 `ml` oder `x` = ganze Portion/ganzer Topf. Summen mit Lücken zeigen „mind.“ oder „≥“.
+  Ein Eintrag trägt seine Werte selbst: Korrekturen am Produkt ändern nichts Vergangenes. `ok:1` = von Hand geprüft, wird nie überschrieben; ungeprüfte Open-Food-Facts-Produkte frischt `eCode` nach 90 Tagen auf.
+- Kennungen: `b<Barcode>` (Ziffern), `b<BLS-Code>` (Buchstabe vorn), `t<Gericht>`, `u…` eigene, `r…` Rezept. Codes und Gerichte-Kennungen nie umbenennen.
+- Open Food Facts: API v3.6, höchstens 15 Produkte und 10 Suchen je Minute (Sabrly bremst bei 12/8), **keine Suche beim Tippen**, Quelle nennen, `app_name` mitschicken, nie persönliche Daten. Datenbank-Lizenz ODbL, darum getrennt vom BLS (CC BY 4.0).
+- Gerichte: Zutaten in `dev/essen/gerichte_*.py`, `FETT=1.25` = ein Viertel mehr zugesetztes Öl/Butter (Wunsch von Zeynel). Hackfleisch immer Rind, kein Schwein. Bauen braucht die BLS-Datei (xlsx von blsdb.de): `python3 dev/essen/bauen.py <Datei> [--pruefen]`.
+- Kennungen und Tage aus Backups prüft `eKenn` bzw. `normMonat`, sonst landet fremder Text in HTML. Nach jedem Sichern mit Seitenwechsel `eRuhe()` (steckt in `ersetze`, `eBis`, `eZur`), damit der zweite Tipp nicht die nächste Seite auslöst.
+- Seiten: Reiter `essen` (nur wenn `ernOn()`; `tabsRender` baut die Leiste neu), Unterseiten `ESP` in `views.js`, Ton `safran`. `.eact` = Knöpfe im schwarzen Sockel über der Leiste, `.eact.fuss` auf Unterseiten.
+  Kopf = Schale `schale()`: Füllhöhe = Anteil am Kalorienziel, Schichten = Protein, Kohlenhydrate, Fett nach Kalorien; über dem Ziel ein kleiner Berg, kein Alarm.
+- Scanner: Safari kann `BarcodeDetector` nicht, darum immer zxing. Zwei gleiche Lesungen nötig, wechselnde Ausschnitte (`SCG`). Kamera aus bei Treffer, Seitenwechsel (`render`), Hintergrund. `renderIdle` wartet, solange sie läuft.
+  iOS fragt bei Home-Bildschirm-Apps nach jedem Neustart neu nach der Kamera (WebKit-Fehler 327237).
+- Wochenschnitt nur aus Tagen mit „Tag fertig“. Verbrannte Kalorien nie dazurechnen.
+- Verbrauch: je Eintrag 2 Schreibvorgänge, etwa 30 am Tag je Person (frei sind 20.000 am Tag für alle zusammen).
+- `firestore.rules` am 22.12.2026 live mit zwei Testkonten geprüft (fremd lesen, schreiben, löschen, auflisten: abgelehnt).
+
 ### Oberfläche (seit 22.12.2026)
 
 - **Hell/Dunkel:** `setTheme()` im Kopf von `shell.html` setzt `html[data-theme]` vor dem ersten Bild: `localStorage sabrly-theme` (`light`/`dark`, leer = wie das Handy, wechselt live mit).
   Schalter „Darstellung“ `#s-theme` in den Einstellungen, gilt je Gerät (nicht in Firestore). Helle Werte in `:root`, dunkle in `html[data-theme="dark"]`. Neue Farben immer als Variable für beide anlegen, nie fest in JS oder CSS.
-- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
+- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`, Essen samt Unterseiten (`ESP`) `safran`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
   „Erledigt“ und Verbesserungen sind auf jeder Seite grün (`--ok`, `--ok-t`), nicht im Seitenton.
 - **Bewegung an/aus:** `html[data-motion]` = `an`/`aus`, gesetzt von `setMotion()` im Kopf von `shell.html`: `localStorage sabrly-motion` (`an`/`aus`, leer = wie das Handy), je Gerät. In JS immer `RM()` fragen, in CSS `html[data-motion="aus"]` –
   **nie** `@media (prefers-reduced-motion)`, das würde den Schalter umgehen (Test prüft das).
@@ -119,7 +148,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Blatt und Leiste steigen auf, die Rose fliegt an den Platz des Tagesrings. Zeichnet die App währenddessen neu (Sync), setzt `aufzugBild()` an derselben Stelle fort. Tipp überspringt; nach 6 s ist auf jeden Fall frei.
 - **Abhaken:** `tickVor`/`tickNach` im Klick-Verteiler geben nur dem gerade Angetippten `.frisch` (Rand schließt sich, Haken zeichnet sich), Zähler drehen weiter; auf der Aufgaben-Seite klappt die Zeile erst danach ein (`abWeg`). Keine Animation direkt an `.on` hängen, sonst läuft sie bei jedem Neuzeichnen.
 - **„Alles geschafft“** (`feier()`): wenn durch einen Tipp der letzte tägliche Habit von heute fertig wird (`tagVoll`), einmal am Tag (`localStorage sabrly-voll`). Farbe wächst aus dem Haken, goldene Welle durch die Rose, dann derselbe `AUFZUG`; auf roten und blauen Seiten zieht sie sich in den Punkt zurück.
-- 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`); Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
+- 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`), mit Ernährung dazu `essen` in der Mitte; Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
 - Farbpalette `--c-g,b,o,r,t,y,p` (Habits über `hcol(x)`, Trainingstage `TCOL`, Pulszonen `ZC`), Symbolkacheln `--i-*`, Gebet/Bestwerte `--gold`. Überschriften und Spruch in Instrument Serif (`--serif`), Ziffern in Barlow Condensed (`.num`).
   `--fill` = Fläche von Feldern, Knöpfen, Chips: auf der Seite wie eine Karte, in Karten eine Stufe abgesetzt (setzt `.card,.list,…` selbst um).
 - **Farbfeld und Blatt:** Die Farbe oben steht fest (`.bgfx`, z 0), der Kopf (`.top` bzw. `.phero`) klebt darauf (z 0, tritt beim Scrollen leicht zurück), darüber gleitet das helle/dunkle Blatt `.blatt` und dockt unter der Statusleiste an.
@@ -230,6 +259,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild). Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
+- Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange. Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
 - Rückmeldung von Zeynel zur vierten Runde einholen: **Ist der Schleier oben auf dem iPhone weg?** (sonst siehe „iOS-Schleier“), Fensterrose, stehende Farbe, Profilbild; dazu Automation `sync` und Claude-Widget.
 - Animationen: gebaut sind Blatt über stehender Farbe, Farbwechsel vom Reiter aus, aufblühende Rose. Dazu seit der fünften Runde App-Start, Haken und „Alles geschafft“ samt Schalter „Animationen“. Nicht gebaut, weil zu gewöhnlich: Zahlen zählen hoch. Ideenquelle von Zeynel: prompt-motion.com (in Claude Code nur mit Netzfreigabe erreichbar).
 
