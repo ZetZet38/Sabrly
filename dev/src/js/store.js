@@ -11,7 +11,12 @@ const lsKey=()=>LSK_BASE+(USER?USER.uid:'guest');
 const getLast=()=>{try{return localStorage.getItem(LAST_KEY)}catch(e){return null}};
 const setLast=v=>{try{if(v)localStorage.setItem(LAST_KEY,v);else localStorage.removeItem(LAST_KEY)}catch(e){}};
 function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS}))}catch(e){}}
-function loadLocal(key){try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
+// Profilbild (siehe foto.js): eigenes Dokument und eigener lokaler Eintrag, angezeigt über eine Stilregel, damit es beim Neuzeichnen nicht flackert
+let PIC='';
+function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';let st=document.getElementById('picst');if(!st){st=document.createElement('style');st.id='picst';document.head.append(st)}
+  st.textContent=PIC?`.avatar.pic{background-image:url(${PIC})}`:'';if(!keep)try{if(PIC)localStorage.setItem(lsKey()+':pic',PIC);else localStorage.removeItem(lsKey()+':pic')}catch(e){}}
+const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
+function loadLocal(key){loadPic(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
 function touch(k,delay=450){rev[k]=(rev[k]||0)+1;saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
@@ -20,7 +25,7 @@ function flush(){
   const ks=pendingKeys();if(!ks.length)return;
   hadErr=false;setSync(navigator.onLine===false?'offline':'saving');
   const uid=USER.uid;
-  for(const k of ks){const r=rev[k],body=k==='state'?S:LOGS[k];saved[k]=r;if(!body)continue;
+  for(const k of ks){const r=rev[k],body=k==='state'?S:k==='pic'?{img:PIC}:LOGS[k];saved[k]=r;if(!body)continue;
     outstanding++;
     // Firestore queues the write offline and sends it as soon as there is a connection
     dataCol().doc(k).set(clone(body)).then(()=>{outstanding--;if(USER&&USER.uid===uid&&!outstanding&&!hadErr&&!pendingKeys().length)setSync('cloud')})
@@ -35,6 +40,7 @@ function syncHTML(){const m={cloud:['ok','Synchronisiert · auf all deinen Gerä
 function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='garmin'){if(JSON.stringify(data)===JSON.stringify(GST))return false;GST=data;return true}
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
+  if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
@@ -55,11 +61,13 @@ function startCloud(){
           if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
           else if(k==='garmin')GST=data;
           else if(k==='notif')NST=data;
+          else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
           else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
             if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
             LOGS[k]=merged}}
         if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
         for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
+        if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
         ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();renderIdle();if(pendingKeys().length)flush();return}
       let changed=false;
       for(const doc of snap.docs){const k=doc.id;if(localPending(k))continue;if(applyDoc(k,doc.data()))changed=true}
@@ -69,14 +77,15 @@ function startCloud(){
 }
 let ADOPTED=false;
 function enterAccount(u){
-  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS)}:null;ADOPT=false;
+  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC}:null;ADOPT=false;
   stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';resetRev();
   S=defaultState();LOGS={};loadLocal();
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};rev.state=1;for(const k of Object.keys(LOGS))rev[k]=1;ADOPTED=true;
-    try{localStorage.removeItem(LSK_BASE+'guest')}catch(e){};saveLocal()}
+    if(guest.PIC){setPic(guest.PIC);rev.pic=1}
+    try{localStorage.removeItem(LSK_BASE+'guest');localStorage.removeItem(LSK_BASE+'guest:pic')}catch(e){};saveLocal()}
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
-function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};
-  if(old){try{localStorage.removeItem(LSK_BASE+old.uid)}catch(e){}}setLast(null);SYNC='local'}
+function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};setPic('',true);
+  if(old){try{localStorage.removeItem(LSK_BASE+old.uid);localStorage.removeItem(LSK_BASE+old.uid+':pic')}catch(e){}}setLast(null);SYNC='local'}
 async function boot(){
   const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
   const last=getLast();
@@ -102,10 +111,11 @@ const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth
   'auth/network-request-failed':'Keine Internetverbindung.','auth/missing-password':'Gib dein Passwort ein.','auth/operation-not-allowed':'E-Mail-Anmeldung ist im Firebase-Projekt noch nicht eingeschaltet.'};
 const authMsg=e=>AUTH_ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'.');
 function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false}),su=f.mode==='signup';
-  return `<div class="auth">
+  return `<header class="top authtop">
     <img class="auth-ic" src="icon-192.png" alt="" onerror="this.remove()">
     <h1>Sabrly</h1>
-    <p class="lead">${su?'Erstelle ein Konto. Dann sind deine Daten auf all deinen Geräten gleich.':'Melde dich an, um deine Daten zu laden.'}</p>
+    <p class="lead">${su?'Erstelle ein Konto. Dann sind deine Daten auf all deinen Geräten gleich.':'Melde dich an, um deine Daten zu laden.'}</p></header>
+  <div class="auth">
     <div class="seg"><button type="button" class="${su?'':'on'}" data-a="amode" data-v="login">Anmelden</button><button type="button" class="${su?'on':''}" data-a="amode" data-v="signup">Konto erstellen</button></div>
     <div class="fgroup"><label class="label" for="a-mail">E-Mail</label><input class="tinput" id="a-mail" data-af="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(f.email)}" enterkeyhint="next"></div>
     <div class="fgroup"><label class="label" for="a-pw">Passwort</label><input class="tinput" id="a-pw" data-af="pw" type="password" autocomplete="${su?'new-password':'current-password'}" value="${esc(f.pw)}" enterkeyhint="go">${su?'<span class="hint" style="text-align:left">Mindestens 6 Zeichen.</span>':''}</div>

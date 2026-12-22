@@ -33,7 +33,7 @@ await step('tagesaufgabe entfernt',async()=>{
 });
 await step('rueckblick',async()=>{
   {const card=q('#moodcard');ok('mood, sentence and notes in one card at the end',card&&card.closest('.sec').querySelector('h2').textContent==='Dein Tag'&&!!card.querySelector('.hero svg')&&card.querySelectorAll('.mood button').length===5&&card.contains(q('#f-okay'))&&card.contains(q('#f-note'))&&qa('#moodcard').length===1);
-   const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
+   const secs=qa('#view > .blatt > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
   ok('note field only after the sentence',q('#note-add').hidden);
   typeIn('#f-okay','Training war gut');await wait(400);ok('note field appears',!q('#note-add').hidden);
   {const w=q('.weekbar');ok('calendar bar: 7 days with ring, day ring',q('#view').firstElementChild===w&&w.querySelectorAll('.day .dc svg').length===7&&w.querySelector('.dring b').textContent===String(Math.round(dayScore(t)*100))&&w.querySelector('.day.sel').dataset.d===t,w&&w.textContent);
@@ -373,7 +373,7 @@ await step('gebet',async()=>{
   ok('Fajr ticked with time',labelsOf(hraw(x,t)).includes(0)&&dayGet(t).pt[0]===340&&dayGet(t).pz===T0+'|0501'&&dayGet(t).pc===99999,JSON.stringify(dayGet(t)));
   ok('time saved to cloud',cloud(mk).days[t].pt[0]===340&&cloud(mk).days[t].pz===T0+'|0501');
   ok('chip score ring 75',ringOf(chip(0))===75,String(ringOf(chip(0))));
-  ok('gold ring + punctuality in the hero card',+q('[data-rg="p"]').dataset.p===0.2&&q('.hstats [data-a="gstat"]').textContent==='Gebet75 % pünktlich1/5',q('.hstats [data-a="gstat"]').textContent);
+  ok('rose: one golden field per prayer + punctuality',qa('.rose .p:not(.on)').length===5&&qa('.rose .p.on').length===1&&q('.hstats [data-a="gstat"]').textContent==='Gebet75 % pünktlich1/5',q('.hstats [data-a="gstat"]').textContent);
   window.__now=at(13,0);render();
   ok('card: Dhuhr countdown',HD()==='Dhuhr|Bis 14:30|noch1:30 h',HD());
   ok('avg ignores running prayer',Math.round(prayerDay(t).avg*100)===75);
@@ -438,7 +438,7 @@ await step('gebet',async()=>{
   click('[data-a="ptend"]');ok('travel ended',!PS().travel);
   // aus: alles wie vorher
   setg('sgebet');click('[data-a="pon"]');ok('off: no lock',!PS().on&&!prayerDay(t)&&prayerLock(t,0)===''&&!q('[data-a="pbuf"]'));UI.page=null;UI.stack=[];click('#tab-heute');
-  ok('off: no gold ring, no card, prayer back in the habit list',!q('[data-rg="p"]')&&!q('#pray')&&!!q(`.hrow .chip[data-h="${x.id}"]`));
+  ok('off: no golden fields, no card, prayer back in the habit list',!!q('.rose')&&!q('.rose .p')&&!!q('.rose b')&&!q('#pray')&&!!q(`.hrow .chip[data-h="${x.id}"]`));
   setg('sgebet');click('[data-a="pon"]');ok('on again keeps since',PS().on&&PS().since===addDays(t,-2)&&!!q('[data-a="pbuf"]'));
   UI.page=null;UI.stack=[];click('#tab-habits');ok('stats card',qa('#view .sec h2').some(h=>h.textContent==='Gebet')&&!!q('.pbars'));
   window.__now=at(13,0);UI.sel=null;click('#tab-heute');click('.hstats [data-a="gstat"]');ok('tap on Gebet opens the prayer statistics',UI.tab==='habits'&&!!q('#pstat'));
@@ -455,6 +455,33 @@ await step('Farben, hell und dunkel',async()=>{
   click('#s-theme [data-v=""]');ok('back to automatic',H.dataset.theme===auto&&!localStorage.getItem('sabrly-theme'));
   UI.page=null;UI.stack=[];click('#tab-heute');
   const L=S.settings.quotes;ok('quote stands large in the header',!q('.quote')||(!!q('.top .quote')&&parseFloat(getComputedStyle(q('.quote .qt')||q('.quote')).fontSize)>=26));
+});
+await step('Fensterrose und Kästchen',async()=>{
+  const n=(c)=>qa('.rose '+c).length,mk=(N,P,T)=>{const d=document.createElement('div');d.innerHTML=rose(Array.from({length:N},(_,i)=>i%2?0:1),P,T,50,'x');return [d.querySelectorAll('.h:not(.on)').length,d.querySelectorAll('.h.on').length,d.querySelectorAll('.p:not(.on)').length,d.querySelectorAll('circle').length,/NaN|undefined/.test(d.innerHTML)]};
+  for(const N of [0,1,2,3,5,8,12,20]){const [g,on,p,c,bad]=mk(N,[true,false,true,false,false],[1,4]);ok('rose with '+N+' habits',!bad&&p===5&&c===4&&(N?g>=10&&g%N===0&&on===g/N*Math.ceil(N/2):g===0),[g,on,p,c].join())}
+  {const [,,p,c,bad]=mk(3,null,null);ok('rose without prayer and training',!bad&&p===0&&c===0)}
+  UI.page=null;UI.stack=[];UI.sel=null;click('#tab-heute');const hs=active(today()).filter(x=>x.freq==='daily'&&x!==prayerHabit()),x=hs.find(x=>!isDone(x,today())&&tgt(x)===1)||hs[0],b=n('.h.on'),was=isDone(x,today());
+  setH(x,today(),was?0:1);ok('ticking a habit lights its fields',was?n('.h.on')<b:n('.h.on')>b,b+' '+n('.h.on'));setH(x,today(),was?1:0);
+  S.todos.push(normTodo({id:'t-gr',title:'Farbe',prio:'n',due:today(),done:false,created:today()}),normTodo({id:'t-gh',title:'Farbe hoch',prio:'h',due:today(),done:false,created:today()}));
+  const col=id=>getComputedStyle(q(`.check[data-id="${id}"]`)).borderTopColor,pr=v=>{const i=document.createElement('i');i.style.color=v;document.body.append(i);const c=getComputedStyle(i).color;i.remove();return c};
+  render();ok('box on Heute: green, high stays red',col('t-gr')===pr('var(--ok-t)')&&col('t-gh')===pr('var(--c-r)'),col('t-gr'));
+  click('#tab-aufgaben');ok('box on the task page: blue',col('t-gr')===pr('var(--c-b)'),col('t-gr'));S.todos=S.todos.filter(x=>x.id!=='t-gr'&&x.id!=='t-gh');click('#tab-heute');
+  ok('emoji without tile',!q('.hrow .emo')||getComputedStyle(q('.hrow .emo')).backgroundColor==='rgba(0, 0, 0, 0)');
+});
+await step('Profilbild',async()=>{
+  const px='data:image/jpeg;base64,'+btoa('x'.repeat(300)),D=()=>__store.get('users/'+USER.uid+'/data/pic');
+  setPic('javascript:alert(1)');ok('only real pictures are taken',PIC==='');setPic('data:image/png;base64,AA)url(x');ok('no css break-out',PIC==='');
+  setPic(px);touch('pic',10);await wait(120);ok('picture in the cloud',D()&&D().img===px);ok('own document, not in state',!JSON.stringify(__store.get('users/'+USER.uid+'/data/state')).includes(px));
+  render();ok('avatar shows the picture',!!q('.titlebar .avatar.pic')&&getComputedStyle(q('.titlebar .avatar.pic')).backgroundImage.includes('data:image/jpeg')&&q('.titlebar .avatar').textContent.trim()==='');
+  setg();click('.phero.me [data-a="foto"]');ok('sheet with new and remove',!!q('#sheet [data-a="fotopick"]')&&!!q('#sheet [data-a="fotodel"]'));
+  click('#sheet [data-a="fotodel"]');await wait(250);ok('removed everywhere',PIC===''&&D().img===''&&!localStorage.getItem(lsKey()+':pic')&&!q('.avatar.pic'));
+  click('#toast .undo');await wait(250);ok('undo brings it back',PIC===px&&D().img===px);ok('from another device',applyDoc('pic',{img:''})===true&&PIC==='');
+  applyDoc('pic',{img:''});touch('pic',10);await wait(80);UI.page=null;UI.stack=[];click('#tab-heute');
+});
+await step('Farbwechsel',async()=>{
+  click('#tab-habits');ok('sheet rises on a page change',q('.wrap').classList.contains('enter'));render();ok('no movement when only redrawing',!q('.wrap').classList.contains('enter')&&q('.blatt').getAnimations().length===0);
+  click('#tab-training');ok('old colour stays below while the new one rises',qa('.alt').length===3&&qa('.alt').every(e=>e.dataset.tone==='gruen'));click('#tab-aufgaben');ok('fast switching leaves no leftovers',qa('.alt').length===3);
+  await wait(750);ok('copies are gone',qa('.alt').length===0&&qa('.bgfx,.kante,.kappe').length===3&&!!q('#kappe'));click('#tab-heute');await wait(700);
 });
 await wait(1500);
 ok('localStorage written',(localStorage.getItem(lsKey())||'').includes('Reifen abholen'));

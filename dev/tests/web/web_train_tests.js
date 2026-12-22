@@ -64,7 +64,7 @@ await step('training view',async()=>{
   ok('plan and evaluate: five rows',['tplan','tdays','truns','texl','copyweek'].every(a=>!!q(`.set [data-a="${a}"]`)));
 });
 await step('heute section',async()=>{
-  click('#tab-heute');const secs=qa('#view > .sec').map(x=>x.querySelector('h2')?.textContent);
+  click('#tab-heute');const secs=qa('#view > .blatt > .sec').map(x=>x.querySelector('h2')?.textContent);
   ok('order: Habits, Training, Aufgaben',secs.indexOf('Training')===secs.indexOf('Habits')+1&&secs.indexOf('Aufgaben')===secs.indexOf('Training')+1,secs.join(','));
   ok('two rows',qa('.tday').length===2);ok('start button',!!q('.tday [data-a="wstart"]'));
 });
@@ -133,7 +133,7 @@ await step('history + edit',async()=>{
   const yd=addDays(t,-1),ey=dayEnsure(yd);ey.run=[{id:'r-lt1',t:'easy',dur:1800,km:5,hr:140}];touch(mkey(yd));render();
   const LT=[...qa('.sec')].find(x=>x.querySelector('h2')&&x.querySelector('h2').textContent==='Letzte Trainings'),LR=LT?[...LT.querySelectorAll('.swipe .trow')]:[];
   ok('last trainings include runs',LR.length===2&&LR[0].dataset.a==='wview'&&LR[1].dataset.a==='runedit'&&LR[1].textContent.includes('Lauf')&&LR[1].textContent.includes('5 km'),LR.map(b=>b.textContent).join('|'));
-  ok('last trainings stand at the very end',!!LT&&[...qa('#view > .sec, #view > .card, #view > .list')].pop()===LT);
+  ok('last trainings stand at the very end',!!LT&&[...qa('#view > .blatt > *')].pop()===LT);
   {ok('no history button while everything is visible',!q('[data-a="thist"]'));for(let i=2;i<8;i++){const dd=addDays(t,-i*9);dayEnsure(dd).run=[{id:'r-h'+i,t:'easy',dur:1800,km:5,hr:140}]}render();ok('five newest on the page',qa('#tlast .trow').length===5);
    click('[data-a="thist"]');const n=allSess('tr').length+allSess('run').length,rows=()=>qa('.thist .trow').length;ok('full history: all sessions, grouped by month',UI.page.t==='thist'&&rows()===n&&qa('.thist').every(x=>/^\d{4}-\d{2}$/.test(x.dataset.m)&&/Einheit/.test(x.querySelector('.gh span').textContent)),rows()+' '+n);
    click('[data-a="thistf"][data-v="run"]');ok('history: only runs',rows()===allSess('run').length&&qa('.thist .trow').every(b=>b.dataset.a==='runedit'));

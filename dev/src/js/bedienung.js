@@ -3,10 +3,11 @@ const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function slideIn(dir,week){const v=$('#view');if(!v||!v.animate)return;
-  if(RM()){[...v.children].forEach(c=>c.animate([{opacity:.35},{opacity:1}],{duration:200,easing:'ease-out'}));return}
+  const L=[...v.querySelectorAll('.blatt>*')];
+  if(RM()){L.forEach(c=>c.animate([{opacity:.35},{opacity:1}],{duration:200,easing:'ease-out'}));return}
   if(week){const ns=v.querySelector('.weekbar .days');if(ns)ns.animate([{transform:`translateX(${dir*44}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:EASE})}
   const qt=v.querySelector('.weekbar .quote');if(qt)qt.animate([{opacity:0},{opacity:1}],{duration:300,easing:EASE});
-  [...v.children].forEach(c=>{if(!c.classList.contains('top'))c.animate([{opacity:.2,transform:`translateX(${dir*12}px)`},{opacity:1,transform:'none'}],{duration:240,easing:EASE})})}
+  L.forEach(c=>c.animate([{opacity:.2,transform:`translateX(${dir*12}px)`},{opacity:1,transform:'none'}],{duration:240,easing:EASE}))}
 function weekSlide(dir,st){
   const go=()=>{const n=addDays(curSel(),7*dir);UI.sel=n===today()?null:n;render();slideIn(dir,true)};
   if(st&&st.animate&&!RM()){const from=st.style.transform||'none',op=+(st.style.opacity||1);st.style.transition='';
@@ -43,8 +44,8 @@ function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.
 document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
-// Kopfzeile und Statusleiste bekommen erst beim Scrollen einen Grund, oben liegt der Verlauf frei
-const onScroll=()=>{const y=window.scrollY;document.body.classList.toggle('scrolled',y>6);document.documentElement.classList.toggle('low',y>80)};
+// Gummiband: oben zeigt html den Seitenton, weiter unten den Seitengrund
+const onScroll=()=>document.documentElement.classList.toggle('low',window.scrollY>80);
 window.addEventListener('scroll',onScroll,{passive:true});
 
 /* ---------- events ---------- */
