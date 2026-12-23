@@ -1,0 +1,5 @@
+{"name": "Sabrly Heute",
+ "prompt": "Widgets für Sabrly. Fensterrose (klein): die Rose von heute und „noch 3 offen“. Heute (mittel): links die Rose, rechts offene Habits und Aufgaben, jede Zeile abhakbar. Rosenmonat (groß): jeder Tag des Monats als kleine Rose.",
+ "look": {"level": 2, "style": "Rose window", "idea": "How full today is and what is still open", "hero": "The rose window of today, each pane is one thing done", "verdict": "noch 3 offen", "archetype": "picture", "palette": "flat green, white panes for habits, gold star for prayers, coral frame for training", "type": "default"},
+ "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
+ "updates": [{"kind": "clock", "origin": "inferred", "every": 60}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}

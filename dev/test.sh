@@ -10,7 +10,8 @@ python3 build.py >/dev/null || { echo "Bau fehlgeschlagen"; echo "FEHLER – sie
 if git -C .. diff --quiet -- index.html; then echo "index.html unverändert"; else echo "index.html neu gebaut (geändert)"; fi
 
 node tests/widget/run.js ../widget/sabrly-widget.js ../widget/loader.js >"$OUT/widget" 2>&1 & W=$!
-node tests/claude-widget/run.mjs >"$OUT/claude" 2>&1; C=$?
+node tests/claude-widget/run.mjs >"$OUT/claude" 2>&1; C=$?   # baut zuerst alle Claude-Widgets
+node tests/claude-widget/vier.mjs >"$OUT/vier" 2>&1 & V=$!
 
 G=()
 if node -e "require.resolve('@garmin/fitsdk'); require.resolve('fflate')" 2>/dev/null || [ -d node_modules/@garmin/fitsdk ]; then
@@ -28,7 +29,8 @@ fi
 echo "== Widget"
 wait $W; grep -E '^FAIL' "$OUT/widget"; tail -1 "$OUT/widget"; tail -1 "$OUT/widget" | grep -q ' FAIL 0$' || fail=1
 echo "== Claude-Widgets"
-grep -E '^FAIL' "$OUT/claude"; tail -1 "$OUT/claude"; [ $C -eq 0 ] || fail=1
+grep -E '^FAIL' "$OUT/claude"; echo "Gebet: $(tail -1 "$OUT/claude")"; [ $C -eq 0 ] || fail=1
+wait $V || fail=1; grep -E '^FAIL' "$OUT/vier"; echo "Heute, Schicht, Essen, Spruch: $(tail -1 "$OUT/vier")"
 echo "== Garmin-Logik"
 if [ ${#G[@]} -eq 0 ]; then echo "übersprungen: erst 'npm install' in dev/ ausführen"; fail=1; fi
 for x in "${G[@]}"; do t=${x%%:*}; wait "${x##*:}"; r=$?; grep -E '^FAIL' "$OUT/$t"; echo "$t: $(tail -1 "$OUT/$t")"; [ $r -eq 0 ] || fail=1; done

@@ -11,7 +11,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
   Live unter https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
 - **Sync:** Firebase Auth + Firestore (`config.js`, `firestore.rules`).
 - **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
-- **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto: „Gebetszeiten“ (nur Zeiten) und „Sabrly Gebet“ (mit Sabrly verbunden, Abhaken direkt im Widget; siehe unten).
+- **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto: „Gebetszeiten“ (nur Zeiten) und, mit Sabrly verbunden, „Sabrly Gebet“, „Sabrly Heute“, „Sabrly Schicht“, „Sabrly Essen“, „Sabrly Spruch“ (siehe unten).
 - **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
 - **Umgebung:** Für Sitzungen in Claude Code die Umgebung „Sabrly“ wählen: Dort sind Open Food Facts, blsdb.de und GitHub Pages freigegeben.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel ist Schichtarbeiter (Tagesbeginn einstellbar, siehe `dayStart`).
@@ -62,7 +62,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `fonts/` | Barlow Condensed 600/700 (Ziffern) und Instrument Serif 400 (Überschriften, Spruch), beide OFL mit Lizenzdatei | selten |
 | `widget/sabrly-widget.js` | Scriptable-Skript (einzige Quelle, inkl. Garmin) | ja – erste Zeile `// SABRLY_WIDGET vN` bei jeder Änderung hochzählen |
 | `widget/loader.js` | Mini-Skript in Scriptable, lädt das Widget von GitHub Pages | selten |
-| `dev/widgets/` | Claude-Widgets: `verbindung.js` (gemeinsam), `gebet.js`/`.json`/`-look.json`/`-probe.mjs` („Sabrly Gebet“), `bauen.mjs`, `pruefen.sh` | ja |
+| `dev/widgets/` | Claude-Widgets: je `<name>.js`/`.json`/`-look.json` (`gebet`, `heute`, `schicht`, `essen`, `spruch`); gemeinsame Teile `verbindung.js`, `grund.js`, `gebetstag.js`, `habits.js`, `rose.js`, eingesetzt über `/* TEIL x */`; Beispieldaten `probe.mjs` (`gebet-probe.mjs`); `bauen.mjs`, `pruefen.sh` | ja |
 | `dev/widgets/out/` | **gebaute** Claude-Widgets samt Prüfbildern, nicht im Repo | nein |
 | `sw.js` | Service Worker (network-first); neue feste Dateien in `SHELL` eintragen und `CACHE` hochzählen. `FESTE` (Scanner, Lebensmittelliste) kommen immer zuerst vom Handy: Inhalt geändert = **neuer Dateiname** in `sw.js` und `EFILE`/`scanner.js` | selten |
 | `gebetszeiten/`, `scripts/gebetszeiten.mjs` | Gebetszeiten-Daten | selten |
@@ -79,12 +79,12 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 263 Tests, Claude-Widget 50, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1068 Tests, App und Claude-Widget zusammen 17.
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 263 Tests, Claude-Widgets 50 und 78, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1068 Tests, App und Claude-Widgets zusammen 25.
 - Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `auth`, `nav`, `nocfg`, `rand`, `start`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_tests.js` = Basis-App.
-- **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
+- **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` („Gebet“) und `vier.mjs` (die vier anderen, Gemeinsames in `helfer.mjs`) = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
   `ganz.mjs` = echte App und echter Widget-Code miteinander. `LIVE=1 PORT=… node dev/tests/claude-widget/ganz.mjs` macht dasselbe gegen das echte Firebase mit Wegwerfkonten und räumt sie wieder weg.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
   `actions.js` enthält einen Firestore-REST-Emulator; `garmin_tests.js` / `garmin_sync_tests.js` testen Garmin mit Aufzeichnungen
@@ -193,7 +193,14 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ### Claude-Widgets mit Verbindung zu Sabrly (seit 23.12.2026, Kopf von `dev/src/js/widgets.js`)
 
-- „Sabrly Gebet“ (Artefakt `1e6589fd-322a-4324-b7b3-247b2631b4ae`): klein = nächstes Gebet, mittel/groß = Gebetsbahn zum Abhaken, Sperrbildschirm rechteckig/rund/Zeile, Taste im Kontrollzentrum.
+- Fünf Artefakte, jede Größe ist ein eigenes Bild; jedes wird **einzeln** mit einem Code verbunden (`storage` gilt je Artefakt):
+  - „Sabrly Gebet“ `1e6589fd-322a-4324-b7b3-247b2631b4ae`: klein = nächstes Gebet, mittel/groß = Gebetsbahn zum Abhaken, Sperrbildschirm, Taste im Kontrollzentrum.
+  - „Sabrly Heute“ `2bc676bb-edc5-49e1-b58f-080b3b54df18`: klein = Fensterrose, mittel = Rose und Liste zum Abhaken, groß = Rosenmonat (alles geschafft = goldene Rose).
+  - „Sabrly Schicht“ `e5c98b72-5ca7-496b-9605-4fc5fd3b0d8c`: klein = „Zur richtigen Zeit“ (Gebet grün, Training rot, Offenes blau), mittel/groß = Schichtwoche, Pfeil zeigt 30 Min. lang die nächste Woche.
+  - „Sabrly Essen“ `3236591d-de93-45f0-84df-d81895b79f9d`: Schale, was an Kalorien und Protein fehlt; über dem Ziel nur der Stand, ohne Wertung. Tippen auf die Schale aktualisiert.
+  - „Sabrly Spruch“ `f2d6f04a-b380-418c-a8c4-286604797e29`: Spruch so groß, wie er passt; groß dazu die Rose.
+- **Was „offen“ heißt** (`dinge()` in `habits.js`): laufendes und verpasste Gebete, wichtige fällige Aufgaben, Habits von heute (Wochen-Habits erst, wenn das Ziel knapp wird), übrige fällige Aufgaben. Aufgaben ohne Datum zählen nicht. Abgehaktes bleibt 10 Min. an seinem Platz.
+- **„Zur richtigen Zeit“** (`jetztZaehlt()`, Zeiten in `ZEIT`): Gebet in den ersten 45 und letzten 60 Min. → Training zu seiner Zeit (Früh 14–20 Uhr, Spät 8:30–13 Uhr, Nacht 15–20 Uhr, frei 9–20 Uhr) → abends Offenes → sonst laufendes oder nächstes Gebet.
 - **Hilfskonto statt Passwort:** Sabrly legt `w-…@widget.sabrly.invalid` an (Zugang im eigenen Dokument `wid` `{u,e,p,t}`). Dort liegen `auszug` `{j: JSON-Text, at}` (schreibt nur Sabrly) und `ein` `{o:{Kennung: JSON-Text}}` (Eingang, schreibt das Widget).
   Alle Widgets teilen sich ein Hilfskonto. „Alle Widgets trennen“ löscht es samt Daten. `firestore.rules` blieb unverändert.
 - **Verbinden:** Widget legt einen Briefkasten `k-<code>@widget.sabrly.invalid` an und zeigt den Code (8 Zeichen); in Sabrly eingeben (Einstellungen → Widgets); Sabrly legt den Schlüssel hinein; Widget holt ihn („Code eingegeben“) und löscht den Briefkasten. Nach 15 Min. räumt Sabrly auf.
@@ -202,8 +209,8 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Zurücknehmen geht nur für das, was das Widget selbst eingetragen hat (gleiche Minute), im Widget 10 Min. lang über „Rückgängig“.
 - **Auszug** (`wAuszug()`): Habits, letzte Tage (für den Rosenmonat ab Monatsanfang), Gebetszeiten −8 bis +40 Tage, offene Aufgaben, Trainingswochen mit Schicht, Sprüche für 14 Tage, Ernährung von heute. Reicht für alle geplanten Widgets. Nichts Privates darüber hinaus (Stimmung, Notizen, Name).
 - **Scriptable** (v16, `widgetHaken`) liest den Eingang mit und rechnet die Haken ein, damit keine Erinnerung mehr kommt. Es schreibt dabei nichts und leert nichts.
-- **Ändern:** `bash dev/widgets/pruefen.sh gebet` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/gebet` (wird veröffentlicht, startet unverbunden) und `out/gebet-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`).
-  Danach `check.mjs out/gebet --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Die eine weiche Zeile `reach(small)` in der Probe ist gewollt.
+- **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Tag mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
+  Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
 - Mit Freunden: Sie sehen die Seite „Widgets“ auch, brauchen aber das Widget selbst (Zeynel müsste es teilen).
 
@@ -281,8 +288,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild). Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange. Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
-- **Claude-Widgets:** Zeynel hat ausgesucht: 1 Fensterrose (klein), 3 Zur richtigen Zeit (klein, nach Schicht), 5 Essensschale (klein), 7 Heute (mittel, Habits und Aufgaben abhaken), 8 Schichtwoche (mittel), 9 Spruch des Tages (mittel, grüner Verlauf), 11 Rosenmonat (groß).
-  Gebaut sind 2 Nächstes Gebet, 6 Gebetsbahn und 13 Rechteck (= „Sabrly Gebet“). Die übrigen erst, wenn Verbinden und Abhaken auf dem iPhone klappt; Plan: „Sabrly Heute“ mit klein 1, mittel 7, groß 11, dann 3, 5, 8, 9 als eigene Artefakte. Der Auszug enthält schon alles dafür.
+- **Claude-Widgets:** alle zehn ausgesuchten sind gebaut (23.12.2026); Verbinden, Abhaken und „Rückgängig“ von „Sabrly Gebet“ hat Zeynel auf dem iPhone bestätigt. Rückmeldung zu den vier neuen einholen: Schriftgrößen, passt „Zur richtigen Zeit“ zu seinem Schichtalltag (Zeiten in `ZEIT`)?
 - Rückmeldung von Zeynel zur vierten Runde einholen: **Ist der Schleier oben auf dem iPhone weg?** (sonst siehe „iOS-Schleier“), Fensterrose, stehende Farbe, Profilbild; dazu Automation `sync` und Claude-Widget.
 - Animationen: gebaut sind Blatt über stehender Farbe, Farbwechsel vom Reiter aus, aufblühende Rose. Dazu seit der fünften Runde App-Start, Haken und „Alles geschafft“ samt Schalter „Animationen“. Nicht gebaut, weil zu gewöhnlich: Zahlen zählen hoch. Ideenquelle von Zeynel: prompt-motion.com (in Claude Code nur mit Netzfreigabe erreichbar).
 
