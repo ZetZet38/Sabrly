@@ -1,5 +1,5 @@
 {"name": "Sabrly Essen",
- "prompt": "Widgets für Sabrly. Essensschale (klein): die Schale von heute und wie viel Kalorien und Protein noch fehlen.",
- "look": {"level": 3, "style": "Bowl", "idea": "How many calories and grams of protein are left today", "hero": "A bowl that fills with the day, layers for protein, carbs and fat", "verdict": "820 noch kcal", "archetype": "level", "palette": "flat saffron orange, cream protein, yellow carbs, light orange fat, white ink", "type": "default"},
+ "prompt": "Widgets für Sabrly. Essensschale (klein): die Schale von heute und wie viel Kalorien und Protein noch fehlen. Dazu Wasser: ein kleines Glas mit dem Stand von heute und eine Taste „+ Glas“, auch fürs Kontrollzentrum.",
+ "look": {"level": 3, "style": "Bowl", "idea": "How many calories and grams of protein are left today", "hero": "A bowl that fills with the day, layers for protein, carbs and fat", "verdict": "820 noch kcal", "archetype": "level", "palette": "flat saffron orange, cream protein, yellow carbs, light orange fat, light blue water, white ink", "type": "default"},
  "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
  "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}

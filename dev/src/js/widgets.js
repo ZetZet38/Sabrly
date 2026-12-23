@@ -36,11 +36,14 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
       if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
   for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
-  if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)}}
+  if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)};
+    // Wasser: Stand, Ziel, Glasgröße. i = Gläser vom Widget, die schon drin sind (0 = wieder gelöscht), damit das Widget sie nicht doppelt zählt
+    if(wasserOn()){const E=eWEin();o.u={d:t,ml:Math.round(eMl(t)),z:E.z,g:E.ml,i:Object.fromEntries(Object.entries(eDay(t)?.w||{}).filter(([k])=>k[0]==='g').map(([k,x])=>[k,x.x?0:x.q]))}}}
   return JSON.stringify(o)}
 
 /* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
-   p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} */
+   p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} ·
+   g_<Tag>_<Kennung> {q: ml,a: getrunken um} = ein Glas Wasser, {x:1} = doch nicht */
 function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
   for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
     if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d);
@@ -51,6 +54,9 @@ function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=a
       if(x.freq==='daily'&&x.labels.length){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
       else{const v=Math.min(tgt(x),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
       const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};if(!neu||(Array.isArray(neu)&&!neu.length))delete e.h[x.id];else e.h[x.id]=neu;keys.add(mkey(d))}
+    else if(m=/^g_(\d{4}-\d\d-\d\d)_([a-z0-9]{4,16})$/.exec(k)){const d=m[1],id='g'+m[2];if(!ernOn()||!tage(d))continue;const da=eDay(d)?.w?.[id]; // Wasser: die Kennung zählt nur einmal
+      if(a.x){if(!da||da.x)continue;eDayEnsure(d).w[id]={t:eNow(),x:1}}else{const z=Math.min(Date.now(),+a.a||0),x=!da&&z>0&&normGlas({t:z,a:z,q:a.q});if(!x)continue;eDayEnsure(d).w[id]=x}
+      keys.add(ekey(d))}
     else if(m=/^t_(.+)$/.exec(k)){const x=S.todos.find(q=>q.id===m[1]);if(!x||x.done===!!a.v)continue;x.done=!!a.v;x.doneAt=x.done?t:null;st=true}}
   for(const k of keys)touch(k,150);if(st)touch('state',150);if(keys.size||st)renderIdle();return keys.size>0||st}
 

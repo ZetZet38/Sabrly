@@ -1033,8 +1033,8 @@ body.tflash::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:n
 html[data-motion="aus"] body.tflash::after{animation:tflashk .95s ease-out forwards!important}
 
 /* Ernährung. Protein, Kohlenhydrate und Fett haben überall dieselben drei Farben: --mp, --mc, --mf */
-:root{--mp:#C2491D;--mc:#C98A00;--mf:#0E8C7F;--sp:#FFF3DC;--sc:#FFD566;--sf:#F3913A}
-html[data-theme="dark"]{--mp:#FF8A5C;--mc:#FFC94F;--mf:#4FCFC0}
+:root{--mp:#C2491D;--mc:#C98A00;--mf:#0E8C7F;--sp:#FFF3DC;--sc:#FFD566;--sf:#F3913A;--wasser:#1B7FDB}
+html[data-theme="dark"]{--mp:#FF8A5C;--mc:#FFC94F;--mf:#4FCFC0;--wasser:#3D9BF0}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .mid{text-align:center;align-self:center}
 .hint a{color:var(--accent-t);font-weight:600;text-decoration:none}
@@ -1154,6 +1154,13 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 #ef-w:empty{display:none}
 @media (max-width:374px){#e-tabs button{font-size:12.5px;padding-inline:2px;letter-spacing:-.01em}}
 @media (max-width:350px){.emac{gap:9px}.emac b{font-size:20px}.emac b small{font-size:13px}.eqi input{font-size:52px}.ek b{font-size:46px}.ekopf{gap:14px}.sec-h h2{overflow-wrap:anywhere}}
+/* Wasser: auf der Essen-Seite nur eine schmale Zeile, auf Heute eine Karte unter der Schale */
+.glas{display:block;overflow:visible;flex:none}.glas .g{fill:rgb(var(--ink)/.05)}.glas .f{fill:var(--wasser)}.glas .r{fill:none;stroke:rgb(var(--ink)/.42);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ewz.list{display:flex;flex-direction:row;align-items:center;padding-right:12px}.ewz>.wp::before{inset:-9px -12px -9px -8px;height:auto;background:none}.ewb{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:50px;padding:7px 12px 7px 17px;text-align:left}.ewb .glas{width:21px;height:25px}.ewb b{flex:1;font-size:15.5px;font-weight:600}
+.ewb .num{font-size:19px;font-weight:600;line-height:1}.ewb .num small{font-size:14px;color:var(--muted)}.wp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.glb{width:46px;flex:none;display:grid;place-items:center}.glb .glas{width:29px;height:35px}.glb .glas .r{stroke-width:3}
+.wmen{display:flex;gap:7px}.wmen button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 2px 9px;border-radius:16px;background:var(--fill)}.wmen b{font-size:21px;font-weight:600;line-height:1.1}.wmen small{font-size:11.5px;color:var(--muted);white-space:nowrap}.wmen .on{background:var(--i-b);color:#fff}.wmen .on small{color:rgba(255,255,255,.92)}
+.fer label:first-child{flex:1;min-width:0}.wml{width:78px;font-variant-numeric:tabular-nums}.fer .mini{margin:0 5px 0 2px}.wli{max-height:204px;overflow:auto;-webkit-overflow-scrolling:touch}.wli .fer>span small{display:block;font-size:12.5px;color:var(--muted)}.wli .fer>.num{font-size:18px;font-weight:600}.wdl{position:relative;width:36px;height:36px;display:grid;place-items:center;color:var(--muted);flex:none}.wdl .ic{width:18px;height:18px}
 /* Kalender. Jede Schicht hat eine Farbe (.kc-…: --kf Fläche, --kt Schrift darauf, --kh Ton auf dem farbigen Kopf) und im Monat ein Band; darunter stehen Termine, Training und Aufgaben mit Namen */
 .kc-y{--kf:#FFC933;--kt:#3B2A00;--kh:#FFD35C}.kc-o{--kf:#FF8F45;--kt:#3D1700;--kh:#FFB07C}.kc-r{--kf:#DC3A50;--kt:#fff;--kh:#FF8E93}.kc-b{--kf:#1F76DB;--kt:#fff;--kh:#8FC6FF}
 .kc-n{--kf:#34418F;--kt:#fff;--kh:#C3CDFF}.kc-t{--kf:#0B827D;--kt:#fff;--kh:#83E5D9}.kc-g{--kf:#2A8A52;--kt:#fff;--kh:#9DE6B4}.kc-p{--kf:#7457D0;--kt:#fff;--kh:#D5C6FF}
@@ -1336,6 +1343,7 @@ const ICO={
   scan:ic('<path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2M7.5 8v8M11 8v8M14 8v8M16.8 8v8"/>'),
   kachel:ic('<rect x="3.5" y="3.5" width="7.5" height="17" rx="2.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="2.2"/><rect x="14" y="13.5" width="6.5" height="7" rx="2.2"/>'),
   leiste:ic('<rect x="3.5" y="4" width="17" height="16" rx="3.6"/><path d="M3.5 14.2h17M8 17.1h.01M12 17.1h.01M16 17.1h.01"/>'),
+  glas:ic('<path d="M5.5 3h13l-1.5 16.2a2 2 0 0 1-2 1.8H9a2 2 0 0 1-2-1.8zM6.2 10.5q2.9-1.6 5.8 0t5.8 0"/>'),
   bowl:ic('<path d="M3 11h18a9 9 0 0 1-5.6 8.3V21H8.6v-1.7A9 9 0 0 1 3 11zM8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3"/>'),
   photo:ic('<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17l4.7-4 3 2.5 3.6-3.7 4.2 4.2"/>'),
   bulb:ic('<path d="M9 17.5h6M10 20.5h4M8.7 14.5a6 6 0 1 1 6.6 0c-.6.5-.8 1.2-.8 2h-5c0-.8-.2-1.5-.8-2z"/>'),
@@ -1574,8 +1582,8 @@ function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',i
 
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
-     ern         {on: ±Zeit des Schalters, z: Ziele, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
+     ern         {on: ±Zeit des Schalters, z: Ziele, g: Wasser-Einstellung, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -1585,13 +1593,14 @@ function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',i
    Bezug: je 100 g (u 'g'), je 100 ml (u 'ml') oder je Stück ohne Gewicht (u 'x').
    Lebensmittel {t,tv,n,br,u,v,st:[[Stück,Gramm]],src:'off'|'own'|'bls'|'tr'|'rez',ok,fav,c,h: geholt am,lu,la:[Menge,Stück|'',Einheit],z,w}; ok = von Hand bestätigt, wird nie überschrieben;
      c = geschätzt („ca.“); Rezept: z Zutaten, w Gesamtgewicht gekocht (null = nur Anteil am Topf)
-   Eintrag {t,a: angelegt,m: Mahlzeit,n,r: Kennung des Lebensmittels,q: Menge in g/ml/Stück,u,v,s:[Anzahl,Stück,Gramm]|null,c} */
+   Eintrag {t,a: angelegt,m: Mahlzeit,n,r: Kennung des Lebensmittels,q: Menge in g/ml/Stück,u,v,s:[Anzahl,Stück,Gramm]|null,c}
+   Glas {t,a: getrunken um,q: ml}; Wasser-Einstellung g {t,on,ml: Glasgröße,z: Tagesziel in ml|null}. Seite und Fenster dazu: wasser.js */
 const N_K=0,N_P=1,N_C=2,N_Z=3,N_F=4,N_S=5,N_B=6,N_N=7;
 const NNAME=['Energie','Protein','Kohlenhydrate','davon Zucker','Fett','davon gesättigt','Ballaststoffe','Salz'];
 const LABEL=[N_F,N_S,N_C,N_Z,N_B,N_P,N_N]; // Reihenfolge wie auf dem Etikett
 const MEALS=[['f','Frühstück'],['m','Mittagessen'],['a','Abendessen'],['s','Snacks']],MEALN=Object.fromEntries(MEALS);
 const KJ=4.184;
-const ernLeer=()=>({on:0,z:null,p:{}});
+const ernLeer=()=>({on:0,z:null,g:null,p:{}});
 let ERN=ernLeer(),ELOG={},eClock=0;
 const ernOn=()=>ERN.on>0;
 const eSchalt=x=>x===true?1:typeof x==='number'&&isFinite(x)?x:0; // ein Schalter merkt sich, wann er zuletzt umgelegt wurde: ±Zeit
@@ -1617,21 +1626,23 @@ function normEintrag(e){e=eObj(e);if(e.x)return {t:+e.t||0,x:1};
   return {t:+e.t||0,a:+e.a||+e.t||0,m:MEALN[e.m]?e.m:'s',n:String(e.n||'Eintrag').slice(0,90),r:eKenn(e.r),q:eNum(e.q)||0,u:e.u==='ml'||e.u==='x'?e.u:'g',v:eVals(e.v),s:eTeil(e.s),c:e.c?1:0}}
 function normZiele(z){z=eObj(z);if(!z.t)return null;const g=o=>{o=eObj(o);const r={};for(const k of ['k','p','c','f'])r[k]=eNum(o[k])||null;return r};
   return {t:+z.t,...g(z),tr:z.tr?g(z.tr):null}}
+function normGlas(w){w=eObj(w);if(w.x)return {t:+w.t||0,x:1};const q=Math.round(eNum(w.q)||0);return q>0?{t:+w.t||0,a:+w.a||+w.t||0,q:Math.min(5000,q)}:null}
+function normWasser(g){g=eObj(g);if(!g.t)return null;const ml=Math.round(eNum(g.ml)||0),z=Math.round(eNum(g.z)||0);return {t:+g.t,on:g.on===0?0:1,ml:ml>=20&&ml<=2000?ml:250,z:z>=100&&z<=20000?z:null}}
 const eParse=x=>{if(typeof x!=='string')return x;try{return JSON.parse(x)}catch(e){return null}};
 const eMap=(o,f)=>{const r={};for(const [k,x] of Object.entries(eObj(o))){const y=f(x,k);if(y)r[k]=y}return r};
-const normErn=d=>{d=eObj(d);return {on:eSchalt(d.on),z:normZiele(eParse(d.z)),p:eMap(d.p,(x,k)=>{x=eParse(x);return x&&eKenn(k)&&normFood(x)})}};
-const normMonat=d=>({days:eMap(eObj(d).days,(x,d)=>{x=eObj(x);return /^\d{4}-\d\d-\d\d$/.test(d)&&{ok:eSchalt(x.ok),e:eMap(x.e,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normEintrag(y)})}})});
+const normErn=d=>{d=eObj(d);return {on:eSchalt(d.on),z:normZiele(eParse(d.z)),g:normWasser(eParse(d.g)),p:eMap(d.p,(x,k)=>{x=eParse(x);return x&&eKenn(k)&&normFood(x)})}};
+const normMonat=d=>({days:eMap(eObj(d).days,(x,d)=>{x=eObj(x);return /^\d{4}-\d\d-\d\d$/.test(d)&&{ok:eSchalt(x.ok),e:eMap(x.e,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normEintrag(y)}),w:eMap(x.w,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normGlas(y)})}})});
 const normLog=o=>eMap(o,(m,k)=>k!=='ern'&&isE(k)&&normMonat(m)); // {e-JJJJ-MM: Monat}
 
 /* --- Abgleich mit Firestore und Handy (wird aus store.js aufgerufen) --- */
 // eSrv = Stand, den der Server kennt (oder der schon zu ihm unterwegs ist), eFlug = Schreibvorgänge ohne Antwort
 let eSrv={},eFlug={};
-const eText=(k,x)=>{const J=y=>JSON.stringify(y);return k==='ern'?{on:x.on||0,z:x.z?J(x.z):null,p:eMap(x.p,J)}:{days:eMap(x.days,d=>({ok:d.ok||0,e:eMap(d.e,J)}))}};
+const eText=(k,x)=>{const J=y=>JSON.stringify(y);return k==='ern'?{on:x.on||0,z:x.z?J(x.z):null,g:x.g?J(x.g):null,p:eMap(x.p,J)}:{days:eMap(x.days,d=>({ok:d.ok||0,e:eMap(d.e,J),w:eMap(d.w,J)}))}};
 // Was dem Server fehlt, oder null. Nur geänderte Kennungen: Ein Gerät, das lange ohne Netz war, holt so nichts Gelöschtes zurück.
 // Leere Listen bleiben weg, denn {} würde beim Zusammenführen in Firestore die ganze Liste ersetzen.
 function ernBody(k){if(k!=='ern'&&!ELOG[k])return null;const n=eText(k,k==='ern'?ERN:ELOG[k]),a=eSrv[k]||{},b={},voll=o=>Object.keys(o).length>0,neu=(x,y)=>Object.fromEntries(Object.entries(x).filter(([i,v])=>v!==(y||{})[i]));
-  if(k==='ern'){if(n.on!==(a.on||0))b.on=n.on;if(n.z!==(a.z||null))b.z=n.z;const p=neu(n.p,a.p);if(voll(p))b.p=p;if(voll(b))b.v=1}
-  else{const D={};for(const [d,x] of Object.entries(n.days)){const y=(a.days&&a.days[d])||{},q={},e=neu(x.e,y.e);if(x.ok!==(y.ok||0))q.ok=x.ok;if(voll(e))q.e=e;if(voll(q))D[d]=q}if(voll(D))b.days=D}
+  if(k==='ern'){if(n.on!==(a.on||0))b.on=n.on;if(n.z!==(a.z||null))b.z=n.z;if(n.g!==(a.g||null))b.g=n.g;const p=neu(n.p,a.p);if(voll(p))b.p=p;if(voll(b))b.v=1}
+  else{const D={};for(const [d,x] of Object.entries(n.days)){const y=(a.days&&a.days[d])||{},q={},e=neu(x.e,y.e),w=neu(x.w,y.w);if(x.ok!==(y.ok||0))q.ok=x.ok;if(voll(e))q.e=e;if(voll(w))q.w=w;if(voll(q))D[d]=q}if(voll(D))b.days=D}
   return voll(b)?b:null}
 function ernSenden(k){const b=ernBody(k);if(b){eSrv[k]=eText(k,k==='ern'?ERN:ELOG[k]);eFlug[k]=(eFlug[k]||0)+1}return b}
 function ernDa(k,b){if(b)eFlug[k]--;if(!eFlug[k]&&!localPending(k)&&eOffen.delete(k))ernSaveLocal()} // alles bestätigt
@@ -1642,13 +1653,13 @@ function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of 
 function eBeide(a,b){const n=a.t>b.t?a:b;if(a.x||b.x||a.tv===b.tv)return n;const w=a.tv>b.tv?a:b;if(w===n)return n;const m=normFood({...w,t:n.t,fav:n.fav,lu:n.lu,la:n.la});return JSON.stringify(m)===JSON.stringify(b)?b:m}
 const eJung=(a,b)=>Math.abs(a||0)>Math.abs(b||0)?a:b||0;
 function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
-  if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,p};push=x||neu.on!==r.on||neu.z!==r.z;ERN=neu}
+  if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,g:ERN.g&&(!r.g||ERN.g.t>r.g.t)?ERN.g:r.g,p};push=x||neu.on!==r.on||neu.z!==r.z||neu.g!==r.g;ERN=neu}
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
-    for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{}},[e,m]=eMerge(x.e,y.e),ok=eJung(x.ok,y.ok);if(m||ok!==y.ok)push=true;if(m||ok!==y.ok||days[d])days[d]={ok,e}}
+    for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
   if(push&&!pend&&Date.now()-eStop>6e4)rev[k]=(rev[k]||0)+1;
   const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
-const ernKeys=()=>[...(ERN.on||ERN.z||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
+const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.
 const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch, danach eine Minute nicht von selbst nachreichen
@@ -1673,8 +1684,20 @@ const ePart=(x,i)=>x.v[i]===null?null:x.v[i]*(x.u==='x'?x.q:x.q/100);
 function eSum(L){const s=Array(8).fill(0),unk=Array(8).fill(0);for(const x of L)for(let i=0;i<8;i++){const p=ePart(x,i);if(p===null)unk[i]++;else s[i]+=p}return {s,unk,n:L.length,c:L.some(x=>x.c)}}
 const eDay=d=>ELOG[ekey(d)]?.days?.[d]||null;
 const eList=(d,m)=>Object.entries(eDay(d)?.e||{}).filter(([,x])=>!x.x&&(!m||x.m===m)).map(([id,x])=>({id,...x})).sort((a,b)=>a.a-b.a||(a.id<b.id?-1:1));
-function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};if(!ELOG[k].days[d])ELOG[k].days[d]={ok:0,e:{}};return ELOG[k].days[d]}
+function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};const D=ELOG[k].days[d]||(ELOG[k].days[d]={ok:0,e:{},w:{}});if(!D.w)D.w={};return D}
 const eNow=()=>(eClock=Math.max(eClock+1,Date.now())); // immer steigend, auch wenn die Uhr zurückgestellt wird
+/* Wasser: was über das Glas eingetragen ist und jedes Getränk aus der Essensliste (Kaffee, Tee, Saft, Milch …). Nur Getränke, die noch welche sind: kein Pulver, Sirup oder Öl.
+   In ml angegeben ist fast nur Flüssiges; Getränke aus dem BLS stehen in g, dort reicht 1 g = 1 ml. */
+const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|(?<!mit |und )sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
+  TRUNK=/(saft|nektar|schorle|getränk|drink|shake|smoothie|kefir|molke|limonade|ayran|tee|kaffee|cappuccino|espresso|macchiato|kakao|wasser)(?![a-zäöüß])|^(\S*[-/])?(voll|roh|vorzugs|schaf|ziegen|butter|bananen|erdbeer)?milch(?![a-zäöüß/-])|^trinkjoghurt/i;
+function eTrunk(x){if(x.u==='x'||!(x.q>0)||x.v[0]>150)return 0; // über 150 kcal je 100 ml trinkt man nicht: Eis, Soße, Öl
+  const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n)?0:x.q;const k=n.split(/,| mit | in /)[0];
+  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k)?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
+const eGlaeser=d=>Object.entries(eDay(d)?.w||{}).filter(([,x])=>!x.x).map(([id,x])=>({id,...x}));
+// alles Getrunkene eines Tages nach Uhrzeit; id fehlt bei Getränken aus der Essensliste
+const eTrinken=d=>[...eGlaeser(d),...eList(d).map(x=>({n:x.n,a:x.a,q:eTrunk(x)})).filter(x=>x.q)].sort((a,b)=>a.a-b.a);
+const eMl=d=>eTrinken(d).reduce((a,x)=>a+x.q,0);
+const eWEin=()=>ERN.g||{on:1,ml:250,z:null},wasserOn=()=>ernOn()&&eWEin().on>0;
 // Rezept: Werte je 100 g gekocht, ohne Gesamtgewicht je ganzem Topf
 function rezVals(z,w){const S8=eSum(z);return Array.from({length:8},(_,i)=>!z.length||S8.unk[i]?null:w?S8.s[i]/w*100:S8.s[i])}
 const rezRoh=z=>z.reduce((a,x)=>a+(x.u==='x'?0:x.q),0);
@@ -1790,7 +1813,8 @@ const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0
 // Woche: Schnitt nur aus fertigen Tagen
 function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge
-  return {D,F,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
+  const w=wasserOn()?D.filter(x=>x.d<today()).map(x=>eMl(x.d)).filter(Boolean):[]; // Wasser: Schnitt über vergangene Tage, an denen etwas eingetragen ist
+  return {D,F,w:w.length?w.reduce((a,b)=>a+b,0)/w.length:null,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
 
 /* --- Ausgabe --- */
 const nf0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('de-DE',{maximumFractionDigits:1}),nf2=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
@@ -1809,7 +1833,8 @@ function fMenge(x){const g=nf0.format(x.q)+' '+(x.u==='ml'?'ml':'g');
 function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.',','),t=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const R=[['Datum','Mahlzeit','Lebensmittel','Menge','Einheit','Angabe','kcal','Protein g','Kohlenhydrate g','davon Zucker g','Fett g','davon gesättigt g','Ballaststoffe g','Salz g','geschätzt','Tag fertig']];
   const ds=Object.values(ELOG).flatMap(m=>Object.keys(m.days)).sort();
-  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
+  for(const d of ds){for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
+    for(const x of eGlaeser(d))R.push([d,'Wasser','Wasser',n(x.q),'ml',x.q+' ml',...Array(8).fill(''),'',eFertig(d)?'ja':''])}
   return '\ufeff'+R.map(r=>r.join(';')).join('\r\n')+'\r\n'}
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
@@ -1952,7 +1977,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
   const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
@@ -2608,12 +2633,12 @@ function vPStats(){const P=PS(),t=today();if(!P.on||!prayerHabit())return '';
 
 /* --- lange drücken auf ein Gebet: Uhrzeit ändern --- */
 let lp=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.chip[data-p]');if(!c||c.disabled)return;
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpFired=true;swallowUntil=Date.now()+400;haptic();openPTime(c.dataset.d,+c.dataset.i)},550)}},{passive:true});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.chip[data-p],[data-lang]');if(!c||c.disabled)return;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpFired=true;swallowUntil=Date.now()+400;haptic();if(c.dataset.lang)ACT[c.dataset.lang](c);else openPTime(c.dataset.d,+c.dataset.i)},550)}},{passive:true});
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}},{passive:true});
 // nach dem langen Druck den Klick beim Loslassen schlucken
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.t);lp=null}if(lpFired){lpFired=false;swallowUntil=Date.now()+350}},{passive:true}));
-document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.chip[data-p]'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.chip[data-p],[data-lang]'))e.preventDefault()});
 // Restzeit, Sonnenstand und Freigabe der nächsten Gebete laufen mit
 setInterval(()=>{if(UI.page||UI.tab!=='heute'||document.hidden||lp)return;const c=$('#pray');if(!c)return;const n=prayerCard(c.dataset.d,c.dataset.d>today());if(!n)return;
   const t=document.createElement('template');t.innerHTML=n;const nx=t.content.firstChild;if(nx.outerHTML!==c.dataset.h){const dh=nx.outerHTML;c.replaceWith(nx);nx.dataset.h=dh;decorateHaptics(nx)}},20000);
@@ -3578,8 +3603,8 @@ function weekText(ws){const R=weekReview(ws),end=addDays(ws,6),T=TR(),L=[`Sabrly
   if(R.pr!=null)L.push(`Gebete pünktlich: Ø ${R.pr} %${R.mq?` · ${R.mq}× in der Moschee`:''}`);
   const md=R.days.map(d=>{const m=dayGet(d)?.mood;return m?`${DN[wd(d)]} ${MOODS[m-1]}`:null}).filter(Boolean);if(md.length)L.push(`Stimmung: ${md.join(' · ')} (Ø ${fk(Math.round(R.mood*10)/10)} von 5)`);
   if(R.todos)L.push(`Aufgaben erledigt: ${R.todos}`);
-  if(ernOn()){const {avg:A,F}=eWoche(ws),z=ERN.z,w=[[0,'kcal'],[N_P,'g Protein'],[N_C,'g Kohlenhydrate'],[N_F,'g Fett']].filter(([i])=>A&&eGes(A,i)!==null).map(([i,n])=>`${A.unk[i]?'mind. ':''}${i?fG(A.s[i]):fKc(A.s[i])} ${n}`);
-    if(w.length)L.push(`Ernährung: Ø ${w.join(', ')} an ${F.length} fertig eingetragenen ${F.length===1?'Tag':'Tagen'}${z&&(z.k||z.p)?` (Ziel ${[z.k?fKc(z.k)+' kcal':'',z.p?fG(z.p)+' g Protein':''].filter(Boolean).join(', ')})`:''}`)}
+  if(ernOn()){const {avg:A,F,w:wa}=eWoche(ws),z=ERN.z,w=[[0,'kcal'],[N_P,'g Protein'],[N_C,'g Kohlenhydrate'],[N_F,'g Fett']].filter(([i])=>A&&eGes(A,i)!==null).map(([i,n])=>`${A.unk[i]?'mind. ':''}${i?fG(A.s[i]):fKc(A.s[i])} ${n}`);
+    if(w.length)L.push(`Ernährung: Ø ${w.join(', ')} an ${F.length} fertig eingetragenen ${F.length===1?'Tag':'Tagen'}${z&&(z.k||z.p)?` (Ziel ${[z.k?fKc(z.k)+' kcal':'',z.p?fG(z.p)+' g Protein':''].filter(Boolean).join(', ')})`:''}`);if(wa)L.push(`Wasser und andere Getränke: Ø ${fL(wa)} l${eWEin().z?` (Ziel ${fL(eWEin().z)} l)`:''}`)}
   if(T){const plan=[];for(let i=0;i<7;i++){const P=planDay(ws,i);if(P.length)plan.push(`${DN[i]} ${P.map(itemName).join(' + ')}`)}
     L.push('',`Training${plan.length?' (Plan: '+plan.join(' · ')+')':''}`);let any=false;
     for(let i=0;i<7;i++){const d=addDays(ws,i);for(const s of sessOf(d)){L.push(sessText(d,s));any=true}for(const r of runsOf(d)){L.push(runText(d,r));any=true}for(const x of gaPair(d).free){L.push(gaText(d,x));any=true}}
@@ -3731,11 +3756,14 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
       if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
   for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
-  if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)}}
+  if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)};
+    // Wasser: Stand, Ziel, Glasgröße. i = Gläser vom Widget, die schon drin sind (0 = wieder gelöscht), damit das Widget sie nicht doppelt zählt
+    if(wasserOn()){const E=eWEin();o.u={d:t,ml:Math.round(eMl(t)),z:E.z,g:E.ml,i:Object.fromEntries(Object.entries(eDay(t)?.w||{}).filter(([k])=>k[0]==='g').map(([k,x])=>[k,x.x?0:x.q]))}}}
   return JSON.stringify(o)}
 
 /* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
-   p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} */
+   p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} ·
+   g_<Tag>_<Kennung> {q: ml,a: getrunken um} = ein Glas Wasser, {x:1} = doch nicht */
 function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
   for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
     if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d);
@@ -3746,6 +3774,9 @@ function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=a
       if(x.freq==='daily'&&x.labels.length){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
       else{const v=Math.min(tgt(x),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
       const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};if(!neu||(Array.isArray(neu)&&!neu.length))delete e.h[x.id];else e.h[x.id]=neu;keys.add(mkey(d))}
+    else if(m=/^g_(\d{4}-\d\d-\d\d)_([a-z0-9]{4,16})$/.exec(k)){const d=m[1],id='g'+m[2];if(!ernOn()||!tage(d))continue;const da=eDay(d)?.w?.[id]; // Wasser: die Kennung zählt nur einmal
+      if(a.x){if(!da||da.x)continue;eDayEnsure(d).w[id]={t:eNow(),x:1}}else{const z=Math.min(Date.now(),+a.a||0),x=!da&&z>0&&normGlas({t:z,a:z,q:a.q});if(!x)continue;eDayEnsure(d).w[id]=x}
+      keys.add(ekey(d))}
     else if(m=/^t_(.+)$/.exec(k)){const x=S.todos.find(q=>q.id===m[1]);if(!x||x.done===!!a.v)continue;x.done=!!a.v;x.doneAt=x.done?t:null;st=true}}
   for(const k of keys)touch(k,150);if(st)touch('state',150);if(keys.size||st)renderIdle();return keys.size>0||st}
 
@@ -3976,7 +4007,7 @@ const eNamen=L=>L.map(x=>x.n.split(',')[0]);
 function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eDay(d)?.ok||0;
   let h=`<header class="top"><div class="head"><div><h1>Essen</h1><span class="sub">${eTagName(d)}${Math.abs(pdate(d)-pdate(t))<1.5*864e5?', '+fmtShort(d):''}${eTrain(d)?' · Training':''}</span></div><div class="acts">${d!==t?`<button type="button" class="txtbtn" data-a="etag" data-d="${t}">Heute</button>`:''}<button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,-1)}" aria-label="Tag davor">${ICO.left}</button><button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,1)}" aria-label="Tag danach">${ICO.right}</button></div></div>${eKopf(d)}</header>`;
   if(!Z)h+=`<div class="card glass stack ezf"><h2>Was sind deine Ziele?</h2><span class="hint">Kalorien, Protein, Kohlenhydrate und Fett am Tag. Sabrly schlägt nichts vor, die Zahlen kommen von dir. Du kannst jedes Feld leer lassen und alles später ändern.</span><div class="btns"><button type="button" class="btn pri" data-a="eziele">Ziele eintragen</button><button type="button" class="btn" data-a="eohne">Ohne Ziele</button></div></div>`;
-  h+=`<div class="emeals">`;
+  h+=`<div class="emeals">${wasserZeile(d)}`;
   for(const [m,n] of MEALS){const L=eList(d,m),G=L.length||d>t?[]:eList(y,m),s=eSum(L);
     h+=`<section class="list" style="--li:16px"><div class="mh"><button type="button" class="mt" data-a="${L.length?'emahl':'ein'}" data-m="${m}" aria-label="${n}${L.length?', kopieren oder als Rezept sichern':', eintragen'}"><h2>${n}</h2>${L.length?ICO.more:''}</button>${L.length?`<span class="num">${eKz(s)}<small> kcal</small></span>`:''}<button type="button" class="mini" data-a="ein" data-m="${m}" aria-label="Zu ${n} eintragen">${ICO.plus}</button></div>${L.map(x=>eZeile(d,x)).join('')}
       ${G.length?`<button type="button" class="en wie" data-a="egestern" data-m="${m}"><span class="nx2"><small>${d===t?'Wie gestern':'Wie am Tag davor'}</small><b>${esc(eNamen(G).join(', '))}</b></span><span class="num kc">${eKz(eSum(G))}</span>${ICO.plus}</button>`:''}</section>`}
@@ -3994,13 +4025,13 @@ function pEWoche(){const P=UI.page,W=eWoche(P.ws),Z=ERN.z,zeile=(n,i,z)=>`<div c
   return `${topbar('KW '+kw(P.ws),`<span class="row" style="gap:7px"><button type="button" class="hbtn" data-a="ewk" data-w="-7" aria-label="Woche davor">${ICO.left}</button><button type="button" class="hbtn" data-a="ewk" data-w="7" aria-label="Woche danach"${addDays(P.ws,7)>today()?' disabled':''}>${ICO.right}</button></span>`)}
   <div class="phero"><div class="kpi1"><b class="num">${W.avg?fKc(eGes(W.avg,0)):'–'}</b><span>${W.avg?`kcal im Schnitt, aus ${W.F.length===1?'einem fertigen Tag':W.F.length+' fertigen Tagen'}`:'noch kein fertiger Tag in dieser Woche'}</span></div></div>
   <div class="card glass">${eBalken(W,true)}<div class="eleg"><span><i class="q ok"></i>fertig</span><span><i class="q"></i>noch offen</span>${Z&&Z.k?'<span><i class="z"></i>Ziel</span>':''}${TR()?`<span>${ICO.gym}Training</span>`:''}</div></div>
-  <section class="sec"><h2>Schnitt am Tag</h2><div class="list set flat">${zeile('Kalorien',0,zz('k'))}${EMAC.map(([c,n,i])=>zeile(n,i,zz(c))).join('')}${zeile('Ballaststoffe',N_B)}${zeile('Salz',N_N)}</div></section>
+  <section class="sec"><h2>Schnitt am Tag</h2><div class="list set flat">${zeile('Kalorien',0,zz('k'))}${EMAC.map(([c,n,i])=>zeile(n,i,zz(c))).join('')}${zeile('Ballaststoffe',N_B)}${zeile('Salz',N_N)}${W.w?`<div class="srow"><span class="sx">Wasser</span><span class="sv"><b class="num">${fL(W.w)}</b> l${eWEin().z?`<small> von ${fL(eWEin().z)}</small>`:''}</span></div>`:''}</div></section>
   ${TR()&&W.tr&&W.rest?`<section class="sec"><h2>Mit und ohne Training</h2><div class="card glass ecmp">${cmp('Trainingstage',W.ntr,W.tr)}${cmp('Andere Tage',W.F.length-W.ntr,W.rest)}</div></section>`:''}
   <span class="hint">Der Schnitt nimmt nur fertige Tage. Jeder Tag endet am nächsten Morgen um 6 Uhr von selbst.${TR()?' Verbrannte Kalorien aus dem Training rechnet Sabrly nicht dazu.':''}</span>`}
 
 /* --- Zeile auf Heute --- */
 function heuteEssen(d){if(!ernOn()||d>today())return '';const T=eSum(eList(d)),Z=eZiel(d);
-  return `<section class="sec" id="h-essen"><div class="sec-h"><h2>Essen</h2><button type="button" class="link quiet" data-a="etag" data-d="${d}">Alles${ICO.right}</button></div><div class="hrow ehr"><div class="top-r"><button type="button" class="ehb" data-a="etag" data-d="${d}">${schale(eFuell(T,Z),T,1)}<span class="hname">${T.n?`${eKz(T)}${Z&&Z.k?' von '+fKc(Z.k):''} kcal`:'Noch nichts eingetragen'}<small>${T.n?eGes(T,N_P)===null?'Protein unbekannt':`${eGz(T,N_P)}${Z&&Z.p?' von '+fG(Z.p):''} g Protein`:Z&&Z.k?`Ziel ${fKc(Z.k)} kcal`:'Scannen oder suchen'}</small></span></button><button type="button" class="cbtn" data-a="escan" data-d="${d}" aria-label="Barcode scannen">${ICO.scan}</button><button type="button" class="mini" data-a="ein" data-d="${d}" aria-label="Essen eintragen">${ICO.plus}</button></div></div></section>`}
+  return `<section class="sec" id="h-essen"><div class="sec-h"><h2>Essen</h2><button type="button" class="link quiet" data-a="etag" data-d="${d}">Alles${ICO.right}</button></div><div class="hrow ehr"><div class="top-r"><button type="button" class="ehb" data-a="etag" data-d="${d}">${schale(eFuell(T,Z),T,1)}<span class="hname">${T.n?`${eKz(T)}${Z&&Z.k?' von '+fKc(Z.k):''} kcal`:'Noch nichts eingetragen'}<small>${T.n?eGes(T,N_P)===null?'Protein unbekannt':`${eGz(T,N_P)}${Z&&Z.p?' von '+fG(Z.p):''} g Protein`:Z&&Z.k?`Ziel ${fKc(Z.k)} kcal`:'Scannen oder suchen'}</small></span></button><button type="button" class="cbtn" data-a="escan" data-d="${d}" aria-label="Barcode scannen">${ICO.scan}</button><button type="button" class="mini" data-a="ein" data-d="${d}" aria-label="Essen eintragen">${ICO.plus}</button></div></div>${wasserHeute(d)}</section>`}
 
 /* --- Eintragen: Suche, zuletzt, Favoriten, Rezepte, Mahlzeiten --- */
 const eCtx=P=>({d:P.d,m:P.m,ziel:P.ziel});
@@ -4164,10 +4195,10 @@ function eZSumme(o){const [k,p,c,f]=['k','p','c','f'].map(x=>eNum(o[x]));if(p===
 const eZForm=()=>{const z=ERN.z,g=o=>Object.fromEntries(['k','p','c','f'].map(k=>[k,o?fIn(o[k]):'']));return {t:'eziele',a:g(z),tr:z&&z.tr?g(z.tr):null}};
 
 /* --- Einstellungen, eigene Lebensmittel, Export --- */
-function pSEssen(){const on=ernOn(),Z=ERN.z,n=eFoods().filter(f=>f.src==='own'||f.src==='rez'||f.ok).length,dn=Object.values(ELOG).reduce((a,m)=>a+Object.values(m.days).filter(d=>Object.values(d.e).some(x=>!x.x)).length,0);
+function pSEssen(){const on=ernOn(),Z=ERN.z,n=eFoods().filter(f=>f.src==='own'||f.src==='rez'||f.ok).length,dn=Object.values(ELOG).reduce((a,m)=>a+Object.values(m.days).filter(d=>[...Object.values(d.e),...Object.values(d.w||{})].some(x=>!x.x)).length,0);
   return `${topbar('Ernährung')}
   <div class="list set flat"><div class="srow"><span class="sx">Ernährung<small>${on?'Eigener Reiter „Essen“ und eine Zeile auf Heute':'Essen eintragen, Barcodes scannen, Nährwerte sehen'}</small></span>${swBtn(on,'eon','Ernährung')}</div></div>
-  ${on?`<div class="list set">${srow('flag','var(--i-o)','Ziele',Z&&Z.k?fKc(Z.k)+' kcal':'Keine','data-a="eziele"')}${srow('book','var(--i-y)','Eigene Lebensmittel und Rezepte',n||'','data-a="spage" data-v="emeine"')}</div>`:''}
+  ${on?`<div class="list set">${srow('flag','var(--i-o)','Ziele',Z&&Z.k?fKc(Z.k)+' kcal':'Keine','data-a="eziele"')}${srow('glas','var(--i-b)','Wasser',!wasserOn()?'Aus':eWEin().z?fL(eWEin().z)+' l':'Ohne Ziel','data-a="wasset"')}${srow('book','var(--i-y)','Eigene Lebensmittel und Rezepte',n||'','data-a="spage" data-v="emeine"')}</div>`:''}
   ${dn?`<div class="list set">${srow('box','var(--i-n)','Als CSV exportieren',dn===1?'1 Tag':dn+' Tage','data-a="ecsv"','Alle Einträge für Excel oder Numbers')}</div>`:''}
   ${on||dn?`<section class="sec"><h2>Woher die Werte kommen</h2><div class="card glass stack"><span class="hint"><b>Fertigprodukte:</b> <a href="https://de.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, eine freie Datenbank von Freiwilligen (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>). Beim Scannen geht nur die Nummer dorthin, nie, wer du bist oder was du isst.</span><span class="hint"><b>Obst, Fleisch, Reis und Co.:</b> Max Rubner-Institut (2025), Bundeslebensmittelschlüssel 4.0, <a href="https://doi.org/10.25826/Data20251217-134202-0" target="_blank" rel="noopener">DOI</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gerundet.</span><span class="hint"><b>Türkische Gerichte:</b> von Sabrly aus üblichen Rezepten gerechnet, mit einem Viertel mehr Öl und Butter. Darum steht „ca.“ davor.</span></div></section>`:''}`}
 function pEMeine(){const F=eFoods().filter(f=>f.src==='own'||f.src==='rez'||f.ok).sort((a,b)=>a.n.localeCompare(b.n,'de')),G=[['Rezepte',F.filter(f=>f.src==='rez')],['Lebensmittel',F.filter(f=>f.src!=='rez')]];
@@ -4178,8 +4209,8 @@ async function eExport(){const n=`sabrly-ernaehrung-${eKal()}.csv`,b=new Blob([e
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
 // Backup einspielen: der Stand aus dem Backup gilt, was es dort nicht gibt, ist danach auch hier weg
 function ernImport(b){if(!b||typeof b!=='object'||(!b.p&&!b.l))return;const P=normErn(b.p),L=normLog(b.l),neu=(a,n)=>{const o={};for(const k of Object.keys(a))if(!n[k])o[k]={t:eNow(),x:1};for(const [k,x] of Object.entries(n)){const t=eNow();o[k]=x.tv===undefined?{...x,t}:{...x,t,tv:t}}return o};
-  ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,p:neu(ERN.p,P.p)};touch('ern');
-  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{})};ELOG[k]={days};touch(k)}}
+  ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,g:P.g?{...P.g,t:eNow()}:ERN.g,p:neu(ERN.p,P.p)};touch('ern');
+  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{}),w:neu(A[d]?.w||{},N[d]?.w||{})};ELOG[k]={days};touch(k)}}
 
 /* --- Mahlzeit: kopieren oder als Rezept sichern --- */
 function eMahlBlatt(d,m){const L=eList(d,m),t=today(),k=eKal();if(!L.length)return;const T=[...new Set([t,addDays(t,1),k])].filter(x=>x!==d).sort();
@@ -4530,6 +4561,55 @@ const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?''
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
   return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
+/* ---------- Wasser ----------
+   Gehört zur Ernährung: ein Glas auf Heute und eine schmale Zeile auf der Essen-Seite. Plus = ein Glas, langer Druck oder Tipp auf die Zeile = Fenster mit anderen Mengen.
+   Daten in essen-daten.js: Gläser liegen als w neben den Einträgen des Tages, Getränke aus der Essensliste zählen von selbst mit (eTrunk). Ton wie beim Essen: neutral, kein Vorschlag, keine Mahnung. */
+const fL=ml=>nf2.format(Math.round(ml/10)/100),wMenge=q=>q>=1000||q%500===0?fL(q)+' l':nf0.format(q)+' ml';
+const GLS={o:7,u:43}; // Wasserstand voll und leer
+// Ohne Ziel steigt das Glas mit jedem Schluck, wird aber nie ganz voll
+const gStand=(ml,z)=>ml<=0?0:z?Math.min(1,ml/z):ml/(ml+1000);
+function glas(p,id){const y=GLS.u-(GLS.u-GLS.o)*p;
+  return `<svg class="glas" viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="gl-${id}"><path d="M4 3l4 38.4q.4 3.6 4 3.6h16q3.6 0 4-3.6L36 3z"/></clipPath></defs><g clip-path="url(#gl-${id})"><path class="g" d="M0 0h40v48H0z"/>${p>0?`<g class="f" data-y="${y.toFixed(1)}"><path d="M-4 ${y.toFixed(1)}q6 -2.2 12 0t12 0t12 0t12 0V72H-4z"/></g>`:''}</g><path class="r" d="M4 3l4 38.4q.4 3.6 4 3.6h16q3.6 0 4-3.6L36 3"/></svg>`}
+let GLV=null; // zuletzt gezeigter Stand, damit das Wasser von dort weitersteigt
+function glasAnim(){const g=document.querySelector('#view .glas');if(!g)return;const f=g.querySelector('.f'),d=g.closest('[data-wd]').dataset.wd,y=f?+f.dataset.y:GLS.u,v=GLV&&GLV.d===d?GLV.y:y;GLV={d,y};
+  if(!f||!f.animate||RM()||Math.abs(v-y)<.3)return;f.animate([{transform:`translateY(${(v-y).toFixed(1)}px)`},{transform:`translateY(${((y-v)*.08).toFixed(1)}px)`,offset:.62},{transform:'none'}],{duration:720,easing:'cubic-bezier(.3,.7,.2,1)'})}
+const wPlus=d=>`<button type="button" class="mini wp" data-a="wasplus" data-lang="wasser" data-d="${d}" aria-label="${wMenge(eWEin().ml)} Wasser eintragen">${ICO.plus}</button>`;
+// schmale Zeile auf der Essen-Seite
+function wasserZeile(d){if(!wasserOn()||d>today())return '';const ml=eMl(d),z=eWEin().z;
+  return `<section class="list ewz" id="e-wasser" data-wd="${d}"><button type="button" class="ewb" data-a="wasser" data-d="${d}" aria-label="Wasser, ${fL(ml)}${z?' von '+fL(z):''} Liter. Andere Mengen">${glas(gStand(ml,z),'e')}<b>Wasser</b><span class="num">${fL(ml)}<small>${z?' / '+fL(z):''} l</small></span></button>${wPlus(d)}</section>`}
+// Karte auf Heute, unter der Schale
+function wasserHeute(d){if(!wasserOn()||d>today())return '';const ml=eMl(d),z=eWEin().z,r=z?z-ml:0;
+  return `<div class="hrow ehr" id="h-wasser" data-wd="${d}"><div class="top-r"><button type="button" class="ehb" data-a="wasser" data-d="${d}" aria-label="Wasser, andere Mengen"><span class="glb">${glas(gStand(ml,z),'h')}</span><span class="hname">${fL(ml)}${z?' von '+fL(z):''} l Wasser<small>${z?r>0?`noch ${fL(r)} l`:'Ziel erreicht':ml?'heute getrunken'.replace('heute',d===today()?'heute':'an dem Tag'):'Noch nichts eingetragen'}</small></span></button>${wPlus(d)}</div></div>`}
+
+/* --- eintragen und zurücknehmen --- */
+function wasAdd(d,q){const t=eNow(),id='w'+newId();eDayEnsure(d).w[id]=normGlas({t,a:t,q});touch(ekey(d));return id}
+function wasWeg(d,id){const W=eDayEnsure(d).w,x=W[id];if(!x||x.x)return null;W[id]={t:eNow(),x:1};touch(ekey(d));return x}
+function wasNeu(d,q){const id=wasAdd(d,q);render();toast(`${wMenge(q)} Wasser${d===today()?'':', '+eTagName(d)}`,()=>{wasWeg(d,id);render()})}
+
+/* --- kleine Fenster --- */
+const WMENG=[200,330,500,750];
+function pWasser(){const f=FEN,E=eWEin(),d=f.d,L=eTrinken(d),ml=eMl(d),zeit=a=>iso(new Date(a))===d?`${pad(new Date(a).getHours())}:${pad(new Date(a).getMinutes())}`:'';
+  return `${fenKopf('Wasser',`${d===today()?'':eTagName(d)+': '}${fL(ml)}${E.z?' von '+fL(E.z):''} l`)}
+  <div class="wmen">${[...new Set([E.ml,...WMENG])].sort((a,b)=>a-b).map(q=>`<button type="button" class="${q===E.ml?'on':''}" data-a="wasq" data-q="${q}"><b class="num">${nf0.format(q)}</b><small>${q===E.ml?'dein Glas':'ml'}</small></button>`).join('')}</div>
+  <div class="fel"><div class="fer"><label for="wa-q">Andere Menge</label><input class="fei wml" id="wa-q" data-ff="q" value="${esc(f.q||'')}" inputmode="numeric" placeholder="ml" maxlength="4" autocomplete="off" enterkeyhint="done"><button type="button" class="mini" data-a="wasq" aria-label="Menge eintragen">${ICO.plus}</button></div></div>
+  ${L.length?`<div class="fel wli">${L.slice().reverse().map(x=>`<div class="fer"><span>${x.id?'Wasser':esc(x.n)}<small>${[zeit(x.a),x.id?'':'aus dem Essen'].filter(Boolean).join(', ')}</small></span><b class="num">${wMenge(Math.round(x.q))}</b>${x.id?`<button type="button" class="wdl" data-a="wasdel" data-id="${esc(x.id)}" aria-label="${wMenge(x.q)} löschen">${ICO.trash}</button>`:'<i class="wdl"></i>'}</div>`).join('')}</div>`:''}
+  <button type="button" class="link quiet mid" data-a="wasset">Glas und Ziel ändern</button>`}
+function pWSet(){const f=FEN;return `${fenKopf('Wasser','Getränke aus deiner Essensliste, zum Beispiel Kaffee oder Tee, zählen von selbst mit.')}
+  <div class="fel"><div class="fer"><span>Wasser anzeigen</span>${swBtn(f.on,'wason','Wasser anzeigen')}</div>
+  ${f.on?`<div class="fer"><label for="wa-g">Dein Glas</label><input class="fei wml" id="wa-g" data-ff="ml" value="${esc(f.ml)}" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done"><em>ml</em></div>
+  <div class="fer"><label for="wa-z">Ziel am Tag</label><input class="fei wml" id="wa-z" data-ff="z" value="${esc(f.z)}" inputmode="decimal" placeholder="keins" maxlength="5" autocomplete="off" enterkeyhint="done"><em>Liter</em></div>`:''}</div>
+  ${fenFuss('wassave')}`}
+Object.assign(ACT,{
+  wasplus:el=>wasNeu(el.dataset.d,eWEin().ml),
+  wasser:el=>fenster({t:'wasser',d:el.dataset.d,q:''}),
+  wasq:el=>{const f=FEN;if(!f)return;const q=Math.round(eNum(el.dataset.q||f.q)||0);if(!q){$('#wa-q')?.focus();return}if(q>5000){toast('Höchstens 5 Liter auf einmal.');return}fenZu();wasNeu(f.d,q)},
+  wasdel:el=>{const {d}=FEN,id=el.dataset.id,x=wasWeg(d,id);if(!x)return;fenBild();render();toast(`${wMenge(x.q)} gelöscht`,()=>{eDayEnsure(d).w[id]={...x,t:eNow()};touch(ekey(d));if(FEN&&FEN.t==='wasser')fenBild();render()})},
+  wasset:()=>{const E=eWEin();fenster({t:'wset',on:E.on,ml:String(E.ml),z:E.z?fIn(E.z/1000):''})},
+  wason:()=>{FEN.on=FEN.on?0:1;fenBild()},
+  wassave:()=>{const f=FEN,ml=eNum(f.ml),r=eNum(f.z),z=r?r<50?r*1000:r:null;if(f.on&&!(ml>=20&&ml<=2000)){toast('Das Glas fasst zwischen 20 und 2000 ml.');return}if(f.on&&z&&(z<100||z>20000)){toast('Gib das Ziel in Litern ein, zum Beispiel 2,5.');return}
+    ERN.g=normWasser({t:eNow(),on:f.on?1:0,ml:ml||250,z});touch('ern');fenZu();render();toast('Gesichert')}});
+Object.assign(FENS,{wasser:pWasser,wset:pWSet});
+for(const a of ['wasplus','wasq','wason'])HAPTIC.add(a);
 /* ---------- Wochenleiste: sauberes Wechseln von Woche und Tag ---------- */
 const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)

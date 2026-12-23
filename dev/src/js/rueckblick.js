@@ -77,8 +77,8 @@ function weekText(ws){const R=weekReview(ws),end=addDays(ws,6),T=TR(),L=[`Sabrly
   if(R.pr!=null)L.push(`Gebete pünktlich: Ø ${R.pr} %${R.mq?` · ${R.mq}× in der Moschee`:''}`);
   const md=R.days.map(d=>{const m=dayGet(d)?.mood;return m?`${DN[wd(d)]} ${MOODS[m-1]}`:null}).filter(Boolean);if(md.length)L.push(`Stimmung: ${md.join(' · ')} (Ø ${fk(Math.round(R.mood*10)/10)} von 5)`);
   if(R.todos)L.push(`Aufgaben erledigt: ${R.todos}`);
-  if(ernOn()){const {avg:A,F}=eWoche(ws),z=ERN.z,w=[[0,'kcal'],[N_P,'g Protein'],[N_C,'g Kohlenhydrate'],[N_F,'g Fett']].filter(([i])=>A&&eGes(A,i)!==null).map(([i,n])=>`${A.unk[i]?'mind. ':''}${i?fG(A.s[i]):fKc(A.s[i])} ${n}`);
-    if(w.length)L.push(`Ernährung: Ø ${w.join(', ')} an ${F.length} fertig eingetragenen ${F.length===1?'Tag':'Tagen'}${z&&(z.k||z.p)?` (Ziel ${[z.k?fKc(z.k)+' kcal':'',z.p?fG(z.p)+' g Protein':''].filter(Boolean).join(', ')})`:''}`)}
+  if(ernOn()){const {avg:A,F,w:wa}=eWoche(ws),z=ERN.z,w=[[0,'kcal'],[N_P,'g Protein'],[N_C,'g Kohlenhydrate'],[N_F,'g Fett']].filter(([i])=>A&&eGes(A,i)!==null).map(([i,n])=>`${A.unk[i]?'mind. ':''}${i?fG(A.s[i]):fKc(A.s[i])} ${n}`);
+    if(w.length)L.push(`Ernährung: Ø ${w.join(', ')} an ${F.length} fertig eingetragenen ${F.length===1?'Tag':'Tagen'}${z&&(z.k||z.p)?` (Ziel ${[z.k?fKc(z.k)+' kcal':'',z.p?fG(z.p)+' g Protein':''].filter(Boolean).join(', ')})`:''}`);if(wa)L.push(`Wasser und andere Getränke: Ø ${fL(wa)} l${eWEin().z?` (Ziel ${fL(eWEin().z)} l)`:''}`)}
   if(T){const plan=[];for(let i=0;i<7;i++){const P=planDay(ws,i);if(P.length)plan.push(`${DN[i]} ${P.map(itemName).join(' + ')}`)}
     L.push('',`Training${plan.length?' (Plan: '+plan.join(' · ')+')':''}`);let any=false;
     for(let i=0;i<7;i++){const d=addDays(ws,i);for(const s of sessOf(d)){L.push(sessText(d,s));any=true}for(const r of runsOf(d)){L.push(runText(d,r));any=true}for(const x of gaPair(d).free){L.push(gaText(d,x));any=true}}

@@ -1,7 +1,7 @@
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
-     ern         {on: ±Zeit des Schalters, z: Ziele, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
+     ern         {on: ±Zeit des Schalters, z: Ziele, g: Wasser-Einstellung, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -11,13 +11,14 @@
    Bezug: je 100 g (u 'g'), je 100 ml (u 'ml') oder je Stück ohne Gewicht (u 'x').
    Lebensmittel {t,tv,n,br,u,v,st:[[Stück,Gramm]],src:'off'|'own'|'bls'|'tr'|'rez',ok,fav,c,h: geholt am,lu,la:[Menge,Stück|'',Einheit],z,w}; ok = von Hand bestätigt, wird nie überschrieben;
      c = geschätzt („ca.“); Rezept: z Zutaten, w Gesamtgewicht gekocht (null = nur Anteil am Topf)
-   Eintrag {t,a: angelegt,m: Mahlzeit,n,r: Kennung des Lebensmittels,q: Menge in g/ml/Stück,u,v,s:[Anzahl,Stück,Gramm]|null,c} */
+   Eintrag {t,a: angelegt,m: Mahlzeit,n,r: Kennung des Lebensmittels,q: Menge in g/ml/Stück,u,v,s:[Anzahl,Stück,Gramm]|null,c}
+   Glas {t,a: getrunken um,q: ml}; Wasser-Einstellung g {t,on,ml: Glasgröße,z: Tagesziel in ml|null}. Seite und Fenster dazu: wasser.js */
 const N_K=0,N_P=1,N_C=2,N_Z=3,N_F=4,N_S=5,N_B=6,N_N=7;
 const NNAME=['Energie','Protein','Kohlenhydrate','davon Zucker','Fett','davon gesättigt','Ballaststoffe','Salz'];
 const LABEL=[N_F,N_S,N_C,N_Z,N_B,N_P,N_N]; // Reihenfolge wie auf dem Etikett
 const MEALS=[['f','Frühstück'],['m','Mittagessen'],['a','Abendessen'],['s','Snacks']],MEALN=Object.fromEntries(MEALS);
 const KJ=4.184;
-const ernLeer=()=>({on:0,z:null,p:{}});
+const ernLeer=()=>({on:0,z:null,g:null,p:{}});
 let ERN=ernLeer(),ELOG={},eClock=0;
 const ernOn=()=>ERN.on>0;
 const eSchalt=x=>x===true?1:typeof x==='number'&&isFinite(x)?x:0; // ein Schalter merkt sich, wann er zuletzt umgelegt wurde: ±Zeit
@@ -43,21 +44,23 @@ function normEintrag(e){e=eObj(e);if(e.x)return {t:+e.t||0,x:1};
   return {t:+e.t||0,a:+e.a||+e.t||0,m:MEALN[e.m]?e.m:'s',n:String(e.n||'Eintrag').slice(0,90),r:eKenn(e.r),q:eNum(e.q)||0,u:e.u==='ml'||e.u==='x'?e.u:'g',v:eVals(e.v),s:eTeil(e.s),c:e.c?1:0}}
 function normZiele(z){z=eObj(z);if(!z.t)return null;const g=o=>{o=eObj(o);const r={};for(const k of ['k','p','c','f'])r[k]=eNum(o[k])||null;return r};
   return {t:+z.t,...g(z),tr:z.tr?g(z.tr):null}}
+function normGlas(w){w=eObj(w);if(w.x)return {t:+w.t||0,x:1};const q=Math.round(eNum(w.q)||0);return q>0?{t:+w.t||0,a:+w.a||+w.t||0,q:Math.min(5000,q)}:null}
+function normWasser(g){g=eObj(g);if(!g.t)return null;const ml=Math.round(eNum(g.ml)||0),z=Math.round(eNum(g.z)||0);return {t:+g.t,on:g.on===0?0:1,ml:ml>=20&&ml<=2000?ml:250,z:z>=100&&z<=20000?z:null}}
 const eParse=x=>{if(typeof x!=='string')return x;try{return JSON.parse(x)}catch(e){return null}};
 const eMap=(o,f)=>{const r={};for(const [k,x] of Object.entries(eObj(o))){const y=f(x,k);if(y)r[k]=y}return r};
-const normErn=d=>{d=eObj(d);return {on:eSchalt(d.on),z:normZiele(eParse(d.z)),p:eMap(d.p,(x,k)=>{x=eParse(x);return x&&eKenn(k)&&normFood(x)})}};
-const normMonat=d=>({days:eMap(eObj(d).days,(x,d)=>{x=eObj(x);return /^\d{4}-\d\d-\d\d$/.test(d)&&{ok:eSchalt(x.ok),e:eMap(x.e,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normEintrag(y)})}})});
+const normErn=d=>{d=eObj(d);return {on:eSchalt(d.on),z:normZiele(eParse(d.z)),g:normWasser(eParse(d.g)),p:eMap(d.p,(x,k)=>{x=eParse(x);return x&&eKenn(k)&&normFood(x)})}};
+const normMonat=d=>({days:eMap(eObj(d).days,(x,d)=>{x=eObj(x);return /^\d{4}-\d\d-\d\d$/.test(d)&&{ok:eSchalt(x.ok),e:eMap(x.e,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normEintrag(y)}),w:eMap(x.w,(y,k)=>{y=eParse(y);return y&&eKenn(k)&&normGlas(y)})}})});
 const normLog=o=>eMap(o,(m,k)=>k!=='ern'&&isE(k)&&normMonat(m)); // {e-JJJJ-MM: Monat}
 
 /* --- Abgleich mit Firestore und Handy (wird aus store.js aufgerufen) --- */
 // eSrv = Stand, den der Server kennt (oder der schon zu ihm unterwegs ist), eFlug = Schreibvorgänge ohne Antwort
 let eSrv={},eFlug={};
-const eText=(k,x)=>{const J=y=>JSON.stringify(y);return k==='ern'?{on:x.on||0,z:x.z?J(x.z):null,p:eMap(x.p,J)}:{days:eMap(x.days,d=>({ok:d.ok||0,e:eMap(d.e,J)}))}};
+const eText=(k,x)=>{const J=y=>JSON.stringify(y);return k==='ern'?{on:x.on||0,z:x.z?J(x.z):null,g:x.g?J(x.g):null,p:eMap(x.p,J)}:{days:eMap(x.days,d=>({ok:d.ok||0,e:eMap(d.e,J),w:eMap(d.w,J)}))}};
 // Was dem Server fehlt, oder null. Nur geänderte Kennungen: Ein Gerät, das lange ohne Netz war, holt so nichts Gelöschtes zurück.
 // Leere Listen bleiben weg, denn {} würde beim Zusammenführen in Firestore die ganze Liste ersetzen.
 function ernBody(k){if(k!=='ern'&&!ELOG[k])return null;const n=eText(k,k==='ern'?ERN:ELOG[k]),a=eSrv[k]||{},b={},voll=o=>Object.keys(o).length>0,neu=(x,y)=>Object.fromEntries(Object.entries(x).filter(([i,v])=>v!==(y||{})[i]));
-  if(k==='ern'){if(n.on!==(a.on||0))b.on=n.on;if(n.z!==(a.z||null))b.z=n.z;const p=neu(n.p,a.p);if(voll(p))b.p=p;if(voll(b))b.v=1}
-  else{const D={};for(const [d,x] of Object.entries(n.days)){const y=(a.days&&a.days[d])||{},q={},e=neu(x.e,y.e);if(x.ok!==(y.ok||0))q.ok=x.ok;if(voll(e))q.e=e;if(voll(q))D[d]=q}if(voll(D))b.days=D}
+  if(k==='ern'){if(n.on!==(a.on||0))b.on=n.on;if(n.z!==(a.z||null))b.z=n.z;if(n.g!==(a.g||null))b.g=n.g;const p=neu(n.p,a.p);if(voll(p))b.p=p;if(voll(b))b.v=1}
+  else{const D={};for(const [d,x] of Object.entries(n.days)){const y=(a.days&&a.days[d])||{},q={},e=neu(x.e,y.e),w=neu(x.w,y.w);if(x.ok!==(y.ok||0))q.ok=x.ok;if(voll(e))q.e=e;if(voll(w))q.w=w;if(voll(q))D[d]=q}if(voll(D))b.days=D}
   return voll(b)?b:null}
 function ernSenden(k){const b=ernBody(k);if(b){eSrv[k]=eText(k,k==='ern'?ERN:ELOG[k]);eFlug[k]=(eFlug[k]||0)+1}return b}
 function ernDa(k,b){if(b)eFlug[k]--;if(!eFlug[k]&&!localPending(k)&&eOffen.delete(k))ernSaveLocal()} // alles bestätigt
@@ -68,13 +71,13 @@ function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of 
 function eBeide(a,b){const n=a.t>b.t?a:b;if(a.x||b.x||a.tv===b.tv)return n;const w=a.tv>b.tv?a:b;if(w===n)return n;const m=normFood({...w,t:n.t,fav:n.fav,lu:n.lu,la:n.la});return JSON.stringify(m)===JSON.stringify(b)?b:m}
 const eJung=(a,b)=>Math.abs(a||0)>Math.abs(b||0)?a:b||0;
 function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
-  if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,p};push=x||neu.on!==r.on||neu.z!==r.z;ERN=neu}
+  if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,g:ERN.g&&(!r.g||ERN.g.t>r.g.t)?ERN.g:r.g,p};push=x||neu.on!==r.on||neu.z!==r.z||neu.g!==r.g;ERN=neu}
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
-    for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{}},[e,m]=eMerge(x.e,y.e),ok=eJung(x.ok,y.ok);if(m||ok!==y.ok)push=true;if(m||ok!==y.ok||days[d])days[d]={ok,e}}
+    for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
   if(push&&!pend&&Date.now()-eStop>6e4)rev[k]=(rev[k]||0)+1;
   const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
-const ernKeys=()=>[...(ERN.on||ERN.z||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
+const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.
 const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch, danach eine Minute nicht von selbst nachreichen
@@ -99,8 +102,20 @@ const ePart=(x,i)=>x.v[i]===null?null:x.v[i]*(x.u==='x'?x.q:x.q/100);
 function eSum(L){const s=Array(8).fill(0),unk=Array(8).fill(0);for(const x of L)for(let i=0;i<8;i++){const p=ePart(x,i);if(p===null)unk[i]++;else s[i]+=p}return {s,unk,n:L.length,c:L.some(x=>x.c)}}
 const eDay=d=>ELOG[ekey(d)]?.days?.[d]||null;
 const eList=(d,m)=>Object.entries(eDay(d)?.e||{}).filter(([,x])=>!x.x&&(!m||x.m===m)).map(([id,x])=>({id,...x})).sort((a,b)=>a.a-b.a||(a.id<b.id?-1:1));
-function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};if(!ELOG[k].days[d])ELOG[k].days[d]={ok:0,e:{}};return ELOG[k].days[d]}
+function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};const D=ELOG[k].days[d]||(ELOG[k].days[d]={ok:0,e:{},w:{}});if(!D.w)D.w={};return D}
 const eNow=()=>(eClock=Math.max(eClock+1,Date.now())); // immer steigend, auch wenn die Uhr zurückgestellt wird
+/* Wasser: was über das Glas eingetragen ist und jedes Getränk aus der Essensliste (Kaffee, Tee, Saft, Milch …). Nur Getränke, die noch welche sind: kein Pulver, Sirup oder Öl.
+   In ml angegeben ist fast nur Flüssiges; Getränke aus dem BLS stehen in g, dort reicht 1 g = 1 ml. */
+const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|(?<!mit |und )sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
+  TRUNK=/(saft|nektar|schorle|getränk|drink|shake|smoothie|kefir|molke|limonade|ayran|tee|kaffee|cappuccino|espresso|macchiato|kakao|wasser)(?![a-zäöüß])|^(\S*[-/])?(voll|roh|vorzugs|schaf|ziegen|butter|bananen|erdbeer)?milch(?![a-zäöüß/-])|^trinkjoghurt/i;
+function eTrunk(x){if(x.u==='x'||!(x.q>0)||x.v[0]>150)return 0; // über 150 kcal je 100 ml trinkt man nicht: Eis, Soße, Öl
+  const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n)?0:x.q;const k=n.split(/,| mit | in /)[0];
+  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k)?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
+const eGlaeser=d=>Object.entries(eDay(d)?.w||{}).filter(([,x])=>!x.x).map(([id,x])=>({id,...x}));
+// alles Getrunkene eines Tages nach Uhrzeit; id fehlt bei Getränken aus der Essensliste
+const eTrinken=d=>[...eGlaeser(d),...eList(d).map(x=>({n:x.n,a:x.a,q:eTrunk(x)})).filter(x=>x.q)].sort((a,b)=>a.a-b.a);
+const eMl=d=>eTrinken(d).reduce((a,x)=>a+x.q,0);
+const eWEin=()=>ERN.g||{on:1,ml:250,z:null},wasserOn=()=>ernOn()&&eWEin().on>0;
 // Rezept: Werte je 100 g gekocht, ohne Gesamtgewicht je ganzem Topf
 function rezVals(z,w){const S8=eSum(z);return Array.from({length:8},(_,i)=>!z.length||S8.unk[i]?null:w?S8.s[i]/w*100:S8.s[i])}
 const rezRoh=z=>z.reduce((a,x)=>a+(x.u==='x'?0:x.q),0);
@@ -216,7 +231,8 @@ const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0
 // Woche: Schnitt nur aus fertigen Tagen
 function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge
-  return {D,F,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
+  const w=wasserOn()?D.filter(x=>x.d<today()).map(x=>eMl(x.d)).filter(Boolean):[]; // Wasser: Schnitt über vergangene Tage, an denen etwas eingetragen ist
+  return {D,F,w:w.length?w.reduce((a,b)=>a+b,0)/w.length:null,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
 
 /* --- Ausgabe --- */
 const nf0=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('de-DE',{maximumFractionDigits:1}),nf2=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
@@ -235,5 +251,6 @@ function fMenge(x){const g=nf0.format(x.q)+' '+(x.u==='ml'?'ml':'g');
 function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.',','),t=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const R=[['Datum','Mahlzeit','Lebensmittel','Menge','Einheit','Angabe','kcal','Protein g','Kohlenhydrate g','davon Zucker g','Fett g','davon gesättigt g','Ballaststoffe g','Salz g','geschätzt','Tag fertig']];
   const ds=Object.values(ELOG).flatMap(m=>Object.keys(m.days)).sort();
-  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
+  for(const d of ds){for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
+    for(const x of eGlaeser(d))R.push([d,'Wasser','Wasser',n(x.q),'ml',x.q+' ml',...Array(8).fill(''),'',eFertig(d)?'ja':''])}
   return '\ufeff'+R.map(r=>r.join(';')).join('\r\n')+'\r\n'}
