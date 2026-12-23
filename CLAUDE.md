@@ -236,7 +236,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Wochentag mit `PROBE_TAG=0–6`, anderer Fall mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
   Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
-- Mit Freunden: Sie sehen die Seite „Widgets“ auch, brauchen aber das Widget selbst (Zeynel müsste es teilen).
+- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Für sie bleibt das kleine Scriptable-Widget: Es hält zugleich die Mitteilungen aktuell.
 
 ### Training (`S.training`, siehe Kopf von `dev/src/js/training.js`)
 
