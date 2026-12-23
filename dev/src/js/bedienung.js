@@ -67,6 +67,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('#q-text,#q-src')){e.preventDefault();UI.qDraft.t=$('#q-text')?.value||'';if($('#q-src'))UI.qDraft.src=$('#q-src').value;ACT.qadd();return}
   if(e.key==='Enter'&&e.target.matches('#f-quick')){e.preventDefault();if(e.target.value.trim())haptic();addQuick();return}
   if(e.key==='Enter'&&e.target.matches('input[data-note]')){e.preventDefault();if(e.target.value.trim())haptic();addNote(e.target.dataset.d,e.target);return}
+  if(e.key==='Enter'&&e.target.matches('#w-code')){e.preventDefault();e.target.blur();ACT.wverb();return}
   if(e.key==='Enter'&&e.target.matches('#sc-nr')){e.preventDefault();e.target.blur();scNr();return}
   if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 
@@ -126,9 +127,9 @@ let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
 let lastDay=null;setInterval(()=>{const t=today();if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush()}else renderIdle()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}}else{renderIdle();wBald(300)}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{if(USER&&cloudReady){if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */

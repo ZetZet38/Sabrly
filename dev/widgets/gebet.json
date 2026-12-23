@@ -1,0 +1,5 @@
+{"name": "Sabrly Gebet",
+ "prompt": "Widgets für Sabrly zum Abhaken. Nächstes Gebet: Name, Countdown, fünf Punkte für abgehakte Gebete, Tipp hakt ab. Gebetsbahn: fünf Gebete auf dem Sonnenbogen wie auf Heute, jedes einzeln abhakbar. Rechteck auf dem Sperrbildschirm: nächstes Gebet mit Countdown und Zahl der offenen Habits.",
+ "look": {"level": 1, "style": "Sun path with ticks", "idea": "Which prayer counts now and what is ticked", "hero": "The name of the prayer that runs or comes next, with a live countdown", "verdict": "Jetzt bis / Ab", "archetype": "arc", "palette": "flat Islamic green, deeper at night, white ink, gold for what is prayed and for the time that has passed", "type": "default"},
+ "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
+ "updates": [{"kind": "clock", "origin": "inferred", "every": "second"}, {"kind": "clock", "origin": "inferred", "every": 60}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}

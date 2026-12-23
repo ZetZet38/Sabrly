@@ -110,6 +110,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;l
   padding-left:var(--side);padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0;-webkit-font-smoothing:antialiased}
 body.paged .tabbar,body.authmode .tabbar{display:none}
+.tinput.wcode{font-family:var(--num,inherit);font-size:26px;font-weight:600;letter-spacing:.16em;text-align:center;text-transform:uppercase}
 /* kein overflow auf body: sonst wird body zum Scroll-Behälter und die klebenden Kopfzeilen rutschen auf dem iPhone doppelt nach unten */
 
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
@@ -1231,6 +1232,7 @@ const ICO={
   sync:ic('<path d="M20 11.5A8 8 0 0 0 6 6.5L4 8.5M4 4v4.5h4.5M4 12.5a8 8 0 0 0 14 5l2-2M20 20v-4.5h-4.5"/>'),
   heart:ic('<path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/>'),
   scan:ic('<path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2M7.5 8v8M11 8v8M14 8v8M16.8 8v8"/>'),
+  kachel:ic('<rect x="3.5" y="3.5" width="7.5" height="17" rx="2.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="2.2"/><rect x="14" y="13.5" width="6.5" height="7" rx="2.2"/>'),
   leiste:ic('<rect x="3.5" y="4" width="17" height="16" rx="3.6"/><path d="M3.5 14.2h17M8 17.1h.01M12 17.1h.01M16 17.1h.01"/>'),
   bowl:ic('<path d="M3 11h18a9 9 0 0 1-5.6 8.3V21H8.6v-1.7A9 9 0 0 1 3 11zM8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3"/>'),
   photo:ic('<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17l4.7-4 3 2.5 3.6-3.7 4.2 4.2"/>'),
@@ -1347,7 +1349,7 @@ function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);b
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
 function loadLocal(key){loadPic(key);ernLoadLocal(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
-function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;wBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
 function flush(){
   if(!USER||!fs||!cloudReady)return;
@@ -1372,10 +1374,11 @@ function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
   if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
+  if(k==='wid')return wDocStand(data);
   if(isE(k))return ernApply(k,data);
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
-function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null}
+function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null;wLeeren()}
 function startCloud(){
   stopCloud();SYNC='loading';let first=true;const uid=USER.uid;
   const timer=setTimeout(()=>{if(SYNC==='loading')setSync(navigator.onLine===false?'offline':'slow')},10000);
@@ -1392,17 +1395,19 @@ function startCloud(){
           if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
           else if(k==='garmin')GST=data;
           else if(k==='notif')NST=data;
+          else if(k==='wid')wDocStand(data);
           else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
           else if(isE(k))ernApply(k,data);
           else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
             if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
             LOGS[k]=merged}}
+        if(!cloudKeys.has('wid'))wDocStand(null);
         if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
         for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
         for(const k of ernKeys())if(!cloudKeys.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
         if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
-        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();return}
-      let changed=false;
+        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);wAltKasten();return}
+      let changed=!snap.metadata.fromCache&&!snap.docs.some(d=>d.id==='wid')&&wDocStand(null);
       for(const doc of snap.docs){const k=doc.id;if(localPending(k)&&!isE(k))continue;if(applyDoc(k,doc.data()))changed=true}
       if(changed){saveLocal();renderIdle()}if(pendingKeys().some(isE)){clearTimeout(flushT);flushT=setTimeout(flush,450)}
     }catch(err){console.error(err)}
@@ -1419,7 +1424,7 @@ function enterAccount(u){
     try{for(const x of ['',':pic',':ern'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();setPic('',true);
-  if(old){try{for(const x of ['',':pic',':ern',':ernsich'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
+  if(old){try{for(const x of ['',':pic',':ern',':ernsich',':wid',':wkasten'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
 async function boot(){
   const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
   const last=getLast();
@@ -2069,7 +2074,7 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same)renderIdle()}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
+    if(!same){renderIdle();wBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
@@ -2127,7 +2132,7 @@ function prayerRemove(d,i){const x=prayerHabit();if(!x||!labelsOf(hraw(x,d)).inc
   toast(`${pLabel(i)}: Haken entfernt`,()=>{const e2=dayEnsure(d),on=labelsOf(hraw(x,d)).slice();if(!on.includes(i))on.push(i);if(!e2.h||typeof e2.h!=='object')e2.h={};e2.h[x.id]=on.sort((p,q)=>p-q);
     for(const k of ['pt','pe','pm']){if(e2[k])delete e2[k][i];if(old[k]!=null)(e2[k]??={})[i]=old[k];if(e2[k]&&!Object.keys(e2[k]).length)delete e2[k]}touch(mkey(d));render()})}
 // beim Abhaken: Uhrzeit merken (Minuten ab Mitternacht des Tages, nach Mitternacht > 1440) und Zeiten des Tages festhalten
-function prayerSync(d,before,after){const e=dayEnsure(d);e.pt=e.pt&&typeof e.pt==='object'?e.pt:{};const nm=nowMin(d);
+function prayerSync(d,before,after,nm=nowMin(d)){const e=dayEnsure(d);e.pt=e.pt&&typeof e.pt==='object'?e.pt:{};
   for(const i of after)if(!before.includes(i)){e.pt[i]=nm;if(e.pe)delete e.pe[i]}
   for(const i of before)if(!after.includes(i)){delete e.pt[i];if(e.pe)delete e.pe[i];if(e.pm)delete e.pm[i]}
   if(!Object.keys(e.pt).length)delete e.pt;if(e.pe&&!Object.keys(e.pe).length)delete e.pe;if(e.pm&&!Object.keys(e.pm).length)delete e.pm;
@@ -3359,6 +3364,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
   <div class="list set">
     ${srow('mosque','var(--i-g)','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
     ${srow('bell','var(--i-r)','Mitteilungen',notifWarn()?'<span style="color:var(--amber)">Pausiert</span>':notifOn()?(notifAge()==null?'Einrichten':'An'):'Aus','data-a="spage" data-v="snotif"')}
+    ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
     ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
     ${TR()?srow('gym','var(--i-o)','Training','','data-a="tset"'):''}
@@ -3431,6 +3437,109 @@ Object.assign(ACT,{
   pmk:()=>{const t=TPL[0];S.habits.unshift(normHabit({...clone(t),id:'h-'+newId(),created:today()}));touch('state',200);render();toast('Beten angelegt')},
   gstat:()=>{UI.tab='habits';UI.page=null;UI.stack=[];UI.sel=null;render('enter');const g=$('#pstat');if(g)g.scrollIntoView({block:'start'});else window.scrollTo(0,0)}});
 HAPTIC.add('nudge');
+/* ---------- Claude-Widgets: Auszug senden, Haken übernehmen ----------
+   Ein Widget kennt kein Passwort und sieht das Sabrly-Konto nicht. Dafür gibt es ein eigenes Hilfskonto (w-…@widget.sabrly.invalid), das Sabrly anlegt:
+     users/<Hilfskonto>/data/auszug  {j: Auszug als JSON-Text, at}   schreibt nur Sabrly
+     users/<Hilfskonto>/data/ein     {o: {Kennung: JSON-Text}}       Eingang: schreibt das Widget, Sabrly übernimmt und leert ihn
+   Seine Zugangsdaten liegen im eigenen Dokument „wid“ {u,e,p,t}. Alle Widgets teilen sich ein Hilfskonto. Trennen = Hilfskonto löschen.
+   Verbinden: Das Widget legt einen Briefkasten an (k-<Code>@widget.sabrly.invalid) und zeigt den Code. Sabrly legt den Schlüssel zum Hilfskonto hinein,
+   das Widget nimmt ihn heraus und löscht den Briefkasten. Die Regeln in firestore.rules bleiben dabei, wie sie sind. */
+let WID=null,WT=null,wT=0,wRun=null,wNoch=false,wKasten=null; // WT: Anmeldung am Hilfskonto, wKasten: offener Briefkasten {code,tok,uid,bis}
+const WDOM='@widget.sabrly.invalid',WPRE=c=>'Sabrly-'+c,WABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const wCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const wKonf=()=>{const c=window.FIREBASE_CONFIG;return USER&&c&&c.apiKey&&c.projectId?c:null};
+const wRnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>WABC[b%WABC.length]).join('').toLowerCase();
+const wPend=()=>{try{return JSON.parse(localStorage.getItem(lsKey()+':wkasten')||'null')}catch(e){return null}},wPendSet=v=>{try{if(v)localStorage.setItem(lsKey()+':wkasten',JSON.stringify(v));else localStorage.removeItem(lsKey()+':wkasten')}catch(e){}};
+const wStand=v=>{try{if(v===undefined)return localStorage.getItem(lsKey()+':wid')||'';if(v)localStorage.setItem(lsKey()+':wid',v);else localStorage.removeItem(lsKey()+':wid')}catch(e){}return ''};
+async function wPost(u,b,tok,ende){const s=JSON.stringify(b),r=await fetch(u,{method:'POST',keepalive:!!ende&&s.length<6e4,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:s});
+  let j=null;try{j=await r.json()}catch(e){}if(r.ok)return j;const x=(Array.isArray(j)?j[0]:j)?.error||{},e=new Error(x.message||'HTTP '+r.status);e.st=x.status||'';throw e}
+const wAuth=(was,b)=>wPost(`https://identitytoolkit.googleapis.com/v1/accounts:${was}?key=${wKonf().apiKey}`,b);
+const wBase=()=>`projects/${wKonf().projectId}/databases/(default)/documents`,wDoc=(uid,id)=>`${wBase()}/users/${uid}/data/${id}`;
+const wCommit=(tok,writes,ende)=>wPost(`https://firestore.googleapis.com/v1/${wBase()}:commit`,{writes},tok,ende);
+const wGet=(tok,uid,id)=>wPost(`https://firestore.googleapis.com/v1/${wBase()}:batchGet`,{documents:[wDoc(uid,id)]},tok).then(a=>(Array.isArray(a)&&a[0]&&a[0].found)||null);
+const wWeg=e=>/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|USER_NOT_FOUND|USER_DISABLED/.test(e&&e.message);
+async function wTok(){if(WT&&WT.uid===WID.u&&WT.exp>Date.now())return WT;const j=await wAuth('signInWithPassword',{email:WID.e,password:WID.p,returnSecureToken:true});
+  return WT={uid:j.localId,id:j.idToken,ref:j.refreshToken,exp:Date.now()+(+(j.expiresIn||3600)-120)*1000}}
+
+/* --- Auszug: nur, was ein Widget zeigt --- */
+function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():null,von=[t.slice(0,8)+'01',addDays(t,-8),addDays(ws,-7)].sort()[0],c=k=>(/--c-(\w)/.exec(k)||[])[1]||'g';
+  const o={v:1,ds:S.settings.dayStart||0,h:S.habits.filter(x=>!x.archived).slice(0,40).map(x=>({i:x.id,n:x.name.slice(0,40),e:x.emoji,c:c(hcol(x)),w:x.freq==='weekly'?x.target:0,g:tgt(x),l:x.labels.length?x.labels.map(l=>String(l).slice(0,20)):undefined,d:x.days.length<7?x.days:undefined,s:x.created})),d:{},t:[],w:{},q:{}};
+  for(let d=von;d<=t;d=addDays(d,1)){const e=dayGet(d);if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=hraw(x,d);if(Object.keys(h).length)D.h=h;
+    if(d>=addDays(t,-8)){if(e.pt&&Object.keys(e.pt).length)D.pt=e.pt;if(e.pm&&Object.keys(e.pm).length)D.pm=e.pm}
+    const k=sessOf(d).length,l=runsOf(d).length;if(k||l)D.tr=[k,l];if(Object.keys(D).length)o.d[d]=D}
+  if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
+    o.p={h:px.id,b:P.buf,s:P.since,l:[0,1,2,3,4].map(i=>pLabel(i).slice(0,14)),c:(cityFor(t)||{}).name||'',z}}
+  o.t=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:'hnl'.indexOf(a.prio)-'hnl'.indexOf(b.prio)).slice(0,30).map(x=>({i:x.id,n:x.title.slice(0,80),p:x.prio,d:x.due||undefined,u:x.time||undefined}));
+  if(TR())for(const w of [ws,addDays(ws,7)]){const W={d:{},s:(wkOf(w)||{}).s||{}};for(let i=0;i<7;i++){const L=planDay(w,i).map(id=>RUNK[id]?{n:RUNK[id].n,c:RUNK[id].col,r:1}:{n:TDAY(id).name.slice(0,30),c:TDAY(id).col});if(L.length)W.d[i]=L}o.w[w]=W}
+  for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
+  if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)}}
+  return JSON.stringify(o)}
+
+/* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
+   p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} */
+function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
+  for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
+    if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d);
+      if(a.v){if(on.includes(i)||(z&&a.m<pWin(z,i,P.buf)[0]))continue;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};const neu=[...on,i].sort((p,q)=>p-q);e.h[x.id]=neu;prayerSync(d,on,neu,a.m)}
+      else{const e=dayGet(d);if(!on.includes(i)||!e||!e.pt||e.pt[i]!==a.m)continue;const neu=on.filter(q=>q!==i);if(neu.length)e.h[x.id]=neu;else delete e.h[x.id];prayerSync(d,on,neu)} // zurückgenommen wird nur, was das Widget selbst eingetragen hat
+      keys.add(mkey(d))}
+    else if(m=/^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k)){const d=m[1],x=H(m[2]);if(!x||x.archived||!tage(d)||d<x.created||isPrayerH(x))continue;const r=hraw(x,d);let neu;
+      if(x.freq==='daily'&&x.labels.length){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
+      else{const v=Math.min(tgt(x),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
+      const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};if(!neu||(Array.isArray(neu)&&!neu.length))delete e.h[x.id];else e.h[x.id]=neu;keys.add(mkey(d))}
+    else if(m=/^t_(.+)$/.exec(k)){const x=S.todos.find(q=>q.id===m[1]);if(!x||x.done===!!a.v)continue;x.done=!!a.v;x.doneAt=x.done?t:null;st=true}}
+  for(const k of keys)touch(k,150);if(st)touch('state',150);if(keys.size||st)renderIdle();return keys.size>0||st}
+
+/* --- Abgleich: erst Eingang lesen und übernehmen, dann neuen Auszug schreiben und genau das Gelesene löschen --- */
+function wBald(ms=2500){if(!WID||!wKonf())return;clearTimeout(wT);wT=setTimeout(()=>{wT=0;wSync()},ms)}
+// Ohne geladene Gebetszeiten noch nichts senden: sobald sie da sind, meldet sich loadCity
+const wFehlt=()=>{const c=PS().on&&PS().since&&cityFor(today());return !!c&&!PT[c.id]};
+function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||wFehlt())return Promise.resolve(false);if(wRun){wNoch=true;return wRun}
+  const uid=USER.uid;return wRun=(async()=>{try{for(let n=0;n<4;n++){const T=await wTok(),ein=await wGet(T.id,T.uid,'ein');if(!USER||USER.uid!==uid||!WID)return false;
+      const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';const da=Object.keys(o);if(da.length)wNimm(o);
+      const j=wAuszug(),W=[];if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
+      if(da.length)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
+      if(!W.length)return true;try{await wCommit(T.id,W,ende);wStand(j);return true}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e}} // inzwischen kam ein neuer Haken: noch einmal lesen
+    return false}catch(e){WT=null;return false}finally{wRun=null;if(wNoch){wNoch=false;wBald(400)}}})()}
+
+/* --- Verbinden und Trennen --- */
+async function wVerbinden(roh){const code=wCode(roh),bad=m=>{const e=new Error(m);e.txt=1;throw e};if(code.length<8)bad('Der Code hat 8 Zeichen.');if(!wKonf()||!cloudReady)bad('Sabrly ist gerade nicht mit deinem Konto verbunden. Probier es gleich nochmal.');
+  let k;try{k=await wAuth('signInWithPassword',{email:'k-'+code.toLowerCase()+WDOM,password:WPRE(code),returnSecureToken:true})}catch(e){if(wWeg(e))bad('Diesen Code gibt es nicht. Schau noch einmal aufs Widget.');throw e}
+  if(WID)try{WT=null;await wTok()}catch(e){if(!wWeg(e))throw e;WID=null} // Hilfskonto gibt es nicht mehr: neu anlegen
+  if(!WID){const e='w-'+wRnd(20)+WDOM,p=wRnd(40),j=await wAuth('signUp',{email:e,password:p,returnSecureToken:true}),d={u:j.localId,e,p,t:Date.now()};await dataCol().doc('wid').set(d);WID=d;wStand('')}
+  wStand('');await wSync();const T=await wTok();
+  await wCommit(k.idToken,[{update:{name:wDoc(k.localId,'brief'),fields:{r:{stringValue:T.ref},u:{stringValue:T.uid}}}}]);
+  wKasten={code,tok:k.idToken,uid:k.localId,bis:Date.now()+15*6e4};wPendSet({code,bis:wKasten.bis});wWarte()}
+// Der Briefkasten verschwindet, sobald das Widget den Schlüssel genommen hat. Holt es ihn nicht in 15 Minuten, räumt Sabrly ihn weg.
+let wWT=0;function wWarte(){clearTimeout(wWT);if(!wKasten)return;wWT=setTimeout(async()=>{const K=wKasten;if(!K)return;let weg=false;try{const j=await wAuth('lookup',{idToken:K.tok});weg=!(j&&j.users&&j.users.length)}catch(e){weg=/USER_NOT_FOUND|INVALID_ID_TOKEN|TOKEN_EXPIRED/.test(e.message)}
+    if(wKasten!==K)return;if(weg){wKasten=null;wPendSet(null);toast('Widget verbunden');if(UI.page?.t==='swidget'){UI.page.v='';render()}return}
+    if(Date.now()>K.bis){await wRaus(K);if(wKasten===K)wKasten=null;if(UI.page?.t==='swidget')render();return}wWarte()},3500)}
+async function wRaus(K){try{await wCommit(K.tok,[{delete:wDoc(K.uid,'brief')}]);await wAuth('delete',{idToken:K.tok});wPendSet(null)}catch(e){}}
+// liegen gebliebener Briefkasten vom letzten Mal (App beendet, bevor das Widget ihn geleert hat)
+async function wAltKasten(){const p=wPend();if(!p||wKasten||!wKonf())return;try{const k=await wAuth('signInWithPassword',{email:'k-'+wCode(p.code).toLowerCase()+WDOM,password:WPRE(wCode(p.code)),returnSecureToken:true});wKasten={code:wCode(p.code),tok:k.idToken,uid:k.localId,bis:p.bis||0};if(wKasten.bis<Date.now()){const K=wKasten;wKasten=null;await wRaus(K)}else wWarte()}catch(e){if(wWeg(e))wPendSet(null)}}
+async function wTrennen(){const w=WID;if(!w)return;try{const T=await wTok();await wCommit(T.id,[{delete:wDoc(T.uid,'auszug')},{delete:wDoc(T.uid,'ein')}]);await wAuth('delete',{idToken:T.id})}catch(e){if(!wWeg(e))throw e}
+  await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');clearTimeout(wT);wT=0}
+// Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
+function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;wStand('')}if(n)wBald(600);return true}
+function wLeeren(){WID=null;WT=null;wKasten=null;clearTimeout(wT);wT=0;clearTimeout(wWT)}
+
+function pSWidget(){const P=UI.page,K=wKasten,feld=`<label class="fgroup"><span class="label">Code vom Widget</span><input class="tinput wcode" id="w-code" value="${esc(P.v||'')}" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    ${P.err?`<div class="nudge crit" id="w-err">${esc(P.err)}</div>`:''}<button type="button" class="btn pri" data-a="wverb" ${P.busy?'disabled':''}>${P.busy?'Einen Moment …':'Verbinden'}</button>`;
+  return `${topbar('Widgets')}
+  ${!USER?`<div class="card glass stack"><b>Dafür brauchst du ein Konto</b><span class="hint">Die Widgets holen sich deine Gebete, Habits und Aufgaben über dein Sabrly-Konto.</span></div>`:
+  K?`<div class="card glass stack" id="w-warte"><b>Fast fertig</b><span class="hint">Geh zum Widget und bestätige dort den Code. Danach ist es verbunden.</span><button type="button" class="btn" data-a="wneu">Anderen Code eingeben</button></div>`:
+  WID?`<div class="nudge" id="w-an" style="--c:var(--ok-t)"><span style="color:var(--c)">${ICO.check}</span><span class="tx"><b>Verbunden</b>Haken aus dem Widget übernimmt Sabrly, sobald du es öffnest.</span></div>
+    <section class="sec"><h2>Noch ein Widget</h2><div class="card glass stack" style="gap:14px"><span class="hint">Tippe im neuen Widget auf „Verbinden“ und gib den Code hier ein.</span>${feld}</div></section>
+    <button type="button" class="btn danger" data-a="wtrenn" ${P.busy?'disabled':''}>${P.sure?'Wirklich alle trennen?':'Alle Widgets trennen'}</button>`:
+  `<div class="card glass stack" style="gap:14px"><span class="hint">Mit den Sabrly-Widgets für die Claude-App siehst du deinen Tag auf dem Home-Bildschirm und hakst direkt dort ab.</span>
+    <ol class="steps"><li>Sabrly-Widget in der Claude-App auf den Home-Bildschirm legen.</li><li>Im Widget auf „Verbinden“ tippen, es zeigt einen Code.</li><li>Den Code hier eingeben.</li></ol>${feld}</div>
+  <span class="hint">Das Widget bekommt nur einen Auszug und darf nur abhaken. Dein Passwort sieht es nie.</span>`}`}
+Object.assign(PAGES,{swidget:pSWidget});
+Object.assign(ACT,{
+  wverb:async()=>{const P=UI.page;if(!P||P.busy)return;P.v=$('#w-code')?.value||'';P.err='';P.busy=true;render();
+    try{await wVerbinden(P.v);P.v=''}catch(e){P.err=e.txt?e.message:navigator.onLine===false?'Keine Internetverbindung.':'Das hat nicht geklappt. Probier es gleich nochmal.'}P.busy=false;if(UI.page===P)render()},
+  wneu:async()=>{const K=wKasten;wKasten=null;clearTimeout(wWT);render();if(K)await wRaus(K)},
+  wtrenn:async()=>{const P=UI.page;if(!P.sure){P.sure=1;render();return}P.busy=true;render();try{await wTrennen();toast('Widgets getrennt')}catch(e){toast('Das hat nicht geklappt. Probier es gleich nochmal.')}P.busy=false;P.sure=0;if(UI.page===P)render()}});
 /* ---------- Profilbild: Foto wählen, rund zuschneiden, klein speichern ----------
    PIC (in store.js) ist ein fertiges JPEG als data:-Adresse, 320×320, etwa 15–30 KB. Es liegt in einem eigenen Dokument
    (Firestore `pic`, lokal `…:pic`), damit nicht bei jedem Haken das Bild mitgeschrieben wird. */
@@ -3955,6 +4064,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('#q-text,#q-src')){e.preventDefault();UI.qDraft.t=$('#q-text')?.value||'';if($('#q-src'))UI.qDraft.src=$('#q-src').value;ACT.qadd();return}
   if(e.key==='Enter'&&e.target.matches('#f-quick')){e.preventDefault();if(e.target.value.trim())haptic();addQuick();return}
   if(e.key==='Enter'&&e.target.matches('input[data-note]')){e.preventDefault();if(e.target.value.trim())haptic();addNote(e.target.dataset.d,e.target);return}
+  if(e.key==='Enter'&&e.target.matches('#w-code')){e.preventDefault();e.target.blur();ACT.wverb();return}
   if(e.key==='Enter'&&e.target.matches('#sc-nr')){e.preventDefault();e.target.blur();scNr();return}
   if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 
@@ -4014,9 +4124,9 @@ let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
 let lastDay=null;setInterval(()=>{const t=today();if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush()}else renderIdle()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}}else{renderIdle();wBald(300)}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{if(USER&&cloudReady){if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */

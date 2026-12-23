@@ -22,7 +22,7 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same)renderIdle()}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
+    if(!same){renderIdle();wBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
@@ -80,7 +80,7 @@ function prayerRemove(d,i){const x=prayerHabit();if(!x||!labelsOf(hraw(x,d)).inc
   toast(`${pLabel(i)}: Haken entfernt`,()=>{const e2=dayEnsure(d),on=labelsOf(hraw(x,d)).slice();if(!on.includes(i))on.push(i);if(!e2.h||typeof e2.h!=='object')e2.h={};e2.h[x.id]=on.sort((p,q)=>p-q);
     for(const k of ['pt','pe','pm']){if(e2[k])delete e2[k][i];if(old[k]!=null)(e2[k]??={})[i]=old[k];if(e2[k]&&!Object.keys(e2[k]).length)delete e2[k]}touch(mkey(d));render()})}
 // beim Abhaken: Uhrzeit merken (Minuten ab Mitternacht des Tages, nach Mitternacht > 1440) und Zeiten des Tages festhalten
-function prayerSync(d,before,after){const e=dayEnsure(d);e.pt=e.pt&&typeof e.pt==='object'?e.pt:{};const nm=nowMin(d);
+function prayerSync(d,before,after,nm=nowMin(d)){const e=dayEnsure(d);e.pt=e.pt&&typeof e.pt==='object'?e.pt:{};
   for(const i of after)if(!before.includes(i)){e.pt[i]=nm;if(e.pe)delete e.pe[i]}
   for(const i of before)if(!after.includes(i)){delete e.pt[i];if(e.pe)delete e.pe[i];if(e.pm)delete e.pm[i]}
   if(!Object.keys(e.pt).length)delete e.pt;if(e.pe&&!Object.keys(e.pe).length)delete e.pe;if(e.pm&&!Object.keys(e.pm).length)delete e.pm;

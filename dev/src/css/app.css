@@ -80,6 +80,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;l
   padding-left:var(--side);padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0;-webkit-font-smoothing:antialiased}
 body.paged .tabbar,body.authmode .tabbar{display:none}
+.tinput.wcode{font-family:var(--num,inherit);font-size:26px;font-weight:600;letter-spacing:.16em;text-align:center;text-transform:uppercase}
 /* kein overflow auf body: sonst wird body zum Scroll-Behälter und die klebenden Kopfzeilen rutschen auf dem iPhone doppelt nach unten */
 
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.

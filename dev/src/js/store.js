@@ -18,7 +18,7 @@ function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);b
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
 function loadLocal(key){loadPic(key);ernLoadLocal(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
-function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;wBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
 function flush(){
   if(!USER||!fs||!cloudReady)return;
@@ -43,10 +43,11 @@ function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
   if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
+  if(k==='wid')return wDocStand(data);
   if(isE(k))return ernApply(k,data);
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
-function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null}
+function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null;wLeeren()}
 function startCloud(){
   stopCloud();SYNC='loading';let first=true;const uid=USER.uid;
   const timer=setTimeout(()=>{if(SYNC==='loading')setSync(navigator.onLine===false?'offline':'slow')},10000);
@@ -63,17 +64,19 @@ function startCloud(){
           if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
           else if(k==='garmin')GST=data;
           else if(k==='notif')NST=data;
+          else if(k==='wid')wDocStand(data);
           else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
           else if(isE(k))ernApply(k,data);
           else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
             if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
             LOGS[k]=merged}}
+        if(!cloudKeys.has('wid'))wDocStand(null);
         if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
         for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
         for(const k of ernKeys())if(!cloudKeys.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
         if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
-        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();return}
-      let changed=false;
+        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);wAltKasten();return}
+      let changed=!snap.metadata.fromCache&&!snap.docs.some(d=>d.id==='wid')&&wDocStand(null);
       for(const doc of snap.docs){const k=doc.id;if(localPending(k)&&!isE(k))continue;if(applyDoc(k,doc.data()))changed=true}
       if(changed){saveLocal();renderIdle()}if(pendingKeys().some(isE)){clearTimeout(flushT);flushT=setTimeout(flush,450)}
     }catch(err){console.error(err)}
@@ -90,7 +93,7 @@ function enterAccount(u){
     try{for(const x of ['',':pic',':ern'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();setPic('',true);
-  if(old){try{for(const x of ['',':pic',':ern',':ernsich'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
+  if(old){try{for(const x of ['',':pic',':ern',':ernsich',':wid',':wkasten'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
 async function boot(){
   const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
   const last=getLast();
