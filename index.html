@@ -30,7 +30,7 @@
 <style>
 /* Sabrly – Gestaltung
    Hell und dunkel:  html[data-theme="light|dark"], gesetzt in shell.html (Einstellungen → Darstellung, sonst wie das Handy).
-   Farbton je Seite: html[data-tone="gruen|rot|blau|safran"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran.
+   Farbton je Seite: html[data-tone="gruen|rot|blau|safran|petrol"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
    --ink    = Grundton für Linien und zarte Flächen (dunkel auf hell, weiß auf dunkel)
    --accent = Flächen mit weißer Schrift, --accent-t = Schrift und Symbole, --ok/--ok-t = „erledigt“ (immer grün, auf jeder Seite)
    Auf den farbigen Köpfen (.top, .ptopbar, .phero) und der Gebetskarte ist die Schrift in beiden Modi weiß. */
@@ -97,6 +97,7 @@ html[data-theme="dark"]{
 :root,[data-tone="gruen"]{--h0:#0C4A2E;--h1:#23794A;--h2:#2B9556;--h3:#93C043;--bar:#207246;--accent:#23794A;--accent-2:#2C9159;--accent-t:var(--ok-t)}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
 [data-tone="safran"]{--h0:#8E2C06;--h1:#C04D08;--h2:#DD640C;--h3:#FFB52E;--bar:#B4480A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa)}
+[data-tone="petrol"]{--h0:#043F49;--h1:#07747C;--h2:#0B9490;--h3:#43D0A8;--bar:#07646C;--accent:#07747C;--accent-2:#0B8E90;--accent-t:var(--c-t)}
 [data-tone="blau"]{--h0:#0D58B4;--h1:#1676D4;--h2:#1F8ADB;--h3:#52B6F0;--bar:#156FC9;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue)}
 html[data-theme="dark"],html[data-theme="dark"] [data-tone]{--bar:color-mix(in srgb,var(--h1) 72%,#000)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -872,6 +873,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
 .tprow .ph{display:flex;align-items:center;gap:10px}.tprow .ph b{font-size:16px;font-weight:650;flex:1}.tprow.t .ph b{color:var(--accent-t)}
 .tshift{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:var(--fill);color:var(--muted)}
+.tshift.k[class*="kc-"],.tshift.k[class*="ku-"]{background:var(--kf);color:var(--kt)}
 .tshift.F{color:var(--c-y);background:color-mix(in srgb,var(--c-y) var(--tint),transparent)}.tshift.S{color:var(--c-o);background:color-mix(in srgb,var(--c-o) var(--tint),transparent)}.tshift.N{color:var(--c-p);background:color-mix(in srgb,var(--c-p) var(--tint),transparent)}
 .tpchip{--c:var(--accent-t);display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:650;background:color-mix(in srgb,var(--c) var(--tint),transparent);color:var(--c)}
 .tpchip .ic{width:12px;height:12px;opacity:.65}
@@ -1146,6 +1148,70 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 #ef-w:empty{display:none}
 @media (max-width:374px){#e-tabs button{font-size:12.5px;padding-inline:2px;letter-spacing:-.01em}}
 @media (max-width:350px){.emac{gap:9px}.emac b{font-size:20px}.emac b small{font-size:13px}.eqi input{font-size:52px}.ek b{font-size:46px}.ekopf{gap:14px}.sec-h h2{overflow-wrap:anywhere}}
+/* Kalender. Jede Schicht hat eine Farbe (.kc-…: --kf Fläche, --kt Schrift darauf, --kh Ton auf dem farbigen Kopf) und eine Höhe nach der Tageszeit (.l0 Früh, .l1 Spät, .l2 Nacht, .lv rund um die Uhr) */
+.kc-y{--kf:#FFC933;--kt:#3B2A00;--kh:#FFD35C}.kc-o{--kf:#FF8F45;--kt:#3D1700;--kh:#FFB07C}.kc-r{--kf:#DC3A50;--kt:#fff;--kh:#FF8E93}.kc-b{--kf:#1F76DB;--kt:#fff;--kh:#8FC6FF}
+.kc-n{--kf:#34418F;--kt:#fff;--kh:#C3CDFF}.kc-t{--kf:#0B827D;--kt:#fff;--kh:#83E5D9}.kc-g{--kf:#2A8A52;--kt:#fff;--kh:#9DE6B4}.kc-p{--kf:#7457D0;--kt:#fff;--kh:#D5C6FF}
+html[data-theme="dark"] .kc-n{--kf:#5262C6}html[data-theme="dark"] .kc-r{--kf:#E2485C}
+.ku-u{--kf:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent-t) 34%,var(--bg)) 0 5px,color-mix(in srgb,var(--accent-t) 17%,var(--bg)) 5px 10px);--kt:var(--fg)}
+.ku-k{--kf:repeating-linear-gradient(135deg,rgb(var(--ink)/.2) 0 5px,rgb(var(--ink)/.09) 5px 10px);--kt:var(--fg)}
+.kfrei{--kf:rgb(var(--ink)/.08);--kt:var(--fg)}
+/* Kopf */
+.kkopf .big{font-size:40px}.kkopf .ql{font-size:14px}.kkopf{padding-bottom:4px}.kkopf.leer{padding-bottom:18px}
+.kwelle{display:block;width:100%;max-width:380px;margin-top:16px;overflow:visible}
+.kwelle .s path{fill:none;stroke:var(--kh);stroke-linecap:round}.kwelle .v path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.6;stroke-linecap:round}
+.kwelle circle{fill:rgba(255,255,255,.62)}.kwelle text{font:600 12px var(--ui);fill:rgba(255,255,255,.86);text-anchor:middle}.kwelle text.h{fill:#fff;font-weight:800}
+/* Monat */
+.kmsec{gap:12px;touch-action:pan-y}.kmsec .right{gap:8px}
+.kmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;margin:0 -4px}
+.kmon .wd{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:5px}
+.kd{position:relative;height:50px;min-width:0;display:block;padding:0}
+.kd.ft{background:rgb(var(--ink)/.05);border-radius:12px}
+.kb{position:absolute;left:2px;right:2px;top:8px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--kf,none);color:var(--kt,var(--fg))}
+.kb.l0{top:1px}.kb.l2{top:15px}.kb.lv{top:1px;height:48px}
+/* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
+.kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
+.kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
+.kb.ka{left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}.kb.ke{right:-1px;border-top-right-radius:0;border-bottom-right-radius:0}
+.kb b{font-family:var(--num);font-size:20px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;min-width:27px;height:27px;border-radius:14px;display:grid;place-items:center}
+.kb.kx{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--kt) 62%,transparent)}
+.kd.kweg .kb{border:2px dashed var(--kf);background:none;color:var(--fg)}
+.kd.heute .kb b{background:var(--fg);color:var(--bg);font-weight:700}
+.kd.sel,.kd.cur{z-index:1}.kd.vor .kb.ka,.kb.ka[class*="ku-"]{left:0}.kd.vor .kb.ke,.kb.ke[class*="ku-"]{right:0}
+.kd.sel::after,.kd.cur::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2.5px solid var(--accent-t);pointer-events:none}
+.kpt{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px}.kpt i{width:5px;height:5px;border-radius:50%;background:var(--kf)}
+.kb[class*="kc-"] .kpt i,.kb[class*="ku-"] .kpt i{background:currentColor}.kb:has(.kpt) b{transform:translateY(-4px);height:24px;min-width:24px}.kd.heute .kb:has(.kpt) b{font-size:16.5px}.kb.lv:has(.kpt) b{transform:none}
+.ksum{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13.5px;color:var(--muted);font-weight:550;padding-top:3px}
+.ksum span{display:inline-flex;align-items:center;gap:6px}.ksum i{width:13px;height:9px;border-radius:4px;background:var(--kf)}.ksum b{font-size:17px;font-weight:600;color:var(--fg)}
+/* Tag */
+.kma{min-width:36px;height:30px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--kf);color:var(--kt);font-family:var(--num);font-size:18px;font-weight:700;flex:none}.kma .ic{width:17px;height:17px}
+.kez>i{width:5px;align-self:stretch;min-height:26px;margin:2px 0;border-radius:3px;background:var(--kf,var(--c-r));flex:none}.kez .sv.num{font-size:19px;font-weight:600;color:var(--fg)}
+#ktag .list .srow{padding-left:16px}#ktag .kez>i,#kheute .kez>i{margin-left:0}
+.opt2{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:14px 16px;min-height:58px}.opt2 .tx,.ksr .tx,.kgr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.opt2 b{font-size:16px;font-weight:600}.opt2 small,.ksr small,.kgr small{font-size:13px;color:var(--muted);line-height:1.35}.opt2>.ic,.ksr>.ic{width:16px;height:16px;color:var(--faint);flex:none}
+.kwahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kwahl button{min-height:62px;border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--kf);color:var(--kt);transition:transform .15s}
+.kwahl button b{font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}.kwahl button small{font-family:var(--num);font-size:16px;font-weight:600}.kwahl button small:empty{display:none}.kwahl button:active{transform:scale(.96)}
+.kwahl button.on,.kzyk button.on{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 5px var(--accent-t)}
+.kfarb{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.kfarb button{aspect-ratio:1;max-width:44px;border-radius:50%;background:var(--kf);color:var(--kt);display:grid;place-items:center}.kfarb .ic{width:19px;height:19px}
+.srow .tinput[type=date],.srow .tinput[type=time]{width:auto;min-width:74px}.srow .tinput[type=date]{min-width:120px}.srow select.tinput{width:auto;max-width:58%;color:var(--muted);-webkit-appearance:none;appearance:none}
+/* Einrichten */
+.kstand{border-radius:var(--r-md);padding:13px 16px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:3px;min-height:74px}
+.kstand b{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.08;letter-spacing:-.01em}.kstand span{font-size:14px;color:var(--muted)}.kstand .qchips{margin-top:9px}.kstand .qchips button{text-align:left}
+.kstand.ja{background:var(--accent);border-color:transparent;color:#fff}.kstand.ja span{color:rgba(255,255,255,.93)}.kstand.ja .qchips button{background:rgba(255,255,255,.17);color:#fff}.kstand.ja .qchips button.on{background:#fff;color:var(--accent)}
+.kd.vor .kb[class*="kc-"]{opacity:.42}.kd .mo{position:absolute;top:-1px;left:0;right:0;text-align:center;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em}.kd .kb:has(.mo) b{transform:translateY(4px);font-size:18px}
+.blatt>.kpal{gap:7px;padding-inline:12px}.kpal button{flex:1 1 0;min-width:0;background:var(--kf);color:var(--kt);font-size:15.5px}.kpal .kfrei{background:#2B3331;color:#fff}.kpal .kn{flex:0 0 42px;background:#1B2120;color:#C9D3CF}.kpal .kn .ic{width:19px;height:19px}.kpal button:disabled{opacity:.4}
+.kstreif{display:flex;gap:0;height:22px;min-width:0;flex:none;width:108px}.kstreif i{flex:1 1 0;min-width:0;height:11px;margin-top:6px;position:relative;font-style:normal}
+.kstreif i[class]{background:var(--kf);border-radius:3px}.kstreif .l0{margin-top:0}.kstreif .l2{margin-top:11px}.kstreif .lv{margin-top:0;height:22px}
+.kstreif i:not([class])::after{content:"";position:absolute;left:50%;top:4px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:rgb(var(--ink)/.24)}
+.card>.kstreif{width:100%;height:30px}.card>.kstreif i{height:15px}.card>.kstreif .l2{margin-top:15px}
+.ksr{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 16px;min-height:58px}.ksr b{font-size:15.5px;font-weight:600;line-height:1.25}
+.kgr{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;text-align:left;padding:12px 16px 14px}.kgr .tx{flex-direction:row;align-items:baseline;gap:9px}.kgr b{font-size:16px;font-weight:600}
+.kstreif.bu{width:100%;height:36px}.kstreif.bu i{height:22px;font:700 14px/22px var(--num);text-align:center;color:var(--kt);margin-top:7px}.kstreif.bu .l0{margin-top:0}.kstreif.bu .l2{margin-top:14px}.kstreif.bu i:not([class])::after{top:9px}
+.kgr.on{background:color-mix(in srgb,var(--accent-t) 15%,transparent)}.kgr.on b::after{content:"✓";margin-left:8px;color:var(--accent-t);font-weight:800}
+.kzyk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kzyk button{min-height:56px;border-radius:14px;background:var(--kf);color:var(--kt);display:flex;flex-direction:column;align-items:center;justify-content:center}.kzyk b{font-family:var(--num);font-size:21px;line-height:1}.kzyk small{font-size:12px;font-weight:600;margin-top:2px}.kzyk button.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--accent-t)}
+.txtbtn:disabled{opacity:.45}
+/* Heute: die Schicht als Strich unter dem Tag, wieder in ihrer Höhe */
+.kst{position:relative;display:block;width:22px;height:13px;margin-top:-1px}.kst[class*="kc-"]::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:var(--kh)}.kst.l1::after{top:4px}.kst.l2::after{top:8px}.kst.lv::after{height:13px}
+.kst.ku-u::after,.kst.ku-k::after{content:"";position:absolute;left:0;right:0;top:4px;height:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75)}
 /* Leiste unten, kurze Meldungen */
 /* schwarzer Sockel: die Seite liegt mit runden Ecken darüber (die Ecken malt ::before) */
 .tabbar{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(var(--sab) - 4px);min-height:calc(var(--tabh) + var(--sab));display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);align-items:start;background:#050706}
@@ -1347,16 +1413,16 @@ let PIC='';
 function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';let st=document.getElementById('picst');if(!st){st=document.createElement('style');st.id='picst';document.head.append(st)}
   st.textContent=PIC?`.avatar.pic{background-image:url(${PIC})}`:'';if(!keep)try{if(PIC)localStorage.setItem(lsKey()+':pic',PIC);else localStorage.removeItem(lsKey()+':pic')}catch(e){}}
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
-function loadLocal(key){loadPic(key);ernLoadLocal(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
+function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
-function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else saveLocal();if(!USER)return;wBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else if(k==='kal')kalLokal();else saveLocal();if(!USER)return;wBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
 function flush(){
   if(!USER||!fs||!cloudReady)return;
   const ks=pendingKeys();if(!ks.length)return;
   hadErr=false;setSync(navigator.onLine===false?'offline':'saving');
   const uid=USER.uid;
-  for(const k of ks){const r=rev[k],E=isE(k),body=k==='state'?S:k==='pic'?{img:PIC}:E?ernSenden(k):LOGS[k];saved[k]=r;if(!body){if(E)ernDa(k);continue}
+  for(const k of ks){const r=rev[k],E=isE(k),body=k==='state'?S:k==='pic'?{img:PIC}:k==='kal'?KAL:E?ernSenden(k):LOGS[k];saved[k]=r;if(!body){if(E)ernDa(k);continue}
     outstanding++;
     // Firestore queues the write offline and sends it as soon as there is a connection
     // Ernährung wird zusammengeführt (merge): So überschreibt kein Gerät die Einträge eines anderen
@@ -1375,6 +1441,7 @@ function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
   if(k==='wid')return wDocStand(data);
+  if(k==='kal'){const n=normKal(data);if(JSON.stringify(n)===JSON.stringify(normKal(KAL)))return false;KAL=n;kalLokal();return true}
   if(isE(k))return ernApply(k,data);
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
@@ -1397,6 +1464,7 @@ function startCloud(){
           else if(k==='notif')NST=data;
           else if(k==='wid')wDocStand(data);
           else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
+          else if(k==='kal'){if(!localPending('kal'))applyDoc(k,data)}
           else if(isE(k))ernApply(k,data);
           else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
             if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
@@ -1405,6 +1473,7 @@ function startCloud(){
         if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
         for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
         for(const k of ernKeys())if(!cloudKeys.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
+        if(kDa()&&!cloudKeys.has('kal'))rev.kal=(rev.kal||0)+1;
         if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
         ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);wAltKasten();return}
       let changed=!snap.metadata.fromCache&&!snap.docs.some(d=>d.id==='wid')&&wDocStand(null);
@@ -1415,16 +1484,17 @@ function startCloud(){
 }
 let ADOPTED=false;
 function enterAccount(u){
-  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG}:null;ADOPT=false;
+  const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG,KAL}:null;ADOPT=false;
   stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';resetRev();
   S=defaultState();LOGS={};loadLocal();
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};rev.state=1;for(const k of Object.keys(LOGS))rev[k]=1;ADOPTED=true;
     if(guest.PIC){setPic(guest.PIC);rev.pic=1}
+    KAL=guest.KAL;if(kDa()){rev.kal=1;kalLokal()}
     ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
-    try{for(const x of ['',':pic',':ern'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
+    try{for(const x of ['',':pic',':ern',':kal'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
-function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();setPic('',true);
-  if(old){try{for(const x of ['',':pic',':ern',':ernsich',':wid',':wkasten'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
+function leaveAccount(){const old=USER;stopCloud();USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);
+  if(old){try{for(const x of ['',':pic',':ern',':kal',':ernsich',':wid',':wkasten'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
 async function boot(){
   const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
   const last=getLast();
@@ -1679,14 +1749,123 @@ function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.'
   const ds=Object.values(ELOG).flatMap(m=>Object.keys(m.days)).sort();
   for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eDay(d).ok>0?'ja':'']);
   return '\ufeff'+R.map(r=>r.join(';')).join('\r\n')+'\r\n'}
+/* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
+   Eigenes Dokument „kal“, state bleibt unberührt:
+     {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}}
+   l = Bundesland für Feiertage ('' = keine)
+   a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
+     Ein neuer Plan gilt ab seinem Tag, der alte bleibt für die Zeit davor. m leer = ab da kein festes Muster.
+   d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
+   e = Termine und Eigenes: z = letzter Tag, v/b = Uhrzeit, r = 'w' jede Woche, 'm' jeden Monat, 'j' jedes Jahr, w = Erinnerung in Minuten vorher
+   Im Jahr entstehen so nur die Abweichungen, nie 365 Einträge. */
+const KCOLS=['y','o','n','b','t','g','p','r'],KABW={u:'Urlaub',k:'Krank'};
+const KSTD={F:{n:'Früh',k:'F',c:'y',v:'06:00',b:'14:00'},S:{n:'Spät',k:'S',c:'r',v:'14:00',b:'22:00'},N:{n:'Nacht',k:'N',c:'b',v:'22:00',b:'06:00'},T:{n:'Tag',k:'T',c:'o',v:'06:00',b:'18:00'},X:{n:'Nacht 12 h',k:'N',c:'n',v:'18:00',b:'06:00'},D:{n:'24 Stunden',k:'24',c:'t',v:'07:00',b:'07:00'}};
+// Bekannte Schichtsysteme, ein Durchlauf je Zeile („-“ = frei). w: beginnt am Montag.
+// Die ersten beiden sind Schichtkalender 2027 mit festen Gruppen: an = erster Tag des Durchlaufs, gr = um wie viele Tage die Gruppe später dran ist,
+// ab = ab wann der Kalender gilt. Abgelesen aus dem PDF „28-Tage-Rotation“ (jede Zelle) und dem gedruckten Kalender mit fünf Belegschaftsgruppen (Januar bis Juni).
+const KSYS=[
+  {g:'Schichtkalender 2027',n:'4 Schichten, 28 Tage',m:'NNN----FFFSSS-SSSNNNN---FFFF',w:1,an:'2027-01-04',ab:'2027-01-01',l:'NW',gr:[['Wie im Kalender 2027',0],['Eine Woche später',7],['Zwei Wochen später',14],['Drei Wochen später',21]]},
+  {g:'Schichtkalender 2027',n:'5 Gruppen, 35 Tage',m:'FFFSSS-NNNN------FFFFSSS-NNN-------',w:1,an:'2027-01-04',ab:'2027-01-01',l:'NW',gr:[['Gruppe 1',0],['Gruppe 2',14],['Gruppe 3',28],['Gruppe 4',7],['Gruppe 5',21]]},
+  {g:'Im Wochenwechsel',n:'Früh und Spät',m:'FFFFF--SSSSS--',w:1},
+  {g:'Im Wochenwechsel',n:'Früh, Spät, Nacht',m:'FFFFF--SSSSS--NNNNN--',w:1},
+  {g:'Im Wochenwechsel',n:'Früh, Nacht, Spät',m:'FFFFF--NNNNN--SSSSS--',w:1},
+  {g:'Im Wochenwechsel',n:'Jede Woche gleich',m:'FFFFF--',w:1},
+  {g:'Rund um die Uhr',n:'2 Früh, 2 Spät, 2 Nacht, 4 frei',m:'FFSSNN----'},
+  {g:'Rund um die Uhr',n:'2 Früh, 2 Spät, 2 Nacht, 3 frei',m:'FFSSNN---'},
+  {g:'Rund um die Uhr',n:'2 Früh, 2 Spät, 2 Nacht, 2 frei',m:'FFSSNN--'},
+  {g:'Rund um die Uhr',n:'Konti mit 2 und 3 Schichten',m:'FFSSNNN--FFSSSNN--FFFSSNN---',w:1},
+  {g:'Rund um die Uhr',n:'Konti mit 7 Schichten am Stück',m:'FFFFFFF--SSSSSSS--NNNNNNN---'},
+  {g:'12 und 24 Stunden',n:'Tag, Nacht, 2 frei',m:'TX--'},
+  {g:'12 und 24 Stunden',n:'2 Tag, 2 Nacht, 4 frei',m:'TTXX----'},
+  {g:'12 und 24 Stunden',n:'2-2-3, Tag und Nacht',m:'TT--TTT--TT---XX--XXX--XX---',w:1},
+  {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 48 frei',m:'D--'},
+  {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 72 frei',m:'D---'}].map(s=>({...s,m:[...s.m].map(c=>c==='-'?'':c)}));
+const kalLeer=()=>({on:0,l:'',a:{},o:[],p:[],d:{},e:{}});
+let KAL=kalLeer();
+const kOn=()=>!!KAL.on;
+const kId=x=>typeof x==='string'&&/^[A-Za-z0-9-]{1,24}$/.test(x)&&!/^(constructor|prototype|__proto__)$/.test(x),kDat=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(pdate(s))===s;
+const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:String(a.k||a.n||'?').trim().slice(0,2)||'?',c:KCOLS.includes(a.c)?a.c:'t',v:validTime(a.v),b:validTime(a.b)});
+function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
+  if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
+function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
+  for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
+  o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
+  o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
+  for(const [d,v] of Object.entries(ob(r.d)).sort((a,b)=>a[0]<b[0]?-1:1)){if(!kDat(d)||!v||typeof v!=='object')continue;const x={};if(v.s===''||o.a[v.s])x.s=v.s;if(KABW[v.u])x.u=v.u;if(Object.keys(x).length)o.d[d]=x}
+  for(const [k,v] of Object.entries(ob(r.e)).sort((a,b)=>a[0]<b[0]?-1:1)){const e=kId(k)&&normEv(v);if(e)o.e[k]=e}
+  return o}
+const kSichern=(ms=300)=>touch('kal',ms);
+function kalLokal(){try{localStorage.setItem(lsKey()+':kal',JSON.stringify(KAL))}catch(e){}}
+function kalLaden(key){try{KAL=normKal(JSON.parse(localStorage.getItem((key||lsKey())+':kal')||'null'))}catch(e){KAL=kalLeer()}}
+const kDa=()=>KAL.on||KAL.p.length||Object.keys(KAL.a).length||Object.keys(KAL.e).length;
+
+/* --- Feiertage --- */
+const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
+const FTAGE={};
+function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||L.includes(l))F[y+'-'+t]=n};
+  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||L.includes(l))F[addDays(o,n)]=t};
+  j('01-01','Neujahr');j('01-06','Heilige Drei Könige','BW BY ST');j('03-08','Frauentag','BE MV');O(-2,'Karfreitag');O(1,'Ostermontag');j('05-01','Tag der Arbeit');O(39,'Christi Himmelfahrt');O(50,'Pfingstmontag');O(60,'Fronleichnam','BW BY HE NW RP SL');
+  j('08-15','Mariä Himmelfahrt','SL');j('09-20','Weltkindertag','TH');j('10-03','Tag der Deutschen Einheit');j('10-31','Reformationstag','BB HB HH MV NI SH SN ST TH');j('11-01','Allerheiligen','BW BY NW RP SL');if(l==='SN')F[addDays(`${y}-11-22`,-((wd(`${y}-11-22`)+5)%7))]='Buß- und Bettag';
+  j('12-25','1. Weihnachtstag');j('12-26','2. Weihnachtstag');return FTAGE[k]=F}
+const feiertag=d=>KAL.l?feiertage(+d.slice(0,4),KAL.l)[d]||'':'';
+
+/* --- rechnen --- */
+const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;
+const kDreh=(m,n)=>m.map((_,i)=>m[kMod(i+n,m.length)]); // Muster so drehen, dass es n Tage später beginnt
+// Schicht laut Plan: Kennung, '' = frei, null = kein Plan für diesen Tag
+function kPlan(d){let p=null;for(const x of KAL.p)if(x.ab<=d)p=x;return p&&p.m.length?p.m[kMod(kNr(d)-kNr(p.ab),p.m.length)]:null}
+// Ein Tag: p = laut Plan, s = tatsächlich, u = Urlaub oder krank, x = wie er abweicht
+function kTag(d){const v=KAL.d[d]||{},p=kPlan(d),s=v.s!==undefined?v.s:p;return {p,s,u:v.u||'',x:v.s===undefined||v.s===p||p===null?'':!p?'Zusatzschicht':s?'Getauscht':'Frei genommen'}}
+const kArt=id=>KAL.a[id]||KSTD[id]||null,kArbeit=d=>{const T=kTag(d);return !!T.s&&!T.u};
+const kHat=()=>kOn()&&(KAL.p.some(p=>p.m.length)||Object.values(KAL.d).some(x=>x.s));
+const kMin=t=>+t.slice(0,2)*60+ +t.slice(3);
+// Einordnung für Training und Widgets: F = Schicht am Vormittag, S = am Nachmittag, N = über Nacht
+const kKl=a=>{if(!a||!a.v)return 'F';const v=kMin(a.v);return v>=240&&v<660?'F':v>=660&&v<1080?'S':'N'};
+// Schicht eines Tages für Training und Widgets. Kennt der Kalender den Tag nicht, zählt, was früher im Wochenplan stand
+const schichtKl=d=>{if(kHat()){const T=kTag(d);if(T.u)return '';if(T.s!==null)return T.s?kKl(kArt(T.s)):''}const ws=weekStart(d),w=wkOf(ws);return w&&w.s&&w.s[wd(d)]||''};
+const kName=a=>/^(Früh|Spät|Nacht|Tag)$/.test(a.n)?a.n+'schicht':a.n;
+const kZeit=x=>x.v?x.v+(x.b?' bis '+x.b:''):'';
+// Termine eines Tages: mehrtägige zählen an jedem Tag, wiederholte ab ihrem ersten
+function kEvAm(e,d){if(d<e.d)return false;const n=e.z?kNr(e.z)-kNr(e.d):0,t=kNr(d)-kNr(e.d);if(!e.r)return t<=n;if(e.r==='w')return t%7<=n;
+  for(let i=0;i<=n;i++){const s=addDays(d,-i);if(s<e.d)break;const a=e.d.slice(8),b=s.slice(8),l=new Date(+s.slice(0,4),+s.slice(5,7),0).getDate();if((a===b||(+a>l&&+b===l))&&(e.r==='m'||s.slice(5,7)===e.d.slice(5,7)))return true}return false}
+const kTermine=d=>Object.entries(KAL.e).filter(([,e])=>kEvAm(e,d)).map(([id,e])=>({id,...e})).sort((a,b)=>(a.v||'')<(b.v||'')?-1:(a.v||'')>(b.v||'')?1:a.n.localeCompare(b.n,'de'));
+// Ein Satz: bis wann gearbeitet wird oder frei ist, und was danach kommt
+function kWieLange(t){if(!kHat()||kTag(t).s===null)return '';const w=kArbeit(t);let n=1;while(n<60&&kArbeit(addDays(t,n))===w)n++;const e=addDays(t,n);if(n>=60||kTag(e).s===null)return '';
+  const l=addDays(e,-1),bis=n===2?'Bis morgen':n<=7?'Bis '+DL[wd(l)]:`Bis ${pdate(l).getDate()}. ${MN[pdate(l).getMonth()]}`;
+  if(!w){const a=kName(kArt(kTag(e).s));return n===1?`Morgen ${a}`:`${bis} frei, dann ${a}`}
+  let f=1;while(f<30&&!kArbeit(addDays(e,f))&&kTag(addDays(e,f)).s!==null)f++;const g=f>=30?'frei':f===1?'ein Tag frei':`${ZW[f]||f} Tage frei`;return n>1?`${bis} Schicht, dann ${g}`:f===1?'Morgen frei':`Ab morgen ${g}`}
+
+/* --- Muster beschreiben: „2 Früh, 2 Spät, 2 Nacht, 4 frei“ --- */
+function kText(m){if(!m.length)return 'Kein festes Muster';const nm=x=>x?(kArt(x)||{n:'?'}).n:'frei',L=m.length;let s=0;while(s<L&&!(m[s]&&!m[kMod(s-1,L)]))s++;if(s===L)for(s=0;s<L&&m[s]===m[kMod(s-1,L)];)s++;if(s===L)return `Immer ${nm(m[0])}`;
+  const R=[];for(const x of kDreh(m,s)){const z=R[R.length-1];if(z&&z[0]===x)z[1]++;else R.push([x,1])}
+  if(L%7===0&&R.length>1&&R.every(([x,n],i)=>i%2?!x&&n===2:x&&n===5)){const w=R.filter(r=>r[0]).map(r=>nm(r[0]));return w.length===1?`Jede Woche ${w[0]}`:`${w.join(', ')} im Wochenwechsel`}
+  return R.length>6?`Wiederholt sich alle ${L%7?L+' Tage':L/7+' Wochen'}`:R.map(([x,n])=>`${n>1?n+' ':''}${nm(x)}`).join(', ')}
+
+/* --- Muster erkennen ---
+   seq: eingetragene Tage der Reihe nach (Kennung, '' = frei, null = nicht eingetragen), mo: Wochentag des ersten (0 = Montag).
+   Liefert Vorschläge {m: Durchlauf ab dem ersten Tag, n: Name, sicher, ab?: Tage, die nicht passen}. Zuerst, was sich wirklich wiederholt,
+   dann bekannte Schichtsysteme, die zu allem Eingetragenen passen. Bei langen Listen dürfen einzelne Tage abweichen (Tausch, Zusatzschicht). */
+function kErkenne(seq,mo){const L=seq.length,K=seq.filter(x=>x!==null).length,out=[],da=new Set(),rein=c=>{const k=Array.from({length:84},(_,i)=>c.m[i%c.m.length]).join();if(!da.has(k)){da.add(k);out.push(c)}};
+  if(K<4||new Set(seq.filter(x=>x!==null)).size<2)return out;
+  const falte=p=>{const m=Array(p).fill(null);let n=0;for(let i=0;i<L;i++){const x=seq[i];if(x===null)continue;if(m[i%p]===null)m[i%p]=x;else if(m[i%p]!==x)return null;else n++}return m.includes(null)||n<Math.max(3,Math.ceil(p/4))?null:m};
+  for(let p=2;p<L;p++){const m=falte(p);if(m){rein({m,n:kText(m),sicher:true});break}}
+  const zwoelf=!seq.includes('X')&&seq.includes('N'); // wer „Nacht“ eintippt, meint auch bei 12-Stunden-Systemen seine Nacht
+  for(const s of KSYS.map(s=>zwoelf&&s.m.includes('X')?{...s,m:s.m.map(x=>x==='X'?'N':x)}:s))for(let k=0;k<s.m.length;k++){if(s.w&&k%7!==mo)continue;if(seq.every((x,i)=>x===null||x===s.m[(k+i)%s.m.length]))rein({m:kDreh(s.m,k),n:s.n,sys:1})}
+  if(!out.length&&L>=21){let b=null;for(let p=4;p<=L/2;p++){const m=[],ab=[];for(let j=0;j<p;j++){const z={};for(let i=j;i<L;i+=p)if(seq[i]!==null)z[seq[i]]=(z[seq[i]]||0)+1;const e=Object.entries(z).sort((a,c)=>c[1]-a[1]);if(!e.length||(e[1]&&e[1][1]===e[0][1])){m.length=0;break}m.push(e[0][0])}
+      if(m.length<p)continue;for(let i=0;i<L;i++)if(seq[i]!==null&&seq[i]!==m[i%p])ab.push(i);if(ab.length<=Math.max(1,Math.floor(K*.07))&&new Set(m).size>1&&(!b||ab.length<b.ab.length))b={m,n:kText(m),sicher:true,ab}}
+    if(b)rein(b)}
+  return out}
+// Plan übernehmen: m beginnt am Tag d. gilt = ab wann (der erste Plan füllt auch den laufenden Monat davor)
+function kSetzen(m,d,gilt,n){const von=gilt||[d,today()].sort()[0].slice(0,8)+'01';KAL.p=KAL.p.filter(p=>p.ab<von);KAL.p.push({ab:von,m:m.length?kDreh(m,kNr(von)-kNr(d)):[],n:n||''})}
+function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o.push(id)}
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
 // Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'];
-function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':'gruen'}
+const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A',petrol:'#07646C'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','kev','kzeit','karts','kart','skal'];
+function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':'gruen'}
 function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
 // Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
 // Dass dabei feste Elemente dazukommen und gehen, bringt iOS auch dazu, die Farbe der Statusleiste neu zu lesen.
@@ -1702,8 +1881,8 @@ function render(anim){const zu=document.documentElement.classList.contains('star
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
-  if(UI.tab==='essen'&&!ernOn())UI.tab='heute';
-  const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen}[UI.tab]||vHeute);
+  if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
+  const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
@@ -1712,14 +1891,15 @@ function render(anim){const zu=document.documentElement.classList.contains('star
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/>'),
+const TABIC={kalender:tic('<rect x="3.6" y="5" width="16.8" height="15.4" rx="4"/><path d="M8 3v3.6M16 3v3.6"/><path d="M7.4 11.4h4M12.6 15.6h4" stroke-width="2.7"/>'),
+  heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4"/>'),
   habits:tic('<path d="M3.5 6.5l1.7 1.7L8.5 5M3.5 16.5l1.7 1.7L8.5 15M12.5 7h8M12.5 17h8"/>'),
   essen:tic('<path d="M3.2 11.2h17.6a8.8 8.8 0 0 1-5.5 8.1v1.5H8.7v-1.5a8.8 8.8 0 0 1-5.5-8.1zM9 7.6c0-1.5 1.5-1.5 1.5-3.2M13.5 7.6c0-1.5 1.5-1.5 1.5-3.2"/>'),
   training:tic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'),
   aufgaben:tic('<rect x="3.7" y="3.7" width="16.6" height="16.6" rx="5"/><path d="M8.2 12.2l2.7 2.7L16 9.2"/>')};
-const TABN={heute:'Heute',habits:'Habits',essen:'Essen',training:'Training',aufgaben:'Aufgaben'};
+const TABN={heute:'Heute',habits:'Habits',essen:'Essen',training:'Training',aufgaben:'Aufgaben',kalender:'Kalender'};
 // Reihenfolge der Leiste: settings.tabs (Einstellungen → Leiste unten), sonst der Standard. Neue Reiter kommen ans Ende.
-const tabStd=()=>ernOn()?['heute','habits','aufgaben','training','essen']:['heute','habits','training','aufgaben'];
+const tabStd=()=>{const L=ernOn()?['heute','habits','aufgaben','training','essen']:['heute','habits','training','aufgaben'];if(kOn())L.splice(1,0,'kalender');return L};
 function tabOrder(){const D=tabStd(),L=(S.settings.tabs||[]).filter(t=>D.includes(t));return L.length?[...L,...D.filter(t=>!L.includes(t))]:D}
 function tabsRender(){const nav=$('#tabbar'),T=tabOrder(),k=T.join();if(!nav||nav.dataset.k===k)return;const X={};if(!RM())nav.querySelectorAll('.tab').forEach(b=>X[b.dataset.t]=b.getBoundingClientRect().left);
   nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
@@ -1755,10 +1935,10 @@ const curSel=()=>UI.sel||today();
 // Kopf der Heute-Seite: Gruß und Datum, die Woche als Ringe, darunter der Spruch als Überschrift
 function heuteTop(sel){const t=today(),ws=weekStart(sel),f0=sel>t,un=S.settings.userName,warn=notifWarn(),hr=new Date(NOW()).getHours(),gr=hr>=5&&hr<11?'Guten Morgen':hr>=17&&hr<23?'Guten Abend':'Hallo',C=2*Math.PI*18;let h='';
   for(let i=0;i<7;i++){const d=addDays(ws,i),f=d>t,p=f||!hasHabits(d)?0:dayScore(d);
-    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span></button>`}
+    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span>${kStrich(d)}</button>`}
   const nm=sel===t?(un?`${gr}, ${esc(un)}`:gr):sel===addDays(t,-1)?'Gestern':sel===addDays(t,1)?'Morgen':DL[wd(sel)],q=pickQuote(sel);
   return `<header class="top weekbar" data-wswipe><div class="titlebar"><button type="button" class="avatar${PIC?' pic':''}" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${PIC?'':initial()||ICO.gear}${warn?'<i class="dot"></i>':''}</button>
-    <div class="tb-l"><h1>${nm}</h1><span class="sub">${sel===t?fmtMid(sel):`${Math.abs(pdate(sel)-pdate(t))<1.5*864e5?DN[wd(sel)]+', ':''}${pdate(sel).getDate()}. ${MN[pdate(sel).getMonth()]}${sel.slice(0,4)===t.slice(0,4)?'':' '+sel.slice(0,4)}`}</span></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn" data-a="sel" data-d="${t}">Heute</button>`:''}${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></div>
+    <div class="tb-l"><h1>${nm}</h1><span class="sub">${sel===t?fmtMid(sel):`${Math.abs(pdate(sel)-pdate(t))<1.5*864e5?DN[wd(sel)]+', ':''}${pdate(sel).getDate()}. ${MN[pdate(sel).getMonth()]}${sel.slice(0,4)===t.slice(0,4)?'':' '+sel.slice(0,4)}`}${kUnter(sel)?`<br><b class="ksch">${esc(kUnter(sel).replace(/^f/,'F'))}</b>`:''}</span></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn" data-a="sel" data-d="${t}">Heute</button>`:''}${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></div>
     <div class="days">${h}</div>${q?quoteHTML(q,sel):''}</header>`}
 // kleiner Tagesring: außen alles erledigt (weiß), innen Gebet pünktlich (gelb)
 function dayRing(p,g,fut){const C=2*Math.PI*23.5,c=2*Math.PI*17,pc=Math.round(p*100),arc=(k,r,L,v,st,w)=>v>0?`<circle data-rg="${k}" data-p="${v}" cx="27" cy="27" r="${r}" stroke="${st}" stroke-width="${w}" stroke-dasharray="${L.toFixed(2)}" stroke-dashoffset="${(L*(1-Math.min(1,v))).toFixed(2)}" transform="rotate(-90 27 27)"/>`:'';
@@ -1785,6 +1965,7 @@ function vHeute(){
   if(hs.length)h+=`<div class="hlist">${hs.map(x=>habitRow(x,sel,fut)).join('')}</div>`;
   else if(!S.habits.some(x=>!x.archived))h+=`<button type="button" class="addrow glass press" data-a="hnew">${ICO.plus}Ersten Habit anlegen</button>`;
   h+='</section>'+heuteEssen(sel)+heuteTraining(sel);
+  h+=heuteKal(sel);
   // Aufgaben
   const td=dayTodos(sel),openTd=td.filter(x=>!x.done).length;
   h+=`<section class="sec"><div class="sec-h"><div class="row"><h2>Aufgaben</h2>${openTd?`<span class="pill">${openTd} offen</span>`:''}</div><button type="button" class="link quiet" data-a="tab" data-t="aufgaben">Alle${ICO.right}</button></div><div class="list" style="--li:50px">${td.map(x=>todoRow(x,fut,1)).join('')}${quickAdd(sel===t?'':sel)}</div></section>`;
@@ -2158,7 +2339,7 @@ function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
-  tab:el=>{UI.ed=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
+  tab:el=>{UI.ed=null;UI.kM=UI.kd=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
   wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
@@ -2258,7 +2439,7 @@ const ACT={
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
   planclear:()=>{const old=S.plan;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
   ds:el=>{S.settings.dayStart=Math.max(0,Math.min(6,S.settings.dayStart+ +el.dataset.dir));touch('state');render()},
-  copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{})});
+  copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{}),...(kDa()?{kal:KAL}:{})});
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
     const manual=()=>{const a=$('#f-bk');if(a){a.focus();a.select()}};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Backup kopiert.'),manual)}catch(e){manual()}},
@@ -2266,7 +2447,7 @@ const ACT={
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);toast('Backup geladen.');render()},
+    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
@@ -2294,7 +2475,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
 const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
-function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0)}
+function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 
 /* --- Gebet: Seiten (Uhrzeit ändern, Stadt wählen) --- */
@@ -2964,16 +3145,16 @@ function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X
 
 /* ---------- Seite: Woche planen ---------- */
 function wkEnsure(ws){const T=TR();if(!T.weeks[ws])T.weeks[ws]={d:{},s:{}};return T.weeks[ws]}
-function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{},s:{}},hard=id=>!!TDAY(id)||id==='@I';
+function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{},s:{}},hard=id=>!!TDAY(id)||id==='@I',kal=kHat(),kc=d=>(kBand(kTag(d))||{c:''}).c,kn=d=>{const T=kTag(d);return T.u?KABW[T.u]:T.s?kArt(T.s).n:'frei'};
   const legDay=id=>{const D=TDAY(id);return !!D&&D.blocks.some(b=>b.k==='ex'&&(EXD(b.e).m?.Beine||0)>=1)};
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Woche planen</h2><span></span></div>
   <div class="seg">${[tw,addDays(tw,7)].map((x,i)=>`<button type="button" class="${ws===x?'on':''}" data-a="pws" data-v="${x}">${i?'Nächste':'Diese'} · KW ${kw(x)}</button>`).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-a="tplancopy" data-ws="${ws}">Wie Vorwoche</button><button type="button" class="btn" data-a="pclear">Leeren</button></div><div class="list" style="--li:16px">`;
-  for(let i=0;i<7;i++){const d=addDays(ws,i),L=planDay(ws,i),sh=w.s[i]||'',prev=i?planDay(ws,i-1):[];
-    h+=`<div class="tprow${d===t?' t':''}"><div class="ph"><b>${DN[i]} ${pdate(d).getDate()}.</b><button type="button" class="tshift ${sh}" data-a="pshift" data-i="${i}">${sh==='F'?'Früh':sh==='S'?'Spät':sh==='N'?'Nacht':'frei'}</button></div>
+  for(let i=0;i<7;i++){const d=addDays(ws,i),L=planDay(ws,i),sh=kal?schichtKl(d):w.s[i]||'',prev=i?planDay(ws,i-1):[];
+    h+=`<div class="tprow${d===t?' t':''}"><div class="ph"><b>${DN[i]} ${pdate(d).getDate()}.</b>${kal?`<button type="button" class="tshift k ${kc(d)}" data-a="kzuk" data-d="${d}">${esc(kn(d))}</button>`:`<button type="button" class="tshift ${sh}" data-a="pshift" data-i="${i}">${sh==='F'?'Früh':sh==='S'?'Spät':sh==='N'?'Nacht':'frei'}</button>`}</div>
       <div class="tchips2">${L.map((id,j)=>`<button type="button" class="tpchip" style="--c:${itemCol(id)}" data-a="pdel" data-i="${i}" data-j="${j}" aria-label="${esc(itemName(id))} entfernen">${esc(itemName(id))}${ICO.x}</button>`).join('')}<button type="button" class="tpadd" data-a="padd" data-i="${i}">+ Training</button></div>
       ${L.filter(hard).length>1?'<span class="twarn">Zwei harte Einheiten an einem Tag</span>':''}${L.includes('@I')&&prev.some(legDay)?'<span class="twarn">Intervalle direkt nach einem Beintag – die Beine sind evtl. noch müde</span>':''}${sh==='N'&&L.filter(hard).length?'<span class="twarn">Harte Einheit am Nachtschicht-Tag</span>':''}</div>`}
-  return h+'</div><span class="hint">Tippe auf „frei“, um deine Schicht einzutragen: Früh, Spät oder Nacht.</span>'}
+  return h+'</div>'+(kal?'<span class="hint">Deine Schichten kommen aus dem Kalender.</span>':'<span class="hint">Tippe auf „frei“, um deine Schicht einzutragen: Früh, Spät oder Nacht.</span>')}
 
 /* ---------- Seite: Einstellungen Training ---------- */
 function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'),ar=trHabit('run');
@@ -3367,6 +3548,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
     ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
+    ${srow('cal','#07747C','Kalender',kOn()?'An':'Aus','data-a="spage" data-v="skal"','Schichtplan, Urlaub, Termine')}
     ${TR()?srow('gym','var(--i-o)','Training','','data-a="tset"'):''}
     ${S.plan.text||pn?srow('cal','var(--i-b)','Tagesplan',pn+(pn===1?' Eintrag':' Einträge'),'data-a="spage" data-v="splan"'):''}
   </div>
@@ -3381,7 +3563,7 @@ function pSLeiste(){return `${topbar('Leiste unten')}
   <span class="hint">Zieh am Griff rechts. Oben in der Liste steht unten links.</span>
   <div class="hsortl" id="tabsl">${tabOrder().map(t=>`<div class="hsrow glass" data-t="${t}"><span class="tbi">${TABIC[t]}</span><span class="hname">${TABN[t]}</span><span class="hgrip" aria-label="${TABN[t]} verschieben">${GRIP}</span></div>`).join('')}</div>
   ${tabOrder().join()===tabStd().join()?'':'<button type="button" class="link quiet mid" data-a="tabstd">Standard wiederherstellen</button>'}`}
-function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),i=(S.settings.tabs||[]).indexOf('essen');L.splice(to,0,m);if(!L.includes('essen')&&i>=0)L.splice(i,0,'essen'); // ausgeschaltete Ernährung behält ihren Platz
+function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),A=S.settings.tabs||[];L.splice(to,0,m);for(const x of ['essen','kalender'])if(!L.includes(x)&&A.includes(x))L.splice(A.indexOf(x),0,x); // ausgeschaltete Reiter behalten ihren Platz
   S.settings.tabs=L;touch('state',300)}
 function pSKonto(){return `${topbar('Konto und Backup')}
   <div class="card glass stack" style="gap:14px">${USER?`<div><span class="label">Angemeldet als</span><div class="pval">${esc(USER.email||'…')}</div></div>${syncHTML()}<button type="button" class="btn danger" data-a="alogout">Abmelden</button>`
@@ -3470,7 +3652,10 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
     o.p={h:px.id,b:P.buf,s:P.since,l:[0,1,2,3,4].map(i=>pLabel(i).slice(0,14)),c:(cityFor(t)||{}).name||'',z}}
   o.t=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:'hnl'.indexOf(a.prio)-'hnl'.indexOf(b.prio)).slice(0,30).map(x=>({i:x.id,n:x.title.slice(0,80),p:x.prio,d:x.due||undefined,u:x.time||undefined}));
-  if(TR())for(const w of [ws,addDays(ws,7)]){const W={d:{},s:(wkOf(w)||{}).s||{}};for(let i=0;i<7;i++){const L=planDay(w,i).map(id=>RUNK[id]?{n:RUNK[id].n,c:RUNK[id].col,r:1}:{n:TDAY(id).name.slice(0,30),c:TDAY(id).col});if(L.length)W.d[i]=L}o.w[w]=W}
+  if(TR()||kHat())for(const w of [ws,addDays(ws,7)]){const W={d:{},s:{}};for(let i=0;i<7;i++){const s=schichtKl(addDays(w,i));if(s)W.s[i]=s;const L=(TR()?planDay(w,i):[]).map(id=>RUNK[id]?{n:RUNK[id].n,c:RUNK[id].col,r:1}:{n:TDAY(id).name.slice(0,30),c:TDAY(id).col});if(L.length)W.d[i]=L}o.w[w]=W}
+  // Kalender, sechs Wochen: je Tag die Schicht ('' frei, '-u' Urlaub, '-k' krank) und Termine, dazu die benutzten Schichten mit Zeiten
+  if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
+      if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
   for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
   if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)}}
   return JSON.stringify(o)}
@@ -3995,6 +4180,202 @@ function eInput(el,commit){const P=UI.page,D=el.dataset;if(!P)return false;
   return false}
 document.addEventListener('change',e=>{const D=e.target.dataset;if(D&&D.emnach&&/^\d{4}-\d\d-\d\d$/.test(e.target.value))eNach(D.d,D.m,e.target.value)});
 document.addEventListener('focusin',e=>{if(e.target.matches('#em-q'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+/* ---------- Kalender: Seiten und Aktionen (Daten und Rechnen: kalender-daten.js) ----------
+   vKalender = Reiter „Kalender“ · kplan = Tage eintippen, Muster erkennen · ksys = Schichtsystem wählen · kheute = Gruppe wählen oder antippen, wo man heute steht
+   kev = Termin · kzeit = Urlaub, krank oder Schicht für mehrere Tage · karts/kart = Schichten und Zeiten · skal = Einstellungen
+   Überall dieselbe Bildsprache: Farbe = Schicht, Höhe = Tageszeit (Früh oben, Spät in der Mitte, Nacht unten), gleiche Tage hängen zusammen. */
+const KLV={F:0,S:1,N:2},kLang=a=>{if(!a.v||!a.b)return 0;const n=kMin(a.b)-kMin(a.v);return n>0?n:n+1440},kHoehe=a=>kLang(a)>=1200?'v':KLV[kKl(a)];
+const kTagName=(d,j)=>`${DL[wd(d)]}, ${pdate(d).getDate()}. ${MN[pdate(d).getMonth()]}${j&&d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''}`,kKurz=d=>`${pdate(d).getDate()}. ${MN[pdate(d).getMonth()]}`;
+// Ein Tag als Band: k = womit er zusammenhängt, null = frei oder unbekannt
+function kBand(T){if(T.u)return {k:'u'+T.u,c:'ku-'+T.u,l:1};if(!T.s)return null;const a=kArt(T.s);return {k:T.s+(T.x?'!':''),c:'kc-'+a.c+(T.x?' kx':''),l:kHoehe(a)}}
+const kSagt=T=>T.u?KABW[T.u]:T.s?kName(kArt(T.s)):T.s===''?'frei':'';
+// Raster aus ganzen Wochen: fn(Tag) → {z: Band oder null, c: Klassen der Zelle, b: unter der Zahl, a: Attribute, s: Vorlesetext, leer}
+function kRaster(von,n,fn){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDays(von,i)));let h='';
+  for(let i=0;i<n*7;i++){const d=addDays(von,i),x=X[i+1],z=x.z,an=z&&X[i].z&&X[i].z.k===z.k,en=z&&X[i+2].z&&X[i+2].z.k===z.k;
+    h+=x.leer?'<span class="kd leer"></span>':`<button type="button" class="kd${x.c?' '+x.c:''}" ${x.a} aria-label="${esc(fmtLong(d)+(x.s?', '+x.s:''))}"><span class="kb${z?` ${z.c} l${z.l}`:''}${an?' ka':''}${en?' ke':''}"><b>${+d.slice(8)}</b>${x.b||''}</span></button>`}
+  return `<div class="kmon">${DN.map(d=>`<span class="wd">${d}</span>`).join('')}${h}</div>`}
+const kPunkte=E=>E.length?`<i class="kpt">${E.slice(0,3).map(e=>`<i class="kc-${e.c}"></i>`).join('')}</i>`:'';
+// Muster als schmaler Streifen; b = Buchstaben zeigen
+const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.map(x=>{const a=x&&kArt(x);return a?`<i class="kc-${a.c} l${kHoehe(a)}">${b?esc(a.k):''}</i>`:'<i></i>'}).join('')}</span>`;
+
+/* --- Reiter --- */
+const kMon=()=>UI.kM||today().slice(0,7),kSel=()=>UI.kd||today();
+// Kopf: die nächsten zwei Wochen als Welle, Arbeit farbig in ihrer Tageszeit, frei als Punkte
+function kWelle(t){const N=14,x=i=>13+i*24,Y={0:9,1:25,2:41,v:25},P=Array.from({length:N},(_,i)=>{const d=addDays(t,i),T=kTag(d);return {d,z:kArbeit(d)?kBand(T):null}});let a='',b='',c='';
+  P.forEach((p,i)=>{const q=P[i+1];if(p.z){const y=Y[p.z.l],da=q&&q.z&&q.z.k===p.z.k,vor=i&&P[i-1].z&&P[i-1].z.k===p.z.k;
+      if(!vor){let e=i;while(P[e+1]&&P[e+1].z&&P[e+1].z.k===p.z.k)e++;b+=`<path class="${p.z.c}" d="M${x(i)-6} ${y}H${x(e)+6}" stroke-width="${p.z.l==='v'?30:11}"/>`}
+      if(!da&&q&&q.z){const y2=Y[q.z.l];a+=`<path d="M${x(i)+6} ${y}C${x(i)+14} ${y} ${x(i)+10} ${y2} ${x(i+1)-6} ${y2}"/>`}}
+    else c+=`<circle cx="${x(i)}" cy="25" r="2.2"/>`;
+    c+=`<text x="${x(i)}" y="66"${i?'':' class="h"'}>${DN[wd(p.d)]}</text>`});
+  return `<svg class="kwelle" viewBox="0 0 338 70" aria-hidden="true"><g class="v">${a}</g><g class="s">${b}</g>${c}</svg>`}
+function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t);
+  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return `<div class="day-line kkopf"><span class="ql">Heute ${esc(kSagt(T))}${a&&a.v?`, ${kZeit(a)}`:''}</span><span class="big">${esc(s||(kArbeit(t)?kSagt(T):'Heute frei'))}</span>${kWelle(t)}</div>`}
+  if(n)return `<div class="day-line kkopf"><span class="ql">Dein Schichtplan</span><span class="big">Ab ${kKurz(n.ab)} geht es los</span>${kWelle(n.ab)}</div>`;
+  return `<div class="day-line kkopf leer"><span class="ql">${E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t)}</span><span class="big">${E?esc(E.e.n):'Freie Sicht'}</span></div>`}
+function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}
+const kOhne=()=>KAL.p.length>0; // ein Eintrag ohne Muster heißt: Frage ist beantwortet
+function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};let frei=0;for(let i=1;i<=n;i++){const T=kTag(`${M}-${pad(i)}`);if(T.u)Z['u'+T.u]=(Z['u'+T.u]||0)+1;else if(T.s)Z[T.s]=(Z[T.s]||0)+1;else if(T.s==='')frei++}
+  const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
+  return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
+function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7);
+  return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const E=kTermine(d),f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
+    return {z,c:[d===t?'heute':'',d===sel?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),b:kPunkte(E),a:`data-a="kday" data-d="${d}"${d===sel?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...E.map(e=>e.n)].filter(Boolean).join(', ')}})}
+function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel();
+  return `<header class="top"><div class="head"><h1>Kalender</h1><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button><button type="button" class="iconbtn pri" data-a="kevneu" data-d="${d}" aria-label="Neuer Termin">${ICO.plus}</button></div></div>${kKopf()}</header>
+  ${kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
+  <section class="sec kmsec" data-kswipe><div class="sec-h"><h2>${MN[m-1]}${y===+t.slice(0,4)?'':' '+y}</h2><div class="right">${M===t.slice(0,7)&&d===t?'':'<button type="button" class="txtbtn sec2" data-a="khe">Heute</button>'}<button type="button" class="rbtn" data-a="kmon" data-dir="-1" aria-label="Vorheriger Monat">${ICO.left}</button><button type="button" class="rbtn" data-a="kmon" data-dir="1" aria-label="Nächster Monat">${ICO.right}</button></div></div>${kMonat()}${kSumme(M)}</section>
+  ${kTagKarte(d)}`}
+const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender mit Gruppen und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
+const kEvText=(e,d)=>[e.z?`${kKurz(e.d)} bis ${kKurz(e.z)}`:e.b?'bis '+e.b:'',{w:'jede Woche',m:'jeden Monat',j:'jedes Jahr'}[e.r]||''].filter(Boolean).join(' · ');
+const kEvZeile=(e,d)=>`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`;
+// Alles, was an diesem Tag ist: Schicht, Termine, Training, fällige Aufgaben
+function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTermine(d),f=feiertag(d),tr=TR()?planDay(weekStart(d),wd(d)):[],td=S.todos.filter(x=>x.due===d&&!x.done),z=kBand(T);
+  const sub=T.u?(T.s?`statt ${kName(kArt(T.s))}`:''):[a?kZeit(a):'',T.x&&T.p?`${T.x}, geplant war ${kName(kArt(T.p))}`:T.x].filter(Boolean).join(' · ');
+  return `<section class="sec" id="ktag"><div class="sec-h"><h2>${kTagName(d,1)}</h2>${f?`<span class="pill">${f}</span>`:''}</div><div class="list" style="--li:16px">
+    <button type="button" class="srow kz" data-a="kwahl" data-d="${d}"><span class="kma ${z?z.c:'kfrei'}">${a?esc(a.k):T.u?ICO[T.u==='u'?'sun':'heart']:''}</span><span class="sx">${T.s===null&&!T.u?'Keine Schicht':T.u?KABW[T.u]:a?esc(kName(a)):'Frei'}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="link">Ändern</span></button>
+    ${E.map(e=>kEvZeile(e,d)).join('')}
+    ${tr.map(id=>`<button type="button" class="srow kez" data-a="tplan" data-ws="${weekStart(d)}"><i class="tr"></i><span class="sx">${esc(itemName(id))}<small>Training</small></span></button>`).join('')}
+    ${td.map(x=>todoRow(x,d>t,1)).join('')}
+    <button type="button" class="addrow" data-a="kevneu" data-d="${d}">${ICO.plus}Termin</button></div></section>`}
+
+/* --- ein Tag: Schicht, Urlaub, krank --- */
+function kWahlHTML(akt,P){return `<div class="kwahl">${KAL.o.map(k=>[k,KAL.a[k]]).map(([k,a])=>`<button type="button" class="kc-${a.c}${akt===k?' on':''}" data-a="${P}" data-v="${k}" aria-pressed="${akt===k}"><b>${esc(a.n)}</b><small>${a.v||''}</small></button>`).join('')}<button type="button" class="kfrei${akt===''?' on':''}" data-a="${P}" data-v="" aria-pressed="${akt===''}"><b>Frei</b></button>${['u','k'].map(u=>`<button type="button" class="ku-${u}${akt==='-'+u?' on':''}" data-a="${P}" data-v="-${u}" aria-pressed="${akt==='-'+u}"><b>${KABW[u]}</b></button>`).join('')}</div>`}
+function kArtenDa(){if(!KAL.o.length)for(const k of ['F','S','N'])kArtDa(k)}
+function kSetzeTag(d,v){const T=kTag(d),x={...KAL.d[d]};if(v==='-u'||v==='-k')x.u=v[1];else{delete x.u;if(v==='p'||v===T.p)delete x.s;else x.s=v}if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}
+function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,()=>{KAL=normKal(alt);kSichern();render()})}
+const kTagAkt=d=>{const T=kTag(d);return T.u?'-'+T.u:T.s===null?null:T.s};
+const pKZeit=()=>{const f=UI.page,ds=kSpanne(f);return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>Mehrere Tage</h2><button type="button" class="r txtbtn pri" data-a="kzsave">Sichern</button></div>
+  ${kWahlHTML(f.w,'kzw')}
+  <div class="list set flat"><label class="srow" for="k-von"><span class="sx">Von</span><input class="tinput" type="date" id="k-von" data-kz="d" value="${esc(f.d)}"></label><label class="srow" for="k-bis"><span class="sx">Bis</span><input class="tinput" type="date" id="k-bis" data-kz="z" value="${esc(f.z)}"></label></div>
+  <span class="hint" id="k-n">${kZaehl(ds)}</span>`};
+const kSpanne=f=>{const L=[];if(kDat(f.d)&&kDat(f.z))for(let d=f.d;d<=f.z&&L.length<370;d=addDays(d,1))L.push(d);return L};
+const kZaehl=L=>{if(!L.length)return 'Das Ende liegt vor dem Anfang.';const n=L.filter(d=>kTag(d).s).length;return `${L.length===1?'1 Tag':L.length+' Tage'}${kHat()?`, darin ${n===1?'1 Schicht':n+' Schichten'}`:''}`};
+
+/* --- Termin --- */
+const KERI={v:[['','Keine'],['0','Zur Uhrzeit'],['60','1 Stunde vorher'],['1440','Am Tag vorher']],g:[['','Keine'],['0','Am selben Tag, 8 Uhr'],['840','Am Abend vorher']]};
+const kEriOpt=f=>KERI[f.v?'v':'g'].map(([v,n])=>`<option value="${v}"${String(f.w??'')===v?' selected':''}>${n}</option>`).join('');
+function kEriFit(f){const w=String(f.w??''),ok=KERI[f.v?'v':'g'].some(([v])=>v===w);f.w=ok?w:f.v?'1440':w==='1440'?'840':'0'}
+function pKEv(){const f=UI.page,neu=!f.id;return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${neu?'Neuer Termin':'Termin'}</h2><button type="button" class="r txtbtn pri" data-a="kevsave">Sichern</button></div>
+  <input class="tinput" id="k-n" data-ff="n" value="${esc(f.n)}" placeholder="Was steht an?" aria-label="Termin" maxlength="80" autocomplete="off" enterkeyhint="done" style="min-height:56px;font-size:18px;font-weight:600">
+  <div class="list set flat"><label class="srow" for="k-d"><span class="sx">Datum</span><input class="tinput" type="date" id="k-d" data-ff="d" value="${esc(f.d)}"></label>
+    <label class="srow" for="k-z"><span class="sx">Bis<small>Nur bei mehreren Tagen</small></span><input class="tinput" type="date" id="k-z" data-ff="z" value="${esc(f.z||'')}"><button type="button" class="nx" data-a="kclr" data-k="z" aria-label="Ende entfernen">${ICO.x}</button></label></div>
+  <div class="list set flat"><label class="srow" for="k-v"><span class="sx">Beginn<small>Leer heißt ganztägig</small></span><input class="tinput" type="time" id="k-v" data-kt="v" value="${esc(f.v||'')}"><button type="button" class="nx" data-a="kclr" data-k="v" aria-label="Uhrzeit entfernen">${ICO.x}</button></label>
+    <label class="srow" for="k-b"><span class="sx">Ende</span><input class="tinput" type="time" id="k-b" data-kt="b" value="${esc(f.b||'')}"><button type="button" class="nx" data-a="kclr" data-k="b" aria-label="Ende entfernen">${ICO.x}</button></label></div>
+  <div class="fgroup"><span class="label">Wiederholen</span><div class="seg">${[['','Nie'],['w','Woche'],['m','Monat'],['j','Jahr']].map(([v,n])=>`<button type="button" class="${(f.r||'')===v?'on':''}" data-a="kset" data-k="r" data-v="${v}" aria-pressed="${(f.r||'')===v}">${n}</button>`).join('')}</div></div>
+  <div class="list set flat"><label class="srow" for="k-w"><span class="sx">Erinnerung</span><select class="tinput" id="k-w" data-ff="w">${kEriOpt(f)}</select></label></div>
+  <div class="fgroup"><span class="label">Farbe</span>${kFarben(f.c)}</div>
+  ${neu?'':'<button type="button" class="btn danger" data-a="kevdel">Termin löschen</button>'}`}
+const kFarben=c=>`<div class="kfarb">${KCOLS.map(k=>`<button type="button" class="kc-${k}${c===k?' on':''}" data-a="kset" data-k="c" data-v="${k}" aria-label="Farbe ${{y:'Gelb',o:'Orange',n:'Nachtblau',b:'Blau',t:'Türkis',g:'Grün',p:'Violett',r:'Rot'}[k]}" aria-pressed="${c===k}">${c===k?ICO.check:''}</button>`).join('')}</div>`;
+
+/* --- Schichtplan eintippen: Sabrly erkennt das Muster --- */
+function kpSeq(f){const D=Object.keys(f.q).sort();if(!D.length)return null;const a=D[0],n=kNr(D[D.length-1])-kNr(a)+1;return {a,n:D.length,s:Array.from({length:n},(_,i)=>f.q[addDays(a,i)]??null)}}
+const kSchl=m=>Array.from({length:84},(_,i)=>m[i%m.length]).join();
+// Vorschläge und was davon gewählt ist: eindeutig Erkanntes von selbst, sonst, was angetippt wurde
+function kpWahl(f){const q=kpSeq(f);if(!q)return {q,C:[],w:null};if(f.ganz&&!q.s.includes(null)){const m=q.s;return {q,C:[],w:{m,n:kText(m),ganz:1}}}
+  const C=kErkenne(q.s,wd(q.a)),w=C.find(c=>kSchl(c.m)===f.w)||(C.length&&(C[0].sicher||C.length===1)?C[0]:null);return {q,C,w}}
+const kDauer=n=>n%7?`${n} Tage`:n===7?'jede Woche':`${n/7} Wochen`;
+function pKPlan(){const f=UI.page,{q,C,w}=kpWahl(f),t=today(),L=Math.max(5,Math.ceil((kNr(f.cur)-kNr(f.von)+1)/7)+1),K=q?q.n:0;
+  const ist=d=>f.q[d]!==undefined?f.q[d]:w?w.m[kMod(kNr(d)-kNr(q.a),w.m.length)]:null,pal=[...new Set([...(KAL.o.length?KAL.o:['F','S','N']),...Object.values(f.q).filter(Boolean)])];
+  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>Eintippen</h2><button type="button" class="r txtbtn pri" data-a="kpsave"${w?'':' disabled'}>Sichern</button></div>
+  <div class="kstand${w?' ja':''}" role="status">${w?`<b>${esc(w.n)}</b><span>${w.ganz?'Dein Durchlauf':'Erkannt'}: beginnt alle ${kDauer(w.m.length).replace('jede Woche','7 Tage')} von vorn.${w.ab?` ${w.ab.length===1?'Ein Tag weicht':w.ab.length+' Tage weichen'} ab und ${w.ab.length===1?'bleibt':'bleiben'} so.`:''}</span>`
+    :C.length?`<b>Welches ist deins?</b><span>Oder tippe weiter, dann klärt es sich von selbst.</span>`:K>=10?`<b>Noch kein Muster</b><span>Tippe weiter, bis dein Plan von vorn beginnt.</span>`:`<b>${K?'Weiter so':'Was hast du '+(f.cur===t?'heute':'am '+kKurz(f.cur))+'?'}</b><span>${K?'Ein paar Tage noch, dann erkennt Sabrly dein Muster.':'Tippe unten deine Schichten der Reihe nach an.'}</span>`}
+    ${C.length>1?`<div class="qchips">${C.slice(0,6).map(c=>`<button type="button" class="${w&&kSchl(w.m)===kSchl(c.m)?'on':''}" data-a="kpw" data-v="${kSchl(c.m)}">${esc(c.n)}</button>`).join('')}</div>`:''}</div>
+  ${kRaster(f.von,L,d=>{const s=ist(d),ein=f.q[d]!==undefined;return {z:s?{...kBand({s}),k:s+(ein?'':'?')}:null,c:[d===f.cur?'cur':'',d===t?'heute':'',ein?'ein':'vor',+d.slice(8)===1?'m1':''].filter(Boolean).join(' '),b:+d.slice(8)===1?`<i class="mo">${MS[pdate(d).getMonth()]}</i>`:'',a:`data-a="kpcur" data-d="${d}"`,s:ein?kSagt({s}):''}})}
+  ${w&&KAL.p.some(p=>p.m.length)?`<div class="list set flat"><label class="srow" for="k-ab"><span class="sx">Gilt ab<small>Davor bleibt dein bisheriger Plan</small></span><input class="tinput" type="date" id="k-ab" data-ff="ab" value="${esc(f.ab||q.a)}"></label></div>`:''}
+  ${!w&&K>=3&&!q.s.includes(null)&&new Set(q.s).size>1?`<button type="button" class="link quiet mid" data-a="kpganz">Das war ein ganzer Durchlauf, ab hier von vorn</button>`:''}${!w&&K?`<button type="button" class="link quiet mid" data-a="kpohne">Nur diese Tage sichern, ohne Muster</button>`:''}
+  <div class="eact fuss kpal">${pal.map(k=>`<button type="button" class="kc-${kArt(k).c}" data-a="kpset" data-v="${k}">${esc(kArt(k).n)}</button>`).join('')}<button type="button" class="kfrei" data-a="kpset" data-v="">Frei</button><button type="button" class="kn" data-a="kpmehr" aria-label="Andere Schicht">${ICO.plus}</button><button type="button" class="kn" data-a="kpback" aria-label="Letzten Tag löschen"${K?'':' disabled'}>${ICO.left}</button></div>`}
+// Plan übernehmen: m beginnt am Tag a, q = eingetippte Tage (was nicht passt, bleibt als Abweichung stehen)
+function kUebernehmen(m,a,q,gilt,n){for(const k of new Set([...m,...Object.values(q||{})]))if(k)kArtDa(k);KAL.on=1;if(m.length)kSetzen(m,a,gilt,n);
+  for(const [d,s] of Object.entries(q||{})){const x={...KAL.d[d]};delete x.s;if(kPlan(d)!==s)x.s=s;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}}
+function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',()=>{KAL=normKal(alt);kSichern();render()})}
+
+/* --- Schichtsystem auswählen --- */
+function pKSys(){let g='',h=topbar('Schichtplan');KSYS.forEach((s,i)=>{if(s.g!==g){h+=(g?'</div></section>':'')+`<section class="sec"><h2>${s.g}</h2><div class="list" style="--li:16px">`;g=s.g}
+    h+=`<button type="button" class="ksr" data-a="ksys1" data-i="${i}"><span class="tx"><b>${s.n}</b>${s.gr?`<small>${s.gr.length===5?'Mit Belegschaftsgruppe 1 bis 5':'Vier Schichten im Wechsel'}</small>`:''}</span>${kStreif(s.m)}${ICO.right}</button>`});
+  return h+`</div></section><div class="card glass stack"><b>Deiner ist nicht dabei?</b><span class="hint">Tippe ein paar Tage ein, dann erkennt Sabrly dein Muster.</span><button type="button" class="btn" data-a="kneu">Tage eintippen</button></div>`}
+const kStart=(s,k)=>s.gr?addDays(s.an,s.gr[k][1]):addDays(today(),-k); // Tag, an dem der Durchlauf beginnt
+const kAn=(s,k,d)=>s.m[kMod(kNr(d)-kNr(kStart(s,k)),s.m.length)];
+function pKHeute(){const f=UI.page,s=KSYS[f.i],t=today(),k=f.k,L=s.m.length,ok=k!==null,ab=f.ab||kGilt(s),z=ab>t?ab:t;
+  const reihe=(k,n,sub)=>`<button type="button" class="kgr${f.k===k?' on':''}" data-a="kgr" data-v="${k}" aria-pressed="${f.k===k}"><span class="tx"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span>${kStreif(Array.from({length:14},(_,i)=>kAn(s,k,addDays(z,i))),1)}</button>`;
+  const wahl=s.gr?s.gr.map(([n],i)=>reihe(i,n)).join(''):s.w?Array.from({length:L/7},(_,w)=>reihe(w*7+wd(t),`${w+1}. Woche`)).join(''):'';
+  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${s.gr||s.n.length>16?'Schichtplan':s.n}</h2><button type="button" class="r txtbtn pri" data-a="khsave"${ok?'':' disabled'}>Sichern</button></div>
+  <section class="sec"><h2>${s.gr?'Zu welcher Schicht gehörst du?':s.w?'Welche Woche hast du?':'Wo stehst du heute?'}</h2>${wahl?`<span class="hint">${z===t?'Von heute an':'Ab '+kTagName(z,1)}, zwei Wochen lang:</span><div class="list" style="--li:16px">${wahl}</div>`
+    :`<span class="hint">Tippe den Tag an, der heute dran ist.</span><div class="kzyk">${s.m.map((x,i)=>{const a=x&&kArt(x);return `<button type="button" class="${a?'kc-'+a.c:'kfrei'}${k===i?' on':''}" data-a="kgr" data-v="${i}" aria-pressed="${k===i}"><b>${a?esc(a.k):'–'}</b><small>${a?esc(a.n.replace(/ .*/,'')):'Frei'}</small></button>`}).join('')}</div>`}</section>
+  ${ok?`<section class="sec"><h2>So sieht es aus</h2>${kRaster(weekStart(z),4,d=>({z:kBand({s:d<ab&&s.gr?'':kAn(s,k,d)}),c:d===t?'heute':'',b:+d.slice(8)===1?`<i class="mo">${MS[pdate(d).getMonth()]}</i>`:'',a:'disabled',s:''}))}</section>
+  <div class="list set flat"><label class="srow" for="k-ab"><span class="sx">Gilt ab<small>${KAL.p.some(p=>p.m.length)?'Davor bleibt dein bisheriger Plan':'Davor bleibt der Kalender leer'}</small></span><input class="tinput" type="date" id="k-ab" data-kab="1" value="${esc(ab)}"></label></div>`:''}`}
+// ab wann ein neuer Plan gilt: der erste füllt den laufenden Monat, ein weiterer löst ab heute ab; feste Kalender nie vor ihrem Beginn
+const kGilt=s=>[KAL.p.some(p=>p.m.length)?today():today().slice(0,8)+'01',s.ab||''].sort()[1];
+
+/* --- Schichten und Zeiten, Einstellungen --- */
+function pKArts(){return `${topbar('Schichten')}<div class="list" style="--li:16px">${KAL.o.map(k=>{const a=KAL.a[k];return `<button type="button" class="srow" data-a="kart" data-id="${k}"><span class="kma kc-${a.c}">${esc(a.k)}</span><span class="sx">${esc(a.n)}</span><span class="sv num">${kZeit(a).replace(' bis ','–')}</span>${ICO.right}</button>`}).join('')}<button type="button" class="addrow" data-a="kart">${ICO.plus}Neue Schicht</button></div>
+  <span class="hint">Nach den Uhrzeiten richten sich auch die Trainingswoche und die Widgets.</span>`}
+function pKArt(){const f=UI.page;return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Schicht':'Neue Schicht'}</h2><button type="button" class="r txtbtn pri" data-a="kartsave">Sichern</button></div>
+  <div class="list set flat"><label class="srow" for="k-an"><span class="sx">Name</span><input class="tinput" id="k-an" data-ff="n" value="${esc(f.n)}" placeholder="z. B. Bereitschaft" maxlength="20" autocomplete="off" enterkeyhint="done"></label>
+    <label class="srow" for="k-ak"><span class="sx">Kürzel</span><input class="tinput" id="k-ak" data-ff="k" value="${esc(f.k)}" placeholder="B" maxlength="2" autocomplete="off" autocapitalize="characters" enterkeyhint="done"></label></div>
+  <div class="list set flat"><label class="srow" for="k-av"><span class="sx">Beginn</span><input class="tinput" type="time" id="k-av" data-ff="v" value="${esc(f.v||'')}"></label><label class="srow" for="k-ab2"><span class="sx">Ende</span><input class="tinput" type="time" id="k-ab2" data-ff="b" value="${esc(f.b||'')}"></label></div>
+  <div class="fgroup"><span class="label">Farbe</span>${kFarben(f.c)}</div>${f.id?'<button type="button" class="btn danger" data-a="kartdel">Schicht löschen</button>':''}`}
+function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().find(p=>p.ab<=t&&p.m.length)||KAL.p.find(p=>p.m.length),u=Object.keys(KAL.d).filter(d=>d.startsWith(y)&&KAL.d[d].u==='u'&&kTag(d).s).length;
+  return `${topbar('Kalender')}
+  <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
+  ${on?`${p?`<section class="sec"><h2>Dein Schichtplan</h2><div class="card glass stack"><b>${esc(p.n||kText(p.m))}</b>${kStreif(p.m)}<span class="hint">Seit ${kKurz(p.ab)}${p.ab.slice(0,4)===y?'':' '+p.ab.slice(0,4)}, beginnt alle ${kDauer(p.m.length).replace('jede Woche','7 Tage')} von vorn.${u?` Urlaub ${y}: ${u===1?'1 Schicht':u+' Schichten'}.`:''}</span><div class="btns"><button type="button" class="btn" data-a="kpneu">Neuer Plan</button><button type="button" class="btn danger" data-a="kpweg">Plan beenden</button></div></div></section>`
+    :`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}</div></section>`}
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen über Scriptable.</span>`:''}`}
+
+Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,kev:pKEv,kzeit:pKZeit,karts:pKArts,kart:pKArt,skal:pSKal});
+function kBlaettern(dir){const M=shiftMonth(kMon(),dir),t=today();UI.kM=M;UI.kd=M===t.slice(0,7)?null:M+'-01';render();const e=$('.kmsec .kmon');if(!e||!e.animate)return;
+  e.animate(RM()?[{opacity:.35},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:RM()?200:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
+const kpNeu=()=>({t:'kplan',von:weekStart(today()),cur:today(),q:{},w:'',ganz:0,ab:''});
+Object.assign(ACT,{
+  kday:el=>{UI.kd=el.dataset.d===today()?null:el.dataset.d;UI.kM=el.dataset.d.slice(0,7);render();const k=$('#ktag'),b=k&&k.getBoundingClientRect(),u=innerHeight-110;if(b&&b.top+130>u)window.scrollBy({top:b.top+130-u,behavior:RM()?'auto':'smooth'})},
+  kmon:el=>kBlaettern(+el.dataset.dir),
+  khe:()=>{UI.kM=UI.kd=null;render()},
+  kohne:()=>{KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kSichern();render();toast('Alles klar, nur Termine.')},
+  kon:()=>{KAL.on=KAL.on?0:1;if(KAL.on)kArtenDa();kSichern();render()},
+  kwahl:el=>{const d=el.dataset.d,T=kTag(d);kArtenDa();sheet(`<h3>${kTagName(d,1)}</h3>${kWahlHTML(kTagAkt(d),'kdset')}${KAL.d[d]?`<button type="button" class="btn" data-a="kdset" data-v="p">${T.p===null?'Eintrag löschen':'Zurück zum Plan'}</button>`:''}<button type="button" class="btn" data-a="kmehr" data-d="${d}">Für mehrere Tage</button>`);UI.kw=d},
+  kdset:el=>{const d=UI.kw,v=el.dataset.v;sheet('');if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
+  kmehr:el=>{sheet('');const d=el.dataset.d;go({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
+  kzw:el=>{UI.page.w=el.dataset.v;render()},
+  kzsave:()=>{const f=UI.page,L=kSpanne(f);if(!L.length){toast('Das Ende liegt vor dem Anfang.');return}UI.kM=f.d.slice(0,7);UI.kd=f.d===today()?null:f.d;UI.page=UI.stack.pop()||null;kMerken(()=>L.forEach(d=>kSetzeTag(d,f.w)),`${L.length===1?'1 Tag':L.length+' Tage'} eingetragen`)},
+  kevneu:el=>go({t:'kev',n:'',d:el.dataset.d||kSel(),z:'',v:'',b:'',r:'',w:'',c:'t'}),
+  kev:el=>{const e=KAL.e[el.dataset.id];if(e)go({t:'kev',id:el.dataset.id,n:e.n,d:e.d,z:e.z||'',v:e.v||'',b:e.b||'',r:e.r||'',w:e.w==null?'':String(e.w),c:e.c})},
+  kset:el=>{UI.page[el.dataset.k]=el.dataset.v;render()},
+  kclr:el=>{UI.page[el.dataset.k]='';if(el.dataset.k==='v'){UI.page.b='';if(UI.page.w!=='')kEriFit(UI.page)}render()},
+  kevsave:()=>{const f=UI.page,e=normEv({...f,w:f.w===''?null:f.w});if(!String(f.n).trim()){toast('Gib dem Termin einen Namen.');return}if(!e){toast('Wähle ein Datum.');return}if(kDat(f.z)&&f.z<f.d){toast('Das Ende liegt vor dem Anfang.');return}
+    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d;back()},
+  kevdel:()=>{const id=UI.page.id,e=KAL.e[id];delete KAL.e[id];kSichern();back();toast('Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
+  kneu:()=>go(kpNeu()),
+  kpneu:()=>sheet(`<h3>Neuer Schichtplan</h3><span class="hint">Dein bisheriger bleibt für die Zeit davor stehen.</span><div class="list" style="--li:16px">${kWege()}</div>`),
+  kpweg:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Ab heute beenden?';return}const t=today();kMerken(()=>{KAL.p=KAL.p.filter(p=>p.ab<t);KAL.p.push({ab:t,m:[],n:''})},'Schichtplan beendet')},
+  kpset:el=>{const f=UI.page;f.q[f.cur]=el.dataset.v;f.ganz=0;f.cur=addDays(f.cur,1);sheet('');render();const c=$('.kd.cur'),b=c&&c.getBoundingClientRect(),u=innerHeight-150;if(b&&b.bottom>u)window.scrollBy({top:b.bottom-u,behavior:RM()?'auto':'smooth'})},
+  kpback:()=>{const f=UI.page,D=Object.keys(f.q).sort(),v=addDays(f.cur,-1),d=f.q[v]!==undefined?v:D[D.length-1];if(!d)return;delete f.q[d];f.cur=d;f.ganz=0;render()},
+  kpcur:el=>{UI.page.cur=el.dataset.d;render()},
+  kpw:el=>{UI.page.w=el.dataset.v;render()},
+  kpganz:()=>{UI.page.ganz=1;render()},
+  kpmehr:()=>{const da=new Set(KAL.o.length?KAL.o:['F','S','N']);sheet(`<h3>Andere Schicht</h3>${Object.keys(KSTD).filter(k=>!da.has(k)).map(k=>`<button type="button" class="opt" data-a="kpset" data-v="${k}"><span class="kma kc-${KSTD[k].c}">${KSTD[k].k}</span><span class="tx"><b>${KSTD[k].n}</b><small>${kZeit(KSTD[k])}</small></span></button>`).join('')}<button type="button" class="opt" data-a="kart"><span class="kma kfrei">${ICO.plus}</span><span class="tx"><b>Eigene Schicht</b><small>Mit Namen, Farbe und Uhrzeit</small></span></button>`)},
+  kpsave:()=>{const f=UI.page,{q,w}=kpWahl(f);if(!w)return;kFertig(()=>kUebernehmen(w.m,q.a,f.q,KAL.p.some(p=>p.m.length)?(kDat(f.ab)?f.ab:q.a):'',''))},
+  kpohne:()=>{const f=UI.page;kFertig(()=>{if(!KAL.p.length)KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kUebernehmen([],'',f.q)})},
+  ksys1:el=>go({t:'kheute',i:+el.dataset.i,k:null,ab:''}),
+  kgr:el=>{UI.page.k=+el.dataset.v;render()},
+  khsave:()=>{const f=UI.page,s=KSYS[f.i];if(f.k===null)return;const ab=kDat(f.ab)?f.ab:kGilt(s);kFertig(()=>{if(s.l&&!KAL.l)KAL.l=s.l;kUebernehmen(s.m,kStart(s,f.k),null,ab,s.gr?`${s.n}${/^Gruppe/.test(s.gr[f.k][0])?', '+s.gr[f.k][0]:''}`:s.n)})},
+  karts:()=>{kArtenDa();go({t:'karts'})},
+  kart:el=>{sheet('');const id=el.dataset.id,a=KAL.a[id]||{n:'',k:'',c:'p',v:'',b:''};go({t:'kart',id:id||'',...a})},
+  kartsave:()=>{const f=UI.page;if(!String(f.n).trim()){toast('Gib der Schicht einen Namen.');return}const id=f.id||'a-'+newId();KAL.a[id]=normArt(f);if(!KAL.o.includes(id))KAL.o.push(id);kSichern();const P=UI.stack[UI.stack.length-1];if(P&&P.t==='kplan'&&!f.id){P.q[P.cur]=id;P.cur=addDays(P.cur,1)}back()},
+  kartdel:el=>{const id=UI.page.id,n=KAL.p.some(p=>p.m.includes(id));if(n&&!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Kommt in deinem Plan vor. Trotzdem löschen?';return}
+    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();back();toast('Schicht gelöscht',()=>{KAL=normKal(alt);kSichern();render()})}});
+for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel'])HAPTIC.add(a);
+// Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
+function kInput(el,fertig){const P=UI.page;if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
+  if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
+  if(el.dataset.kt){const war=!!P.v;P[el.dataset.kt]=el.value;if(el.dataset.kt==='v'&&war!==!!P.v){if(P.w!=='')kEriFit(P);const w=$('#k-w');if(w)w.innerHTML=kEriOpt(P)}return true}
+  if(el.dataset.kab){P.ab=el.value;return true}return false}
+
+/* --- auf Heute: die Schicht in der Wochenleiste und die Termine des Tages --- */
+const kStrich=d=>{if(!kHat())return '';const z=kBand(kTag(d));return `<i class="kst${z?` ${z.c} l${z.l}`:''}"></i>`};
+const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
+function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+ACT.kzuk=el=>{const d=el.dataset.d||today();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
 /* ---------- Wochenleiste: sauberes Wechseln von Woche und Tag ---------- */
 const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)
@@ -4017,15 +4398,15 @@ function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row
 function openSwipe(row){if(openSw&&openSw!==row)closeSwipe(openSw);const w=actW(row);row.style.setProperty('--sw',w+'px');row.classList.add('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';openSw=row}
 document.addEventListener('pointerdown',e=>{
   if(openSw&&!openSw.contains(e.target)){closeSwipe(openSw);swallowUntil=Date.now()+250}
-  const row=e.target.closest('[data-swipe]'),wk=e.target.closest('[data-wswipe]');
+  const row=e.target.closest('[data-swipe]'),wk=e.target.closest('[data-wswipe],[data-kswipe]');
   if(row&&!e.target.closest('.swipe-actions'))sw={kind:'row',row,front:row.querySelector('.swipe-front'),act:row.querySelector('.swipe-actions'),x0:e.clientX,y0:e.clientY,base:row.classList.contains('open')?-actW(row):0,dx:0,lock:null,id:e.pointerId};
-  else if(wk)sw={kind:'week',x0:e.clientX,y0:e.clientY,lock:null,id:e.pointerId};
+  else if(wk)sw={kind:'week',mon:wk.matches('[data-kswipe]'),x0:e.clientX,y0:e.clientY,lock:null,id:e.pointerId};
   else sw=null;
 });
 document.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;
   if(!sw.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;sw.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
     if(sw.lock==='x'&&sw.kind==='row'){sw.front.style.transition='none';sw.w=actW(sw.row)}}
-  if(sw.lock==='x'&&sw.kind==='week'){if(!sw.strip)sw.strip=document.querySelector('.weekbar .days');
+  if(sw.lock==='x'&&sw.kind==='week'){if(!sw.strip)sw.strip=document.querySelector(sw.mon?'.kmsec .kmon':'.weekbar .days');
     if(sw.strip){sw.strip.style.transition='none';sw.strip.style.transform=`translateX(${(dx*0.6).toFixed(1)}px)`;sw.strip.style.opacity=Math.max(.3,1-Math.abs(dx)/300).toFixed(2)}return}
   if(sw.lock!=='x'||sw.kind!=='row')return;
   let x=Math.min(0,sw.base+dx);if(x<-sw.w)x=-sw.w+(x+sw.w)*0.35;if(sw.base===0&&dx>0)x=dx*0.15;
@@ -4033,7 +4414,7 @@ document.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;c
 });
 function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.lock!=='x')return;swallowUntil=Date.now()+300;
   if(s.kind==='week'){const dx=e.clientX-s.x0,st=s.strip;
-    if(Math.abs(dx)>45)weekSlide(dx<0?1:-1,st);
+    if(Math.abs(dx)>45)(s.mon?kBlaettern:weekSlide)(dx<0?1:-1,st);
     else if(st){st.style.transition='transform .28s var(--spring),opacity .2s';st.style.transform='';st.style.opacity=''}
     return}
   if(s.dx<-s.w*0.38){openSwipe(s.row);haptic()}else closeSwipe(s.row)}
@@ -4098,7 +4479,7 @@ function trInput(el,commit){const P=UI.page;
   return false}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('tw-in')&&t.showPicker){try{t.showPicker()}catch(err){}}},true);
 document.addEventListener('input',e=>{const el=e.target;
-  if(trInput(el,false)||eInput(el,false))return;
+  if(trInput(el,false)||eInput(el,false)||kInput(el,false))return;
   if(el.dataset.af){if(!UI.auth)readAuth();UI.auth[el.dataset.af]=el.value;return}
   if(el.dataset.emo&&UI.page){const g=lastGrapheme(el.value);if(g){el.value=g;UI.page.emoji=g;const pv=$('#emo-prev');if(pv)pv.textContent=g;document.querySelectorAll('.emojis button').forEach(b=>b.classList.toggle('on',b.dataset.e===g))}return}
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30);touch('state',900);return}
@@ -4110,7 +4491,7 @@ document.addEventListener('input',e=>{const el=e.target;
     if(el.dataset.ff==='labels'){const box=$('#tgtbox');if(box)box.hidden=labelList(el.value).length>0}return}
   const k=commitField(el);if(k)touch(k,1200)});
 document.addEventListener('change',e=>{const el=e.target;
-  if(trInput(el,true)||eInput(el,true))return;
+  if(trInput(el,true)||eInput(el,true)||kInput(el,true))return;
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30).trim();touch('state',150);flashSaved('set');return}
   if(el.dataset.qd)return;
   if(el.dataset.pset){PS()[el.dataset.pset]=el.value;touch('state',150);render();return}
@@ -4135,7 +4516,7 @@ function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).tr
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
+  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='kalender'&&kOn()?'kalender':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
   render('enter');window.scrollTo(0,0);
   if(k==='mood')setTimeout(()=>{const m=document.getElementById('moodcard');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},80)}
 LINK=parseLink();

@@ -14,6 +14,7 @@ open('web_train.html','w').write(inject(strip(src),auth,open('web_train_tests.js
 open('web_shot.html','w').write(inject(strip(src),auth,''))
 open('web_ern.html','w').write(inject(strip(src),auth,open('web_ern_tests.js').read()))
 open('web_wid.html','w').write(inject(strip(src),auth+open('fbrest.js').read(),open('web_wid_tests.js').read()))
+open('web_kal.html','w').write(inject(strip(src),auth,open('web_kal_tests.js').read()))
 open('web_auth.html','w').write(inject(strip(src),'',open('web_auth_tests.js').read()))
 for t in ['aufgaben','statistik','heute']:
     open('web_nav_'+t+'.html','w').write(inject(strip(src),auth+'window.__WANT="'+t+'";',open('web_nav_tests.js').read()))

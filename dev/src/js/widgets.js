@@ -31,7 +31,10 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
     o.p={h:px.id,b:P.buf,s:P.since,l:[0,1,2,3,4].map(i=>pLabel(i).slice(0,14)),c:(cityFor(t)||{}).name||'',z}}
   o.t=S.todos.filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:'hnl'.indexOf(a.prio)-'hnl'.indexOf(b.prio)).slice(0,30).map(x=>({i:x.id,n:x.title.slice(0,80),p:x.prio,d:x.due||undefined,u:x.time||undefined}));
-  if(TR())for(const w of [ws,addDays(ws,7)]){const W={d:{},s:(wkOf(w)||{}).s||{}};for(let i=0;i<7;i++){const L=planDay(w,i).map(id=>RUNK[id]?{n:RUNK[id].n,c:RUNK[id].col,r:1}:{n:TDAY(id).name.slice(0,30),c:TDAY(id).col});if(L.length)W.d[i]=L}o.w[w]=W}
+  if(TR()||kHat())for(const w of [ws,addDays(ws,7)]){const W={d:{},s:{}};for(let i=0;i<7;i++){const s=schichtKl(addDays(w,i));if(s)W.s[i]=s;const L=(TR()?planDay(w,i):[]).map(id=>RUNK[id]?{n:RUNK[id].n,c:RUNK[id].col,r:1}:{n:TDAY(id).name.slice(0,30),c:TDAY(id).col});if(L.length)W.d[i]=L}o.w[w]=W}
+  // Kalender, sechs Wochen: je Tag die Schicht ('' frei, '-u' Urlaub, '-k' krank) und Termine, dazu die benutzten Schichten mit Zeiten
+  if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
+      if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
   for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
   if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)}}
   return JSON.stringify(o)}

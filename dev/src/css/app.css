@@ -1,6 +1,6 @@
 /* Sabrly – Gestaltung
    Hell und dunkel:  html[data-theme="light|dark"], gesetzt in shell.html (Einstellungen → Darstellung, sonst wie das Handy).
-   Farbton je Seite: html[data-tone="gruen|rot|blau|safran"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran.
+   Farbton je Seite: html[data-tone="gruen|rot|blau|safran|petrol"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
    --ink    = Grundton für Linien und zarte Flächen (dunkel auf hell, weiß auf dunkel)
    --accent = Flächen mit weißer Schrift, --accent-t = Schrift und Symbole, --ok/--ok-t = „erledigt“ (immer grün, auf jeder Seite)
    Auf den farbigen Köpfen (.top, .ptopbar, .phero) und der Gebetskarte ist die Schrift in beiden Modi weiß. */
@@ -67,6 +67,7 @@ html[data-theme="dark"]{
 :root,[data-tone="gruen"]{--h0:#0C4A2E;--h1:#23794A;--h2:#2B9556;--h3:#93C043;--bar:#207246;--accent:#23794A;--accent-2:#2C9159;--accent-t:var(--ok-t)}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
 [data-tone="safran"]{--h0:#8E2C06;--h1:#C04D08;--h2:#DD640C;--h3:#FFB52E;--bar:#B4480A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa)}
+[data-tone="petrol"]{--h0:#043F49;--h1:#07747C;--h2:#0B9490;--h3:#43D0A8;--bar:#07646C;--accent:#07747C;--accent-2:#0B8E90;--accent-t:var(--c-t)}
 [data-tone="blau"]{--h0:#0D58B4;--h1:#1676D4;--h2:#1F8ADB;--h3:#52B6F0;--bar:#156FC9;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue)}
 html[data-theme="dark"],html[data-theme="dark"] [data-tone]{--bar:color-mix(in srgb,var(--h1) 72%,#000)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

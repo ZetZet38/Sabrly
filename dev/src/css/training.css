@@ -146,6 +146,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
 .tprow .ph{display:flex;align-items:center;gap:10px}.tprow .ph b{font-size:16px;font-weight:650;flex:1}.tprow.t .ph b{color:var(--accent-t)}
 .tshift{font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:var(--fill);color:var(--muted)}
+.tshift.k[class*="kc-"],.tshift.k[class*="ku-"]{background:var(--kf);color:var(--kt)}
 .tshift.F{color:var(--c-y);background:color-mix(in srgb,var(--c-y) var(--tint),transparent)}.tshift.S{color:var(--c-o);background:color-mix(in srgb,var(--c-o) var(--tint),transparent)}.tshift.N{color:var(--c-p);background:color-mix(in srgb,var(--c-p) var(--tint),transparent)}
 .tpchip{--c:var(--accent-t);display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:650;background:color-mix(in srgb,var(--c) var(--tint),transparent);color:var(--c)}
 .tpchip .ic{width:12px;height:12px;opacity:.65}
