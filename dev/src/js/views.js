@@ -1,7 +1,7 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||scLive()){pendingRender=true;return}render()}
+function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
 // Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'];
@@ -37,8 +37,13 @@ const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12"
   training:tic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'),
   aufgaben:tic('<rect x="3.7" y="3.7" width="16.6" height="16.6" rx="5"/><path d="M8.2 12.2l2.7 2.7L16 9.2"/>')};
 const TABN={heute:'Heute',habits:'Habits',essen:'Essen',training:'Training',aufgaben:'Aufgaben'};
-function tabsRender(){const nav=$('#tabbar'),T=Object.keys(TABN).filter(t=>t!=='essen'||ernOn()),k=T.join();if(!nav||nav.dataset.k===k)return;nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
-  nav.innerHTML=T.map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
+// Reihenfolge der Leiste: settings.tabs (Einstellungen → Leiste unten), sonst der Standard. Neue Reiter kommen ans Ende.
+const tabStd=()=>ernOn()?['heute','habits','aufgaben','training','essen']:['heute','habits','training','aufgaben'];
+function tabOrder(){const D=tabStd(),L=(S.settings.tabs||[]).filter(t=>D.includes(t));return L.length?[...L,...D.filter(t=>!L.includes(t))]:D}
+function tabsRender(){const nav=$('#tabbar'),T=tabOrder(),k=T.join();if(!nav||nav.dataset.k===k)return;const X={};if(!RM())nav.querySelectorAll('.tab').forEach(b=>X[b.dataset.t]=b.getBoundingClientRect().left);
+  nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
+  nav.innerHTML=T.map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('');
+  nav.querySelectorAll('.tab').forEach(b=>{const dx=(X[b.dataset.t]||0)-b.getBoundingClientRect().left;if(X[b.dataset.t]&&Math.abs(dx)>1&&b.animate)b.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'})})} // Reiter gleiten an ihren neuen Platz
 /* Fensterrose „Dein Tag“: jedes Feld ist eine Sache von heute. Innen der Stern der fünf Gebete (gold), außen die Habits (grün,
    je nach Anzahl mehrere Felder pro Habit, damit das Fenster immer voll ist), der Rahmen ist das Training der Woche (rot).
    H = Anteil je Habit 0–1, P = fünf Gebete true/false oder null, T = [erledigt, geplant] oder null */

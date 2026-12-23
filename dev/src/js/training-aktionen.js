@@ -159,7 +159,7 @@ Object.assign(ACT,{
 
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.wn){e.preventDefault();t.blur()}});
 
-/* ---------- Habits sortieren: am Griff ziehen ---------- */
+/* ---------- Habits und Reiter sortieren: am Griff ziehen ---------- */
 const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 const SORTIC='<svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5"/></svg>';
 function vHabitSort(list){return `<div class="hsortl" id="hsortl">${list.map(x=>`<div class="hsrow glass" data-id="${x.id}" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}</span><span class="hgrip" aria-label="${esc(x.name)} verschieben">${GRIP}</span></div>`).join('')}</div>`}
@@ -172,8 +172,9 @@ document.addEventListener('pointermove',e=>{if(!HS)return;e.preventDefault();con
   HS.row.style.transform=`translateY(${dy}px) scale(1.02)`;const to=Math.max(0,Math.min(n-1,HS.from+Math.round(dy/HS.step)));
   if(to!==HS.to){HS.to=to;try{if(navigator.vibrate)navigator.vibrate(6)}catch(err){}}
   HS.rows.forEach((r,i)=>{if(r===HS.row)return;const sh=HS.from<i&&i<=to?-HS.step:to<=i&&i<HS.from?HS.step:0;r.style.transform=sh?`translateY(${sh}px)`:''})},{passive:false});
-function hsEnd(){if(!HS)return;const {from,to}=HS;HS=null;
-  if(from!==to){const act=S.habits.filter(x=>!x.archived),arc=S.habits.filter(x=>x.archived),[m]=act.splice(from,1);act.splice(to,0,m);S.habits=[...act,...arc];touch('state')}
+function hsEnd(){if(!HS)return;const {from,to,row}=HS;HS=null;
+  if(from!==to&&row.closest('#tabsl'))tabMove(from,to);
+  else if(from!==to){const act=S.habits.filter(x=>!x.archived),arc=S.habits.filter(x=>x.archived),[m]=act.splice(from,1);act.splice(to,0,m);S.habits=[...act,...arc];touch('state')}
   render()}
 document.addEventListener('pointerup',hsEnd);document.addEventListener('pointercancel',hsEnd);
 ACT.hsort=()=>{UI.hsort=!UI.hsort;render()};

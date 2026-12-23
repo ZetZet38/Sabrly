@@ -6,6 +6,10 @@
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;font-size:11px;font-weight:550;color:#8B9490;transition:color .2s}
 .tab svg{width:25px;height:25px}
 .tab.on{color:#fff;font-weight:700}
+/* Einstellungen → Leiste unten: die echte Leiste zeigt gleich, wie es wird */
+body.paged:has(#tabsl) .tabbar{display:grid}body.paged:has(#tabsl) .toast{bottom:calc(var(--tabh) + 18px + var(--sab))}
+body.paged .blatt:has(>#tabsl){padding-bottom:calc(var(--tabh) + 40px + var(--sab))}
+#tabsl .hsrow{padding-block:3px}.tbi{display:grid;place-items:center;color:var(--accent-t)}.tbi svg{width:25px;height:25px}
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 18px + var(--sab));color:#fff;width:max-content;max-width:calc(100% - 32px);padding:13px 18px;border-radius:999px;background:var(--toast);font-size:14.5px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.32);display:flex;align-items:center;gap:16px;animation:enter .25s var(--spring)}
 body.paged .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .toast .undo{color:#6FE0A5;font-weight:650;flex:none}

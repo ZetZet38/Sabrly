@@ -14,7 +14,8 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 
 ## Aufbau der App
 
-Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**.
+Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**. Mit Ernährung kommt **Essen** dazu.
+Die Reihenfolge unten änderst du unter Einstellungen → Leiste unten: am Griff ziehen. Sie gilt für dein Konto, also auf allen Geräten.
 Wer „Ernährung“ einschaltet, bekommt dazu **Essen**.
 Einstellungen öffnet der runde Knopf oben links auf Heute.
 

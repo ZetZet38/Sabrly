@@ -269,6 +269,15 @@ await step('Bestand unberührt',async()=>{
   start('heute');await wait(900);ok('Habits, Aufgaben, Training im Konto Zeichen für Zeichen gleich',JSON.stringify(cloud('state'))===vorher);ok('Tage im Konto Zeichen für Zeichen gleich',JSON.stringify(cloud(mkey(t)))===monat);
   ok('nur eigene Dokumente geschrieben',new Set(__writes.map(w=>w.replace('users/u1/',''))).size>0&&__writes.every(w=>/^users\/u1\/(data\/(ern|e-\d{4}-\d\d)|backup\/vor-ernaehrung-[\w-]+)$/.test(w)),[...new Set(__writes)].join());
 });
+await step('Leiste unten mit Essen',async()=>{
+  const zieh=async(von,nach,halt)=>{const R=qa('#tabsl .hsrow'),g=R[von].querySelector('.hgrip'),r=g.getBoundingClientRect(),st=R[1].getBoundingClientRect().top-R[0].getBoundingClientRect().top,x=r.left+20,y=r.top+20,pe=(t,yy,el)=>(el||document).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:9,clientX:x,clientY:yy,pointerType:'touch'}));
+    pe('pointerdown',y,g);pe('pointermove',y+st*(nach-von)*.5);pe('pointermove',y+st*(nach-von));if(halt)halt();pe('pointerup',y+st*(nach-von));await wait(50)},leiste=()=>qa('#tabbar .tab').map(x=>x.dataset.t).join(),liste=()=>qa('#tabsl .hsrow').map(x=>x.dataset.t).join();
+  const auf=()=>{UI.page={t:'sleiste'};UI.stack=[];render()},alt=JSON.stringify(S);auf();ok('Aufgaben steht vor Training, Essen ganz rechts',leiste()==='heute,habits,aufgaben,training,essen'&&liste()===leiste(),leiste());
+  await zieh(4,1);ok('Essen auf Platz 2',leiste()==='heute,essen,habits,aufgaben,training'&&liste()===leiste(),leiste());click('#tab-essen');ok('Reiter Essen geht',UI.tab==='essen'&&!!q('.schale, .ezf'));
+  const on=ERN.on;ERN.on=-eNow();auf();ok('Ernährung aus: vier Reiter in der eigenen Reihenfolge',leiste()==='heute,habits,aufgaben,training');await zieh(3,0);ok('verschoben, während Essen aus ist',leiste()==='training,heute,habits,aufgaben',leiste());
+  ERN.on=on;auf();ok('wieder an: Essen steht noch auf Platz 2',leiste()==='training,essen,heute,habits,aufgaben',leiste());
+  click('[data-a="tabstd"]');await wait(600);ok('Standard wieder da, sonst nichts verändert',leiste()==='heute,habits,aufgaben,training,essen'&&JSON.stringify(S)===alt&&JSON.stringify(cloud('state'))===alt);UI.page=null;render();
+});
 await step('Abmelden',async()=>{const k=lsKey()+':ern';ok('liegt auf dem Handy',!!localStorage.getItem(k));ernLeeren();ok('Speicher leer',!ernOn()&&!Object.keys(ELOG).length);ernLoadLocal();ok('Speicher lesbar',ernOn())});
 await wait(300);ok('nichts offen',pendingKeys().length===0,pendingKeys().join());ok('keine Fehler',__errors.length===0,__errors.join(' | '));
 const pre=document.createElement('pre');pre.id='results';pre.textContent=R.join('\n')+'\nTOTAL '+R.length+' FAIL '+R.filter(x=>x.startsWith('FAIL')).length;document.body.appendChild(pre);

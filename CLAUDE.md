@@ -76,7 +76,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 991 Tests.
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 252 Tests, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1011 Tests.
 - Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `auth`, `nav`, `nocfg`, `rand`, `start`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
@@ -100,7 +100,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ## Datenmodell (Firestore `users/{uid}/data/…`)
 
-- `state`: Habits, Einstellungen (`settings.dayStart`, `nudge:{on,at}` = tägliche Erinnerung in Minuten, `weekNotify`, `revSeen` …), `training`. Wird beim Laden normalisiert
+- `state`: Habits, Einstellungen (`settings.dayStart`, `nudge:{on,at}` = tägliche Erinnerung in Minuten, `weekNotify`, `revSeen`, `tabs` = eigene Reihenfolge der Leiste …), `training`. Wird beim Laden normalisiert
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),
   `gdel` (gelöschte Garmin-IDs). Monatsdokumente werden **nicht** normalisiert.
@@ -148,7 +148,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Blatt und Leiste steigen auf, die Rose fliegt an den Platz des Tagesrings. Zeichnet die App währenddessen neu (Sync), setzt `aufzugBild()` an derselben Stelle fort. Tipp überspringt; nach 6 s ist auf jeden Fall frei.
 - **Abhaken:** `tickVor`/`tickNach` im Klick-Verteiler geben nur dem gerade Angetippten `.frisch` (Rand schließt sich, Haken zeichnet sich), Zähler drehen weiter; auf der Aufgaben-Seite klappt die Zeile erst danach ein (`abWeg`). Keine Animation direkt an `.on` hängen, sonst läuft sie bei jedem Neuzeichnen.
 - **„Alles geschafft“** (`feier()`): wenn durch einen Tipp der letzte tägliche Habit von heute fertig wird (`tagVoll`), einmal am Tag (`localStorage sabrly-voll`). Farbe wächst aus dem Haken, goldene Welle durch die Rose, dann derselbe `AUFZUG`; auf roten und blauen Seiten zieht sie sich in den Punkt zurück.
-- 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`), mit Ernährung dazu `essen` in der Mitte; Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
+- 4 Reiter `heute, habits, training, aufgaben` (`#tab-…`), mit Ernährung `heute, habits, aufgaben, training, essen` (`tabStd`, Wunsch vom 23.12.2026). Eigene Reihenfolge: Einstellungen → „Leiste unten“ (Seite `sleiste`, `tabMove`), gespeichert in `settings.tabs`, gelesen nur über `tabOrder()` – fehlende Reiter kommen ans Ende. Diese eine Unterseite zeigt die echte Leiste; Einstellungen = Seite `mehr` über den Avatar (`[data-a="settings"]`), Unterseiten `spage` → `sgebet, snotif, squote, splan, skonto`, Training → `tset`.
 - Farbpalette `--c-g,b,o,r,t,y,p` (Habits über `hcol(x)`, Trainingstage `TCOL`, Pulszonen `ZC`), Symbolkacheln `--i-*`, Gebet/Bestwerte `--gold`. Überschriften und Spruch in Instrument Serif (`--serif`), Ziffern in Barlow Condensed (`.num`).
   `--fill` = Fläche von Feldern, Knöpfen, Chips: auf der Seite wie eine Karte, in Karten eine Stufe abgesetzt (setzt `.card,.list,…` selbst um).
 - **Farbfeld und Blatt:** Die Farbe oben steht fest (`.bgfx`, z 0), der Kopf (`.top` bzw. `.phero`) klebt darauf (z 0, tritt beim Scrollen leicht zurück), darüber gleitet das helle/dunkle Blatt `.blatt` und dockt unter der Statusleiste an.

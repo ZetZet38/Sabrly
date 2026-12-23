@@ -44,6 +44,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
     plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
   if(!s.settings||!s.settings.v2){out.settings.dayStart=0;out.settings.v2=true}
+  const tb=out.settings.tabs;if(Array.isArray(tb))out.settings.tabs=tb.filter((t,i)=>typeof t==='string'&&/^[a-z]{1,20}$/.test(t)&&tb.indexOf(t)===i);else delete out.settings.tabs;
   out.settings.dayStart=Math.max(0,Math.min(6,+out.settings.dayStart||0));
   out.settings.userName=String(out.settings.userName||'').slice(0,30);out.settings.trackerName=String(out.settings.trackerName||'').slice(0,30);
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
