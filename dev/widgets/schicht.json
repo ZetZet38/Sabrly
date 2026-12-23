@@ -1,5 +1,34 @@
-{"name": "Sabrly Schicht",
- "prompt": "Widgets für Sabrly. Zur richtigen Zeit (klein): zeigt nur, was gerade zählt, morgens das Gebet, später das Training, abends was noch offen ist, je nach Schicht. Schichtwoche (mittel): sieben Tage mit Früh, Spät, Nacht und dem geplanten Training.",
- "look": {"level": 2, "style": "Duty roster", "idea": "Which shift and training each day has", "hero": "Seven day columns, the block stands high for early, low for night", "verdict": "Heute Früh", "archetype": "board", "palette": "flat blue, yellow early, coral late, pale blue night, white ink", "type": "default"},
- "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
- "updates": [{"kind": "clock", "origin": "inferred", "every": 60}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}
+{
+ "name": "Sabrly Schicht",
+ "prompt": "Widget für Sabrly: mein Schichtplan. Klein: welche Schicht jetzt läuft oder als nächste kommt, mit Zeiten, darunter die nächsten Tage. Schichtwoche (mittel, groß): sieben Tage mit Früh, Spät, Nacht, Urlaub, Terminen und dem geplanten Training.",
+ "look": {
+  "level": 2,
+  "style": "Duty roster",
+  "idea": "Which shift is on now and next",
+  "hero": "The shift as a full block in its colour, below the next days as staggered bands",
+  "verdict": "Spät bis 22:00",
+  "archetype": "board",
+  "palette": "petrol ground, yellow early, rose late, sky blue night, white ink",
+  "type": "default"
+ },
+ "hosts": [
+  "identitytoolkit.googleapis.com",
+  "securetoken.googleapis.com",
+  "firestore.googleapis.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 360
+  },
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  }
+ ]
+}

@@ -10,6 +10,7 @@ const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "A
 // Aus dem Auszug bleibt nur, was dieses Widget braucht
 const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, ""), ...roseKurz(a) });
 
+const EINFARBIG = { ink: INK, gold: INK, rahm: INK, leer: { color: INK, opacity: 0.25 } };   // Sperrbildschirm
 const FORM = { H: [1, 1, 1, 1, 1], P: new Set([0, 1, 2, 3, 4]), T: null };
 const START = { name: "Sabrly Heute", satz: "Offenes sehen und hier abhaken", kurz: "Hier abhaken", bild: (w, f) => (f === "medium" ? null : rose(FORM, { small: 34, large: 70, extraLarge: 250 }[f] ?? 150)) };
 // „noch 3 offen“, sonst das nächste Gebet, und wenn auch das getan ist: „Alles geschafft“
@@ -47,8 +48,10 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const a = ctx.state.a; if (!a) return Icon("flower-lotus", { font: 28, label: "Sabrly Heute" }); const D = wandTag(ctx), H = a.h.filter(x => !x.w && gilt(x, D.d, D.wt)), k = H.filter(x => wert(ctx, x, D.d) >= x.g).length; return Gauge({ value: k, max: Math.max(1, H.length), valueLabel: k + "/" + H.length, label: "Habits", style: "circularCapacity" }); },
-    rectangular: ctx => { const L = { font: 15, lineLimit: 1 }, V = (...x) => VStack({ align: "leading", spacing: 0, ...LEFT }, x); if (!ctx.state.a) return V(Text("Sabrly Heute", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L)); const O = dinge(ctx).filter(x => !x.fertig); return V(Text(O.length ? "Noch " + O.length + " offen" : "Alles geschafft", { ...L, weight: "semibold" }), O.length ? Text(O[0].n, { ...L, lineLimit: 2, privacy: true }) : null); },
+    // Die Fensterrose wie im kleinen Widget, nur ohne Farbe: gefüllt ist geschafft
+    circular: ctx => { const a = ctx.state.a; if (!a) return Icon("flower-lotus", { font: 28, label: "Sabrly Heute" }); return rose(rosenTag(ctx, wandTag(ctx), true), 56, { ...EINFARBIG, label: "Dein Tag, " + lage(ctx, offen(ctx)) }); },
+    rectangular: ctx => { const L = { font: 15, lineLimit: 1 }, V = (...x) => VStack({ align: "leading", spacing: 0, ...LEFT }, x); if (!ctx.state.a) return V(Text("Sabrly Heute", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L)); const O = dinge(ctx).filter(x => !x.fertig);
+      return HStack({ spacing: 8, ...LEFT }, rose(rosenTag(ctx, wandTag(ctx), true), 56, EINFARBIG), V(Text(O.length ? "Noch " + O.length + " offen" : "Geschafft", { ...L, weight: "semibold", minScale: 0.8 }), Text(O.length ? O[0].n : lage(ctx, 0).replace("Alles geschafft", "Alles erledigt"), { ...L, font: 13, lineLimit: 2, minScale: 0.75, privacy: true }))); },
     inline: ctx => Text(ctx.state.a ? "Sabrly: " + (offen(ctx) ? "noch " + offen(ctx) + " offen" : "geschafft") : "Sabrly Heute"),
   },
 };

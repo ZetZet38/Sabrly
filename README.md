@@ -14,14 +14,13 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 
 ## Aufbau der App
 
-Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**. Mit Ernährung kommt **Essen** dazu.
+Vier Reiter: **Heute** (Kalender, Habits mit Gebet, Training, Aufgaben, dein Tag), **Habits** (Woche, Monat, Gebet-Statistik), **Training**, **Aufgaben**. Mit Ernährung kommt **Essen** dazu, mit dem Schichtkalender **Kalender**.
 Die Reihenfolge unten änderst du unter Einstellungen → Leiste unten: am Griff ziehen. Sie gilt für dein Konto, also auf allen Geräten.
-Wer „Ernährung“ einschaltet, bekommt dazu **Essen**.
 Einstellungen öffnet der runde Knopf oben links auf Heute.
 
 - **Hell oder dunkel:** Sabrly richtet sich nach dem Handy. Fest einstellen: Einstellungen → Darstellung → Hell oder Dunkel (gilt nur auf diesem Gerät).
 - **Animationen:** Einstellungen → Darstellung → Animationen. Ohne eigene Wahl richtet sich Sabrly nach „Bewegung reduzieren“ auf dem iPhone; eingeschaltet laufen sie auch dann, wenn das an ist (gilt nur auf diesem Gerät). App-Start und „Alles geschafft“ lassen sich mit einem Tipp überspringen.
-- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau, Essen orange. Erledigtes ist überall grün.
+- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau, Essen orange, der Kalender petrol. Erledigtes ist überall grün.
 - **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
 - **Dein Tag:** Die Rose füllt sich mit dem Tag: innen der goldene Stern für die fünf Gebete, außen die grünen Blätter für deine Habits, der rote Rahmen für die Trainings der Woche.
 - **Profilbild:** Einstellungen → großen Kreis antippen, Foto wählen, Ausschnitt schieben (zwei Finger vergrößern), „Sichern“. Nochmal antippen: neues Foto oder entfernen. Es liegt in deinem Konto und erscheint auf all deinen Geräten.
@@ -39,6 +38,7 @@ Eine Web-App auf dem Home-Bildschirm kann sich ohne eigenen Server nicht selbst 
 - **Habits und Aufgaben:** jeden Tag zur eingestellten Uhrzeit (Standard 20:00), solange etwas offen ist – auch nach dem 3., 10. oder 21. ausgelassenen Tag.
   Dazu Habits und Aufgaben mit eigener Uhrzeit.
 - **Gebete:** zum Beginn, danach alle 15 Minuten, bis abgehakt ist.
+- **Termine** aus dem Kalender, wenn du dort eine Erinnerung gewählt hast (die nächsten acht, bis fünf Wochen voraus).
 - **Woche planen:** Sonntag um 18 Uhr, wenn die nächste Woche noch leer ist.
 
 Das Skript plant im Voraus: die Erinnerung an Habits bis zu 21 Tage, die Gebete bis zu 6 Tage. Damit alles aktuell bleibt, muss es regelmäßig laufen. Einmal einrichten:
@@ -52,12 +52,6 @@ Ob es läuft, zeigt Sabrly unter Einstellungen → Mitteilungen. Statt der Autom
 
 Abhaken per Kurzbefehl: „Run Script“ mit einem Habit-Namen (z. B. `Beten`) oder `stimmung: 4` als Parameter, „Run In App“ aus.
 
-## Claude-Widget „Gebetszeiten“
-
-Home- und Sperrbildschirm-Widget der Claude-App (iOS 26.4 oder neuer): nächstes Gebet mit Countdown, Sonnenbogen, alle fünf Zeiten, in groß auch die nächsten Tage.
-Es nimmt den Ort des iPhones und liest dieselben Tabellen wie die App (`gebetszeiten/`). Es ist ein privates Artefakt im Claude-Konto; geändert wird es im Chat mit Claude.
-Es zeigt nur Zeiten und braucht kein Konto. Klingeln können Claude-Widgets nicht, das macht Scriptable.
-
 ## Claude-Widgets mit Sabrly verbunden
 
 Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwas anderes:
@@ -66,7 +60,7 @@ Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwa
 |---|---|---|---|
 | **Sabrly Gebet** | laufendes Gebet, abhaken | alle fünf auf dem Sonnenbogen, abhaken | dazu Pünktlichkeit und Zeiten |
 | **Sabrly Heute** | Fensterrose von heute | Rose und alles, was offen ist, abhaken | Rosenmonat, goldene Rose = alles geschafft |
-| **Sabrly Schicht** | nur, was gerade zählt: Gebet, Training oder Offenes, je nach Schicht | Woche mit Früh, Spät, Nacht und Training | jeder Tag mit den Namen der Trainings |
+| **Sabrly Schicht** | deine Schicht heute, wie lange sie noch geht, die nächsten Tage | Woche mit Früh, Spät, Nacht, Terminen und Training | jeder Tag mit Schicht, Termin und Training |
 | **Sabrly Essen** | Schale: was an Kalorien und Protein fehlt | dazu Kohlenhydrate und Fett | große Schale |
 | **Sabrly Spruch** | Spruch des Tages | groß auf grünem Verlauf | dazu die Rose |
 
@@ -74,9 +68,27 @@ Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwa
 2. In Sabrly: Einstellungen → Widgets, Code eingeben.
 3. Im Widget auf „Code eingegeben“ tippen.
 
+Auf den Sperrbildschirm passen alle fünf: „Sabrly Heute“ als Fensterrose, „Sabrly Gebet“ mit Gebetsbahn und Countdown, „Sabrly Schicht“ mit der Schicht von heute.
+Klingeln können Claude-Widgets nicht, das macht Scriptable.
+
 Jedes der fünf wird einmal so verbunden, danach gilt es für alle seine Größen.
 Haken aus dem Widget übernimmt Sabrly, sobald du es öffnest. Verklickt? Zehn Minuten lang gibt es im Widget „Rückgängig“.
 Das Widget sieht nur einen Auszug und nie dein Passwort. „Alle Widgets trennen“ in Sabrly beendet den Zugang sofort.
+
+## Schichtkalender
+
+Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. Du trägst nicht das ganze Jahr ein, sondern nur, wie dein Plan aufgebaut ist:
+
+- **Schichtplan auswählen:** Ganz oben stehen die beiden Schichtkalender 2027 (4 Schichten mit 28 Tagen, 5 Gruppen mit 35 Tagen). Antippen, deine Schicht wählen, Vorschau prüfen, sichern.
+  Darunter gut ein Dutzend bekannte Schichtsysteme, vom Wochenwechsel bis zu 24-Stunden-Diensten.
+- **Ein paar Tage eintippen:** Früh, Spät, Nacht, Frei der Reihe nach antippen, wie sie auf deinem Plan stehen. Sabrly erkennt das Muster und zeichnet den Rest blass vor. Ein getauschter Tag stört dabei nicht.
+- **Tag ändern:** Tag antippen, dann die Schicht: Zusatzschicht, Tausch, frei, Urlaub, krank. Mit „Mehrere Tage“ gehen zwei Wochen Urlaub auf einmal. Der Plan darunter bleibt erhalten.
+- **Termine:** Plus oben rechts. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung (kommt über Scriptable). Sie stehen auch auf Heute.
+- **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
+- **Neuer Plan:** gilt ab dem Tag, den du nennst. Was davor war, bleibt stehen.
+- **Feiertage:** Bundesland wählen, fertig.
+
+Die Schicht steht auch auf Heute, in der Trainingswoche und im Widget „Sabrly Schicht“.
 
 ## Gebet
 
@@ -114,7 +126,7 @@ DOI 10.25826/Data20251217-134202-0, [CC BY 4.0](https://creativecommons.org/lice
 Beim ersten Öffnen eine Vorlage wählen (Push · Pull · Tag C, Push · Pull · Beine, Oberkörper · Unterkörper, Ganzkörper oder leer),
 danach ist alles änderbar: Trainingstage, Übungen aus der Bibliothek oder eigene, Sätze, Wiederholungsbereich, Pause (Zeitrad).
 **EMOM:** steht beim Hinzufügen einer Übung ganz oben und lässt sich suchen – im Trainingstag und im laufenden Training (nur für heute). Takt, Runden und Übungen sind frei.
-Die Woche wird pro Woche geplant (mit Schicht pro Tag). Im Training: Sätze abhaken, Pausen-Timer (±10 s), ⓘ für Ausführung und Video,
+Die Woche wird pro Woche geplant (die Schicht je Tag kommt aus dem Kalender, ohne Kalender trägst du sie hier ein). Im Training: Sätze abhaken, Pausen-Timer (±10 s), ⓘ für Ausführung und Video,
 ⇄ für Alternativen. Vorschläge nach doppelter Progression, Plateau-Hinweis ab 5 Einheiten ohne Fortschritt.
 Nach dem Abhaken eines Satzes erscheint die Reserve-Reihe (RIR) `0 · 1 · 2 · 3 · 4+` – optional, der letzte Wert ist vorbelegt, nochmal
 antippen löscht ihn. RIR 0 hält das Gewicht, viel Luft (überall 3+) steigert stärker; „Wie schwer war's?“ wird aus der RIR vorgeschlagen.

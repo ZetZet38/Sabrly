@@ -5,13 +5,13 @@ Lies diese Datei zuerst. Sie enthält alles, was eine neue Sitzung braucht, um a
 
 ## Worum es geht
 
-Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, Aufgaben, Ernährung (abschaltbar) und Wochenrückblick. Auch Freunde nutzen die App, jeder mit eigenem Konto.
+Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, Aufgaben, Schichtkalender und Ernährung (beide abschaltbar) und Wochenrückblick. Auch Freunde nutzen die App, jeder mit eigenem Konto.
 
 - **App:** eine einzige Datei `index.html` (Vanilla JS, keine Bibliotheken), als PWA auf dem iPhone-Home-Bildschirm.
   Live unter https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
 - **Sync:** Firebase Auth + Firestore (`config.js`, `firestore.rules`).
 - **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
-- **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto: „Gebetszeiten“ (nur Zeiten) und, mit Sabrly verbunden, „Sabrly Gebet“, „Sabrly Heute“, „Sabrly Schicht“, „Sabrly Essen“, „Sabrly Spruch“ (siehe unten).
+- **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto, mit Sabrly verbunden: „Sabrly Gebet“, „Sabrly Heute“, „Sabrly Schicht“, „Sabrly Essen“, „Sabrly Spruch“ (siehe unten).
 - **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
 - **Umgebung:** Für Sitzungen in Claude Code die Umgebung „Sabrly“ wählen: Dort sind Open Food Facts, blsdb.de und GitHub Pages freigegeben.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel ist Schichtarbeiter (Tagesbeginn einstellbar, siehe `dayStart`).
@@ -41,7 +41,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `index.html` | **gebaute** App | nein – wird von `dev/build.py` erzeugt |
 | `dev/build.py` | setzt `index.html` aus `dev/src/` zusammen (Reihenfolge der Dateien steht oben im Skript) | ja |
 | `dev/src/shell.html` | Gerüst der Seite | ja |
-| `dev/src/css/` | `app` (Farben, Grundbausteine, Heute, Habits, Aufgaben, Gebet), `training`, `week`, `essen`, `bars` (Leiste, Pausenleiste) | ja |
+| `dev/src/css/` | `app` (Farben, Grundbausteine, Heute, Habits, Aufgaben, Gebet), `training`, `week`, `essen`, `kalender`, `bars` (Leiste, Pausenleiste) | ja |
 | `dev/src/js/symbole.js` | alle Symbole (`ICO`) – eine Strichstärke | ja |
 | `dev/src/js/core.js`, `store.js` | Helfer, Datenmodell, Normalisieren; Anmeldung und Sync | ja |
 | `dev/src/js/views.js` | Heute, Habits, Aufgaben, Hinweise („liegen geblieben“) | ja |
@@ -53,6 +53,8 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/bewegung.js` | Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ | ja |
 | `dev/src/js/foto.js` | Profilbild: Auswahl, Ausschnitt, Verkleinern, Entfernen | ja |
 | `dev/src/js/widgets.js` | Verbindung zu den Claude-Widgets: Auszug senden, Haken übernehmen, Seite „Widgets“ | ja |
+| `dev/src/js/kalender-daten.js` | Kalender: Datenmodell, Schichtsysteme `KSYS`, Mustererkennung `kErkenne`, Feiertage, Termine | ja |
+| `dev/src/js/kalender.js` | Kalender: Reiter, Einrichten, Tag ändern, Termine, Einstellungen | ja |
 | `dev/src/js/essen-daten.js` | Ernährung: Datenmodell, Zusammenführen, Rechnen, Open Food Facts, Suche, CSV | ja |
 | `dev/src/js/essen.js`, `scanner.js` | Ernährung: Seiten, Aktionen, Eingaben; Barcode-Scanner | ja |
 | `dev/essen/` | Quellen der Lebensmittelliste: `alltag.py` (212 Lebensmittel), `gerichte_haus.py`, `gerichte_aus.py` (180 Gerichte), `bauen.py` baut `essen/lebensmittel-1.json` | ja |
@@ -79,11 +81,11 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 263 Tests, Claude-Widgets 50 und 78, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1068 Tests, App und Claude-Widgets zusammen 25.
-- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `auth`, `nav`, `nocfg`, `rand`, `start`).
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 272 Tests, Claude-Widgets 51 und 83, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1179 Tests, App und Claude-Widgets zusammen 26.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`).
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
-  das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_tests.js` = Basis-App.
+  das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_kal_tests.js` = Kalender, `web_tests.js` = Basis-App.
 - **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` („Gebet“) und `vier.mjs` (die vier anderen, Gemeinsames in `helfer.mjs`) = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
   `ganz.mjs` = echte App und echter Widget-Code miteinander. `LIVE=1 PORT=… node dev/tests/claude-widget/ganz.mjs` macht dasselbe gegen das echte Firebase mit Wegwerfkonten und räumt sie wieder weg.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
@@ -141,11 +143,22 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Verbrauch: je Eintrag 2 Schreibvorgänge, etwa 30 am Tag je Person (frei sind 20.000 am Tag für alle zusammen).
 - `firestore.rules` am 22.12.2026 live mit zwei Testkonten geprüft (fremd lesen, schreiben, löschen, auflisten: abgelehnt).
 
+### Schichtkalender (seit 23.12.2026, Kopf von `dev/src/js/kalender-daten.js`)
+
+- Eigenes Dokument `kal` = `{on,l,a,o,p,d,e}`, `state` bleibt unberührt. Lokal in `KAL`, gesichert nur über `kSichern()`, gelesen nur über `normKal`. Gespeichert werden das **Muster** (ein Durchlauf) und Abweichungen (`d`), nie die Tage des Jahres.
+- Die zwei Schichtkalender, die Zeynel braucht, stehen in `KSYS` ganz oben (Gruppe „Schichtkalender 2027“): 4 Schichten/28 Tage (aus einem PDF, alle 365 Tage geprüft) und 5 Gruppen/35 Tage (vom Foto, nur Januar bis Juni sichtbar, das Muster läuft weiter). `gr` = um wie viele Tage die Gruppe später dran ist.
+  Repo ist öffentlich: nie Arbeitgeber oder Personen zu einem Plan schreiben. Die Namen der vier Gruppen im 28-Tage-Plan sind nicht bekannt, darum „Eine Woche später“ usw.
+- Rechnen: `kPlan(d)` = Plan (`null` = nichts bekannt, `''` = frei), `kTag(d)` = Plan samt Abweichung (`x` = „Zusatzschicht“, „Getauscht“ …), `kArbeit(d)`, `kTermine(d)`, `kWieLange(d)` = Satz im Kopf, `schichtKl(d)` = F/S/N für Training und Widgets. `kHat()` = Kalender an und mit Plan oder Schichten.
+- Mustererkennung `kErkenne(Q,mo)`: erst die bekannten Systeme an jeder Stelle, dann eigene Durchläufe; einzelne Ausreißer (`ab`) und Lücken (`null`) sind erlaubt, zu wenig Tage = kein Vorschlag.
+- Reiter `kalender` (nur wenn `KAL.on`), Ton `petrol`, Unterseiten `kplan, ksys, kheute, kev, kzeit, karts, kart, skal`. Kopf = Wellenlinie `kWelle` (Früh oben, Nacht unten), Monat = verbundene Bänder je Schicht (`.kb` mit `.ka`/`.ke`; `.an/.en` gehören dem Essen).
+- Trainingswoche: Mit Kalender zeigt `pPlan` dessen Schicht (`.tshift.k`, Tipp führt in den Kalender), `weeks[].s` gilt nur noch ohne Kalender und für Tage ohne Plan.
+- Termine erinnern über das Scriptable-Skript (`terminNotifs`, Kennung `sabrly-e-<id>-<tag>`, höchstens 8, 35 Tage voraus). `beginnt()` dort und `kEvAm` in der App müssen gleich rechnen (31. im kurzen Monat = letzter Tag).
+
 ### Oberfläche (seit 22.12.2026)
 
 - **Hell/Dunkel:** `setTheme()` im Kopf von `shell.html` setzt `html[data-theme]` vor dem ersten Bild: `localStorage sabrly-theme` (`light`/`dark`, leer = wie das Handy, wechselt live mit).
   Schalter „Darstellung“ `#s-theme` in den Einstellungen, gilt je Gerät (nicht in Firestore). Helle Werte in `:root`, dunkle in `html[data-theme="dark"]`. Neue Farben immer als Variable für beide anlegen, nie fest in JS oder CSS.
-- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`, Essen samt Unterseiten (`ESP`) `safran`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
+- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`, Essen samt Unterseiten (`ESP`) `safran`, Kalender `petrol`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
   „Erledigt“ und Verbesserungen sind auf jeder Seite grün (`--ok`, `--ok-t`), nicht im Seitenton.
 - **Bewegung an/aus:** `html[data-motion]` = `an`/`aus`, gesetzt von `setMotion()` im Kopf von `shell.html`: `localStorage sabrly-motion` (`an`/`aus`, leer = wie das Handy), je Gerät. In JS immer `RM()` fragen, in CSS `html[data-motion="aus"]` –
   **nie** `@media (prefers-reduced-motion)`, das würde den Schalter umgehen (Test prüft das).
@@ -179,37 +192,31 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 ### Mitteilungen (Skript, seit v15)
 
 - `syncNotifs()` baut mit `buildPlan(now)` den ganzen Plan neu und gleicht ihn mit den geplanten Mitteilungen ab. iOS erlaubt 64 → `NMAX = 62`.
-  Vorrang, wenn es eng wird: Woche, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
-- Kennungen: `sabrly-n-<tag>` tägliche Erinnerung (Text aus `nudgeFor`, wird mit der Zahl der Tage dringlicher), `sabrly-h-<habit>-<tag>` Habit-Uhrzeit, `sabrly-t-<id>` Aufgabe mit Uhrzeit,
+  Vorrang, wenn es eng wird: Woche, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Termine, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
+- Kennungen: `sabrly-n-<tag>` tägliche Erinnerung (Text aus `nudgeFor`, wird mit der Zahl der Tage dringlicher), `sabrly-h-<habit>-<tag>` Habit-Uhrzeit, `sabrly-t-<id>` Aufgabe mit Uhrzeit, `sabrly-e-<id>-<tag>` Termin,
   `sabrly-p-<tag>-<i>` Adhan (bis 6 Tage), `…-r<k>` Erinnerung alle 15 Min. (nächste 24 h), `sabrly-p-ende` „laufen aus“, `sabrly-week-<montag>`.
 - Aktuell bleibt der Plan nur, wenn das Skript läuft: Kurzbefehle-Automation mit Parameter `sync` (Anleitung in der App, Seite `snotif`) oder Status-Widget. Ohne Lauf gelten die vorausgeplanten bis zu 21 Tage.
 - Zeiten immer über die Wanduhr (`atMin`, `nowMin`), sonst liegt an Umstellungstagen alles eine Stunde daneben. Fehler beim Planen stehen in `sabrly-sync.json` (`err`) und im Menü.
 
-### Claude-Widget „Gebetszeiten“
-
-- Privates Artefakt (in `list_artifacts` unter diesem Titel), gebaut mit dem Skill `iphone-widget-builder`; Änderungen nur darüber: Dateien des Artefakts lesen, ändern, prüfen, neue Version.
-- Liest `gebetszeiten/orte.json` und `gebetszeiten/z/<id>.json` von GitHub Pages: **Format und Pfade nicht ändern**, ohne das Widget mitzuziehen.
-- Claude-Widgets können keine Mitteilungen senden. Darum bleibt Scriptable nötig.
-
 ### Claude-Widgets mit Verbindung zu Sabrly (seit 23.12.2026, Kopf von `dev/src/js/widgets.js`)
 
 - Fünf Artefakte, jede Größe ist ein eigenes Bild; jedes wird **einzeln** mit einem Code verbunden (`storage` gilt je Artefakt):
-  - „Sabrly Gebet“ `1e6589fd-322a-4324-b7b3-247b2631b4ae`: klein = nächstes Gebet, mittel/groß = Gebetsbahn zum Abhaken, Sperrbildschirm, Taste im Kontrollzentrum.
-  - „Sabrly Heute“ `2bc676bb-edc5-49e1-b58f-080b3b54df18`: klein = Fensterrose, mittel = Rose und Liste zum Abhaken, groß = Rosenmonat (alles geschafft = goldene Rose).
-  - „Sabrly Schicht“ `e5c98b72-5ca7-496b-9605-4fc5fd3b0d8c`: klein = „Zur richtigen Zeit“ (Gebet grün, Training rot, Offenes blau), mittel/groß = Schichtwoche, Pfeil zeigt 30 Min. lang die nächste Woche.
+  - „Sabrly Gebet“ `1e6589fd-322a-4324-b7b3-247b2631b4ae`: klein = nächstes Gebet, mittel/groß = Gebetsbahn zum Abhaken, Taste im Kontrollzentrum. Sperrbildschirm: rund = Name, Zeit und Ring, Rechteck = Countdown und Gebetsbahn.
+  - „Sabrly Heute“ `2bc676bb-edc5-49e1-b58f-080b3b54df18`: klein = Fensterrose, mittel = Rose und Liste zum Abhaken, groß = Rosenmonat (alles geschafft = goldene Rose). Sperrbildschirm: Fensterrose, im Rechteck mit dem, was offen ist.
+  - „Sabrly Schicht“ `e5c98b72-5ca7-496b-9605-4fc5fd3b0d8c`: klein = Schicht von heute (läuft: „noch 1:39“) und Bänder der nächsten Tage, mittel/groß = Schichtwoche mit Terminen und Training, Pfeil zeigt 30 Min. lang die nächste Woche. Keine Gebete, kein Abhaken (Wunsch vom 23.12.2026: das zeigen die anderen). Ohne Kalender nimmt es die Schicht aus der Trainingswoche.
   - „Sabrly Essen“ `3236591d-de93-45f0-84df-d81895b79f9d`: Schale, was an Kalorien und Protein fehlt; über dem Ziel nur der Stand, ohne Wertung. Tippen auf die Schale aktualisiert.
   - „Sabrly Spruch“ `f2d6f04a-b380-418c-a8c4-286604797e29`: Spruch so groß, wie er passt; groß dazu die Rose.
 - **Was „offen“ heißt** (`dinge()` in `habits.js`): laufendes und verpasste Gebete, wichtige fällige Aufgaben, Habits von heute (Wochen-Habits erst, wenn das Ziel knapp wird), übrige fällige Aufgaben. Aufgaben ohne Datum zählen nicht. Abgehaktes bleibt 10 Min. an seinem Platz.
-- **„Zur richtigen Zeit“** (`jetztZaehlt()`, Zeiten in `ZEIT`): Gebet in den ersten 45 und letzten 60 Min. → Training zu seiner Zeit (Früh 14–20 Uhr, Spät 8:30–13 Uhr, Nacht 15–20 Uhr, frei 9–20 Uhr) → abends Offenes → sonst laufendes oder nächstes Gebet.
+- **Sperrbildschirm:** alles in Weiß (`INK`, nicht `primary`, das wird schwarz) und nur über Deckkraft und Form unterschieden, iOS nimmt die Farben weg.
 - **Hilfskonto statt Passwort:** Sabrly legt `w-…@widget.sabrly.invalid` an (Zugang im eigenen Dokument `wid` `{u,e,p,t}`). Dort liegen `auszug` `{j: JSON-Text, at}` (schreibt nur Sabrly) und `ein` `{o:{Kennung: JSON-Text}}` (Eingang, schreibt das Widget).
   Alle Widgets teilen sich ein Hilfskonto. „Alle Widgets trennen“ löscht es samt Daten. `firestore.rules` blieb unverändert.
 - **Verbinden:** Widget legt einen Briefkasten `k-<code>@widget.sabrly.invalid` an und zeigt den Code (8 Zeichen); in Sabrly eingeben (Einstellungen → Widgets); Sabrly legt den Schlüssel hinein; Widget holt ihn („Code eingegeben“) und löscht den Briefkasten. Nach 15 Min. räumt Sabrly auf.
   Zugangsschlüssel entstehen erst zur Laufzeit im `storage` des Widgets, **nie** im Code oder in `state`.
 - **Eingang:** `p_<Tag>_<0–4>` `{v,m}` · `h_<Tag>_<Habit>[#Teil]` `{v,b}` · `t_<Aufgabe>` `{v}`. `wNimm()` übernimmt beim Öffnen von Sabrly, jeder Haken darf mehrfach kommen; gelöscht werden nur gelesene Kennungen (Vorbedingung `updateTime`).
   Zurücknehmen geht nur für das, was das Widget selbst eingetragen hat (gleiche Minute), im Widget 10 Min. lang über „Rückgängig“.
-- **Auszug** (`wAuszug()`): Habits, letzte Tage (für den Rosenmonat ab Monatsanfang), Gebetszeiten −8 bis +40 Tage, offene Aufgaben, Trainingswochen mit Schicht, Sprüche für 14 Tage, Ernährung von heute. Reicht für alle geplanten Widgets. Nichts Privates darüber hinaus (Stimmung, Notizen, Name).
+- **Auszug** (`wAuszug()`): Habits, letzte Tage (für den Rosenmonat ab Monatsanfang), Gebetszeiten −8 bis +40 Tage, offene Aufgaben, Trainingswochen mit Schicht, `k` = Schichten und Termine für 42 Tage, Sprüche für 14 Tage, Ernährung von heute. Reicht für alle geplanten Widgets. Nichts Privates darüber hinaus (Stimmung, Notizen, Name).
 - **Scriptable** (v16, `widgetHaken`) liest den Eingang mit und rechnet die Haken ein, damit keine Erinnerung mehr kommt. Es schreibt dabei nichts und leert nichts.
-- **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Tag mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
+- **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Wochentag mit `PROBE_TAG=0–6`, anderer Fall mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
   Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
 - Mit Freunden: Sie sehen die Seite „Widgets“ auch, brauchen aber das Widget selbst (Zeynel müsste es teilen).
@@ -285,11 +292,12 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild). Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange. Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
-- **Claude-Widgets:** alle zehn ausgesuchten sind gebaut (23.12.2026); Verbinden, Abhaken und „Rückgängig“ von „Sabrly Gebet“ hat Zeynel auf dem iPhone bestätigt. Rückmeldung zu den vier neuen einholen: Schriftgrößen, passt „Zur richtigen Zeit“ zu seinem Schichtalltag (Zeiten in `ZEIT`)?
-- Rückmeldung von Zeynel zur vierten Runde einholen: **Ist der Schleier oben auf dem iPhone weg?** (sonst siehe „iOS-Schleier“), Fensterrose, stehende Farbe, Profilbild; dazu Automation `sync` und Claude-Widget.
+- **Schichtkalender:** Rückmeldung einholen – stimmt die gewählte Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027 (das Foto zeigte nur bis Juni)?
+- **Claude-Widgets:** Rückmeldung zu Schriftgrößen und zu den neuen Sperrbildschirm-Fassungen holen. „Sabrly Schicht“ hat Zeynel am 23.12.2026 umgebaut haben wollen (zeigte vorher Gebet, Training und Offenes). Das alte Widget „Gebetszeiten“ ist gelöscht.
+- Rückmeldung von Zeynel zur vierten Runde einholen: **Ist der Schleier oben auf dem iPhone weg?** (sonst siehe „iOS-Schleier“), Fensterrose, stehende Farbe, Profilbild; dazu Automation `sync`.
 - Animationen: gebaut sind Blatt über stehender Farbe, Farbwechsel vom Reiter aus, aufblühende Rose. Dazu seit der fünften Runde App-Start, Haken und „Alles geschafft“ samt Schalter „Animationen“. Nicht gebaut, weil zu gewöhnlich: Zahlen zählen hoch. Ideenquelle von Zeynel: prompt-motion.com (in Claude Code nur mit Netzfreigabe erreichbar).
 
 Später / Ideen: alternative Übungen (erst wenn Zeynel regelmäßig im Gym trackt), Körpergewicht/Bauchumfang,

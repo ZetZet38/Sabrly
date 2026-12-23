@@ -27,10 +27,12 @@ const offeneHabits = ctx => {
 const HAKEN = [["M", 0.3, 0.52], ["L", 0.44, 0.66], ["L", 0.71, 0.37]];
 const kreis = (x, d) => ZStack({ width: d, height: d }, x.st === "done" ? [Circle({ fill: GOLD, width: d, height: d }), x.mo && d >= 34 ? Icon("mosque", { font: 17, style: "fill", color: TIEF }) : d >= 16 ? Path({ d: HAKEN, width: d, height: d, stroke: TIEF, lineWidth: d >= 34 ? 3 : 2, lineCap: "round", lineJoin: "round" }) : null]
   : x.st === "wait" ? Circle({ fill: "#FFFFFFA6", width: Math.round(d * 0.34), height: Math.round(d * 0.34) }) : Circle({ stroke: x.st === "now" ? INK : "#FFFFFF80", lineWidth: x.st === "now" ? 3 : 2, width: d - 3, height: d - 3 }));
+// Ohne Farbe für den Sperrbildschirm: gefüllt = gebetet, Ring = jetzt, blasser Ring = noch nachtragbar
+const kreisM = (x, d) => ZStack({ width: d, height: d }, x.st === "done" ? Circle({ fill: INK, width: d, height: d }) : x.st === "wait" ? Circle({ fill: INK, opacity: 0.6, width: 5, height: 5 }) : Circle({ stroke: INK, opacity: x.st === "now" ? 1 : 0.55, lineWidth: x.st === "now" ? 3 : 2, width: d - 3, height: d - 3 }));
 const sagt = x => x.name + { done: ", gebetet", now: " abhaken", miss: " nachtragen", wait: ", kommt noch" }[x.st];
 // Die Gebetsbahn: fünf Stationen auf dem Sonnenbogen, die goldene Linie reicht bis jetzt. Mit namen ist jede Spalte samt Name und Uhrzeit die Tippfläche
 const HOCH = [0.8, 0.12, 0, 0.42, 1], STEIL = HOCH.map((y, i) => (i === 0 ? -0.9 : i === 4 ? 0.7 : (HOCH[i + 1] - HOCH[i - 1]) / 2));
-const bahn = (T, w, d, hub, { namen, gold = -1 } = {}) => {
+const bahn = (T, w, d, hub, { namen, gold = -1, mono } = {}) => {
   const c = w / 5, h = d + hub, rad = x => (x.st === "wait" ? d * 0.17 : d / 2) + Math.min(4, c * 0.08), spur = [], golden = [], r3 = v => Math.round(v * 1000) / 1000;
   // Stück i der glatten Linie von u bis v (0…1), als Bezier in Anteilen von w und h
   const stueck = (i, u, v) => { const H = y => (d / 2 + hub * y) / h, a = HOCH[i], b = a + STEIL[i] / 3, q = HOCH[i + 1], p = q - STEIL[i + 1] / 3, m = (A, B, k) => A + (B - A) * k, an = (e, k, l) => m(m(m(a, b, e), m(b, p, e), k), m(m(b, p, e), m(p, q, e), k), l), X = k => r3((i + 0.5 + k) / 5);
@@ -40,9 +42,9 @@ const bahn = (T, w, d, hub, { namen, gold = -1 } = {}) => {
     spur.push(...stueck(i, von, bis)); if (T.m > a.s) golden.push(...stueck(i, von, u));
   }
   const linie = (p, stroke) => (p.length ? Path({ d: p, width: w, height: h, stroke, lineWidth: 3, lineCap: "round" }) : null);
-  const spalte = x => { const V = VStack({ spacing: 4, width: c }, VStack({ spacing: 0, height: h, padding: { top: hub * HOCH[x.i] } }, kreis(x, d), Spacer({ minLength: 0 })), namen ? t(x.name, 13, x.i === gold ? "semibold" : "regular", { color: x.i === gold ? GOLD : GRAY, minScale: 0.8 }) : null, namen ? t(hm(x.s), 13, "semibold", { color: x.i === gold ? GOLD : INK, monospacedDigit: true }) : null);
+  const spalte = x => { const V = VStack({ spacing: 4, width: c }, VStack({ spacing: 0, height: h, padding: { top: hub * HOCH[x.i] } }, (mono ? kreisM : kreis)(x, d), Spacer({ minLength: 0 })), namen ? t(x.name, 13, x.i === gold ? "semibold" : "regular", { color: x.i === gold ? GOLD : GRAY, minScale: 0.8 }) : null, namen ? t(hm(x.s), 13, "semibold", { color: x.i === gold ? GOLD : INK, monospacedDigit: true }) : null);
     return namen && (x.st === "now" || x.st === "miss") ? Button({ action: "tick", args: { n: x.n, i: x.i }, label: sagt(x) }, V) : V; };
-  return ZStack({ align: "topLeading", width: w, label: T.items.map(sagt).join(", ") }, linie(spur, SPUR), linie(golden, GOLD), HStack({ spacing: 0, align: "top" }, T.items.map(spalte)));
+  return ZStack({ align: "topLeading", width: w, label: T.items.map(sagt).join(", ") }, linie(spur, mono ? { color: INK, opacity: 0.25 } : SPUR), linie(golden, mono ? INK : GOLD), HStack({ spacing: 0, align: "top" }, T.items.map(spalte)));
 };
 const LEERTAG = { m: 0, items: [0, 1, 2, 3, 4].map(i => ({ i, s: i + 1, st: "wait", name: "" })) };
 const wann = s => (s.held.jetzt ? "Jetzt bis " : "Ab ") + hm(s.held.at);
@@ -100,9 +102,11 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const s = stand(ctx); return s ? Gauge({ value: s.zahl, max: 5, valueLabel: s.zahl + "/5", label: "Gebete", style: "circularCapacity" }) : Icon("mosque", { font: 28, label: "Sabrly Gebet" }); },
+    // Wie das kleine Widget: Name, wie lange noch und die Gebetsbahn, rund als Ring um den Namen, der mit der Zeit kürzer wird
+    circular: ctx => { const s = stand(ctx); if (!s) return Icon("mosque", { font: 28, label: "Sabrly Gebet" }); const x = s.now, teil = x ? Math.min(1, Math.max(0.02, (x.e - s.m) / (x.e - x.s))) : 1; return ZStack({ width: 58, height: 58, label: s.held.name + (x ? " bis " : " ab ") + hm(s.held.at) }, Circle({ stroke: INK, lineWidth: 5, width: 52, height: 52, opacity: 0.25 }), x ? Circle({ trim: [0, teil], rotation: -90, stroke: INK, lineWidth: 5, lineCap: "round", width: 52, height: 52 }) : null,
+      VStack({ spacing: 0, width: 40 }, Text(s.held.name, { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 }), Text(hm(s.held.at), { font: 13, monospacedDigit: true, lineLimit: 1, minScale: 0.8 }))); },
     rectangular: ctx => { const s = stand(ctx), L = { font: 15, lineLimit: 1 }; if (!s) return VStack({ align: "leading", spacing: 0, ...LEFT }, Text("Sabrly Gebet", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L));
-      const h = offeneHabits(ctx); return VStack({ align: "leading", spacing: 0, ...LEFT }, Text(s.held.name + (s.held.jetzt ? " bis " : " ab ") + hm(s.held.at), { ...L, weight: "semibold" }), HStack({ spacing: 4 }, Text(s.held.jetzt ? "noch" : "in", L), Text({ date: s.held.ms, style: "timer" }, { ...L, monospacedDigit: true })),
+      const h = offeneHabits(ctx); return VStack({ align: "leading", spacing: 0, ...LEFT }, HStack({ spacing: 4 }, Text(s.held.name, { ...L, weight: "semibold", minScale: 0.7 }), Text(s.held.jetzt ? "noch" : "in", L), Text({ date: s.held.ms, style: "timer" }, { ...L, monospacedDigit: true, fixedSize: true })), bahn(s, 148, 14, 5, { mono: true }),
         Text(!h.alle ? s.zahl + " von 5 Gebeten" : h.offen ? h.offen + (h.offen === 1 ? " Habit offen" : " Habits offen") : "Alle Habits fertig", L)); },
     inline: ctx => { const s = stand(ctx); return Text(s ? s.held.name + (s.held.jetzt ? " bis " : " ab ") + hm(s.held.at) : "Sabrly Gebet"); },
   },

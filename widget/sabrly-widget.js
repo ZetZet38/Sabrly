@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v16
+// SABRLY_WIDGET v17
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „Tageszeit“ mit „Run Script“, Parameter: sync (Anleitung in Sabrly → Einstellungen → Mitteilungen)
@@ -20,7 +20,7 @@ const MS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
 /* ---------- Rechenlogik (gleich wie in der App) ---------- */
-let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {};
+let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {}, TERMINE = [];
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const pdate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -139,12 +139,12 @@ async function loadRemote() {
     if (j.error) { if (j.error.code === 401 || j.error.status === 'UNAUTHENTICATED') { Keychain.remove(K.id); } throw new Error(j.error.status === 'PERMISSION_DENIED' || j.error.code === 401 ? 'LOGIN' : (j.error.message || 'Fehler')); }
     docs = docs.concat(j.documents || []); pt = j.nextPageToken || ''; if (!pt) break;
   }
-  let state = null, wid = null; const logs = {};
+  let state = null, wid = null, kal = null; const logs = {};
   for (const d of docs) {
     const id = String(d.name || '').split('/').pop(), obj = fv({ mapValue: { fields: d.fields || {} } });
-    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
+    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id === 'kal') kal = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
   }
-  const out = { state, logs, at: Date.now() };
+  const out = { state, logs, kal, at: Date.now() };
   if (state && wid && wid.u && wid.e && wid.p) { try { await widgetHaken(out, await widgetEingang(wid)); } catch (e) {} }
   return out;
 }
@@ -430,7 +430,7 @@ const dropPrayerNotifs = (d, i) => dropNotifs(o => o.d === d && o.i === i);
 
 /* ---------- Mitteilungen: ein gemeinsamer Plan ----------
    iOS hält je App höchstens 64 geplante Mitteilungen. Das Skript plant bei jedem Lauf alles neu und so weit voraus,
-   dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, offene Habits, Uhrzeiten,
+   dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, offene Habits, Uhrzeiten, Termine,
    Adhan der nächsten 3 Tage, 15-Minuten-Erinnerungen der nächsten 24 h, dann der Adhan bis 6 Tage voraus. */
 const NMAX = 62, HR = 3600e3, NDAYS = [0, 1, 2, 3, 4, 5, 6, 9, 14, 21];
 const dShort = d => { const x = pdate(d); return x.getDate() + '. ' + MN[x.getMonth()]; };
@@ -471,6 +471,23 @@ function nudgeFor(d) {
   if (stale) a.push('Stand vom ' + dShort(t) + ': Tippe in Scriptable auf Sabrly, dann sind deine Mitteilungen wieder aktuell.');
   return { title, body: a.join(' ') };
 }
+/* Termine aus dem Kalender (Dokument „kal“, Feld e): {n, d erster Tag, v Uhrzeit, r 'w'|'m'|'j' wiederholt, w Erinnerung in Minuten vorher}. Ganztägige zählen ab 8 Uhr. */
+const termineVon = k => (!k || !k.on ? [] : Object.entries(k.e || {}).map(([id, e]) => Object.assign({ id }, e)).filter(e => e.n && /^\d{4}-\d\d-\d\d$/.test(e.d) && Number.isFinite(e.w) && e.w >= 0));
+// Beginnt der Termin am Tag d? Monatlich am 31. heißt: in kürzeren Monaten am letzten Tag (gleich wie kEvAm in der App)
+function beginnt(e, d) {
+  if (d < e.d) return false; if (!e.r) return d === e.d; if (e.r === 'w') return wd(d) === wd(e.d);
+  const a = +e.d.slice(8), b = +d.slice(8), l = new Date(+d.slice(0, 4), +d.slice(5, 7), 0).getDate();
+  return (a === b || (a > l && b === l)) && (e.r === 'm' || d.slice(5, 7) === e.d.slice(5, 7));
+}
+function terminNotifs() {
+  const t = today(), L = [];
+  for (const e of TERMINE) for (let n = 0; n <= 35; n++) {
+    const d = addDays(t, n); if (!beginnt(e, d)) continue;
+    const z = /^\d\d:\d\d$/.test(e.v || '') ? e.v : '', m = (z ? +z.slice(0, 2) * 60 + +z.slice(3) : 480) - e.w, k = Math.floor(m / 1440), tag = k === 0 ? 'Heute' : k === -1 ? 'Morgen' : 'Am ' + dShort(d);
+    L.push({ id: 'sabrly-e-' + e.id + '-' + d, at: atMin(addDays(d, k), m - k * 1440), d, th: 'sabrly-termine', title: String(e.n), body: z ? (e.w ? tag + ' um ' + z + ' Uhr.' : 'Jetzt, ' + z + ' Uhr.') : tag + '.', info: { sabrly: 'e' } });
+  }
+  return L;
+}
 function buildPlan(now) {
   const t = today(), P = PS(), N = S.settings.nudge, fut = at => at > now + 30000, plan = [], adhan = [], rep = [], done = new Set();
   const add = (L, o) => { if (fut(o.at)) L.push(o); };
@@ -493,6 +510,7 @@ function buildPlan(now) {
       add(tm, { id, at: atMin(x.due, +x.time.slice(0, 2) * 60 + +x.time.slice(3)), d: x.due, th: 'sabrly-aufgaben', title: x.title, body: 'Aufgabe für ' + x.time + ' Uhr.', info: { sabrly: 't', t: x.id }, act: ['Erledigt', run({ a: 'todo', t: x.id })] }); }
     plan.push(...tm.sort((a, b) => a.at - b.at).slice(0, 10));
   }
+  const ev = []; for (const o of terminNotifs()) add(ev, o); plan.push(...ev.sort((a, b) => a.at - b.at).slice(0, 8));
   let until = 0;
   if (P.on && P.notify && prayerHabit()) {
     for (let n = -1; n <= 6; n++) {
@@ -634,7 +652,7 @@ async function getWidget(fam) {
     data = readCache(); stale = true;
     if (!data) return messageWidget(fam, 'Keine Verbindung', 'Das Widget lädt deine Daten, sobald du online bist.');
   }
-  S = normalizeState(data.state); LOGS = data.logs || {};
+  S = normalizeState(data.state); LOGS = data.logs || {}; TERMINE = termineVon(data.kal);
   await ensureTimes(); if (!stale) { await syncNotifs(); await garminAuto(); }
   return build(fam, data, stale);
 }
@@ -666,7 +684,7 @@ async function showResult(r) {
   }
   if (r.undo) { try { await loadAll(); } catch (e) {} } // Mitteilungen an den neuen Stand anpassen
 }
-async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; await syncNotifs(); return d; }
+async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; TERMINE = termineVon(d.kal); await syncNotifs(); return d; }
 const openToday = t => active(t).filter(h => !isDone(h, t) && !(h.freq === 'weekly' && weekCount(h, weekStart(t), t) >= h.target));
 function habitLabel(h, t) {
   if (prayerHabit() === h) { const tg = prayerTarget(); if (tg && !tg.done) return h.emoji + '  ' + h.name + ' · ' + pLabel(tg.i) + (tg.lock ? ' ab ' + hmM(tg.s) : tg.yest ? ' (gestern)' : '') + '  (' + hv(h, t) + '/5)'; }
@@ -1433,6 +1451,7 @@ async function main() {
     if (await a.presentAlert() === 0) return showResult(await act(() => actTick(String(ui.h))));
     return;
   }
+  if (ui && ui.sabrly === 'e') { await info(String(N.title || 'Termin'), String(N.body || '')); return; }
   if (ui && ui.sabrly === 't') return pickTodo();
   if (ui && (ui.sabrly === 'n' || ui.sabrly === 'h')) return pickToday();
   const P = (args && args.queryParameters) || {};

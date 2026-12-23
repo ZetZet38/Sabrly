@@ -1,81 +1,101 @@
-// SABRLY SCHICHT: klein zeigt nur, was gerade zählt (Gebet, Training oder was abends noch offen ist, je nach Schicht), ab mittel die Woche mit Früh, Spät, Nacht und Training.
-// Quelle: dev/widgets/schicht.js im Sabrly-Repo, gebaut mit dev/widgets/bauen.mjs. Alles kommt aus Sabrly.
+// SABRLY SCHICHT: klein zeigt die Schicht, die läuft oder als nächste kommt, und die Tage danach, ab mittel die ganze Woche mit Terminen und Training.
+// Quelle: dev/widgets/schicht.js im Sabrly-Repo, gebaut mit dev/widgets/bauen.mjs. Alles kommt aus dem Kalender in Sabrly.
 /* TEIL verbindung */
 /* TEIL grund */
 /* TEIL gebetstag */
 /* TEIL habits */
 
-const WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], BLAU = { light: "#0D58B4", dark: "#0A3468" }, ROT = { light: "#BC2641", dark: "#6F1529" }, TINTE = { [TAG.light]: TIEF, [BLAU.light]: "#08305F", [ROT.light]: "#5E0F20" };
-const SCHICHT = { F: { n: "Früh", c: "#FFD35C", y: 0 }, S: { n: "Spät", c: "#FF9F6B", y: 1 }, N: { n: "Nacht", c: "#B9C8FF", y: 2 } }, LEISE = "#FFFFFF2E";
+const WT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], LANG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"], MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const PETROL = { light: "#07747C", dark: "#05474E" }, TINTE = "#04343A", LEISE = "#FFFFFF2E", HELL = "#FFD35C";
+// Farben und Höhen wie im Kalender der App: Früh oben, Spät in der Mitte, Nacht unten, rund um die Uhr über alles
+const TON = { y: "#FFD35C", o: "#FFB07C", r: "#FF9A9F", b: "#8FC6FF", n: "#C3CDFF", t: "#83E5D9", g: "#9DE6B4", p: "#D5C6FF" }, OHNE = { F: { n: "Früh", k: "F", c: "y", y: 0 }, S: { n: "Spät", k: "S", c: "r", y: 1 }, N: { n: "Nacht", k: "N", c: "b", y: 2 } };
 // Aus dem Auszug bleibt nur, was dieses Widget braucht
-const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, Object.keys(a.w).sort()[0] ?? ""), tr: Object.fromEntries(Object.keys(a.d).filter(d => a.d[d].tr).map(d => [d, a.d[d].tr])), w: a.w });
-// Ein Tag im Plan: Schicht und Trainings, erledigt der Reihe nach je Art (Kraft, Lauf)
+const kurz = a => ({ ds: a.ds ?? 0, tr: Object.fromEntries(Object.keys(a.d).filter(d => a.d[d].tr).map(d => [d, a.d[d].tr])), w: a.w, k: a.k ?? null });
+const min = h => (h ? +h.slice(0, 2) * 60 + +h.slice(3) : null);
+const artVon = x => { if (!x) return null; const v = min(x.v), b = min(x.b), l = v === null || b === null ? 0 : b > v ? b - v : b - v + 1440; return { ...x, v, b: b === null ? null : v + l, y: l >= 1200 ? 3 : v === null || (v >= 240 && v < 660) ? 0 : v >= 660 && v < 1080 ? 1 : 2 }; };
+// Ein Tag: s = Schicht, u = Urlaub oder Krank, da = der Plan kennt den Tag, L = Trainings (erledigt der Reihe nach je Art), E = Termine
 const plan = (ctx, n) => {
-  const d = isoOf(n), i = (new Date(n * DAY).getUTCDay() + 6) % 7, W = ctx.state.a.w[isoOf(n - i)], z = [...(ctx.state.a.tr[d] ?? [0, 0])];
-  return { n, d, i, s: SCHICHT[W?.s?.[i]] ?? null, L: (W?.d?.[i] ?? []).map(x => { const k = x.r ? 1 : 0, fertig = z[k] > 0; z[k]--; return { n: x.n, lauf: !!x.r, fertig }; }) };
+  const a = ctx.state.a, d = isoOf(n), i = (new Date(n * DAY).getUTCDay() + 6) % 7, W = a.w?.[isoOf(n - i)], z = [...(a.tr?.[d] ?? [0, 0])], x = a.k?.d?.[d], alt = !a.k && W?.s && Object.keys(W.s).length > 0;
+  return { n, d, i, u: { "-u": "Urlaub", "-k": "Krank" }[x] ?? "", s: x !== undefined ? artVon(a.k.a[x]) : alt ? OHNE[W.s[i]] ?? null : null, da: x !== undefined || alt, E: a.k?.e?.[d] ?? [], L: (W?.d?.[i] ?? []).map(q => { const k = q.r ? 1 : 0, fertig = z[k] > 0; z[k]--; return { n: q.n, lauf: !!q.r, fertig }; }) };
 };
-const laufIcon = "person-simple-run", kraftIcon = "barbell";
-// Wann Training passt, in Minuten ab Mitternacht: nach der Frühschicht, vor der Spätschicht, vor der Nachtschicht am Nachmittag. ab = wann der Abend beginnt
-const ZEIT = { F: { von: 840, bis: 1200, ab: 1140, arbeit: [345, 840] }, S: { von: 510, bis: 780, ab: 1320, arbeit: [825, 1320] }, N: { von: 900, bis: 1200, ab: 1080, arbeit: [1305, 1440] }, 0: { von: 540, bis: 1200, ab: 1140, arbeit: [0, 0] } };
-// Was gerade zählt, der Reihe nach: Gebet, das gerade begonnen hat oder bald endet · Training zu seiner Zeit · abends, was offen ist · sonst das laufende oder nächste Gebet
-const jetztZaehlt = ctx => {
-  const D = wandTag(ctx), m = wand(ctx.now, ctx.timeZone).m, P = plan(ctx, D.n), Z = ZEIT[Object.keys(SCHICHT).find(k => SCHICHT[k] === P.s) ?? 0], g = ctx.state.a.p && stand(ctx), L = dinge(ctx).filter(x => !x.fertig && x.art !== "gebet"), T = P.L.find(x => !x.fertig);
-  const gebet = g && g.held.i >= 0 ? { art: "gebet", icon: "mosque", grund: g.night ? NACHT : TAG, kopf: g.held.jetzt ? "Jetzt" : "Danach", n: g.held.name, held: g.held, k: g.held.jetzt ? "p_" + g.d + "_" + g.held.i : null } : null, training = T ? { art: "training", icon: T.lauf ? laufIcon : kraftIcon, grund: ROT, kopf: "Training", n: T.n, x: P.s ? { Früh: "nach der Schicht", Spät: "vor der Schicht", Nacht: "vor der Schicht" }[P.s.n] : "heute frei" } : null;
-  const s = g?.now, spaet = m >= Z.ab || m < D.m - m, offen = L.length ? { art: "offen", icon: "list-checks", grund: BLAU, kopf: L.length + " offen", n: L[0].n, e: L[0].e, x: L[0].x, k: L[0].k } : null;
-  if (gebet?.k && s && (g.m - s.s < 45 || s.e - g.m <= 60)) return gebet;
-  if (training && m >= Z.von && m < Z.bis) return training;
-  if (offen && (spaet || m < (ctx.state.a.ds ?? 0) * 60)) return offen;
-  return gebet ?? training ?? offen;
+const heute = ctx => wand(ctx.now, ctx.timeZone);
+const hatPlan = ctx => { const n = heute(ctx).n; for (let i = -1; i < 14; i++) if (plan(ctx, n + i).s) return true; return false; };
+// Welcher Tag groß dasteht: die Schicht, die gerade läuft (auch die Nacht von gestern), sonst heute, nach Feierabend morgen
+const dran = ctx => {
+  const h = heute(ctx), M = (n, m) => zeitpunkt(n, m, ctx.timeZone);
+  for (const n of [h.n - 1, h.n]) { const P = plan(ctx, n), m = h.m + (h.n - n) * 1440; if (!P.s || P.s.b == null) continue; if (m >= P.s.v && m < P.s.b) return { P, jetzt: true, ms: M(n, P.s.b) }; if (n === h.n && m >= P.s.b && plan(ctx, n + 1).da) return { P: plan(ctx, n + 1), morgen: true }; }
+  return { P: plan(ctx, h.n) };
 };
-const zeigt = (ctx, D) => { const w = ctx.state.woche; return w && ctx.now - w < 30 * MIN ? 7 : 0; };
-const START = { name: "Sabrly Schicht", satz: "Schichten und Training der Woche", kurz: "Was gerade zählt", tief: "#08305F", bild: (w, f) => HStack({ spacing: 6, align: "top" }, Object.values(SCHICHT).map(s => RoundedRectangle({ radius: 6, fill: s.c, width: Math.floor((w - 12) / 3), height: f === "small" ? 14 : f === "medium" ? 12 : f === "large" ? 26 : 60, margin: { top: s.y * (f === "small" ? 8 : f === "medium" ? 5 : f === "large" ? 22 : 60) } }))) };
+// Bis wann frei oder Urlaub ist: „bis Freitag“, „bis 6. Januar“, bei einem Tag die nächste Schicht
+const bisWann = (ctx, P) => {
+  let n = P.n + 1, X = plan(ctx, n); while (n < P.n + 40 && X.da && !X.s && X.u === P.u) X = plan(ctx, ++n); if (!X.da) return "";
+  const l = n - 1, D = new Date(l * DAY); return l === P.n ? (X.s ? "dann " + X.s.n : "heute") : l - heute(ctx).n < 7 ? "bis " + LANG[(D.getUTCDay() + 6) % 7] : "bis " + D.getUTCDate() + ". " + MON[D.getUTCMonth()];
+};
+const name = P => P.u || P.s?.n || "Frei", zeiten = s => (s.v == null ? "" : hm(s.v) + (s.b == null ? "" : " bis " + hm(s.b)));
+// Tage nebeneinander: gleiche Schichten hängen zusammen, frei ist ein Punkt. c = Breite eines Tages, h = Höhe eines Bands, st = Stufe. schrift: "k" = Kürzel an jedem Tag, "tag" = Wochentag, an dem das Band beginnt
+const baender = (T, c, h, st, schrift) => {
+  const R = [], H = h + 2 * st; T.forEach((P, i) => { const z = R.at(-1), k = P.u || P.s?.n; if (!k) return; if (z && z.k === k && z.i + z.l === i) z.l++; else R.push({ k, i, l: 1, P }); });
+  return ZStack({ align: "topLeading", frameAlign: "topLeading", width: c * T.length, height: H, label: T.map(P => WT[P.i] + " " + name(P)).join(", ") }, T.map((P, i) => (P.u || P.s ? null : Circle({ fill: P.da ? "#FFFFFF8C" : LEISE, width: 4, height: 4, offset: { x: i * c + c / 2 - 2, y: H / 2 - 2 } }))),
+    R.map(z => RoundedRectangle({ radius: Math.min(8, h / 2), fill: z.P.u ? "#FFFFFF47" : TON[z.P.s.c] ?? TON.t, width: z.l * c - 3, height: !z.P.u && z.P.s.y === 3 ? H : h, offset: { x: z.i * c + 1.5, y: z.P.u ? st : z.P.s.y === 3 ? 0 : z.P.s.y * st } })),
+    schrift === "tag" ? R.map(z => t(WT[z.P.i], 13, "semibold", { color: z.P.u ? INK : TINTE, width: c - 3, height: h, offset: { x: z.i * c + (z.l > 1 ? 3 : 1.5), y: z.P.u || z.P.s.y === 3 ? st : z.P.s.y * st } })) : null,
+    schrift === "k" ? T.map((P, i) => (P.u || P.s ? t(P.u ? P.u[0] : P.s.k, 15, "bold", { color: P.u ? INK : TINTE, width: c, height: h, textAlign: "center", offset: { x: i * c, y: P.u ? st : P.s.y === 3 ? st : P.s.y * st } }) : null)) : null);
+};
+const zeigt = ctx => { const w = ctx.state.woche; return w && ctx.now - w < 30 * MIN ? 7 : 0; };
+const BEISPIEL = ["F", "F", "S", "S", "N", "N", ""].map((k, i) => ({ i, da: true, u: "", s: OHNE[k] ?? null }));
+const START = { name: "Sabrly Schicht", satz: "Dein Schichtplan auf einen Blick", kurz: "Dein Schichtplan", tief: TINTE, punkt: "#00000033", bild: (w, f) => baender(BEISPIEL, w / 7, ...({ small: [12, 9], medium: [10, 6], large: [26, 20] }[f] ?? [50, 40])) };
 
 widget = {
   layout: 2,
   initialState: LEER,
-  leftOut: { small: ["neu", "woche"], medium: ["tick", "zurueck", "neu"], large: ["tick", "zurueck", "woche"], extraLarge: ["tick", "zurueck", "woche"] },
+  leftOut: { small: ["neu", "woche"], medium: ["neu"], large: ["woche"], extraLarge: ["woche"] },
   refreshMinutes: 30,
   async load(ctx) { await holen(ctx, kurz); },
-  actions: { ...verbinden, async neu(ctx) { await widget.load(ctx); }, async tick(ctx, args) { await abhaken(ctx, args.k); }, async zurueck(ctx) { await nimmZurueck(ctx); }, woche(ctx) { ctx.state.woche = zeigt(ctx) ? 0 : ctx.now; } },
+  actions: { ...verbinden, async neu(ctx) { await widget.load(ctx); }, woche(ctx) { ctx.state.woche = zeigt(ctx) ? 0 : ctx.now; } },
+  // Ein Bild je Wechsel: Mitternacht, Beginn und Ende der Schichten
   timeline: ctx => {
-    const a = ctx.state.a, L = []; if (!a) return []; const w = ctx.state.woche; if (w) L.push(w + 30 * MIN + 1000);
-    if (ctx.family === "small") for (let n = wandTag(ctx).n; n < wandTag(ctx).n + 2; n++) { const P = plan(ctx, n), Z = ZEIT[Object.keys(SCHICHT).find(k => SCHICHT[k] === P.s) ?? 0]; for (const m of [Z.ab, ...(P.L.length ? [Z.von, Z.bis] : [])]) L.push(zeitpunkt(n, m, ctx.timeZone) + 1000); const T = a.p && tag(ctx, n, 0); if (T) for (const x of T.items) L.push(zeitpunkt(n, x.s + 45, ctx.timeZone) + 1000, zeitpunkt(n, x.e - 60, ctx.timeZone) + 1000); }
-    return wechsel(ctx, L, ctx.family === "small" ? 12 : 6);
+    const a = ctx.state.a, h = heute(ctx).n, w = ctx.state.woche, L = w ? [w + 30 * MIN + 1000] : []; if (!a) return [];
+    for (let n = h - 1; n < h + 4; n++) { const s = plan(ctx, n).s; L.push(zeitpunkt(n, 0, ctx.timeZone) + 1000); if (s?.b != null) L.push(zeitpunkt(n, s.v, ctx.timeZone) + 1000, zeitpunkt(n, s.b, ctx.timeZone) + 1000); }
+    return [...new Set(L)].filter(at => at > ctx.now + 1000).sort((x, y) => x - y).slice(0, 8).map(at => ({ at, state: {} }));
   },
-  relevantNow(ctx) { const a = ctx.state.a; if (ctx.state.st !== "da" || !a) return false; const x = jetztZaehlt(ctx); return !!x && (x.art === "training" || !!x.k); },
+  relevantNow(ctx) { if (ctx.state.st !== "da" || !ctx.state.a) return false; const h = heute(ctx), s = plan(ctx, h.n).s; return s?.v != null && h.m >= s.v - 120 && h.m < s.v; },
   render(ctx) {
-    const f = ctx.family, W = ctx.width - 40, wurzel = c => ({ containerBackground: { linear: [c, c] }, tint: "#FFD35C", color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL }), root = wurzel(BLAU), luft = Spacer({ minLength: 0 });
+    const f = ctx.family, W = ctx.width - 40, root = { containerBackground: { linear: [PETROL, PETROL] }, tint: HELL, color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL }, luft = Spacer({ minLength: 0 });
     if (ctx.state.st !== "da") return anfang(ctx, root, W, START);
-    if (!ctx.state.a) return VStack(root, luft, t("Noch keine Daten", 17, "semibold"), g("Öffne Sabrly einmal", 13), luft, leise("Aktualisieren", "neu"));
-    const D = wandTag(ctx);
+    if (!ctx.state.a) return VStack(root, luft, t("Noch keine Daten", 17, "semibold", { minScale: 0.8 }), g("Öffne Sabrly einmal", 13), luft, leise("Aktualisieren", "neu"));
+    const h = heute(ctx), D = { n: h.n, wt: (new Date(h.n * DAY).getUTCDay() + 6) % 7 };
+    if (!hatPlan(ctx) && f === "small") return VStack(root, baender(BEISPIEL.map(P => ({ ...P, s: null })), W / 7, 12, 9), luft, t("Kein Schichtplan", 15, "semibold", { minScale: 0.8 }), g("Trag ihn in Sabrly ein", 13, { lineLimit: 2, margin: { top: 2 } }), luft, leise("Aktualisieren", "neu"));
+    const X = dran(ctx), P = X.P;
     if (f === "small") {
-      const x = jetztZaehlt(ctx), z = letzter(ctx), undo = z ? rund("arrow-u-up-left", "Rückgängig", "zurueck", KREIS) : null;
-      if (!x) return VStack(wurzel(TAG), HStack({ height: 32, ...LEFT }, Icon("check-circle", { font: 28, style: "fill", color: GOLD }), luft, undo), luft, t("Alles geschafft", 20, "bold", { color: GOLD, lineLimit: 2 }));
-      const tief = TINTE[x.grund.light] ?? TIEF, gold = x.art === "gebet" ? GOLD : x.art === "training" ? "#FFC2A6" : "#BFE0FF";
-      const kopf = x.art === "gebet" && x.k ? Text({ date: x.held.ms, style: "timer" }, { font: 17, weight: "semibold", color: GOLD, monospacedDigit: true, lineLimit: 1, fixedSize: true }) : t(x.kopf, 13, "semibold", { color: gold }), gross = x.art === "gebet" || zeilen(x.n, 28, 122, 0.62) === 1, [gr, zz] = gross ? [28, 1] : [[17, 2], [15, 2]].find(([f, z]) => zeilen(x.n, f, 122, 0.6) <= z) ?? [13, 3];
-      return VStack(wurzel(x.grund), HStack({ height: 32, spacing: 6, ...LEFT }, undo ? null : x.e ? t(x.e, 28, "regular", { fixedSize: true }) : Icon(x.icon, { font: 28, style: "fill", color: gold }), kopf, luft, undo), luft,
-        t(x.n, gr, "bold", { lineLimit: zz, lineGap: 0, minScale: gross || zz === 3 ? 0.7 : 1, ...LEFT }), x.art === "gebet" && !x.k ? g("ab " + hm(x.held.at), 15) : x.x && x.art === "training" ? t(x.x, 15, "regular", { minScale: 0.8 }) : null, x.k ? [luft, knopf(x.art === "gebet" ? "Gebetet" : /\d\/\d/.test(x.x) ? "Noch eins, " + x.x : "Erledigt", "tick", { color: tief, height: 36 }, { k: x.k })] : null);
+      const c = W / 5, T = Array.from({ length: 5 }, (_, i) => plan(ctx, P.n + 1 + i)), s = P.u ? null : P.s, ink = s ? TINTE : INK, oben = X.jetzt ? HStack({ spacing: 4 }, t("noch", 13, "semibold", { color: ink }), Text({ date: X.ms, style: "timer" }, { font: 13, weight: "semibold", color: ink, monospacedDigit: true, lineLimit: 1, fixedSize: true })) : t(X.morgen ? "Morgen" : "Heute", 13, "semibold", { color: ink });
+      return VStack(root, ZStack({ align: "leading", width: W, height: 76 }, RoundedRectangle({ radius: "concentric", fill: s ? TON[s.c] ?? TON.t : LEISE, width: W, height: 76 }), VStack({ align: "leading", spacing: 0, padding: { leading: 12 }, width: W, frameAlign: "leading" }, oben, t(name(P), 28, "bold", { color: ink, minScale: 0.5, accentable: true }), t(s ? (X.jetzt ? "bis " + hm(s.b) : zeiten(s)) : bisWann(ctx, P), 13, "semibold", { color: ink, minScale: 0.7, monospacedDigit: true }))),
+        luft, baender(T, c, 18, 9, "tag"));
     }
-    // Die Woche als Dienstplan: Früh oben, Spät in der Mitte, Nacht unten, darunter das Training
-    const plus = zeigt(ctx), mo = D.n - D.wt, wahl = (n = plus) => rund(n ? "caret-left" : "caret-right", n ? "Diese Woche" : "Nächste Woche", "woche", KREIS), titel = n => (n ? "Nächste Woche" : "Diese Woche"), tage = n => WT.map((_, i) => plan(ctx, mo + n + i));
-    const heutig = (() => { const P = plan(ctx, D.n); return "Heute " + (P.s ? P.s.n : "frei") + P.L.map(x => ", " + x.n).join(""); })();
-    const zeichenT = (x, s) => Icon(x.fertig ? "check-circle" : x.lauf ? laufIcon : kraftIcon, { font: s, style: "fill", color: x.fertig ? "#FFD35C" : INK, label: x.n + (x.fertig ? ", erledigt" : "") });
-    const brett = (n, w, H, h) => { const c = (w - 6 * 6) / 7; return HStack({ spacing: 6, align: "top" }, tage(n).map(P => { const jetzt = P.n === D.n, alt = P.n < D.n; return VStack({ spacing: 0, width: c }, t(WT[P.i], 15, jetzt ? "bold" : "regular", { color: jetzt ? "#FFD35C" : alt ? GRAY : INK }),
-      ZStack({ align: "top", width: c, height: H, margin: { top: 6, bottom: 4 }, label: P.s ? P.s.n : "frei" }, RoundedRectangle({ radius: 8, fill: jetzt ? "#FFFFFF52" : LEISE, width: c, height: H }), P.s ? ZStack({ width: c, height: h, offset: { x: 0, y: P.s.y * (H - h) / 2 } }, RoundedRectangle({ radius: 8, fill: P.s.c, width: c, height: h }), t(P.s.n[0], 15, "bold", { color: "#0A2A55" })) : null), HStack({ spacing: 2, height: 20 }, P.L.slice(0, 2).map(x => zeichenT(x, 17)))); })); };
-    if (f === "medium") return VStack(root, HStack({ height: 32, ...LEFT }, t(plus ? titel(7) : heutig, 17, "bold", { minScale: 0.7, ...LEFT }), wahl()), luft, brett(plus, W, 42, 22));
-    // Größer: jeder Tag eine Zeile mit den ganzen Namen der Trainings
-    const zeile = (P, h) => { const jetzt = P.n === D.n, alt = P.n < D.n, F = { color: jetzt ? "#FFD35C" : alt ? GRAY : INK, monospacedDigit: true }, fertig = P.L.length && P.L.every(x => x.fertig); return HStack({ spacing: 0, height: h, ...LEFT }, t(WT[P.i] + " " + +P.d.slice(8), 15, jetzt ? "bold" : "regular", { width: 54, frameAlign: "leading", ...F }),
-      ZStack({ align: "leading", width: 144, height: 26 }, RoundedRectangle({ radius: 8, fill: jetzt ? "#FFFFFF52" : LEISE, width: 144, height: 26 }), P.s ? ZStack({ width: 68, height: 26, offset: { x: P.s.y * 38, y: 0 } }, RoundedRectangle({ radius: 8, fill: P.s.c, width: 68, height: 26 }), t(P.s.n, 15, "semibold", { color: "#0A2A55" })) : null),
-      !P.L.length ? Spacer({ minLength: 0 }) : t(P.L.map(x => x.n).join(", "), 15, "medium", { lineLimit: 2, lineGap: 0, padding: { leading: 12 }, ...LEFT, ...F }), fertig ? Icon("check-circle", { font: 17, style: "fill", color: "#FFD35C", label: "erledigt" }) : null); };
-    const woche = (n, h, breit) => List({ id: "woche" + n, spacing: 0 }, Header({ height: 32, padding: { trailing: breit } }, t(titel(n), 20, "bold", LEFT)), tage(n).map(P => zeile(P, h))), neu = rund("arrow-clockwise", "Aktualisieren", "neu"), naechste = h => VStack({ align: "leading", spacing: 0 }, HStack({ height: 32, ...LEFT }, t(titel(7), 20, "bold")), Spacer({ height: 8 }), brett(7, f === "extraWide" ? (W - 32) / 2 : W, h, f === "extraWide" ? 100 : 52));
-    if (f === "extraWide") return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, width: (W - 32) / 2, maxHeight: "infinity" }, woche(0, 40, 0)), ZStack({ align: "topTrailing", width: (W - 32) / 2 }, naechste(226), neu));
-    if (f === "extraLarge") return VStack(root, ZStack({ align: "topTrailing", height: 306 }, woche(0, 39, 40), neu), luft, naechste(112));
+    // Die Woche als Dienstplan, darunter Training und Termine
+    const plus = zeigt(ctx), mo = D.n - D.wt, wahl = () => rund(plus ? "caret-left" : "caret-right", plus ? "Diese Woche" : "Nächste Woche", "woche", KREIS), tage = n => WT.map((_, i) => plan(ctx, mo + n + i));
+    const H = plan(ctx, D.n), heutig = X.jetzt ? P.s.n + " bis " + hm(P.s.b) : "Heute " + (H.u || (H.s ? H.s.n + (H.s.v == null ? "" : " ab " + hm(H.s.v)) : H.da ? "frei" : ""));
+    const kopf = n => (n ? "Nächste Woche" : hatPlan(ctx) ? heutig : "Kein Schichtplan"), heuteF = Y => ({ color: Y.n === D.n ? HELL : Y.n < D.n ? GRAY : INK });
+    const zeichenT = (x, s) => Icon(x.v !== undefined || x.termin ? "push-pin" : x.fertig ? "check-circle" : x.lauf ? "person-simple-run" : "barbell", { font: s, style: "fill", color: x.fertig ? HELL : INK, label: x.n + (x.fertig ? ", erledigt" : "") });
+    const brett = (n, w, hb, st) => { const c = w / 7, T = tage(n); return VStack({ align: "leading", spacing: 4 }, HStack({ spacing: 0 }, T.map(Y => t(WT[Y.i], 15, Y.n === D.n ? "bold" : "regular", { width: c, textAlign: "center", ...heuteF(Y) }))), baender(T, c, hb, st, "k"),
+      HStack({ spacing: 0, height: 18 }, T.map(Y => HStack({ spacing: 2, width: c }, [...Y.E.map(e => ({ n: e.n, termin: true })), ...Y.L].slice(0, 2).map(x => zeichenT(x, 15)))))); };
+    if (f === "medium") return VStack(root, HStack({ height: 32, ...LEFT }, t(kopf(plus), 17, "bold", { minScale: 0.7, accentable: true, ...LEFT }), wahl()), luft, brett(plus, W, 22, 11));
+    // Größer: jeder Tag eine Zeile, rechts mit Namen, was ansteht
+    const SPUR_ = 100, BAND = 62, zeile = (Y, hz) => { const ist = Y.n === D.n, F = { monospacedDigit: true, ...heuteF(Y) }, was = [...Y.E.map(e => (e.v ? e.v + " " : "") + e.n), ...Y.L.map(x => x.n)], alle = was.join(", "), text = alle.length > 34 && was.length > 1 ? was[0] + " +" + (was.length - 1) : alle, voll = Y.u || Y.s?.y === 3; return HStack({ spacing: 0, height: hz, ...LEFT }, t(WT[Y.i] + " " + +Y.d.slice(8), 15, ist ? "bold" : "regular", { width: 52, frameAlign: "leading", ...F }),
+      ZStack({ align: "leading", width: SPUR_, height: 26 }, RoundedRectangle({ radius: 8, fill: ist ? "#FFFFFF52" : LEISE, width: SPUR_, height: 26 }), Y.s || Y.u ? ZStack({ width: voll ? SPUR_ : BAND, height: 26, offset: { x: voll ? 0 : Y.s.y * (SPUR_ - BAND) / 2, y: 0 } }, Y.u ? null : RoundedRectangle({ radius: 8, fill: TON[Y.s.c] ?? TON.t, width: voll ? SPUR_ : BAND, height: 26 }), t(name(Y), 15, "semibold", { color: Y.u ? INK : TINTE, minScale: 0.6, padding: { horizontal: 6 } })) : null),
+      text ? t(text, text.length > 24 ? 13 : 15, "medium", { lineLimit: 2, lineGap: 0, padding: { leading: 10 }, ...LEFT, ...F }) : Spacer({ minLength: 0 }), Y.L.length && Y.L.every(x => x.fertig) ? Icon("check-circle", { font: 17, style: "fill", color: HELL, label: "Training erledigt" }) : null); };
+    const woche = (n, hz, breit) => List({ id: "woche" + n, spacing: 0 }, Header({ height: 32, padding: { trailing: breit } }, t(kopf(n), 20, "bold", { minScale: 0.7, ...LEFT })), tage(n).map(Y => zeile(Y, hz))), neu = rund("arrow-clockwise", "Aktualisieren", "neu");
+    const naechste = (w, hb, st) => VStack({ align: "leading", spacing: 6 }, HStack({ height: 32, ...LEFT }, t("Nächste Woche", 20, "bold")), brett(7, w, hb, st));
+    if (f === "extraWide") return HStack({ ...root, align: "top", spacing: 32 }, VStack({ spacing: 0, width: (W - 32) / 2, maxHeight: "infinity" }, woche(0, 40, 0)), ZStack({ align: "topTrailing", width: (W - 32) / 2 }, naechste((W - 32) / 2, 44, 80), neu));
+    if (f === "extraLarge") return VStack(root, ZStack({ align: "topTrailing", height: 306 }, woche(0, 39, 40), neu), luft, naechste(W, 40, 26));
     return ZStack({ ...root, align: "topTrailing", frameAlign: "topTrailing" }, woche(plus, 40, 80), HStack({ spacing: 8 }, neu, wahl()));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { const P = ctx.state.a && plan(ctx, wandTag(ctx).n); return P?.s ? VStack({ spacing: 0 }, Icon(P.s.y === 2 ? "moon" : P.s.y ? "sun-horizon" : "sun", { font: 20, style: "fill" }), Text(P.s.n, { font: 13, weight: "semibold" })) : Icon("calendar-blank", { font: 28, label: "Sabrly Schicht" }); },
-    rectangular: ctx => { const L = { font: 15, lineLimit: 1 }, V = (...x) => VStack({ align: "leading", spacing: 0, ...LEFT }, x); if (!ctx.state.a) return V(Text("Sabrly Schicht", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L)); const D = wandTag(ctx), P = plan(ctx, D.n), M = plan(ctx, D.n + 1), T = P.L.map(x => x.n).join(", "); return V(Text("Heute " + (P.s?.n ?? "frei"), { ...L, weight: "semibold" }), T ? Text(T, { ...L, minScale: 0.7 }) : null, Text("Morgen " + (M.s?.n ?? "frei"), L)); },
-    inline: ctx => { const P = ctx.state.a && plan(ctx, wandTag(ctx).n); return Text(P ? (P.s?.n ?? "Frei") + (P.L[0] ? ", " + P.L[0].n : "") : "Sabrly Schicht"); },
+    circular: ctx => { if (!ctx.state.a || !hatPlan(ctx)) return Icon("calendar-blank", { font: 28, label: "Sabrly Schicht" }); const X = dran(ctx), s = X.P.u ? null : X.P.s; return VStack({ spacing: 0 }, Icon(!s ? "coffee" : s.y === 2 ? "moon" : s.y === 1 ? "sun-horizon" : "sun", { font: 17, style: "fill" }), Text(name(X.P), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }), X.morgen ? Text("morgen", { font: 11, lineLimit: 1 }) : s?.v != null ? Text(hm(X.jetzt ? s.b : s.v), { font: 11, monospacedDigit: true, lineLimit: 1 }) : null); },
+    rectangular: ctx => {
+      const L = { font: 15, lineLimit: 1, minScale: 0.7 }, V = (...x) => VStack({ align: "leading", spacing: 0, ...LEFT }, x); if (!ctx.state.a) return V(Text("Sabrly Schicht", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L)); if (!hatPlan(ctx)) return V(Text("Sabrly Schicht", { ...L, weight: "semibold" }), Text("Kein Schichtplan", L));
+      const X = dran(ctx), P = X.P, M = plan(ctx, P.n + 1), s = P.u ? null : P.s, was = [...P.E.map(e => (e.v ? e.v + " " : "") + e.n), ...P.L.filter(x => !x.fertig).map(x => x.n)][0], b = s ? "" : bisWann(ctx, P);
+      return V(Text((X.jetzt ? "" : X.morgen ? "Morgen " : "Heute ") + (s ? s.n : name(P).replace("Frei", "frei")) + (X.jetzt ? " bis " + hm(s.b) : s?.v != null ? " ab " + hm(s.v) : ""), { ...L, weight: "semibold" }), Text(s ? (X.morgen ? WT[M.i] : "Morgen") + " " + name(M).replace("Frei", "frei") : b, L), was ? Text(was, L) : null);
+    },
+    inline: ctx => { if (!ctx.state.a || !hatPlan(ctx)) return Text("Sabrly Schicht"); const X = dran(ctx), s = X.P.u ? null : X.P.s; return Text((X.jetzt ? "" : X.morgen ? "Morgen " : "Heute ") + (s ? s.n : name(X.P).replace("Frei", "frei")) + (X.jetzt ? " bis " + hm(s.b) : s?.v != null ? " ab " + hm(s.v) : ""), { lineLimit: 1 }); },
   },
 };

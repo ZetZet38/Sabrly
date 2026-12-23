@@ -114,16 +114,16 @@ function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X
 
 /* ---------- Seite: Woche planen ---------- */
 function wkEnsure(ws){const T=TR();if(!T.weeks[ws])T.weeks[ws]={d:{},s:{}};return T.weeks[ws]}
-function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{},s:{}},hard=id=>!!TDAY(id)||id==='@I';
+function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{},s:{}},hard=id=>!!TDAY(id)||id==='@I',kal=kHat(),kc=d=>(kBand(kTag(d))||{c:''}).c,kn=d=>{const T=kTag(d);return T.u?KABW[T.u]:T.s?kArt(T.s).n:'frei'};
   const legDay=id=>{const D=TDAY(id);return !!D&&D.blocks.some(b=>b.k==='ex'&&(EXD(b.e).m?.Beine||0)>=1)};
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Woche planen</h2><span></span></div>
   <div class="seg">${[tw,addDays(tw,7)].map((x,i)=>`<button type="button" class="${ws===x?'on':''}" data-a="pws" data-v="${x}">${i?'Nächste':'Diese'} · KW ${kw(x)}</button>`).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-a="tplancopy" data-ws="${ws}">Wie Vorwoche</button><button type="button" class="btn" data-a="pclear">Leeren</button></div><div class="list" style="--li:16px">`;
-  for(let i=0;i<7;i++){const d=addDays(ws,i),L=planDay(ws,i),sh=w.s[i]||'',prev=i?planDay(ws,i-1):[];
-    h+=`<div class="tprow${d===t?' t':''}"><div class="ph"><b>${DN[i]} ${pdate(d).getDate()}.</b><button type="button" class="tshift ${sh}" data-a="pshift" data-i="${i}">${sh==='F'?'Früh':sh==='S'?'Spät':sh==='N'?'Nacht':'frei'}</button></div>
+  for(let i=0;i<7;i++){const d=addDays(ws,i),L=planDay(ws,i),sh=kal?schichtKl(d):w.s[i]||'',prev=i?planDay(ws,i-1):[];
+    h+=`<div class="tprow${d===t?' t':''}"><div class="ph"><b>${DN[i]} ${pdate(d).getDate()}.</b>${kal?`<button type="button" class="tshift k ${kc(d)}" data-a="kzuk" data-d="${d}">${esc(kn(d))}</button>`:`<button type="button" class="tshift ${sh}" data-a="pshift" data-i="${i}">${sh==='F'?'Früh':sh==='S'?'Spät':sh==='N'?'Nacht':'frei'}</button>`}</div>
       <div class="tchips2">${L.map((id,j)=>`<button type="button" class="tpchip" style="--c:${itemCol(id)}" data-a="pdel" data-i="${i}" data-j="${j}" aria-label="${esc(itemName(id))} entfernen">${esc(itemName(id))}${ICO.x}</button>`).join('')}<button type="button" class="tpadd" data-a="padd" data-i="${i}">+ Training</button></div>
       ${L.filter(hard).length>1?'<span class="twarn">Zwei harte Einheiten an einem Tag</span>':''}${L.includes('@I')&&prev.some(legDay)?'<span class="twarn">Intervalle direkt nach einem Beintag – die Beine sind evtl. noch müde</span>':''}${sh==='N'&&L.filter(hard).length?'<span class="twarn">Harte Einheit am Nachtschicht-Tag</span>':''}</div>`}
-  return h+'</div><span class="hint">Tippe auf „frei“, um deine Schicht einzutragen: Früh, Spät oder Nacht.</span>'}
+  return h+'</div>'+(kal?'<span class="hint">Deine Schichten kommen aus dem Kalender.</span>':'<span class="hint">Tippe auf „frei“, um deine Schicht einzutragen: Früh, Spät oder Nacht.</span>')}
 
 /* ---------- Seite: Einstellungen Training ---------- */
 function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'),ar=trHabit('run');

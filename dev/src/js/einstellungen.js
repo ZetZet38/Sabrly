@@ -20,6 +20,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
     ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
+    ${srow('cal','#07747C','Kalender',kOn()?'An':'Aus','data-a="spage" data-v="skal"','Schichtplan, Urlaub, Termine')}
     ${TR()?srow('gym','var(--i-o)','Training','','data-a="tset"'):''}
     ${S.plan.text||pn?srow('cal','var(--i-b)','Tagesplan',pn+(pn===1?' Eintrag':' Einträge'),'data-a="spage" data-v="splan"'):''}
   </div>
@@ -34,7 +35,7 @@ function pSLeiste(){return `${topbar('Leiste unten')}
   <span class="hint">Zieh am Griff rechts. Oben in der Liste steht unten links.</span>
   <div class="hsortl" id="tabsl">${tabOrder().map(t=>`<div class="hsrow glass" data-t="${t}"><span class="tbi">${TABIC[t]}</span><span class="hname">${TABN[t]}</span><span class="hgrip" aria-label="${TABN[t]} verschieben">${GRIP}</span></div>`).join('')}</div>
   ${tabOrder().join()===tabStd().join()?'':'<button type="button" class="link quiet mid" data-a="tabstd">Standard wiederherstellen</button>'}`}
-function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),i=(S.settings.tabs||[]).indexOf('essen');L.splice(to,0,m);if(!L.includes('essen')&&i>=0)L.splice(i,0,'essen'); // ausgeschaltete Ernährung behält ihren Platz
+function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),A=S.settings.tabs||[];L.splice(to,0,m);for(const x of ['essen','kalender'])if(!L.includes(x)&&A.includes(x))L.splice(A.indexOf(x),0,x); // ausgeschaltete Reiter behalten ihren Platz
   S.settings.tabs=L;touch('state',300)}
 function pSKonto(){return `${topbar('Konto und Backup')}
   <div class="card glass stack" style="gap:14px">${USER?`<div><span class="label">Angemeldet als</span><div class="pval">${esc(USER.email||'…')}</div></div>${syncHTML()}<button type="button" class="btn danger" data-a="alogout">Abmelden</button>`

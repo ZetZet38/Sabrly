@@ -16,3 +16,5 @@ export function app(file, { fetch, uhr, zone = 'Europe/Berlin' }) {
   A.tasten = f => { const B = []; const go = n => { if (typeof n === 'string') return; if (n.type === 'Button') B.push({ action: n.props.action, args: n.props.args, text: JSON.stringify(n) }); n.kids.forEach(go); }; go(A.bild(f)); return B; };
   A.zeiten = f => w.timeline(ctx(f)); A.hat = f => !!w.lockScreen[f]; A.jetztWichtig = () => w.relevantNow(ctx()); return A;
 }
+// abgehakte Gebete, wie sie die mittlere Größe zeigt
+export const gez = W => (JSON.stringify(W.bild('medium')).match(/, gebetet/g) || []).length;

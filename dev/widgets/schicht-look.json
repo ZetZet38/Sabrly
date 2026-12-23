@@ -1,7 +1,66 @@
-{"level": 2, "use": "personal", "core": "Seven days with early, late or night shift and the planned training, today marked; in small only the one thing that counts now: the prayer, the training or what is open, by shift and time of day", "asked": "bold clear colour, not pale, serious but a little playful, no standard app look", "theme": false, "build": "holidays",
- "things": ["duty roster", "time clock", "shift board", "sun and moon", "barbell", "lunch box"],
+{
+ "level": 2,
+ "use": "personal",
+ "core": "The shift that runs now or comes next with its hours, the days after it, and the week with early, late, night, holiday, appointments and planned training, today marked",
+ "asked": "bold clear colour, not pale, serious but a little playful, no standard app look",
+ "theme": false,
+ "build": "holidays",
+ "things": [
+  "duty roster",
+  "time clock",
+  "shift board",
+  "sun and moon",
+  "barbell",
+  "lunch box"
+ ],
  "ideas": [
-  {"name": "Duty roster", "body": "Seven columns on full blue, a coloured block high, middle or low in each", "holds": "the height of the block is the time of day of the shift, the sign under it the training", "detail": "no grid lines, no hours", "own": false, "ground": "#0D58B4, #FFD35C, #FF9F6B, #B9C8FF, #FFFFFF; dark #0A3468", "type": "default", "rows": "day, date, band with the shift, training name", "fit": 5, "calm": false},
-  {"name": "Punch cards", "body": "Seven yellow cards with one notch each", "holds": "the place of the notch is the shift", "detail": "no printed lines", "own": false, "ground": "#FFE08A, #2B2413, #C62F48; dark #2B2413", "type": "default", "rows": "cards side by side", "fit": 3, "calm": false},
-  {"name": "Sun path", "body": "A sun that stands at another height for each shift", "holds": "height of the sun is the shift", "detail": "no rays, no sky", "own": false, "ground": "#0B2A55, #FFD35C, #FFFFFF; dark #08203F", "type": "default", "rows": "sun, day, training", "fit": 3, "calm": false},
-  {"name": "Plain week", "body": "White card, ink text, one blue for today", "holds": "words only", "detail": "no drawing at all", "own": false, "ground": "#FFFFFF, #14201A, #0D58B4, #6B7A72; dark #101512", "type": "default", "rows": "day, shift, training", "fit": 4, "calm": true}]}
+  {
+   "name": "Duty roster",
+   "body": "Staggered coloured bands on full petrol, equal days joined, high for early, low for night",
+   "holds": "the height of a band is the time of day of the shift, its length the number of days, the sign under it training or an appointment",
+   "detail": "no grid lines, no hours",
+   "own": false,
+   "ground": "#07747C, #FFD35C, #FF9A9F, #8FC6FF, #FFFFFF; dark #05474E",
+   "type": "default",
+   "rows": "day, date, band with the shift, training name",
+   "fit": 5,
+   "calm": false
+  },
+  {
+   "name": "Punch cards",
+   "body": "Seven yellow cards with one notch each",
+   "holds": "the place of the notch is the shift",
+   "detail": "no printed lines",
+   "own": false,
+   "ground": "#FFE08A, #2B2413, #C62F48; dark #2B2413",
+   "type": "default",
+   "rows": "cards side by side",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Sun path",
+   "body": "A sun that stands at another height for each shift",
+   "holds": "height of the sun is the shift",
+   "detail": "no rays, no sky",
+   "own": false,
+   "ground": "#0B2A55, #FFD35C, #FFFFFF; dark #08203F",
+   "type": "default",
+   "rows": "sun, day, training",
+   "fit": 3,
+   "calm": false
+  },
+  {
+   "name": "Plain week",
+   "body": "White card, ink text, one blue for today",
+   "holds": "words only",
+   "detail": "no drawing at all",
+   "own": false,
+   "ground": "#FFFFFF, #14201A, #0D58B4, #6B7A72; dark #101512",
+   "type": "default",
+   "rows": "day, shift, training",
+   "fit": 4,
+   "calm": true
+  }
+ ]
+}
