@@ -66,7 +66,7 @@ html[data-theme="dark"]{
 /* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen; --l0/--l1/--l2 = wo Schatten, Licht und Helles liegen */
 :root,[data-tone="gruen"]{--h0:#043D2F;--h1:#167148;--h2:#2F9E4C;--h3:#C3DB3C;--bar:#14673F;--accent:#1E7748;--accent-2:#2C9159;--accent-t:var(--ok-t);--l1:96% 52% at 108% 27%;--l2:100% 46% at 72% 56%;--l0:92% 62% at -12% 24%}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
-[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:88% 44% at -6% 52%;--l2:92% 46% at 24% 62%;--l0:96% 60% at 112% 20%}
+[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:86% 46% at 110% 25%;--l2:96% 48% at 78% 57%;--l0:94% 64% at -12% 24%}
 [data-tone="petrol"]{--h0:#04475A;--h1:#067D8A;--h2:#0AA3A6;--h3:#4FE3CC;--bar:#066C7A;--accent:#067A86;--accent-2:#0A959B;--accent-t:var(--c-t)}
 [data-tone="blau"]{--h0:#1A2C9A;--h1:#1560D2;--h2:#1488E4;--h3:#52DDF8;--bar:#1853C4;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue);--l1:92% 50% at 108% 27%;--l2:100% 48% at 78% 56%;--l0:94% 64% at -12% 22%}
 [data-tone="pflaume"]{--h0:#3C1150;--h1:#7D2A86;--h2:#A03A92;--h3:#F096B4;--bar:#6C2476;--accent:#7D2A86;--accent-2:#96389A;--accent-t:var(--c-pf)}

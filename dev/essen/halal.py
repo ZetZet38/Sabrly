@@ -1,6 +1,6 @@
-"""Was nicht in die Lebensmittelliste kommt (Wunsch von Zeynel, 23.12.2026): Schwein, Blut, Gelatine, Pferd, Schnecken und alles,
+"""Was nicht in die Lebensmittelliste kommt (Wunsch von Zeynel, 23.12.2026): Schwein, Blut, Gelatine, Pferd, Schnecken, Wild, alkoholische Getränke und alles,
 wo Schwein üblich ist und der Name nichts anderes sagt (Frikadelle, Bockwurst, Leberknödel, Rinderroulade mit Speckfüllung …).
-Im Zweifel fliegt es raus. Fisch und Meeresfrüchte, Hase, Reh, Alkohol bleiben. Was wegfällt, zeigt: python3 dev/essen/bauen.py --raus <xlsx>"""
+Im Zweifel fliegt es raus. Fisch, Meeresfrüchte, Wachtel, Taube und Speisen mit Alkohol (Tiramisu …) bleiben, ebenso alkoholfreies Bier. Was wegfällt, zeigt: python3 dev/essen/bauen.py --raus <xlsx>"""
 import re
 R=lambda s:re.compile(s)
 # Wurst und Aufschnitt (BLS-Gruppe W): fast alles mit Schwein, darum nur diese
@@ -14,10 +14,15 @@ TIER=R(r'Rind(er)?hack|Rindfleisch|Kalbfleisch|Lammfleisch|Hammelfleisch|Puten|H
 # Gerichte, in die üblicherweise Schwein oder Speck gehört, ohne dass es im Namen steht
 UEBLICH=R(r'^Hot Dog|Gyros|Königsberger Klopse|Hascheesuppe|Geröstel|Berner Rösti|Maultaschen Schwäbische|Serbisches Reisfleisch|^Paella|Labskaus|Boeuf a la mode|Cordon bleu|^(Rinder|Kalbs)roulade|Rinderroulade|Leber(spätzle|reis|risotto|pastete|pudding|knödel|klößchen|klöße)|'
  r'Chili con carne einfach|Schaschlik|Fleischspieß|Innereiengericht|Kalbskäse|^(Enten|Gänseleber|Hähnchen|Hackfleisch|Kalbfleisch)pastete|^Pastete von|Kalbfleischpudding|Moussaka|Fleischsalat(?! \(Rind)|Frühstücksfleisch|Strammer Max|Toast Hawaii|Lorraine|lothringisch|Elsässer')
+# Wild: nur bei Fleisch und Gerichten, „Rehrücken“ gibt es auch als Kuchen und „Hasel…“ ist eine Nuss
+WILD=R(r'^(Kaninchen|Wildkaninchen|Hirsch|Reh|Hase(?!l)|Rentier|Elch|Fasan|Rebhuhn|Wildente)')
+OHNE=R(r'alkoholfrei|0,0 %|Malzgetränk')
 def raus(code,name):
     """Grund, warum ein BLS-Eintrag wegfällt, sonst None"""
     if code[0]=='W': return None if code in WURST else 'Wurst'
+    if code[0]=='P' and not OHNE.search(name) or code[0]=='N' and 'mit Alkohol' in name: return 'Getränk mit Alkohol'
     if PFLANZE.search(name): return None
+    if code[0] in 'UVXY' and WILD.search(name): return 'Wild'
     if IMMER.search(name): return 'nicht halal'
     if WURSTIG.search(name) and not re.search(r'Rindswurst|Geflügel|Puten',name): return 'Wurst'
     if HACK.search(name) and (not TIER.search(name) or re.search(r'Rind/Schwein|gemischt',name)): return 'Hackfleisch ohne Angabe'

@@ -2,16 +2,20 @@
 Aufruf: python3 dev/essen/bauen.py <BLS_4_0_Daten_2025_DE.xlsx>   (kostenlos auf blsdb.de, nicht im Repo; braucht openpyxl)
         python3 dev/essen/bauen.py --pruefen <xlsx>               zeigt alle Gerichte mit Werten, schreibt nichts
         python3 dev/essen/bauen.py --raus <xlsx>                  zeigt, was halal.py aussortiert (Schwein, Gelatine …), schreibt nichts
+        python3 dev/essen/bauen.py --sorten <xlsx>                zeigt, was sorten.py zusammenfasst, schreibt nichts
+Format von b: Zeilen „Code|Name|8 Werte“. „Sorte¦Rest“ beginnt eine Sorte mit mehreren Fassungen, „¦Rest“ gehört zur Sorte darüber,
+„@7¦Sorte¦Rest“ hängt sie an das siebte Alltagslebensmittel (ab 0 gezählt).
 Ändert sich der Inhalt, N hochzählen: hier, EFILE in essen-daten.js und FESTE in sw.js."""
 import json,os,re,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from alltag import LISTE
 from gerichte_aus import AUS
 from halal import raus,NAMEN
+from sorten import sorten,rang,ALLEIN
 try: from gerichte_haus import HAUS
 except ImportError: HAUS=''
 HIER=os.path.dirname(os.path.abspath(__file__))
-ZIEL=os.path.join(HIER,'..','..','essen','lebensmittel-2.json')
+ZIEL=os.path.join(HIER,'..','..','essen','lebensmittel-3.json')
 QUELLE='Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Lizenz CC BY 4.0. Werte gerundet; Alltagsnamen und Gerichte von Sabrly.'
 # Zeynels Familie kocht mit mehr Öl und Butter als in Rezepten steht: zugegebenes Fett zählt überall ein Viertel mehr
 FETT=1.25
@@ -95,6 +99,21 @@ if __name__=='__main__':
     if '--raus' in sys.argv: print('\n'.join(f'{g}: {c} {n}' for c,(g,n) in sorted(weg.items(),key=lambda x:(x[1][0],x[0])))); sys.exit()
     B={c:(NAMEN.get(n,n),v) for c,(n,v) in B.items() if c not in weg}; print(len(weg),'aussortiert')
     f=lambda x:'' if x is None else ('%g'%x)
-    b='\n'.join('|'.join([c,re.sub(r'\s+',' ',n).replace('|','/')]+[f(x) for x in rund(v)]) for c,(n,v) in sorted(B.items()))
+    B={c:(re.sub(r'\s+',' ',n).replace('|','/').replace('¦','/'),v) for c,(n,v) in B.items()}
+    im={z[1]:i for i,a in enumerate(A) for z in a[3]}; zeilen=[]; reihen=0
+    namen={a[0]:i for i,a in enumerate(A)}
+    for s,L in sorten(B):
+        an={im[c] for c in L if c in im} or ({namen[s]} if s in namen else set()); R=sorted([c for c in L if c not in im],key=lambda c:rang(B[c][0][len(s):]))
+        if not R: continue
+        if len(an)>1 and '--sorten' in sys.argv: print('!! mehrere Alltagsnamen:',[A[i][0] for i in an])
+        # nur an das Alltagslebensmittel, dessen erste Fassung hier vorkommt (oder das genauso heißt): Rührei bleibt neben Ei stehen
+        ja=len(an)==1 and A[min(an)][0] not in ALLEIN and (A[min(an)][3][0][1] in L or s==A[min(an)][0])
+        haken=f'@{min(an)}¦' if ja else ''; reihen+=not haken
+        if '--sorten' in sys.argv: print((A[min(an)][0]+' << ' if haken else '')+s,len(R),':',' | '.join(B[c][0][len(s):].strip(', ') or '–' for c in R))
+        for i,c in enumerate(R):
+            n=B[c][0]; assert n.startswith(s),(n,s)
+            zeilen.append('|'.join([c,n if len(R)==1 and not haken else (haken+s if not i else '')+'¦'+n[len(s):]]+[f(x) for x in rund(B[c][1])]))
+    if '--sorten' in sys.argv: sys.exit()
+    b='\n'.join(zeilen); print(reihen,'Sorten')
     s=json.dumps(dict(q=QUELLE,a=A,t=T,b=b),ensure_ascii=False,separators=(',',':'))
     open(ZIEL,'w',encoding='utf-8').write(s); print(len(A),'Alltag,',len(B),'BLS,',len(s.encode()),'Bytes')

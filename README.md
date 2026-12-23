@@ -114,9 +114,11 @@ Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter *
   Fragt das iPhone nach jedem Neustart wieder nach der Kamera: Das legt iOS für Apps vom Home-Bildschirm so fest.
 - **Eintragen:** suchen (Reis, Lahmacun, Mercimek …) oder unter „Zuletzt“ das Plus tippen, dann kommt dieselbe Menge wie beim letzten Mal. „Mahlzeiten“ trägt ein ganzes Essen auf einmal ein,
   „Wie gestern“ steht direkt in der leeren Mahlzeit.
+- **Suche:** Jede Sorte steht einmal da, zum Beispiel „Weizenbrötchen“. Sesam, Mohn oder „tiefgefroren“ wählst du danach bei der Menge. Zuerst kommen acht Treffer, der Rest mit „Mehr anzeigen“.
+  Was du oft isst, steht oben. Wer genau sucht („brötchen sesam“), bekommt die Sorte gleich richtig ausgewählt.
 - **Roh oder zubereitet:** 100 g roher Reis sind gekocht etwa 250 g. Darum fragt Sabrly bei Reis, Nudeln oder Fleisch beim ersten Mal, ob du roh oder zubereitet gewogen hast, und merkt es sich.
   Bei anderem fragt es nach der Sorte, zum Beispiel Thunfisch in Öl oder im eigenen Saft.
-- **Halal:** Schwein, Gelatine, Blut und alles, wo Schwein üblich ist, steht nicht in der Liste. Bei Fertigprodukten aus dem Netz filtert die Suche nach dem Namen; dort im Zweifel auf die Zutaten schauen.
+- **Halal:** Schwein, Gelatine, Blut, Wild (Hase, Kaninchen, Reh, Hirsch …), alkoholische Getränke und alles, wo Schwein üblich ist, stehen nicht in der Liste. Gerichte mit Alkohol und alles aus dem Meer sind drin. Bei Fertigprodukten aus dem Netz filtert die Suche nach dem Namen; dort im Zweifel auf die Zutaten schauen.
 - **Produkt fehlt:** Werte einmal vom Etikett abtippen, danach kennt Sabrly es. Falsche Werte: „Werte korrigieren“. Deine Korrektur gilt ab dann immer. Leere Felder heißen „unbekannt“, nicht 0.
 - **Rezepte:** Zutaten eintragen, fertigen Topf wiegen (ohne Topfgewicht), dann nach Gramm oder als Anteil eintragen („¼ vom Topf“). Beim nächsten Kochen das Gewicht anpassen; alte Einträge bleiben, wie sie waren.
 - **Auswärts und bei der Familie:** 180 türkische Gerichte mit üblichen Größen, gerechnet aus üblichen Zutaten mit einem Viertel mehr Öl und Butter. Sie stehen mit „ca.“ da. Für Hochzeit und Kantine reicht „Nur Kalorien“.

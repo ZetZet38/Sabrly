@@ -96,7 +96,7 @@ html[data-theme="dark"]{
 /* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen; --l0/--l1/--l2 = wo Schatten, Licht und Helles liegen */
 :root,[data-tone="gruen"]{--h0:#043D2F;--h1:#167148;--h2:#2F9E4C;--h3:#C3DB3C;--bar:#14673F;--accent:#1E7748;--accent-2:#2C9159;--accent-t:var(--ok-t);--l1:96% 52% at 108% 27%;--l2:100% 46% at 72% 56%;--l0:92% 62% at -12% 24%}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
-[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:88% 44% at -6% 52%;--l2:92% 46% at 24% 62%;--l0:96% 60% at 112% 20%}
+[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:86% 46% at 110% 25%;--l2:96% 48% at 78% 57%;--l0:94% 64% at -12% 24%}
 [data-tone="petrol"]{--h0:#04475A;--h1:#067D8A;--h2:#0AA3A6;--h3:#4FE3CC;--bar:#066C7A;--accent:#067A86;--accent-2:#0A959B;--accent-t:var(--c-t)}
 [data-tone="blau"]{--h0:#1A2C9A;--h1:#1560D2;--h2:#1488E4;--h3:#52DDF8;--bar:#1853C4;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue);--l1:92% 50% at 108% 27%;--l2:100% 48% at 78% 56%;--l0:94% 64% at -12% 22%}
 [data-tone="pflaume"]{--h0:#3C1150;--h1:#7D2A86;--h2:#A03A92;--h3:#F096B4;--bar:#6C2476;--accent:#7D2A86;--accent-2:#96389A;--accent-t:var(--c-pf)}
@@ -1114,7 +1114,7 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .etp input,.etd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none}
 .etd{position:relative;display:block}
 .esb{width:50px;height:50px;border-radius:var(--r-sm);background:var(--accent);color:#fff}.esb .ic{width:26px;height:26px}
-.seg.viele{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.esort button{text-align:left;line-height:1.25;padding:9px 14px;border-radius:18px;color:var(--ink)}.eszk .link::before{content:'';position:absolute;inset:-12px -8px}.eszk{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.eszk .link{position:relative;font-size:14px;color:var(--accent-t);white-space:nowrap}
 .seg.klein{flex:none}.seg.klein button{padding:6px 10px;font-size:13px}
 /* Menge */
 .ehd{display:flex;align-items:flex-start;gap:12px;padding:0 2px}.ehd>div{flex:1;min-width:0}.ehd h2{overflow-wrap:anywhere;margin-bottom:3px}.ehd .muted{font-size:14.5px}
@@ -1728,7 +1728,10 @@ async function offGet(code){if(navigator.onLine===false)return {st:'offline'};if
 // Fertigprodukte mit Schwein oder Gelatine im Namen zeigt die Suche nicht (die eigene Liste ist schon beim Bauen ohne, siehe dev/essen/halal.py)
 const HARAM=/schwein(?!eohr)|domuz|\bpork\b|gelatine|blutwurst|eisbein|kassel|prosciutto|serrano|guanciale|pancetta|jambon|\bham\b/i,WURSTIG=/speck|bacon|schinken|salami|chorizo|leberk[äa]s|fleischk[äa]s|mett(wurst|brötchen|enden)|wiener würst|bockwurst|bratwurst|currywurst/i,
   HALAL=/halal|helal|vegan|vegetar|pflanzlich|sucuk|ohne (schwein|speck|gelatine)/i,TIERE=/pute|geflügel|hähnchen|huhn|truthahn|rind|kalb|lamm|beef|turkey/i;
-const offOk=n=>HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n)));
+// Dazu Wild und alkoholische Getränke; „alkoholfrei“, Weinessig, Biersoße oder ein Schokohase bleiben
+const WILD=/kaninchen|hirsch(?!horn)|\breh(fleisch|keule|rücken|gulasch|ragout|braten)?\b|hasen(braten|keule|pfeffer|ragout|fleisch)|wild(schwein|fleisch|gulasch|ragout|braten|salami|bratwurst)/i,
+  ALKFREI=/alkoholfrei|root ?beer|ginger ?beer|alcohol ?free|sans alcool|0[.,]0|malzbier|malztrunk/i,ALKO=/(^|[\s,-])((weiz|hefeweiz|weiß|alt|lager|export|schwarz|bock|pils|kelle|zwickl)\w*[- ]?bier|bier|beer|pils(ner|ener)?|hefeweizen|kölsch|radler|(rot|weiß|rosé|glüh|apfel|schaum|port)?wein|prosecco|sekt|champagner|wodka|vodka|whisk(e)?y|gin|rum|likör|schnaps|rak[ıi]|cognac|tequila|aperol|ouzo|jägermeister|baileys|desperados|korn(brand)|weinbrand)(?=$|[\s,.\d])/i,SPEISE=/schoko|kuchen|torte|eis\b|soße|sauce|essig|creme|praline|suppe|käse|traube|teig|gebäck|chips|senf/i;
+const offOk=n=>(HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n))))&&!WILD.test(n)&&(ALKFREI.test(n)||SPEISE.test(n)||!ALKO.test(n));
 async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('s',8))return {st:'busy'};
   const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments`); // die Suche lehnt unbekannte Angaben ab, auch app_name (422)
   if(r.st!=='ok')return r;const seen=new Set();
@@ -1736,31 +1739,47 @@ async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(
     .filter(h=>h.n&&h.code&&offOk(h.n)&&!seen.has(h.code)&&seen.add(h.code))}}
 
 /* --- Liste der Lebensmittel ohne Barcode (essen/lebensmittel-….json, gebaut von dev/essen/bauen.py) --- */
-const EFILE='essen/lebensmittel-2.json';let EDB=null,edbP=null;
+const EFILE='essen/lebensmittel-3.json';let EDB=null,edbP=null;
 const enorm=s=>String(s).toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
 function edbLoad(){if(EDB)return Promise.resolve(EDB);if(!edbP)edbP=fetch(EFILE).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>EDB=edbMake(j)).catch(e=>{edbP=null;throw e});return edbP}
 function edbMake(j){const byId={},L=[];
   // Alltagsliste: ein Eintrag je Lebensmittel mit seinen Zuständen (roh, gekocht …)
-  for(const [n,syn,u,zs,st] of j.a){const it={n,u,st,zs:zs.map(([l,c,v])=>({l,id:'b'+c,v})),q:enorm(n),y:enorm(syn),g:1};L.push(it);for(const z of it.zs)byId[z.id]={it,z}}
-  for(const [id,n,de,syn,v,st,u] of j.t){const it={n,de,u:u||'g',st,zs:[{l:'',id:'t'+id,v}],q:enorm(n),y:enorm(de+' '+syn),g:2};L.push(it);byId['t'+id]={it,z:it.zs[0]}}
-  for(const z of j.b.split('\n')){const p=z.split('|'),id='b'+p[0];if(byId[id])continue;const it={n:p[1],u:'g',st:[],zs:[{l:'',id,v:eVals(p.slice(2))}],q:enorm(p[1]),y:'',g:3};L.push(it);byId[id]={it,z:it.zs[0]}}
+  for(const [n,syn,u,zs,st] of j.a){const it={n,u,st,zs:zs.map(([l,c,v])=>({l,id:'b'+c,v,q:enorm(n+' '+l)})),q:enorm(n),y:enorm(syn),g:1,k:zs.length};L.push(it);for(const z of it.zs)byId[z.id]={it,z}}
+  for(const [id,n,de,syn,v,st,u] of j.t){const it={n,de,u:u||'g',st,zs:[{l:'',id:'t'+id,v,q:''}],q:enorm(n),y:enorm(de+' '+syn),g:2,k:1};L.push(it);byId['t'+id]={it,z:it.zs[0]}}
+  // der ganze BLS, zu Sorten zusammengefasst (Format: dev/essen/bauen.py). zs = Fassungen, k = so viele davon gehören zur ersten Auswahl
+  let it=null;for(const z of j.b.split('\n')){const p=z.split('|'),id='b'+p[0],t=p[1].split('¦'),r=t.length>1?t.pop():'',s=t.pop();
+    if(s!==undefined&&(p[1][0]!=='¦'))it=t[0]?L[+t[0].slice(1)]:(it={n:s,u:'g',st:[],zs:[],q:enorm(s),y:'',g:3,k:0},L.push(it),it);if(s)it.b=s;
+    const f={l:eFass(r),r,id,v:eVals(p.slice(2)),q:enorm(it.b+r)};if(it.g!==3&&!f.l)f.l=/ tiefgefroren$/.test(it.b)?'tiefgefroren':'natur',f.r=', '+f.l;it.zs.push(f);if(it.g===3)it.k++;byId[id]={it,z:f}}
+  // zweimal dieselbe Beschriftung („gekocht“ und „gekocht“ mit Salz): der Unterschied steht in den Werten
+  for(const it of L){const M={};for(const z of it.zs){const o=M[z.l];if(o){const w=[o,z].find(x=>/ohne Fett/.test(x.r||''));if(w){delete M[w.l];w.l=w.r.replace(/^[, ]+/,'');M[w===o?z.l:o.l]=w===o?z:o}else{const m=z.v[4]-o.v[4]>.5?', mit Fett':z.v[7]>o.v[7]?', mit Salz':', zubereitet';z.l+=m;z.r+=m}}M[z.l]=z}}
   return {L,byId,q:j.q}}
-const zName=(it,z)=>z.l?`${it.n}, ${z.l}`:it.n;
+// Kurzer Name einer Fassung für die Auswahl: „ gebraten ohne Fett (Pfanne)“ → „gebraten (Pfanne)“
+const eFass=r=>r.replace(/^[, ]+/,'').replace(/(geschmort|gebraten|geröstet) ohne Fett/g,'$1').replace(/(Konserve|Präserve|gesäuert), abgetropft/g,'$1').replace(/\b(mind|max)\. (?=\d)/g,'').replace(/^\(([^()]*)\)$/,'$1').replace(/^\(([^()]*)\) /,'$1, ');
+const zName=(it,z)=>z.r!==undefined?it.n+z.r:z.l?`${it.n}, ${z.l}`:it.n;
 // Stücke, die zu diesem Zustand passen: „Filet roh“ zeigt sich nur bei roh, und dann ohne den Zusatz
-function zStk(it,z){const ls=it.zs.map(x=>x.l).filter(Boolean),r=[];for(const [l,g] of it.st){const h=ls.filter(x=>l.endsWith(' '+x)||l.endsWith('('+x+')')).sort((a,b)=>b.length-a.length)[0];if(h&&h!==z.l)continue;r.push([h?l.slice(0,-h.length).trim():l,g])}return r}
+function zStk(it,z){if(it.g===1&&z.r&&!/^ (mit|\(|\d|gefüllt|ungefüllt|glutenfrei)|^,? ?Type/.test(z.r))return []; // eine getrocknete Birne wiegt keine 180 g
+  const ls=it.zs.map(x=>x.l).filter(Boolean),r=[];for(const [l,g] of it.st){const h=ls.filter(x=>l.endsWith(' '+x)||l.endsWith('('+x+')')).sort((a,b)=>b.length-a.length)[0];if(h&&h!==z.l)continue;r.push([h?l.slice(0,-h.length).trim():l,g])}return r}
 function edbFood(id){const x=EDB&&EDB.byId[id];if(!x)return null;const {it,z}=x;return normFood({n:zName(it,z),br:it.de||'',u:it.u,v:z.v,st:zStk(it,z),src:it.g===2?'tr':'bls',c:it.g===2})}
 const eAny=id=>eFood(id)||edbFood(id);
-// Suche: alle Wörter müssen vorkommen; ganze Namen vor Wortanfängen vor Treffern mittendrin, Eigenes vor Alltag vor dem großen Rest
-// Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Suchwort vor Wortteil
-function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/,/g,'')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
-  for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(Y.includes(' '+w+' '))r+=.7;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
+/* Suche: alle Wörter müssen vorkommen, je Sorte höchstens eine Zeile. Steht das Gesuchte nur im Namen einer Fassung („brötchen sesam“), kommt die Sorte mit dieser Fassung (z).
+   Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Wortende („Roggenbrötchen“) vor Suchwort vor Wortteil */
+function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/[,()]/g,'').replace(/\//g,' ')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
+  for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(w.length>2&&(w==='eis'?/[^r]eis /.test(N):N.includes(w+' ')))r+=.9;else if(Y.includes(' '+w+' '))r+=1;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
   return name===q?r-3:N.startsWith(' '+q+' ')?r-1:r}
-function eSuche(q,max=40){const R=eSuche1(enorm(q),max);if(R.own.length||R.db.length||!/[aou]e/i.test(q))return R;return eSuche1(enorm(q).replace(/([aou])e/g,'$1'),max)} // „haehnchen“ findet auch Hähnchen
-function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set();
-  for(const f of eFoods()){const r=eRang(q,ws,enorm(f.n),enorm(f.br+' '+f.id.slice(1)));if(r!==null){own.push([r-(f.fav?.5:0)-(f.lu?.5:0),f])}}
+// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen)
+function eSuche(q,max=80){const n=enorm(q),da=R=>R.own.length||R.db.length;let R=eSuche1(n,max);if(da(R)||n.length<4)return R;if(/[aou]e/.test(n)){R=eSuche1(n.replace(/([aou])e/g,'$1'),max);if(da(R))return R}
+  if(EDB&&!n.includes(' '))for(let i=4;i<=n.length-4;i++){const T=eSuche1(n.slice(0,i)+' '+n.slice(i),max);if(da(T))return T}return R}
+// Wie oft in den letzten sechs Wochen eingetragen: Kennung → Anzahl
+function eOft(){const Z={};for(let i=0;i<42;i++)for(const x of eList(addDays(today(),-i)))if(x.r)Z[x.r]=(Z[x.r]||0)+1;return Z}
+function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set(),oft=eOft();
+  for(const f of eFoods()){const r=eRang(q,ws,enorm(f.n),enorm(f.br+' '+f.id.slice(1)));if(r!==null)own.push([r-(f.fav?1:0)-(f.lu?.5:0)-Math.min(2,.25*(oft[f.id]||0)),f])}
   own.sort((a,b)=>a[0]-b[0]||b[1].lu-a[1].lu);own.forEach(x=>hab.add(x[1].id));
-  if(EDB)for(const it of EDB.L){const r=eRang(q,ws,it.q,it.y);if(r!==null&&!(it.zs.length===1&&hab.has(it.zs[0].id)))db.push([r+(it.g===3?3.5+it.n.length/60:0),it])}
-  db.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length);return {own:own.slice(0,12).map(x=>x[1]),db:db.slice(0,max).map(x=>x[1])}}
+  if(EDB)for(const it of EDB.L){let r=eRang(q,ws,it.q,it.y),z=null;
+    if(r===null)for(const x of it.zs){const y=x.q&&eRang(q,ws,x.q,it.y);if(typeof y==='number'&&(r===null||y+.6<r)){r=y+.6;z=x}}
+    if(r===null||(z?hab.has(z.id):it.zs.some(x=>hab.has(x.id))))continue; // steht schon oben, die übrigen Fassungen gibt es dort auf der Mengenseite
+    // Alltag zuerst, dann Gerichte, in denen es vorkommt, dann der große Rest
+    db.push([r+(it.g===3?4.5+it.n.length/60-Math.min(1,it.zs.length/6):z&&z.r!==undefined?3.5:it.g===2&&eRang(q,ws,it.q,'')===null?1:0),{n:z?zName(it,z):it.n,it,z}])}
+  db.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length);return {own:own.map(x=>x[1]),db:db.slice(0,max).map(x=>x[1])}}
 
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
@@ -3992,7 +4011,13 @@ const eMahlWahl=P=>P.ziel?'':`<div class="seg emw">${MEALS.map(([m,n])=>`<button
 const eJe=(v,u)=>v[0]===null?'kcal unbekannt':`${fKc(v[0])} kcal ${u==='x'?'je Portion':'je 100 '+u}`;
 function eFZeile(f){const la=f.la||null,E=la&&eEintrag(f,f.id,la[0],la[1]);
   return `<div class="ef"><button type="button" class="en" data-a="enimm" data-id="${esc(f.id)}"><span class="nx2"><b>${esc(f.n)}</b><small>${E?`${fMenge(E)}, ${f.c?'ca. ':''}${fKc(ePart(E,0))} kcal`:esc([f.br,eJe(f.v,f.src==='rez'&&!f.w?'x':f.u).replace('je Portion',f.src==='rez'?'im Topf':'je Portion')].filter(Boolean).join(' · '))}</small></span></button>${E?`<button type="button" class="mini" data-a="eplus" data-id="${esc(f.id)}" aria-label="${esc(f.n)}, ${fMenge(E)} eintragen">${ICO.plus}</button>`:`<span class="pf">${ICO.right}</span>`}</div>`}
-const eDZeile=it=>{const z=it.zs,f=v=>fKc(v.v[0]);return `<div class="ef"><button type="button" class="en" data-a="edb" data-id="${esc(z[0].id)}"><span class="nx2"><b>${esc(it.n)}${it.g===2?' <em class="town">ca.</em>':''}</b><small>${it.g===2&&it.de?esc(it.de):''}${z.length>1?z.slice(0,3).map(x=>`${esc(x.l)} ${f(x)}`).join(' · ')+' kcal je 100 '+it.u:''}</small></span>${z.length>1?'':`<span class="num kc je">${f(z[0])}<small>je 100 ${it.u}</small></span>`}</button><span class="pf">${ICO.right}</span></div>`};
+// „roh 109 · gebraten 137 kcal je 100 g“
+const eFasK=(Z,u)=>Z.map(z=>`${z.l}${/%$/.test(z.l)?':':''}\u00a0${fKc(z.v[0])}`).join(' · ')+`\u00a0kcal je\u00a0100\u00a0${u}`;
+// Eine Zeile je Sorte. Roh und gekocht unterscheiden sich stark, darum stehen dort beide Werte; sonst zählt die einfache Fassung und daneben, wie viele es gibt
+const eDZeile=({n,it,z})=>{const Z=it.zs,f=v=>fKc(v.v[0]),K=Z.slice(0,Math.min(it.k,3)),N=Z.length,wahl=!z&&K.length>1&&K[0].l&&K.map(x=>x.l).join('').length<34,
+    W=Z.map(x=>x.v[0]).filter(x=>x!==null),a=Math.min(...W),b=Math.max(...W),kc=z||!Z[0].l||!W.length||b-a<=.1*a?f(z||Z[0]):`${fKc(a)}–${fKc(b)}`;
+  return `<div class="ef"><button type="button" class="en" data-a="edb" data-id="${esc((z||Z[0]).id)}"${z?' data-z="1"':''}><span class="nx2"><b>${esc(n)}${it.g===2?' <em class="town">ca.</em>':''}</b><small>${it.g===2&&it.de?esc(it.de):wahl?esc(eFasK(K,it.u)):N>1&&!z?N+' Sorten':''}</small></span>${wahl?'':`<span class="num kc je">${kc}<small>je 100 ${it.u}</small></span>`}</button><span class="pf">${ICO.right}</span></div>`};
+const EZEIG=8; // so viele Treffer stehen zuerst da
 const eLeer=t=>`<span class="hint leer">${t}</span>`;
 function eMahlzeiten(P){const out=[],seen=new Set();for(let i=1;i<=21&&out.length<14;i++){const d=addDays(P.d,-i);for(const [m,n] of MEALS){const L=eList(d,m);if(L.length<2)continue;const key=L.map(x=>x.n+x.q).sort().join('|');if(seen.has(key))continue;seen.add(key);
       out.push(`<div class="ef"><button type="button" class="en" data-a="emkop" data-d="${d}" data-m="${m}"><span class="nx2"><b>${esc(eNamen(L).join(', '))}</b><small>${eTagName(d)}, ${n} · ${eKurz(L)}</small></span></button><button type="button" class="mini" data-a="emkop" data-d="${d}" data-m="${m}" aria-label="Ganze Mahlzeit eintragen">${ICO.plus}</button></div>`)}}return out.join('')}
@@ -4002,7 +4027,9 @@ function eListe(P){const q=P.q.trim(),L=(A,t)=>A.length?`<div class="list" style
     const A=F.filter(f=>(tab==='z'?f.lu&&f.la:tab==='f'?f.fav:f.src==='rez')&&!(P.ziel&&f.src==='rez')).sort((a,b)=>tab==='z'?b.lu-a.lu:a.n.localeCompare(b.n,'de')).slice(0,tab==='z'?25:200).map(eFZeile);
     return (tab==='r'?`<button type="button" class="addrow glass press" data-a="erneu">${ICO.plus}Neues Rezept</button>`:'')+L(A,eLeer({z:'Hier steht bald, was du zuletzt gegessen hast. Dann reicht ein Tipp.',f:'Tippe bei einem Lebensmittel auf den Stern, dann steht es hier.',r:'Einmal kochen, zweimal essen: Zutaten eintragen, Topf wiegen, fertig.'}[tab]))}
   const num=q.replace(/\s/g,'');if(/^\d{6,14}$/.test(num))return eanOk(eanNorm(num))?`<button type="button" class="addrow glass press" data-a="ecode" data-c="${eanNorm(num)}">${ICO.scan}Barcode ${eanNorm(num)} nachschlagen</button>`:eLeer('Diese Barcode-Nummer stimmt noch nicht. Sie hat 8 oder 13 Ziffern.');
-  const R=eSuche(q),O=P.off;let h=L([...R.own.filter(f=>!(P.ziel&&f.src==='rez')).map(eFZeile),...R.db.map(eDZeile)],eLeer(EDB?'Nichts Passendes in der Liste.':P.edb==='err'?'Die Lebensmittelliste braucht einmal Internet.':'Die Lebensmittelliste lädt …'));
+  const R=eSuche(q),O=P.off,E=R.own.filter(f=>!(P.ziel&&f.src==='rez')),ganz=P.ganz===q||E.length+R.db.length<=EZEIG+1,e=ganz?E.length:Math.max(5,EZEIG-R.db.length); // Eigenes und oft Gegessenes zuerst
+  const A=[...E.slice(0,e).map(eFZeile),...R.db.map(eDZeile)];let h=L(ganz?A:A.slice(0,EZEIG),eLeer(EDB?'Nichts Passendes in der Liste.':P.edb==='err'?'Die Lebensmittelliste braucht einmal Internet.':'Die Lebensmittelliste lädt …'));
+  if(!ganz)h+=`<button type="button" class="link quiet mid" data-a="eganz">Mehr anzeigen${ICO.down}</button>`;
   if(O&&O.q===q)h+=`<section class="sec"><h2>Fertigprodukte</h2>${O.st==='lädt'?eLeer('Sucht bei Open Food Facts …'):O.st==='ok'?L(O.L.map(x=>`<div class="ef"><button type="button" class="en" data-a="ecode" data-c="${x.code}"><span class="nx2"><b>${esc(x.n)}</b><small>${esc([x.br,x.k===null?'':fKc(x.k)+' kcal je 100 g'].filter(Boolean).join(' · '))}</small></span></button><span class="pf">${ICO.right}</span></div>`),eLeer('Kein Produkt mit diesem Namen gefunden.')):eLeer(OFFTXT[O.st]||OFFTXT.err)}</section>`;
   else h+=`<button type="button" class="addrow glass press" data-a="eoff">${ICO.box}Fertigprodukte mit „${esc(q)}“ suchen</button>`;
   return h+`<button type="button" class="addrow glass press" data-a="efrei">${ICO.pen}„${esc(q)}“ selbst eintragen</button>`}
@@ -4037,15 +4064,16 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
 const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
 // Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
-const eZart=zs=>zs.some(z=>/^(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|frittiert|Ofen|Backofen|Dose)$/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
-const eZst=P=>{const x=EDB&&P.id?EDB.byId[P.id]:null;return x&&x.it.zs.length>1?x.it.zs:null};
+const eZart=zs=>zs.some(z=>/(^|, )(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|gegrillt|gebacken|gedünstet|frittiert|Ofen|Backofen|Dose)\b/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
+// Fassungen auf der Mengenseite: zuerst nur die üblichen (und die gewählte), der Rest hinter „Alle Sorten“
+const eZst=P=>{const x=EDB&&P.id?EDB.byId[P.id]:null;if(!x||x.it.zs.length<2)return null;const Z=x.it.zs,n=x.it.k>1?Math.min(x.it.k,8):6;return P.alle||Z.length<=n+1?Z:Z.filter((z,i)=>i<n||z.id===P.id)};
 function eVorschau(P){const E=eMengeE(P);if(!E)return `<span class="hint">${P.wahl&&eZst(P)?eZart(eZst(P))[2]:'Gib eine Menge ein.'}</span>`;const v=i=>ePart(E,i),g=E.u!=='x'&&P.s?`<span class="hint">${nf0.format(E.q)} ${E.u}</span>`:'';
   return `<div class="evk"><b class="num">${E.c?'<small>ca.</small> ':''}${fKc(v(0))}<small> kcal</small></b>${g}</div><div class="evm">${EMAC.map(([c,n,i])=>`<div class="em-${c}"><b class="num">${fG(v(i))}<small>${v(i)===null?'':' g'}</small></b><span>${n}</span></div>`).join('')}</div>${P.mehr?`<div class="evl">${[N_Z,N_S,N_B,N_N].map(i=>`<div><span>${NNAME[i].replace('davon ','').replace(/^./,c=>c.toUpperCase())}</span><b>${fVal(v(i),i)}</b></div>`).join('')}</div>`:''}`}
 function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst(P),U=[...(f.u==='x'?[]:[['',f.u==='ml'?'Milliliter':'Gramm']]),...f.st.map(s=>[s[0],`${s[0]} · ${nf0.format(s[1])} ${f.u}`]),...(f.src==='rez'?[['Topf','Anteil vom Topf']]:[])],
     W=f.src==='bls'||f.src==='tr'||f.src==='rez'?[]:eCheck(f.v,f.u,P.kj),luecke=f.src==='off'&&!f.ok&&[N_K,N_P,N_C,N_F].some(i=>f.v[i]===null),qs=P.s==='Topf'?BR.map(b=>[b[0],b[1]==='1'?'ganz':b[1]]):P.s||f.u==='x'?EQS.map(q=>[q,q]):EQ.map(q=>[q,q]),cur=eNum(P.q);
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
-  <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?zs.map(z=>`${z.l} ${fKc(z.v[0])}`).join(', ')+' kcal je 100 '+f.u:f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
-  ${zs?`<div class="fgroup"><span class="label">${eZart(zs)[P.wahl?0:1]}</span><div class="seg${zs.length>3?' viele':''}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l)}</button>`).join('')}</div></div>`:''}
+  <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?(zs.length<4?eFasK(zs,f.u):''):f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
+  ${zs?`<div class="fgroup"><div class="eszk"><span class="label">${eZart(zs)[P.wahl?0:1]}</span>${zs.length<x.it.zs.length?`<button type="button" class="link" data-a="ezalle">Alle ${x.it.zs.length} zeigen</button>`:''}</div><div class="${zs.length<4&&zs.map(z=>z.l).join('').length<32?'seg':'qchips esort'}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l||'normal')}</button>`).join('')}</div></div>`:''}
   <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
@@ -4179,8 +4207,10 @@ Object.assign(ACT,{
   ecode:el=>{const P=UI.page;eCode(el.dataset.c,P)},
   eoff:async()=>{const P=UI.page,q=P.q.trim();if(P.off&&P.off.q===q&&P.off.st==='lädt')return;P.off={q,st:'lädt'};eListeNeu(P);const r=await offSuche(q);if(P.off&&P.off.q===q){P.off={q,...r};eListeNeu(P)}},
   enimm:el=>{const id=el.dataset.id,f=eAny(id);if(f)go(eMenge(id,f,eCtx(UI.page)))},
-  edb:el=>{const id=el.dataset.id,x=EDB.byId[id];if(!x)return;const zu=x.it.zs.map(z=>[z.id,eFood(z.id)]).filter(z=>z[1]&&z[1].lu).sort((a,b)=>b[1].lu-a[1].lu)[0]; // zuletzt benutzter Zustand (roh/gekocht) zuerst
-    const i=zu?zu[0]:id,K=x.it.zs.map(z=>z.v[0]);go(eMenge(i,eAny(i),eCtx(UI.page),{wahl:!zu&&K.length>1&&Math.max(...K)>1.25*Math.min(...K)}))},
+  eganz:()=>{const P=UI.page;P.ganz=P.q.trim();eListeNeu(P)},ezalle:()=>{UI.page.alle=1;render()},
+  edb:el=>{const id=el.dataset.id,x=EDB.byId[id];if(!x)return;if(el.dataset.z){go(eMenge(id,eAny(id),eCtx(UI.page)));return} // eine bestimmte Fassung gesucht
+    const zu=x.it.zs.map(z=>[z.id,eFood(z.id)]).filter(z=>z[1]&&z[1].lu).sort((a,b)=>b[1].lu-a[1].lu)[0]; // zuletzt benutzter Zustand (roh/gekocht) zuerst
+    const i=zu?zu[0]:id,K=x.it.zs.slice(0,x.it.k).map(z=>z.v[0]);go(eMenge(i,eAny(i),eCtx(UI.page),{wahl:!zu&&K.length>1&&!!x.it.zs[0].l&&Math.max(...K)>1.25*Math.min(...K)}))},
   eplus:el=>{const P=UI.page,id=el.dataset.id,f=eAny(id);if(!f||!f.la||eDoppelt('p'+id))return;const [q,s]=f.la,E=eEintrag(f,id,q,s);
     if(P.ziel){eZutat(P,E);return}
     const n=eAdd(P.d,P.m,E,eMerken(id,f,q,s));el.classList.add('ja');el.innerHTML=ICO.check;setTimeout(()=>{if(el.isConnected){el.classList.remove('ja');el.innerHTML=ICO.plus}},1300);eGemeldet([n],P.d,P.m)},
