@@ -61,12 +61,14 @@ Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwa
 | **Sabrly Gebet** | laufendes Gebet, abhaken | alle fünf auf dem Sonnenbogen, abhaken | dazu Pünktlichkeit und Zeiten |
 | **Sabrly Heute** | Fensterrose von heute | Rose und alles, was offen ist, abhaken | Rosenmonat, goldene Rose = alles geschafft |
 | **Sabrly Schicht** | deine Schicht heute, wie lange sie noch geht, die nächsten Tage | Woche mit Früh, Spät, Nacht, Terminen und Training | jeder Tag mit Schicht, Termin und Training |
-| **Sabrly Essen** | Schale: was an Kalorien und Protein fehlt | dazu Kohlenhydrate und Fett | große Schale |
+| **Sabrly Essen** | Schale: was an Kalorien und Protein fehlt, Glas Wasser eintragen | dazu Kohlenhydrate und Fett | große Schale |
 | **Sabrly Spruch** | Spruch des Tages | groß auf grünem Verlauf | dazu die Rose |
 
 1. Widget auf den Home-Bildschirm legen und auf „Verbinden“ tippen. Es zeigt einen Code.
 2. In Sabrly: Einstellungen → Widgets, Code eingeben.
 3. Im Widget auf „Code eingegeben“ tippen.
+
+„Gebet abhaken“ und „Glas Wasser“ gibt es auch als Taste fürs Kontrollzentrum.
 
 Auf den Sperrbildschirm passen alle fünf: „Sabrly Heute“ als Fensterrose, „Sabrly Gebet“ mit Gebetsbahn und Countdown, „Sabrly Schicht“ mit der Schicht von heute.
 Klingeln können Claude-Widgets nicht, das macht Scriptable.
@@ -122,6 +124,8 @@ Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter *
 - **Produkt fehlt:** Werte einmal vom Etikett abtippen, danach kennt Sabrly es. Falsche Werte: „Werte korrigieren“. Deine Korrektur gilt ab dann immer. Leere Felder heißen „unbekannt“, nicht 0.
 - **Rezepte:** Zutaten eintragen, fertigen Topf wiegen (ohne Topfgewicht), dann nach Gramm oder als Anteil eintragen („¼ vom Topf“). Beim nächsten Kochen das Gewicht anpassen; alte Einträge bleiben, wie sie waren.
 - **Auswärts und bei der Familie:** 180 türkische Gerichte mit üblichen Größen, gerechnet aus üblichen Zutaten mit einem Viertel mehr Öl und Butter. Sie stehen mit „ca.“ da. Für Hochzeit und Kantine reicht „Nur Kalorien“.
+- **Wasser:** Plus am Glas trägt ein Glas ein, auf Heute oder auf der Essen-Seite. Andere Mengen: aufs Glas tippen oder das Plus lange drücken. Dort stehen auch die Einträge des Tages und „Glas und Ziel ändern“; ein Ziel ist freiwillig.
+  Kaffee, Tee, Saft oder Ayran aus deiner Essensliste zählen von selbst mit. Den Schnitt zeigt die Wochenübersicht. Ausschalten: Einstellungen → Ernährung → Wasser.
 - **Nach Mitternacht** fragt Sabrly, zu welchem Tag das Essen gehört.
 - **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu.
 - **Tag fertig:** Der Tag endet am nächsten Morgen um 6 Uhr von selbst (oder früher mit dem Schalter) und zählt dann für den Wochenschnitt. Fehlt noch etwas, schalte ihn an dem Tag wieder aus. Leere Tage zählen nie.

@@ -301,12 +301,12 @@ function vPStats(){const P=PS(),t=today();if(!P.on||!prayerHabit())return '';
 
 /* --- lange drücken auf ein Gebet: Uhrzeit ändern --- */
 let lp=null,lpFired=false;
-document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.chip[data-p]');if(!c||c.disabled)return;
-  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpFired=true;swallowUntil=Date.now()+400;haptic();openPTime(c.dataset.d,+c.dataset.i)},550)}},{passive:true});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.chip[data-p],[data-lang]');if(!c||c.disabled)return;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;lpFired=true;swallowUntil=Date.now()+400;haptic();if(c.dataset.lang)ACT[c.dataset.lang](c);else openPTime(c.dataset.d,+c.dataset.i)},550)}},{passive:true});
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}},{passive:true});
 // nach dem langen Druck den Klick beim Loslassen schlucken
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.t);lp=null}if(lpFired){lpFired=false;swallowUntil=Date.now()+350}},{passive:true}));
-document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.chip[data-p]'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.chip[data-p],[data-lang]'))e.preventDefault()});
 // Restzeit, Sonnenstand und Freigabe der nächsten Gebete laufen mit
 setInterval(()=>{if(UI.page||UI.tab!=='heute'||document.hidden||lp)return;const c=$('#pray');if(!c)return;const n=prayerCard(c.dataset.d,c.dataset.d>today());if(!n)return;
   const t=document.createElement('template');t.innerHTML=n;const nx=t.content.firstChild;if(nx.outerHTML!==c.dataset.h){const dh=nx.outerHTML;c.replaceWith(nx);nx.dataset.h=dh;decorateHaptics(nx)}},20000);
