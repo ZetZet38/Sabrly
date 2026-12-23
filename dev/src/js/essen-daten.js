@@ -133,7 +133,7 @@ const eanNorm=c=>{c=String(c||'').replace(/\D/g,'');if(c.length===12)c='0'+c;if(
 const OFF='https://world.openfoodfacts.org',OFFS='https://search.openfoodfacts.org',OFFID='app_name=Sabrly&app_version=1',offT={p:[],s:[]};
 function offFrei(k,max){const n=Date.now();offT[k]=offT[k].filter(t=>n-t<60000);if(offT[k].length>=max)return false;offT[k].push(n);return true}
 async function offJson(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-  try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});if(r.status===429||r.status>=500)return {st:'busy'};let j=null;try{j=await r.json()}catch(e){}return j?{st:'ok',j}:{st:r.status===404?'none':'err'}}
+  try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});if(r.status===429||r.status>=500)return {st:'busy'};if(!r.ok&&r.status!==404)return {st:'err'};let j=null;try{j=await r.json()}catch(e){}return j?{st:'ok',j}:{st:r.status===404?'none':'err'}}
   catch(e){return {st:navigator.onLine===false?'offline':e&&e.name==='AbortError'?'busy':'err'}}finally{clearTimeout(t)}}
 // ein Produkt aus der Schnittstelle in ein Lebensmittel übersetzen
 function offFood(p){if(!p)return null;const set=(p.nutrition&&p.nutrition.aggregated_set)||{},N=set.nutrients||{},sets=(p.nutrition&&p.nutrition.input_sets||[]).filter(s=>s&&s.source!=='estimate');
@@ -152,7 +152,7 @@ async function offGet(code){if(navigator.onLine===false)return {st:'offline'};if
   const r=await offJson(`${OFF}/api/v3.6/product/${code}.json?fields=code,product_name,product_name_de,brands,product_quantity,product_quantity_unit,serving_quantity,serving_quantity_unit,nutrition&${OFFID}`);
   if(r.st!=='ok')return r;if(!r.j.product)return {st:/not_found/.test(JSON.stringify(r.j.result||''))?'none':'err'};const x=offFood(r.j.product);return x?{st:'ok',...x}:{st:'none'}}
 async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('s',8))return {st:'busy'};
-  const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments&${OFFID}`);
+  const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments`); // die Suche lehnt unbekannte Angaben ab, auch app_name (422)
   if(r.st!=='ok')return r;const seen=new Set();
   return {st:'ok',L:(r.j.hits||[]).map(h=>({code:eanNorm(h.code),n:String(h.product_name_de||h.product_name||'').trim(),br:String((h.brands||[])[0]||'').replace(/^xx:/,''),k:eNum(h.nutriments&&h.nutriments['energy-kcal_100g'])}))
     .filter(h=>h.n&&h.code&&!seen.has(h.code)&&seen.add(h.code))}}
