@@ -4,12 +4,12 @@ const { chromium } = require('playwright');
 const NACHT = new Date().getHours() >= 23;
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
   await Promise.all(pages.map(async ([p, to]) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: p === 'web_ern.html' ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
-    await pg.route(/\/(essen|scanner)\//, r => { const f = require('path').join(__dirname, '../../..', new URL(r.request().url()).pathname); require('fs').existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: /web_(ern|wid)/.test(p) ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
+    await pg.route(/\/(essen|scanner|gebetszeiten)\//, r => { const f = require('path').join(__dirname, '../../..', new URL(r.request().url()).pathname); require('fs').existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
     // echtes Netz sperren (gstatic), damit auch der Weg ohne Konfiguration geprüft wird
     await pg.route(/gstatic|googleapis/, r => r.abort());
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -31,7 +31,7 @@ const NACHT = new Date().getHours() >= 23;
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       ERN.on = 1; const E = { d: today(), m: 'f' }, F = normFood({ n: 'Testkeks', v: [480, 6, 60, 20, 22] });
       const X = { tform: { id: null, title: '', prio: 'n', due: '', time: '' }, ein: { ...E, q: '', tab: 'z' }, escan: { ...E, nr: '', st: '' }, esuch: { ...E, code: '20724696', st: 'none' }, emenge: { ...E, id: '', f: F, q: '50', s: '' }, efood: eForm({}, E), efrei: eFreiP(E), erez: { ...E, n: '', w: '', z: [] }, eziele: eZForm(), ewoche: { ws: weekStart(today()) } };
-      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche']) {
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'swidget', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche']) {
         UI.page = { t, ...X[t] }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = document.querySelector('.blatt').firstElementChild.getBoundingClientRect();
         if (Math.round(a.top) !== 79 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);

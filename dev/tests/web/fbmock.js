@@ -12,7 +12,7 @@
     setTimeout(()=>{if(listeners.includes(l))next(snap(path,{fromCache:true,hasPendingWrites:false}))},5);
     setTimeout(()=>{if(listeners.includes(l))next(snap(path,{fromCache:false,hasPendingWrites:false}))},60);
     return()=>{const i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1)}}}}
-  function docRef(path){return{collection(sub){return colRef(path+'/'+sub)},async get(){await new Promise(r=>setTimeout(r,10));if(window.__denyReads)throw{code:'unavailable'};const d=store.get(path);return{exists:!!d,data:()=>d&&cp(d)}},async set(data,opts){
+  function docRef(path){return{async delete(){if(window.__denyWrites)throw{code:'permission-denied'};__writes.push(path);store.delete(path);emit({fromCache:false,hasPendingWrites:true});await new Promise(r=>setTimeout(r,25));emit({fromCache:false,hasPendingWrites:false})},collection(sub){return colRef(path+'/'+sub)},async get(){await new Promise(r=>setTimeout(r,10));if(window.__denyReads)throw{code:'unavailable'};const d=store.get(path);return{exists:!!d,data:()=>d&&cp(d)}},async set(data,opts){
     if(window.__denyWrites)throw{code:'permission-denied'};
     // wie Firestore: keine Arrays direkt in Arrays, kein undefined
     const bad=(v,inArr,pth)=>{if(v===undefined)return pth+' undefined';if(Array.isArray(v)){if(inArr)return pth+' nested array';for(let i=0;i<v.length;i++){const r=bad(v[i],true,pth+'['+i+']');if(r)return r}return ''}
@@ -32,7 +32,7 @@
     async sendPasswordResetEmail(e){await w(10);window.__reset=e},
     async signOut(){cur=null;setTimeout(fire,5)}};
   window.firebase={initializeApp(){return{}},auth(){return AUTH},firestore(){return FS}};
-  window.FIREBASE_CONFIG={projectId:'test'};
+  window.FIREBASE_CONFIG={projectId:'test',apiKey:'k'};
   const t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const td=iso(t),y=new Date(t);y.setDate(y.getDate()-1);const yd=iso(y);
   store.set('users/u1/data/state',{v:2,habits:[

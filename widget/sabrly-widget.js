@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v15
+// SABRLY_WIDGET v16
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „Tageszeit“ mit „Run Script“, Parameter: sync (Anleitung in Sabrly → Einstellungen → Mitteilungen)
@@ -11,7 +11,7 @@ const CFG = {
   projectId: 'sabrly-b38ee',
   appUrl: 'https://zetzet38.github.io/Sabrly/'
 };
-const K = { refresh: 'sabrly.refresh', id: 'sabrly.idtoken', exp: 'sabrly.exp', uid: 'sabrly.uid', email: 'sabrly.email' };
+const K = { refresh: 'sabrly.refresh', id: 'sabrly.idtoken', exp: 'sabrly.exp', uid: 'sabrly.uid', email: 'sabrly.email', wtok: 'sabrly.wtok' };
 const COL = { top: new Color('#0E7A3F'), bottom: new Color('#04331A'), fg: new Color('#FFFFFF'), muted: new Color('#FFFFFF', 0.72), gold: new Color('#F0D08C') };
 const DN = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const DL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -139,12 +139,50 @@ async function loadRemote() {
     if (j.error) { if (j.error.code === 401 || j.error.status === 'UNAUTHENTICATED') { Keychain.remove(K.id); } throw new Error(j.error.status === 'PERMISSION_DENIED' || j.error.code === 401 ? 'LOGIN' : (j.error.message || 'Fehler')); }
     docs = docs.concat(j.documents || []); pt = j.nextPageToken || ''; if (!pt) break;
   }
-  let state = null; const logs = {};
+  let state = null, wid = null; const logs = {};
   for (const d of docs) {
     const id = String(d.name || '').split('/').pop(), obj = fv({ mapValue: { fields: d.fields || {} } });
-    if (id === 'state') state = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
+    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
   }
-  return { state, logs, at: Date.now() };
+  const out = { state, logs, at: Date.now() };
+  if (state && wid && wid.u && wid.e && wid.p) { try { await widgetHaken(out, await widgetEingang(wid)); } catch (e) {} }
+  return out;
+}
+/* ---------- Haken aus dem Claude-Widget ----------
+   Das Widget legt seine Haken in den Eingang seines Hilfskontos (Zugang: Dokument „wid“). Eingetragen und geleert wird der Eingang nur von Sabrly, sobald
+   es geöffnet wird. Bis dahin zählen die Haken hier schon mit, damit keine Erinnerung für ein abgehaktes Gebet kommt. Geschrieben wird nichts. */
+async function widgetEingang(w) {
+  let c = null; try { c = JSON.parse(kget(K.wtok)); } catch (e) {}
+  if (!c || c.u !== w.u || !(c.x > Date.now())) {
+    const j = await postJSON('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + CFG.apiKey, { email: w.e, password: w.p, returnSecureToken: true });
+    if (!j.idToken || j.localId !== w.u) return {};
+    c = { u: j.localId, t: j.idToken, x: Date.now() + (Number(j.expiresIn || 3600) - 120) * 1000 }; Keychain.set(K.wtok, JSON.stringify(c));
+  }
+  const r = new Request('https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents/users/' + encodeURIComponent(w.u) + '/data/ein');
+  r.headers = { Authorization: 'Bearer ' + c.t }; r.timeoutInterval = 10;
+  const j = await r.loadJSON();
+  if (j.error) { if (Number(j.error.code) !== 404) Keychain.remove(K.wtok); return {}; }
+  return asObj(j).o || {};
+}
+// gleiche Regeln wie wNimm() in der App: p_<Tag>_<0–4> {v,m} · h_<Tag>_<Habit>[#Teil] {v,b} · t_<Aufgabe> {v}
+async function widgetHaken(data, ops) {
+  if (!Object.keys(ops).length) return;
+  S = normalizeState(data.state); LOGS = data.logs; await ensureTimes();
+  const t = today(), P = PS(), px = P.on ? prayerHabit() : null, ok = d => d <= t && d >= addDays(t, -62);
+  const setH = (d, h, v) => { const k = mkey(d), M = LOGS[k] || (LOGS[k] = { days: {} }), D = M.days[d] || (M.days[d] = {}); if (!D.h) D.h = {}; if (!v || (Array.isArray(v) && !v.length)) delete D.h[h.id]; else D.h[h.id] = v; return D; };
+  for (const [k, raw] of Object.entries(ops)) {
+    let a, m; try { a = JSON.parse(raw); } catch (e) { continue; } if (!a || typeof a !== 'object') continue;
+    if ((m = /^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k))) {
+      const d = m[1], i = +m[2]; if (!px || !P.since || d < P.since || !ok(d) || !Number.isInteger(a.m) || a.m < 0 || a.m > 2880) continue;
+      const on = labelsOf(hraw(px, d)), z = pzFor(d), e = dayGet(d) || {};
+      if (a.v) { if (on.includes(i) || (z && a.m < pWin(z, i, P.buf)[0])) continue; const D = setH(d, px, on.concat([i]).sort((p, q) => p - q)); D.pt = Object.assign({}, D.pt, { [i]: a.m }); }
+      else { if (!on.includes(i) || !e.pt || e.pt[i] !== a.m) continue; const D = setH(d, px, on.filter(q => q !== i)); delete D.pt[i]; if (D.pm) delete D.pm[i]; }
+    } else if ((m = /^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k))) {
+      const d = m[1], h = S.habits.find(x => x.id === m[2] && !x.archived); if (!h || h === px || !ok(d) || d < h.created) continue;
+      if (h.freq === 'daily' && h.labels.length) { const i = +m[3], on = labelsOf(hraw(h, d)); if (m[3] === undefined || i >= h.labels.length || on.includes(i) === !!a.v) continue; setH(d, h, a.v ? on.concat([i]).sort((p, q) => p - q) : on.filter(q => q !== i)); }
+      else { const v = Math.min(tgt(h), Math.max(0, Math.round(+a.v) || 0)), b = Math.round(+a.b) || 0, ist = hv(h, d); if (m[3] !== undefined || v === ist || (v > b && ist >= v) || (v < b && ist !== b)) continue; setH(d, h, v); }
+    } else if ((m = /^t_(.+)$/.exec(k))) { const x = (data.state.todos || []).find(q => q && String(q.id) === m[1]); if (x) x.done = !!a.v; }
+  }
 }
 const cachePath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-widget-data.json'); };
 function saveCache(d) { try { FileManager.local().writeString(cachePath(), JSON.stringify(d)); } catch (e) {} }

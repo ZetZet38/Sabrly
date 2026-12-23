@@ -56,7 +56,18 @@ Abhaken per Kurzbefehl: „Run Script“ mit einem Habit-Namen (z. B. `Beten`) o
 
 Home- und Sperrbildschirm-Widget der Claude-App (iOS 26.4 oder neuer): nächstes Gebet mit Countdown, Sonnenbogen, alle fünf Zeiten, in groß auch die nächsten Tage.
 Es nimmt den Ort des iPhones und liest dieselben Tabellen wie die App (`gebetszeiten/`). Es ist ein privates Artefakt im Claude-Konto; geändert wird es im Chat mit Claude.
-Claude-Widgets haben keinen Zugriff auf das Sabrly-Konto, zeigen also keine Habits, und können nicht klingeln.
+Es zeigt nur Zeiten und braucht kein Konto. Klingeln können Claude-Widgets nicht, das macht Scriptable.
+
+## Claude-Widget „Sabrly Gebet“
+
+Zeigt das nächste Gebet mit Countdown und lässt dich direkt auf dem Home-Bildschirm abhaken: klein das laufende Gebet, mittel alle fünf auf dem Sonnenbogen, dazu Sperrbildschirm und Kontrollzentrum.
+
+1. Widget auf den Home-Bildschirm legen (App „Claude“, iOS 26.4 oder neuer) und auf „Verbinden“ tippen. Es zeigt einen Code.
+2. In Sabrly: Einstellungen → Widgets, Code eingeben.
+3. Im Widget auf „Code eingegeben“ tippen.
+
+Haken aus dem Widget übernimmt Sabrly, sobald du es öffnest. Verklickt? Zehn Minuten lang gibt es im Widget „Rückgängig“.
+Das Widget sieht nur einen Auszug und nie dein Passwort. „Alle Widgets trennen“ in Sabrly beendet den Zugang sofort.
 
 ## Gebet
 
