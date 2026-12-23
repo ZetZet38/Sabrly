@@ -1,0 +1,5 @@
+{"name": "Sabrly Schicht",
+ "prompt": "Widgets für Sabrly. Zur richtigen Zeit (klein): zeigt nur, was gerade zählt, morgens das Gebet, später das Training, abends was noch offen ist, je nach Schicht. Schichtwoche (mittel): sieben Tage mit Früh, Spät, Nacht und dem geplanten Training.",
+ "look": {"level": 2, "style": "Duty roster", "idea": "Which shift and training each day has", "hero": "Seven day columns, the block stands high for early, low for night", "verdict": "Heute Früh", "archetype": "board", "palette": "flat blue, yellow early, coral late, pale blue night, white ink", "type": "default"},
+ "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
+ "updates": [{"kind": "clock", "origin": "inferred", "every": 60}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}

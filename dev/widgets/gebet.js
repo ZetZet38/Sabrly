@@ -1,44 +1,11 @@
 // SABRLY GEBET: welches Gebet jetzt dran ist und wie lange noch, die fünf Gebete von heute auf dem Sonnenbogen, jedes direkt abhakbar.
 // Quelle: dev/widgets/gebet.js im Sabrly-Repo, gebaut mit dev/widgets/bauen.mjs. Zeiten, Haken und Wertung kommen aus Sabrly.
-/* VERBINDUNG */
-
-const MIN = 60000, DAY = 86400000, FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const TAG = { light: "#0A6B3A", dark: "#074226" }, NACHT = { light: "#074A2B", dark: "#05301D" }, INK = "#FFFFFF", GRAY = "#FFFFFFD0", GOLD = "#F0CE86", TIEF = "#06361F", SPUR = "#FFFFFF47";
-const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
-const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
-const wand = (ms, zone) => { const p = {}; for (const { type, value } of formatOf("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date(ms))) p[type] = +value; return { n: dayAt(p.year, p.month, p.day), m: p.hour * 60 + p.minute, utc: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) }; };
-const isoOf = n => new Date(n * DAY).toISOString().slice(0, 10), tagName = n => formatOf("de-DE", { weekday: "short", timeZone: "UTC" }).format(new Date(n * DAY)).replace(".", "");
-const zeitpunkt = (n, m, zone) => { const noon = n * DAY + 720 * MIN; return n * DAY - (wand(noon, zone).utc - noon) + m * MIN; };   // Minute m des Tages n auf der Wanduhr
-const hm = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-
-const t = (s, font = 15, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
-const g = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
-const knopf = (label, action, o = {}, args) => Button({ action, args }, t(label, 15, "semibold", { color: TIEF, minScale: 0.8, background: INK, clip: "capsule", height: 36, padding: { horizontal: 12 }, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 }, ...o }));
-const leise = (label, action, args) => Button({ action, args }, t(label, 13, "semibold", { minScale: 0.8, clip: "capsule", height: 36, padding: { horizontal: 12 }, maxWidth: "infinity", border: { color: "#FFFFFF66", width: 1 }, margin: { horizontal: -4, bottom: -4 } }));
-const rund = (icon, label, action, o = {}) => Button({ action }, Icon(icon, { label, font: 17, color: GRAY, width: 32, height: 32, frameAlign: "trailing", ...o }));
+/* TEIL verbindung */
+/* TEIL grund */
+/* TEIL gebetstag */
 
 // Aus dem Auszug bleibt nur, was dieses Widget braucht
-const kurz = a => {
-  const p = a.p, tage = p ? Object.keys(p.z).sort().slice(0, 26) : [];
-  return { ds: a.ds ?? 0, p: p ? { b: p.b, s: p.s, l: p.l, z: Object.fromEntries(tage.map(d => [d, p.z[d]])) } : null,
-    g: Object.fromEntries(tage.filter(d => a.d[d]).map(d => [d, { on: a.d[d].h?.[p.h] ?? [], pt: a.d[d].pt ?? {}, pm: a.d[d].pm ?? {} }])),
-    h: a.h.filter(x => !x.w && x.i !== p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) };
-};
-// Ein Tag: Zeitfenster wie in Sabrly (Asr endet b Minuten vor Maghrib), Haken aus dem Auszug und aus dem Eingang. m = Minute seit Beginn dieses Tages
-const tag = (ctx, n, m) => {
-  const p = ctx.state.a?.p, d = isoOf(n), s = p?.z[d]; if (!s) return null;
-  const u = k => +s.slice(k, k + 2) * 60 + +s.slice(k + 2, k + 4), z = { F: u(0), S: u(4), D: u(8), A: u(12), M: u(16), I: u(20), F2: 1440 + u(25) }, e = ctx.state.a.g[d] ?? {}, on = new Map((e.on ?? []).map(i => [i, e.pt?.[i] ?? null]));
-  for (let i = 0; i < 5; i++) { const o = ctx.state.o["p_" + d + "_" + i]; if (o?.v && !on.has(i)) on.set(i, o.m); else if (o && !o.v && on.get(i) === o.m) on.delete(i); }
-  const items = [[z.F, z.S], [z.D, z.A], [z.A, z.M - p.b], [z.M, z.I], [z.I, z.F2]].map(([a, b], i) => ({ i, n, name: p.l[i], s: a, e: b, m: on.get(i), mo: !!e.pm?.[i], st: on.has(i) ? "done" : d < p.s || m < a ? "wait" : m < b ? "now" : "miss" }));
-  return { n, d, z, m, items, zahl: on.size };
-};
-// Der Tag, der gerade zählt: Bis Fajr gehört die Nacht zu Isha vom Vortag. held = was groß dasteht
-const stand = ctx => {
-  const w = wand(ctx.now, ctx.timeZone), h = tag(ctx, w.n, w.m); if (!h) return null;
-  const T = (w.m < h.z.F && tag(ctx, w.n - 1, w.m + 1440)) || h, now = T.items.find(x => x.st === "now"), next = T.items.find(x => x.s > T.m), l = ctx.state.a.p.l;
-  const held = now ? { i: now.i, name: now.name, at: now.e, jetzt: true } : next ? { i: next.i, name: next.name, at: next.s } : { i: -1, name: l[0], at: T.z.F2 };
-  return { ...T, held: { ...held, ms: zeitpunkt(T.n, held.at, ctx.timeZone) }, now, offen: T.items.filter(x => x.st === "miss").at(-1), nacht: w.m < h.z.S || w.m >= h.z.M };
-};
+const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), h: a.h.filter(x => !x.w && x.i !== a.p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) });
 const zurueck = ctx => { const z = ctx.state.z; if (!z || ctx.now - z.at >= 10 * MIN) return null; const x = tag(ctx, z.n, 0)?.items[z.i]; return x?.st === "done" && x.m === z.m ? z : null; };
 // Pünktlichkeit 0–100, dieselbe Wertung wie pScore() in Sabrly
 const lin = (x, a, b, p, q) => (b <= a ? q : p + (q - p) * Math.min(1, Math.max(0, (x - a) / (b - a))));
@@ -78,22 +45,9 @@ const bahn = (T, w, d, hub, { namen, gold = -1 } = {}) => {
   return ZStack({ align: "topLeading", width: w, label: T.items.map(sagt).join(", ") }, linie(spur, SPUR), linie(golden, GOLD), HStack({ spacing: 0, align: "top" }, T.items.map(spalte)));
 };
 const LEERTAG = { m: 0, items: [0, 1, 2, 3, 4].map(i => ({ i, s: i + 1, st: "wait", name: "" })) };
-const rest = (s, font = 15) => HStack({ spacing: 4 }, g(s.held.jetzt ? "noch" : "in", font), Text({ date: s.held.ms, style: "timer" }, { font, weight: "semibold", color: GOLD, monospacedDigit: true, lineLimit: 1, fixedSize: true }));
 const wann = s => (s.held.jetzt ? "Jetzt bis " : "Ab ") + hm(s.held.at);
-const KREIS = { color: INK, frameAlign: "center", clip: "circle", border: { color: "#FFFFFF66", width: 1 } };
 
-// Vor dem Verbinden: einladen, dann den Code zeigen
-const anfang = (ctx, root, W) => {
-  const f = ctx.family, s = ctx.state, klein = f === "small", gross = f !== "small" && f !== "medium", w = Math.min(W, 335), code = s.st === "code", teil = s.code.slice(0, 4) + " " + s.code.slice(4);
-  const schritt = (n, a) => HStack({ spacing: 12, height: 32, ...LEFT }, ZStack({ width: 28, height: 28 }, Circle({ fill: "#FFFFFF26", width: 28, height: 28 }), t(n, 13, "semibold")), t(a, 15));
-  const schritte = VStack({ align: "leading", spacing: 8, width: w }, schritt(1, "Hier auf „Verbinden“ tippen"), schritt(2, "Code in Sabrly eingeben"), schritt(3, "Hier bestätigen"));
-  const kopf = code ? VStack({ align: "leading", spacing: 2 }, g(s.note || (klein ? "Sabrly-Code" : "Code für Sabrly"), klein ? 13 : 15), klein ? HStack({ spacing: 0, ...LEFT }, VStack({ align: "leading", spacing: 0 }, t(s.code.slice(0, 4), 28, "bold", { design: "monospaced" }), t(s.code.slice(4), 28, "bold", { design: "monospaced" })), Spacer({ minLength: 0 }), rund("arrow-clockwise", "Neuer Code", "neuerCode")) : HStack(LEFT, t(teil, gross ? 34 : 28, "bold", { design: "monospaced" }), Spacer({ minLength: 0 }), rund("arrow-clockwise", "Neuer Code", "neuerCode")), klein ? null : g("In Sabrly: Einstellungen, dann Widgets", 13, { margin: { top: 4 } }))
-    : VStack({ align: "leading", spacing: klein ? 4 : 2 }, t("Sabrly Gebet", klein ? 17 : 28, "bold"), g(s.note || (klein ? "Hier abhaken" : "Gebete sehen und hier abhaken"), 15, { minScale: 0.8 }));
-  const unten = code ? knopf(klein ? "Eingegeben" : "Code eingegeben", "fertig") : knopf("Verbinden", "verbinden"), bild = (d, hub) => bahn(LEERTAG, w, d, hub);
-  if (f === "extraWide") return HStack({ ...root, spacing: 32 }, VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, bild(60, 90), Spacer({ minLength: 0 }), kopf, Spacer({ minLength: 0 }), unten), VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, Spacer({ minLength: 0 }), schritte, Spacer({ minLength: 0 })));
-  if (gross) return VStack(root, bild(50, f === "large" ? 20 : 90), Spacer({ minLength: 0 }), kopf, Spacer({ minLength: 0 }), f === "large" && code ? null : schritte, Spacer({ minLength: 0 }), unten);
-  return VStack(root, code ? null : bild(klein ? 24 : 20, klein ? 10 : 4), code ? null : Spacer({ minLength: 0 }), kopf, Spacer({ minLength: klein ? 0 : 8 }), unten);
-};
+const START = { name: "Sabrly Gebet", satz: "Gebete sehen und hier abhaken", kurz: "Hier abhaken", bild: (w, f) => bahn(LEERTAG, w, ...({ small: [24, 10], medium: [20, 4], large: [50, 20], extraWide: [60, 90] }[f] ?? [50, 90])) };
 
 widget = {
   layout: 2,
@@ -122,7 +76,7 @@ widget = {
   render(ctx) {
     const f = ctx.family, W = ctx.width - 40, s = stand(ctx), c = s?.nacht ? NACHT : TAG, wide = f === "extraWide", xl = f === "extraLarge";
     const root = { containerBackground: { linear: [c, c] }, tint: GOLD, color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL };
-    if (ctx.state.st !== "da") return anfang(ctx, root, W);
+    if (ctx.state.st !== "da") return anfang(ctx, root, W, START);
     if (!s) return VStack(root, bahn(LEERTAG, Math.min(W, 335), f === "small" ? 24 : 34, f === "small" ? 10 : 14), Spacer({ minLength: 0 }), t("Keine Gebetszeiten", f === "small" ? 13 : 17, "semibold"), g("Öffne Sabrly einmal", 13, { margin: { top: 4 } }), Spacer({ minLength: 0 }), leise("Aktualisieren", "neu"));
     const z = zurueck(ctx), eck = z ? rund("arrow-u-up-left", "Rückgängig", "zurueck", KREIS) : rund("arrow-clockwise", "Aktualisieren", "neu");
     const name = (font) => t(s.held.name, font, "bold", { minScale: 0.6, accentable: true });

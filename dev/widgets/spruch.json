@@ -1,0 +1,5 @@
+{"name": "Sabrly Spruch",
+ "prompt": "Widgets für Sabrly. Spruch des Tages (mittel): der Spruch aus Sabrly, groß in Serifenschrift auf grünem Verlauf.",
+ "look": {"level": 3, "style": "Printed page", "idea": "The saying of the day, readable from afar", "hero": "The saying itself, as large as it fits", "verdict": "", "archetype": "headline", "palette": "green that runs from deep to bright, white serif type, gold star in the rose", "type": "serif"},
+ "hosts": ["identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"], "location": false, "settings": [], "connector": null,
+ "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}, {"kind": "poll", "origin": "inferred", "minutes": 60}]}

@@ -58,14 +58,23 @@ Home- und Sperrbildschirm-Widget der Claude-App (iOS 26.4 oder neuer): nächstes
 Es nimmt den Ort des iPhones und liest dieselben Tabellen wie die App (`gebetszeiten/`). Es ist ein privates Artefakt im Claude-Konto; geändert wird es im Chat mit Claude.
 Es zeigt nur Zeiten und braucht kein Konto. Klingeln können Claude-Widgets nicht, das macht Scriptable.
 
-## Claude-Widget „Sabrly Gebet“
+## Claude-Widgets mit Sabrly verbunden
 
-Zeigt das nächste Gebet mit Countdown und lässt dich direkt auf dem Home-Bildschirm abhaken: klein das laufende Gebet, mittel alle fünf auf dem Sonnenbogen, dazu Sperrbildschirm und Kontrollzentrum.
+Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwas anderes:
 
-1. Widget auf den Home-Bildschirm legen (App „Claude“, iOS 26.4 oder neuer) und auf „Verbinden“ tippen. Es zeigt einen Code.
+| Widget | klein | mittel | groß |
+|---|---|---|---|
+| **Sabrly Gebet** | laufendes Gebet, abhaken | alle fünf auf dem Sonnenbogen, abhaken | dazu Pünktlichkeit und Zeiten |
+| **Sabrly Heute** | Fensterrose von heute | Rose und alles, was offen ist, abhaken | Rosenmonat, goldene Rose = alles geschafft |
+| **Sabrly Schicht** | nur, was gerade zählt: Gebet, Training oder Offenes, je nach Schicht | Woche mit Früh, Spät, Nacht und Training | jeder Tag mit den Namen der Trainings |
+| **Sabrly Essen** | Schale: was an Kalorien und Protein fehlt | dazu Kohlenhydrate und Fett | große Schale |
+| **Sabrly Spruch** | Spruch des Tages | groß auf grünem Verlauf | dazu die Rose |
+
+1. Widget auf den Home-Bildschirm legen und auf „Verbinden“ tippen. Es zeigt einen Code.
 2. In Sabrly: Einstellungen → Widgets, Code eingeben.
 3. Im Widget auf „Code eingegeben“ tippen.
 
+Jedes der fünf wird einmal so verbunden, danach gilt es für alle seine Größen.
 Haken aus dem Widget übernimmt Sabrly, sobald du es öffnest. Verklickt? Zehn Minuten lang gibt es im Widget „Rückgängig“.
 Das Widget sieht nur einen Auszug und nie dein Passwort. „Alle Widgets trennen“ in Sabrly beendet den Zugang sofort.
 

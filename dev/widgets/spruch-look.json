@@ -1,0 +1,7 @@
+{"level": 3, "use": "personal", "core": "The saying of the day, large, with its source if it has one", "asked": "large on a green gradient, serif type as in their app, bold clear colour, not pale, no standard app look", "ownLook": true, "theme": false, "build": "word",
+ "things": ["printed page", "bookmark", "window", "poster", "letterpress", "calendar leaf"],
+ "ideas": [
+  {"name": "Printed page", "body": "Serif words from margin to margin on a green that runs from deep to bright", "holds": "the words are the picture", "detail": "no quote marks, no rule", "own": true, "ground": "#0A4A2B, #12703F, #1C8449, #FFFFFF; dark #062C1A", "type": "default", "rows": "saying, source under it", "fit": 5, "calm": false},
+  {"name": "Calendar leaf", "body": "A white leaf with the day number and the words under it", "holds": "the number is the date", "detail": "no tear line", "own": false, "ground": "#FFFFFF, #0A6B3A, #14201A; dark #101512", "type": "default", "rows": "date, saying", "fit": 3, "calm": false},
+  {"name": "Window", "body": "The rose window of the day with the words beside it", "holds": "panes are what is done today", "detail": "no frame", "own": true, "ground": "#0A6B3A, #F0CE86, #FFFFFF; dark #074226", "type": "default", "rows": "window, words", "fit": 3, "calm": false},
+  {"name": "Plain words", "body": "White card, ink words", "holds": "the words", "detail": "nothing else", "own": false, "ground": "#FFFFFF, #14201A, #0A6B3A, #6B7A72; dark #101512", "type": "default", "rows": "saying, source", "fit": 4, "calm": true}]}
