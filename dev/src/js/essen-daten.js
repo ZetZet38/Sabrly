@@ -154,7 +154,10 @@ async function offGet(code){if(navigator.onLine===false)return {st:'offline'};if
 // Fertigprodukte mit Schwein oder Gelatine im Namen zeigt die Suche nicht (die eigene Liste ist schon beim Bauen ohne, siehe dev/essen/halal.py)
 const HARAM=/schwein(?!eohr)|domuz|\bpork\b|gelatine|blutwurst|eisbein|kassel|prosciutto|serrano|guanciale|pancetta|jambon|\bham\b/i,WURSTIG=/speck|bacon|schinken|salami|chorizo|leberk[äa]s|fleischk[äa]s|mett(wurst|brötchen|enden)|wiener würst|bockwurst|bratwurst|currywurst/i,
   HALAL=/halal|helal|vegan|vegetar|pflanzlich|sucuk|ohne (schwein|speck|gelatine)/i,TIERE=/pute|geflügel|hähnchen|huhn|truthahn|rind|kalb|lamm|beef|turkey/i;
-const offOk=n=>HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n)));
+// Dazu Wild und alkoholische Getränke; „alkoholfrei“, Weinessig, Biersoße oder ein Schokohase bleiben
+const WILD=/kaninchen|hirsch(?!horn)|\breh(fleisch|keule|rücken|gulasch|ragout|braten)?\b|hasen(braten|keule|pfeffer|ragout|fleisch)|wild(schwein|fleisch|gulasch|ragout|braten|salami|bratwurst)/i,
+  ALKFREI=/alkoholfrei|root ?beer|ginger ?beer|alcohol ?free|sans alcool|0[.,]0|malzbier|malztrunk/i,ALKO=/(^|[\s,-])((weiz|hefeweiz|weiß|alt|lager|export|schwarz|bock|pils|kelle|zwickl)\w*[- ]?bier|bier|beer|pils(ner|ener)?|hefeweizen|kölsch|radler|(rot|weiß|rosé|glüh|apfel|schaum|port)?wein|prosecco|sekt|champagner|wodka|vodka|whisk(e)?y|gin|rum|likör|schnaps|rak[ıi]|cognac|tequila|aperol|ouzo|jägermeister|baileys|desperados|korn(brand)|weinbrand)(?=$|[\s,.\d])/i,SPEISE=/schoko|kuchen|torte|eis\b|soße|sauce|essig|creme|praline|suppe|käse|traube|teig|gebäck|chips|senf/i;
+const offOk=n=>(HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n))))&&!WILD.test(n)&&(ALKFREI.test(n)||SPEISE.test(n)||!ALKO.test(n));
 async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('s',8))return {st:'busy'};
   const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments`); // die Suche lehnt unbekannte Angaben ab, auch app_name (422)
   if(r.st!=='ok')return r;const seen=new Set();
@@ -162,31 +165,47 @@ async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(
     .filter(h=>h.n&&h.code&&offOk(h.n)&&!seen.has(h.code)&&seen.add(h.code))}}
 
 /* --- Liste der Lebensmittel ohne Barcode (essen/lebensmittel-….json, gebaut von dev/essen/bauen.py) --- */
-const EFILE='essen/lebensmittel-2.json';let EDB=null,edbP=null;
+const EFILE='essen/lebensmittel-3.json';let EDB=null,edbP=null;
 const enorm=s=>String(s).toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
 function edbLoad(){if(EDB)return Promise.resolve(EDB);if(!edbP)edbP=fetch(EFILE).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>EDB=edbMake(j)).catch(e=>{edbP=null;throw e});return edbP}
 function edbMake(j){const byId={},L=[];
   // Alltagsliste: ein Eintrag je Lebensmittel mit seinen Zuständen (roh, gekocht …)
-  for(const [n,syn,u,zs,st] of j.a){const it={n,u,st,zs:zs.map(([l,c,v])=>({l,id:'b'+c,v})),q:enorm(n),y:enorm(syn),g:1};L.push(it);for(const z of it.zs)byId[z.id]={it,z}}
-  for(const [id,n,de,syn,v,st,u] of j.t){const it={n,de,u:u||'g',st,zs:[{l:'',id:'t'+id,v}],q:enorm(n),y:enorm(de+' '+syn),g:2};L.push(it);byId['t'+id]={it,z:it.zs[0]}}
-  for(const z of j.b.split('\n')){const p=z.split('|'),id='b'+p[0];if(byId[id])continue;const it={n:p[1],u:'g',st:[],zs:[{l:'',id,v:eVals(p.slice(2))}],q:enorm(p[1]),y:'',g:3};L.push(it);byId[id]={it,z:it.zs[0]}}
+  for(const [n,syn,u,zs,st] of j.a){const it={n,u,st,zs:zs.map(([l,c,v])=>({l,id:'b'+c,v,q:enorm(n+' '+l)})),q:enorm(n),y:enorm(syn),g:1,k:zs.length};L.push(it);for(const z of it.zs)byId[z.id]={it,z}}
+  for(const [id,n,de,syn,v,st,u] of j.t){const it={n,de,u:u||'g',st,zs:[{l:'',id:'t'+id,v,q:''}],q:enorm(n),y:enorm(de+' '+syn),g:2,k:1};L.push(it);byId['t'+id]={it,z:it.zs[0]}}
+  // der ganze BLS, zu Sorten zusammengefasst (Format: dev/essen/bauen.py). zs = Fassungen, k = so viele davon gehören zur ersten Auswahl
+  let it=null;for(const z of j.b.split('\n')){const p=z.split('|'),id='b'+p[0],t=p[1].split('¦'),r=t.length>1?t.pop():'',s=t.pop();
+    if(s!==undefined&&(p[1][0]!=='¦'))it=t[0]?L[+t[0].slice(1)]:(it={n:s,u:'g',st:[],zs:[],q:enorm(s),y:'',g:3,k:0},L.push(it),it);if(s)it.b=s;
+    const f={l:eFass(r),r,id,v:eVals(p.slice(2)),q:enorm(it.b+r)};if(it.g!==3&&!f.l)f.l=/ tiefgefroren$/.test(it.b)?'tiefgefroren':'natur',f.r=', '+f.l;it.zs.push(f);if(it.g===3)it.k++;byId[id]={it,z:f}}
+  // zweimal dieselbe Beschriftung („gekocht“ und „gekocht“ mit Salz): der Unterschied steht in den Werten
+  for(const it of L){const M={};for(const z of it.zs){const o=M[z.l];if(o){const w=[o,z].find(x=>/ohne Fett/.test(x.r||''));if(w){delete M[w.l];w.l=w.r.replace(/^[, ]+/,'');M[w===o?z.l:o.l]=w===o?z:o}else{const m=z.v[4]-o.v[4]>.5?', mit Fett':z.v[7]>o.v[7]?', mit Salz':', zubereitet';z.l+=m;z.r+=m}}M[z.l]=z}}
   return {L,byId,q:j.q}}
-const zName=(it,z)=>z.l?`${it.n}, ${z.l}`:it.n;
+// Kurzer Name einer Fassung für die Auswahl: „ gebraten ohne Fett (Pfanne)“ → „gebraten (Pfanne)“
+const eFass=r=>r.replace(/^[, ]+/,'').replace(/(geschmort|gebraten|geröstet) ohne Fett/g,'$1').replace(/(Konserve|Präserve|gesäuert), abgetropft/g,'$1').replace(/\b(mind|max)\. (?=\d)/g,'').replace(/^\(([^()]*)\)$/,'$1').replace(/^\(([^()]*)\) /,'$1, ');
+const zName=(it,z)=>z.r!==undefined?it.n+z.r:z.l?`${it.n}, ${z.l}`:it.n;
 // Stücke, die zu diesem Zustand passen: „Filet roh“ zeigt sich nur bei roh, und dann ohne den Zusatz
-function zStk(it,z){const ls=it.zs.map(x=>x.l).filter(Boolean),r=[];for(const [l,g] of it.st){const h=ls.filter(x=>l.endsWith(' '+x)||l.endsWith('('+x+')')).sort((a,b)=>b.length-a.length)[0];if(h&&h!==z.l)continue;r.push([h?l.slice(0,-h.length).trim():l,g])}return r}
+function zStk(it,z){if(it.g===1&&z.r&&!/^ (mit|\(|\d|gefüllt|ungefüllt|glutenfrei)|^,? ?Type/.test(z.r))return []; // eine getrocknete Birne wiegt keine 180 g
+  const ls=it.zs.map(x=>x.l).filter(Boolean),r=[];for(const [l,g] of it.st){const h=ls.filter(x=>l.endsWith(' '+x)||l.endsWith('('+x+')')).sort((a,b)=>b.length-a.length)[0];if(h&&h!==z.l)continue;r.push([h?l.slice(0,-h.length).trim():l,g])}return r}
 function edbFood(id){const x=EDB&&EDB.byId[id];if(!x)return null;const {it,z}=x;return normFood({n:zName(it,z),br:it.de||'',u:it.u,v:z.v,st:zStk(it,z),src:it.g===2?'tr':'bls',c:it.g===2})}
 const eAny=id=>eFood(id)||edbFood(id);
-// Suche: alle Wörter müssen vorkommen; ganze Namen vor Wortanfängen vor Treffern mittendrin, Eigenes vor Alltag vor dem großen Rest
-// Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Suchwort vor Wortteil
-function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/,/g,'')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
-  for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(Y.includes(' '+w+' '))r+=.7;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
+/* Suche: alle Wörter müssen vorkommen, je Sorte höchstens eine Zeile. Steht das Gesuchte nur im Namen einer Fassung („brötchen sesam“), kommt die Sorte mit dieser Fassung (z).
+   Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Wortende („Roggenbrötchen“) vor Suchwort vor Wortteil */
+function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/[,()]/g,'').replace(/\//g,' ')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
+  for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(w.length>2&&(w==='eis'?/[^r]eis /.test(N):N.includes(w+' ')))r+=.9;else if(Y.includes(' '+w+' '))r+=1;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
   return name===q?r-3:N.startsWith(' '+q+' ')?r-1:r}
-function eSuche(q,max=40){const R=eSuche1(enorm(q),max);if(R.own.length||R.db.length||!/[aou]e/i.test(q))return R;return eSuche1(enorm(q).replace(/([aou])e/g,'$1'),max)} // „haehnchen“ findet auch Hähnchen
-function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set();
-  for(const f of eFoods()){const r=eRang(q,ws,enorm(f.n),enorm(f.br+' '+f.id.slice(1)));if(r!==null){own.push([r-(f.fav?.5:0)-(f.lu?.5:0),f])}}
+// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen)
+function eSuche(q,max=80){const n=enorm(q),da=R=>R.own.length||R.db.length;let R=eSuche1(n,max);if(da(R)||n.length<4)return R;if(/[aou]e/.test(n)){R=eSuche1(n.replace(/([aou])e/g,'$1'),max);if(da(R))return R}
+  if(EDB&&!n.includes(' '))for(let i=4;i<=n.length-4;i++){const T=eSuche1(n.slice(0,i)+' '+n.slice(i),max);if(da(T))return T}return R}
+// Wie oft in den letzten sechs Wochen eingetragen: Kennung → Anzahl
+function eOft(){const Z={};for(let i=0;i<42;i++)for(const x of eList(addDays(today(),-i)))if(x.r)Z[x.r]=(Z[x.r]||0)+1;return Z}
+function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set(),oft=eOft();
+  for(const f of eFoods()){const r=eRang(q,ws,enorm(f.n),enorm(f.br+' '+f.id.slice(1)));if(r!==null)own.push([r-(f.fav?1:0)-(f.lu?.5:0)-Math.min(2,.25*(oft[f.id]||0)),f])}
   own.sort((a,b)=>a[0]-b[0]||b[1].lu-a[1].lu);own.forEach(x=>hab.add(x[1].id));
-  if(EDB)for(const it of EDB.L){const r=eRang(q,ws,it.q,it.y);if(r!==null&&!(it.zs.length===1&&hab.has(it.zs[0].id)))db.push([r+(it.g===3?3.5+it.n.length/60:0),it])}
-  db.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length);return {own:own.slice(0,12).map(x=>x[1]),db:db.slice(0,max).map(x=>x[1])}}
+  if(EDB)for(const it of EDB.L){let r=eRang(q,ws,it.q,it.y),z=null;
+    if(r===null)for(const x of it.zs){const y=x.q&&eRang(q,ws,x.q,it.y);if(typeof y==='number'&&(r===null||y+.6<r)){r=y+.6;z=x}}
+    if(r===null||(z?hab.has(z.id):it.zs.some(x=>hab.has(x.id))))continue; // steht schon oben, die übrigen Fassungen gibt es dort auf der Mengenseite
+    // Alltag zuerst, dann Gerichte, in denen es vorkommt, dann der große Rest
+    db.push([r+(it.g===3?4.5+it.n.length/60-Math.min(1,it.zs.length/6):z&&z.r!==undefined?3.5:it.g===2&&eRang(q,ws,it.q,'')===null?1:0),{n:z?zName(it,z):it.n,it,z}])}
+  db.sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length);return {own:own.map(x=>x[1]),db:db.slice(0,max).map(x=>x[1])}}
 
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
