@@ -219,6 +219,20 @@ await step('swipe',async()=>{
   // tap on card (no swipe) opens detail
   await wait(350);click(q('.hcard'));ok('tap card opens detail',UI.page?.t==='habit');click('[data-a="back"]');
 });
+await step('Leiste unten: Reihenfolge',async()=>{
+  const zieh=async(von,nach,halt)=>{const R=qa('#tabsl .hsrow'),g=R[von].querySelector('.hgrip'),r=g.getBoundingClientRect(),st=R[1].getBoundingClientRect().top-R[0].getBoundingClientRect().top,x=r.left+20,y=r.top+20,pe=(t,yy,el)=>(el||document).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:9,clientX:x,clientY:yy,pointerType:'touch'}));
+    pe('pointerdown',y,g);pe('pointermove',y+st*(nach-von)*.5);pe('pointermove',y+st*(nach-von));if(halt)halt();pe('pointerup',y+st*(nach-von));await wait(50)},leiste=()=>qa('#tabbar .tab').map(x=>x.dataset.t).join(),liste=()=>qa('#tabsl .hsrow').map(x=>x.dataset.t).join();
+  setg();ok('row in the settings',/Reihenfolge der Reiter/.test(q('[data-v="sleiste"]').textContent)&&getComputedStyle(q('#tabbar')).display==='none');click('[data-v="sleiste"]');
+  ok('list = bar, bar stays visible',liste()==='heute,habits,training,aufgaben'&&leiste()===liste()&&getComputedStyle(q('#tabbar')).display==='grid');ok('standard: nothing to reset',!q('[data-a="tabstd"]')&&!S.settings.tabs);
+  await zieh(3,1,()=>{const row=q('#tabsl .drag');renderIdle();ok('sync does not interrupt dragging',!!row&&row.isConnected&&pendingRender)});ok('dragged: list and bar follow',liste()==='heute,aufgaben,habits,training'&&leiste()===liste(),leiste());
+  await wait(500);ok('order in the account',cloud('state').settings.tabs.join()==='heute,aufgaben,habits,training');ok('order survives loading',normalize(clone(S)).settings.tabs.join()===S.settings.tabs.join());
+  click('#tab-aufgaben');ok('moved tab works and is marked',UI.tab==='aufgaben'&&!UI.page&&q('#tab-aufgaben').classList.contains('on')&&qa('.tab.on').length===1);
+  await zieh2();async function zieh2(){setg('sleiste');await zieh(0,0);ok('dropped at the same place: nothing changes',liste()==='heute,aufgaben,habits,training')}
+  const nt=v=>{const k=S.settings.tabs;S.settings.tabs=normalize({settings:{v2:true,tabs:v}}).settings.tabs;const r=tabOrder().join();S.settings.tabs=k;return r};
+  ok('broken values: every tab exactly once',nt(['aufgaben','aufgaben','quatsch','<b>',null,5])==='aufgaben,heute,habits,training'&&nt('x')==='heute,habits,training,aufgaben'&&nt([])==='heute,habits,training,aufgaben'&&nt({a:1})==='heute,habits,training,aufgaben');
+  ok('no tab of Ernährung while it is off',nt(['essen','training'])==='training,heute,habits,aufgaben');
+  click('[data-a="tabstd"]');await wait(500);ok('reset to standard',leiste()==='heute,habits,training,aufgaben'&&!q('[data-a="tabstd"]')&&!('tabs' in cloud('state').settings));
+});
 await step('einstellungen',async()=>{
   setg();ok('settings reachable from Heute',UI.page?.t==='mehr'&&q('.ptopbar h2').textContent==='Einstellungen');
   ok('4 tabs, no Mehr tab',qa('.tab').map(x=>x.dataset.t).join()==='heute,habits,training,aufgaben');

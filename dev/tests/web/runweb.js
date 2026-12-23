@@ -31,7 +31,7 @@ const NACHT = new Date().getHours() >= 23;
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       ERN.on = 1; const E = { d: today(), m: 'f' }, F = normFood({ n: 'Testkeks', v: [480, 6, 60, 20, 22] });
       const X = { tform: { id: null, title: '', prio: 'n', due: '', time: '' }, ein: { ...E, q: '', tab: 'z' }, escan: { ...E, nr: '', st: '' }, esuch: { ...E, code: '20724696', st: 'none' }, emenge: { ...E, id: '', f: F, q: '50', s: '' }, efood: eForm({}, E), efrei: eFreiP(E), erez: { ...E, n: '', w: '', z: [] }, eziele: eZForm(), ewoche: { ws: weekStart(today()) } };
-      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche']) {
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche']) {
         UI.page = { t, ...X[t] }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = document.querySelector('.blatt').firstElementChild.getBoundingClientRect();
         if (Math.round(a.top) !== 79 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);

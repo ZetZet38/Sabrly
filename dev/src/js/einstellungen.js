@@ -24,9 +24,17 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
   </div>
   <div class="list set" id="s-theme"><div class="srow"><span class="si" style="--c:var(--i-t)">${ICO.sun}</span><span class="sx">Darstellung<small>${th?'Gilt nur auf diesem Gerät.':'Hell oder dunkel, wie dein Handy.'}</small></span></div>
     <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div>
-    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div></div>
+    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div>
+    ${srow('leiste','var(--i-g)','Leiste unten','','data-a="spage" data-v="sleiste"','Reihenfolge der Reiter')}</div>
   <div class="list set"><div class="srow"><span class="si" style="--c:var(--i-p)">${ICO.moon}</span><span class="sx">Tagesbeginn<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
   <div class="list set">${srow('sync','var(--i-n)','Konto und Backup','','data-a="spage" data-v="skonto"',USER?esc(USER.email||''):'Ohne Konto')}</div>`}
+// Leiste unten: Reihenfolge der Reiter, liegt im Konto (settings.tabs). Die echte Leiste bleibt auf dieser Seite sichtbar.
+function pSLeiste(){return `${topbar('Leiste unten')}
+  <span class="hint">Zieh am Griff rechts. Oben in der Liste steht unten links.</span>
+  <div class="hsortl" id="tabsl">${tabOrder().map(t=>`<div class="hsrow glass" data-t="${t}"><span class="tbi">${TABIC[t]}</span><span class="hname">${TABN[t]}</span><span class="hgrip" aria-label="${TABN[t]} verschieben">${GRIP}</span></div>`).join('')}</div>
+  ${tabOrder().join()===tabStd().join()?'':'<button type="button" class="link quiet mid" data-a="tabstd">Standard wiederherstellen</button>'}`}
+function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),i=(S.settings.tabs||[]).indexOf('essen');L.splice(to,0,m);if(!L.includes('essen')&&i>=0)L.splice(i,0,'essen'); // ausgeschaltete Ernährung behält ihren Platz
+  S.settings.tabs=L;touch('state',300)}
 function pSKonto(){return `${topbar('Konto und Backup')}
   <div class="card glass stack" style="gap:14px">${USER?`<div><span class="label">Angemeldet als</span><div class="pval">${esc(USER.email||'…')}</div></div>${syncHTML()}<button type="button" class="btn danger" data-a="alogout">Abmelden</button>`
     :auth?`<span class="hint">Mit Konto sind deine Daten gesichert und auf allen Geräten gleich. Deine bisherigen Einträge nimmst du mit.</span>${syncHTML()}<button type="button" class="btn pri" data-a="alogin">Konto erstellen oder anmelden</button>`
@@ -70,12 +78,13 @@ function pSNotif(){const P=PS(),N=NUD(),age=notifAge(),old=age!=null&&age>48,u=N
   <section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen jeden Tag im Hintergrund. Einmal einrichten, danach nie wieder daran denken.</span>
     <ol class="steps"><li>App „Kurzbefehle“ öffnen, unten „Automation“, dann „+“.</li><li>„Tageszeit“ wählen, ${auto} Uhr, täglich, „Sofort ausführen“.</li><li>„Neue leere Automation“, Aktion „Run Script“ von Scriptable hinzufügen.</li><li>Als Skript „Sabrly“ wählen, „Run In App“ ausschalten, bei „Parameter“ den Text <code>sync</code> eintragen.</li></ol>
     ${P.on&&P.notify?'<span class="hint">Tipp für die Gebete: Leg eine zweite Automation an, die bei „App“ startet, zum Beispiel wenn du WhatsApp öffnest. So verschwinden Erinnerungen bald, nachdem du in Sabrly abgehakt hast.</span>':''}</div></section>`}
-Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto});
+Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto,sleiste:pSLeiste});
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),
   spage:el=>go({t:el.dataset.v}),
   motion:()=>{const an=RM();try{if(an===motionSys())localStorage.removeItem('sabrly-motion');else localStorage.setItem('sabrly-motion',an?'an':'aus')}catch(e){}if(window.setMotion)setMotion();render()},
   theme:el=>{const v=el.dataset.v;try{if(v)localStorage.setItem('sabrly-theme',v);else localStorage.removeItem('sabrly-theme')}catch(e){}if(window.setTheme)setTheme();render()},
+  tabstd:()=>{delete S.settings.tabs;touch('state',300);render()},
   nudge:()=>{const n=NUD();n.on=!n.on;touch('state',200);render()},
   pmk:()=>{const t=TPL[0];S.habits.unshift(normHabit({...clone(t),id:'h-'+newId(),created:today()}));touch('state',200);render();toast('Beten angelegt')},
   gstat:()=>{UI.tab='habits';UI.page=null;UI.stack=[];UI.sel=null;render('enter');const g=$('#pstat');if(g)g.scrollIntoView({block:'start'});else window.scrollTo(0,0)}});

@@ -1153,6 +1153,10 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;font-size:11px;font-weight:550;color:#8B9490;transition:color .2s}
 .tab svg{width:25px;height:25px}
 .tab.on{color:#fff;font-weight:700}
+/* Einstellungen → Leiste unten: die echte Leiste zeigt gleich, wie es wird */
+body.paged:has(#tabsl) .tabbar{display:grid}body.paged:has(#tabsl) .toast{bottom:calc(var(--tabh) + 18px + var(--sab))}
+body.paged .blatt:has(>#tabsl){padding-bottom:calc(var(--tabh) + 40px + var(--sab))}
+#tabsl .hsrow{padding-block:3px}.tbi{display:grid;place-items:center;color:var(--accent-t)}.tbi svg{width:25px;height:25px}
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 18px + var(--sab));color:#fff;width:max-content;max-width:calc(100% - 32px);padding:13px 18px;border-radius:999px;background:var(--toast);font-size:14.5px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.32);display:flex;align-items:center;gap:16px;animation:enter .25s var(--spring)}
 body.paged .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .toast .undo{color:#6FE0A5;font-weight:650;flex:none}
@@ -1227,6 +1231,7 @@ const ICO={
   sync:ic('<path d="M20 11.5A8 8 0 0 0 6 6.5L4 8.5M4 4v4.5h4.5M4 12.5a8 8 0 0 0 14 5l2-2M20 20v-4.5h-4.5"/>'),
   heart:ic('<path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/>'),
   scan:ic('<path d="M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2M7.5 8v8M11 8v8M14 8v8M16.8 8v8"/>'),
+  leiste:ic('<rect x="3.5" y="4" width="17" height="16" rx="3.6"/><path d="M3.5 14.2h17M8 17.1h.01M12 17.1h.01M16 17.1h.01"/>'),
   bowl:ic('<path d="M3 11h18a9 9 0 0 1-5.6 8.3V21H8.6v-1.7A9 9 0 0 1 3 11zM8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3"/>'),
   photo:ic('<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17l4.7-4 3 2.5 3.6-3.7 4.2 4.2"/>'),
   bulb:ic('<path d="M9 17.5h6M10 20.5h4M8.7 14.5a6 6 0 1 1 6.6 0c-.6.5-.8 1.2-.8 2h-5c0-.8-.2-1.5-.8-2z"/>'),
@@ -1281,6 +1286,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
     plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
   if(!s.settings||!s.settings.v2){out.settings.dayStart=0;out.settings.v2=true}
+  const tb=out.settings.tabs;if(Array.isArray(tb))out.settings.tabs=tb.filter((t,i)=>typeof t==='string'&&/^[a-z]{1,20}$/.test(t)&&tb.indexOf(t)===i);else delete out.settings.tabs;
   out.settings.dayStart=Math.max(0,Math.min(6,+out.settings.dayStart||0));
   out.settings.userName=String(out.settings.userName||'').slice(0,30);out.settings.trackerName=String(out.settings.trackerName||'').slice(0,30);
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
@@ -1671,7 +1677,7 @@ function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.'
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||scLive()){pendingRender=true;return}render()}
+function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
 // Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'];
@@ -1707,8 +1713,13 @@ const TABIC={heute:tic('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12"
   training:tic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'),
   aufgaben:tic('<rect x="3.7" y="3.7" width="16.6" height="16.6" rx="5"/><path d="M8.2 12.2l2.7 2.7L16 9.2"/>')};
 const TABN={heute:'Heute',habits:'Habits',essen:'Essen',training:'Training',aufgaben:'Aufgaben'};
-function tabsRender(){const nav=$('#tabbar'),T=Object.keys(TABN).filter(t=>t!=='essen'||ernOn()),k=T.join();if(!nav||nav.dataset.k===k)return;nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
-  nav.innerHTML=T.map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('')}
+// Reihenfolge der Leiste: settings.tabs (Einstellungen → Leiste unten), sonst der Standard. Neue Reiter kommen ans Ende.
+const tabStd=()=>ernOn()?['heute','habits','aufgaben','training','essen']:['heute','habits','training','aufgaben'];
+function tabOrder(){const D=tabStd(),L=(S.settings.tabs||[]).filter(t=>D.includes(t));return L.length?[...L,...D.filter(t=>!L.includes(t))]:D}
+function tabsRender(){const nav=$('#tabbar'),T=tabOrder(),k=T.join();if(!nav||nav.dataset.k===k)return;const X={};if(!RM())nav.querySelectorAll('.tab').forEach(b=>X[b.dataset.t]=b.getBoundingClientRect().left);
+  nav.dataset.k=k;nav.style.setProperty('--tabs',T.length);
+  nav.innerHTML=T.map(t=>`<button class="tab" data-a="tab" data-t="${t}" id="tab-${t}">${TABIC[t]}${TABN[t]}</button>`).join('');
+  nav.querySelectorAll('.tab').forEach(b=>{const dx=(X[b.dataset.t]||0)-b.getBoundingClientRect().left;if(X[b.dataset.t]&&Math.abs(dx)>1&&b.animate)b.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.25,1)'})})} // Reiter gleiten an ihren neuen Platz
 /* Fensterrose „Dein Tag“: jedes Feld ist eine Sache von heute. Innen der Stern der fünf Gebete (gold), außen die Habits (grün,
    je nach Anzahl mehrere Felder pro Habit, damit das Fenster immer voll ist), der Rahmen ist das Training der Woche (rot).
    H = Anteil je Habit 0–1, P = fünf Gebete true/false oder null, T = [erledigt, geplant] oder null */
@@ -3207,7 +3218,7 @@ Object.assign(ACT,{
 
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.dataset&&t.dataset.wn){e.preventDefault();t.blur()}});
 
-/* ---------- Habits sortieren: am Griff ziehen ---------- */
+/* ---------- Habits und Reiter sortieren: am Griff ziehen ---------- */
 const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 const SORTIC='<svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5"/></svg>';
 function vHabitSort(list){return `<div class="hsortl" id="hsortl">${list.map(x=>`<div class="hsrow glass" data-id="${x.id}" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}</span><span class="hgrip" aria-label="${esc(x.name)} verschieben">${GRIP}</span></div>`).join('')}</div>`}
@@ -3220,8 +3231,9 @@ document.addEventListener('pointermove',e=>{if(!HS)return;e.preventDefault();con
   HS.row.style.transform=`translateY(${dy}px) scale(1.02)`;const to=Math.max(0,Math.min(n-1,HS.from+Math.round(dy/HS.step)));
   if(to!==HS.to){HS.to=to;try{if(navigator.vibrate)navigator.vibrate(6)}catch(err){}}
   HS.rows.forEach((r,i)=>{if(r===HS.row)return;const sh=HS.from<i&&i<=to?-HS.step:to<=i&&i<HS.from?HS.step:0;r.style.transform=sh?`translateY(${sh}px)`:''})},{passive:false});
-function hsEnd(){if(!HS)return;const {from,to}=HS;HS=null;
-  if(from!==to){const act=S.habits.filter(x=>!x.archived),arc=S.habits.filter(x=>x.archived),[m]=act.splice(from,1);act.splice(to,0,m);S.habits=[...act,...arc];touch('state')}
+function hsEnd(){if(!HS)return;const {from,to,row}=HS;HS=null;
+  if(from!==to&&row.closest('#tabsl'))tabMove(from,to);
+  else if(from!==to){const act=S.habits.filter(x=>!x.archived),arc=S.habits.filter(x=>x.archived),[m]=act.splice(from,1);act.splice(to,0,m);S.habits=[...act,...arc];touch('state')}
   render()}
 document.addEventListener('pointerup',hsEnd);document.addEventListener('pointercancel',hsEnd);
 ACT.hsort=()=>{UI.hsort=!UI.hsort;render()};
@@ -3354,9 +3366,17 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
   </div>
   <div class="list set" id="s-theme"><div class="srow"><span class="si" style="--c:var(--i-t)">${ICO.sun}</span><span class="sx">Darstellung<small>${th?'Gilt nur auf diesem Gerät.':'Hell oder dunkel, wie dein Handy.'}</small></span></div>
     <div class="segrow"><div class="seg">${[['','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>`<button type="button" class="${th===v?'on':''}" data-a="theme" data-v="${v}" aria-pressed="${th===v}">${n}</button>`).join('')}</div></div>
-    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div></div>
+    <div class="srow"><span class="si" style="--c:var(--i-b)">${ICO.play}</span><span class="sx">Animationen<small>${motionSub()}</small></span>${swBtn(!RM(),'motion','Animationen')}</div>
+    ${srow('leiste','var(--i-g)','Leiste unten','','data-a="spage" data-v="sleiste"','Reihenfolge der Reiter')}</div>
   <div class="list set"><div class="srow"><span class="si" style="--c:var(--i-p)">${ICO.moon}</span><span class="sx">Tagesbeginn<small>${S.settings.dayStart?`Bis ${pad(S.settings.dayStart)}:00 zählt alles noch zum Vortag.`:'Bei Spätschicht später stellen.'}</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="ds" data-dir="-1" aria-label="Früher">−</button><b style="font-size:20px;min-width:46px">${pad(S.settings.dayStart)}:00</b><button type="button" class="cbtn" data-a="ds" data-dir="1" aria-label="Später">+</button></div></div></div>
   <div class="list set">${srow('sync','var(--i-n)','Konto und Backup','','data-a="spage" data-v="skonto"',USER?esc(USER.email||''):'Ohne Konto')}</div>`}
+// Leiste unten: Reihenfolge der Reiter, liegt im Konto (settings.tabs). Die echte Leiste bleibt auf dieser Seite sichtbar.
+function pSLeiste(){return `${topbar('Leiste unten')}
+  <span class="hint">Zieh am Griff rechts. Oben in der Liste steht unten links.</span>
+  <div class="hsortl" id="tabsl">${tabOrder().map(t=>`<div class="hsrow glass" data-t="${t}"><span class="tbi">${TABIC[t]}</span><span class="hname">${TABN[t]}</span><span class="hgrip" aria-label="${TABN[t]} verschieben">${GRIP}</span></div>`).join('')}</div>
+  ${tabOrder().join()===tabStd().join()?'':'<button type="button" class="link quiet mid" data-a="tabstd">Standard wiederherstellen</button>'}`}
+function tabMove(from,to){const L=tabOrder(),[m]=L.splice(from,1),i=(S.settings.tabs||[]).indexOf('essen');L.splice(to,0,m);if(!L.includes('essen')&&i>=0)L.splice(i,0,'essen'); // ausgeschaltete Ernährung behält ihren Platz
+  S.settings.tabs=L;touch('state',300)}
 function pSKonto(){return `${topbar('Konto und Backup')}
   <div class="card glass stack" style="gap:14px">${USER?`<div><span class="label">Angemeldet als</span><div class="pval">${esc(USER.email||'…')}</div></div>${syncHTML()}<button type="button" class="btn danger" data-a="alogout">Abmelden</button>`
     :auth?`<span class="hint">Mit Konto sind deine Daten gesichert und auf allen Geräten gleich. Deine bisherigen Einträge nimmst du mit.</span>${syncHTML()}<button type="button" class="btn pri" data-a="alogin">Konto erstellen oder anmelden</button>`
@@ -3400,12 +3420,13 @@ function pSNotif(){const P=PS(),N=NUD(),age=notifAge(),old=age!=null&&age>48,u=N
   <section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen jeden Tag im Hintergrund. Einmal einrichten, danach nie wieder daran denken.</span>
     <ol class="steps"><li>App „Kurzbefehle“ öffnen, unten „Automation“, dann „+“.</li><li>„Tageszeit“ wählen, ${auto} Uhr, täglich, „Sofort ausführen“.</li><li>„Neue leere Automation“, Aktion „Run Script“ von Scriptable hinzufügen.</li><li>Als Skript „Sabrly“ wählen, „Run In App“ ausschalten, bei „Parameter“ den Text <code>sync</code> eintragen.</li></ol>
     ${P.on&&P.notify?'<span class="hint">Tipp für die Gebete: Leg eine zweite Automation an, die bei „App“ startet, zum Beispiel wenn du WhatsApp öffnest. So verschwinden Erinnerungen bald, nachdem du in Sabrly abgehakt hast.</span>':''}</div></section>`}
-Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto});
+Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto,sleiste:pSLeiste});
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),
   spage:el=>go({t:el.dataset.v}),
   motion:()=>{const an=RM();try{if(an===motionSys())localStorage.removeItem('sabrly-motion');else localStorage.setItem('sabrly-motion',an?'an':'aus')}catch(e){}if(window.setMotion)setMotion();render()},
   theme:el=>{const v=el.dataset.v;try{if(v)localStorage.setItem('sabrly-theme',v);else localStorage.removeItem('sabrly-theme')}catch(e){}if(window.setTheme)setTheme();render()},
+  tabstd:()=>{delete S.settings.tabs;touch('state',300);render()},
   nudge:()=>{const n=NUD();n.on=!n.on;touch('state',200);render()},
   pmk:()=>{const t=TPL[0];S.habits.unshift(normHabit({...clone(t),id:'h-'+newId(),created:today()}));touch('state',200);render();toast('Beten angelegt')},
   gstat:()=>{UI.tab='habits';UI.page=null;UI.stack=[];UI.sel=null;render('enter');const g=$('#pstat');if(g)g.scrollIntoView({block:'start'});else window.scrollTo(0,0)}});
