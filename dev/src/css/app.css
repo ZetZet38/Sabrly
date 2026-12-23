@@ -1,6 +1,6 @@
 /* Sabrly – Gestaltung
    Hell und dunkel:  html[data-theme="light|dark"], gesetzt in shell.html (Einstellungen → Darstellung, sonst wie das Handy).
-   Farbton je Seite: html[data-tone="gruen|rot|blau|safran|petrol"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
+   Farbton je Seite: html[data-tone="gruen|pflaume|rot|blau|safran|petrol"], gesetzt in render() – Heute/Einstellungen grün, Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
    --ink    = Grundton für Linien und zarte Flächen (dunkel auf hell, weiß auf dunkel)
    --accent = Flächen mit weißer Schrift, --accent-t = Schrift und Symbole, --ok/--ok-t = „erledigt“ (immer grün, auf jeder Seite)
    Auf den farbigen Köpfen (.top, .ptopbar, .phero) und der Gebetskarte ist die Schrift in beiden Modi weiß. */
@@ -25,7 +25,7 @@
   --gold:#946500;--gold-f:#F2B530;--gold-2:#D69100; /* gold Schrift · gold Fläche · große Zahl und Balken im selben Ton */
   --ro-1:#1F8650;--ro-2:#4DBB7E;--ro-3:#F9CC5A;--ro-4:#DF9A10;
   --amber:#B35C00;--orange:#CF4F16;--blue:#1769C4;--crit:#CC2F45;--green:var(--ok-t);
-  --c-g:#1F8650;--c-b:#1C76D6;--c-o:#C94F12;--c-r:#D2364C;--c-t:#0C8A8C;--c-y:#956600;--c-sa:#B04508;--c-p:#6D55CF;
+  --c-g:#1F8650;--c-b:#1C76D6;--c-o:#C94F12;--c-r:#D2364C;--c-t:#0C8A8C;--c-y:#956600;--c-sa:#B04508;--c-p:#6D55CF;--c-pf:#8A2F92;
   --m1:#D9455A;--m2:#E07B3A;--m3:#D9A514;--m4:#6FAF45;--m5:#23905A;
   --i-g:#23794A;--i-b:#1C76D6;--i-r:#D2364C;--i-o:#E0631F;--i-y:#D99A0B;--i-t:#0C8A8C;--i-p:#6D55CF;--i-n:#66716C;
   --num:"Barlow Condensed","SF Pro Display",-apple-system,system-ui,sans-serif;
@@ -58,17 +58,18 @@ html[data-theme="dark"]{
   --gold:#FFCE5C;--gold-f:#F7BE42;--gold-2:#F7BE42;
   --ro-1:#2C9159;--ro-2:#5BD697;--ro-3:#FFE08C;--ro-4:#F0AE2A;
   --amber:#FFB04D;--orange:#FF8B52;--blue:#64B1FF;--crit:#FF7381;
-  --c-g:#4FCB8A;--c-b:#64B1FF;--c-o:#FF9259;--c-r:#FF7381;--c-t:#46CFCB;--c-y:#FFC94F;--c-sa:#FFB04A;--c-p:#A794FF;
+  --c-g:#4FCB8A;--c-b:#64B1FF;--c-o:#FF9259;--c-r:#FF7381;--c-t:#46CFCB;--c-y:#FFC94F;--c-sa:#FFB04A;--c-p:#A794FF;--c-pf:#E79AE0;
   --m1:#FF7381;--m2:#FF9E63;--m3:#FFCE5C;--m4:#9BD66C;--m5:#4FCB8A;
   --sheet:#191D1C;--toast:#343C38;
   color-scheme:dark;
 }
-/* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen */
-:root,[data-tone="gruen"]{--h0:#0C4A2E;--h1:#23794A;--h2:#2B9556;--h3:#93C043;--bar:#207246;--accent:#23794A;--accent-2:#2C9159;--accent-t:var(--ok-t)}
+/* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen; --l0/--l1/--l2 = wo Schatten, Licht und Helles liegen */
+:root,[data-tone="gruen"]{--h0:#043D2F;--h1:#167148;--h2:#2F9E4C;--h3:#C3DB3C;--bar:#14673F;--accent:#1E7748;--accent-2:#2C9159;--accent-t:var(--ok-t);--l1:96% 52% at 108% 27%;--l2:100% 46% at 72% 56%;--l0:92% 62% at -12% 24%}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
-[data-tone="safran"]{--h0:#8E2C06;--h1:#C04D08;--h2:#DD640C;--h3:#FFB52E;--bar:#B4480A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa)}
-[data-tone="petrol"]{--h0:#043F49;--h1:#07747C;--h2:#0B9490;--h3:#43D0A8;--bar:#07646C;--accent:#07747C;--accent-2:#0B8E90;--accent-t:var(--c-t)}
-[data-tone="blau"]{--h0:#0D58B4;--h1:#1676D4;--h2:#1F8ADB;--h3:#52B6F0;--bar:#156FC9;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue)}
+[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:88% 44% at -6% 52%;--l2:92% 46% at 24% 62%;--l0:96% 60% at 112% 20%}
+[data-tone="petrol"]{--h0:#04475A;--h1:#067D8A;--h2:#0AA3A6;--h3:#4FE3CC;--bar:#066C7A;--accent:#067A86;--accent-2:#0A959B;--accent-t:var(--c-t)}
+[data-tone="blau"]{--h0:#1A2C9A;--h1:#1560D2;--h2:#1488E4;--h3:#52DDF8;--bar:#1853C4;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue);--l1:92% 50% at 108% 27%;--l2:100% 48% at 78% 56%;--l0:94% 64% at -12% 22%}
+[data-tone="pflaume"]{--h0:#3C1150;--h1:#7D2A86;--h2:#A03A92;--h3:#F096B4;--bar:#6C2476;--accent:#7D2A86;--accent-2:#96389A;--accent-t:var(--c-pf)}
 html[data-theme="dark"],html[data-theme="dark"] [data-tone]{--bar:color-mix(in srgb,var(--h1) 72%,#000)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0}
@@ -87,9 +88,9 @@ body.paged .tabbar,body.authmode .tabbar{display:none}
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
    .bgfx = Farbfläche hinter allem · .kante = dieselbe Fläche über dem Blatt, ausgeschnitten bis auf Kopfzeile und runde Ecken ·
    .kappe = Statusleiste. Sie muss ein echtes festes Element mit background-color sein: dann legt iOS dort keinen Schleier über die Seite. */
-.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
+.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(var(--l1,85% 46% at 106% 24%),color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(var(--l2,95% 50% at 80% 52%),color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(var(--l0,90% 60% at -10% 22%),var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
 .bgfx,.kante,.fg{--gl:80%;--gd:100%;--gr:var(--h1)}
-html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
+html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:70%;--gd:90%;--gr:color-mix(in srgb,var(--h1) 86%,#000)}
 .bgfx{height:var(--mh);z-index:0}
 html.start .bgfx,.fg{height:100vh;height:100lvh;background-color:var(--gr)}
 .kante{--kh:var(--sat);height:calc(var(--kh) + 26px);z-index:14;
@@ -241,13 +242,18 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 .dring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--num);font-size:17px;font-weight:700;line-height:1}
 
 /* Spruch des Tages: die Überschrift der Seite */
-.quote{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;width:100%;padding:0 8px;margin-top:21px;color:#fff;transition:opacity .15s;padding-bottom:9px}
+.quote{position:relative;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;width:100%;padding:0 6px 12px;margin-top:22px;color:#fff;transition:opacity .15s}
+.quote::before{content:"";position:absolute;z-index:-1;inset:4px calc(-1*var(--side)) -14px;background:radial-gradient(closest-side,rgba(0,34,20,.44),transparent)}
 .quote:active{opacity:.6}
-.quote .ql{font-size:13px;font-weight:550;color:rgba(255,255,255,.94)}
-.quote .qt{font-family:var(--serif);font-size:33px;line-height:1.08;letter-spacing:-.014em;overflow-wrap:anywhere;text-wrap:balance}
-.quote .qt.m{font-size:27px;line-height:1.13}
-.quote .qt.l{font-size:21px;line-height:1.22;letter-spacing:-.005em}
-.quote .qs{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.9)}
+.quote .ql{display:flex;align-items:center;gap:12px;width:min(270px,78%);color:#FFD566}
+.quote .ql i{flex:1;height:1.5px;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor);transform-origin:100% 50%}
+.quote .ql i:last-child{background:linear-gradient(270deg,transparent,currentColor);transform-origin:0 50%}
+.quote .ql svg{width:19px;height:19px;fill:currentColor;flex:none}
+.quote .qt{font-family:var(--serif);font-size:40px;line-height:1.05;letter-spacing:-.016em;text-wrap:balance}
+.quote .qt span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.quote .qt.m{font-size:32px;line-height:1.09}
+.quote .qt.l{font-size:24px;line-height:1.19;letter-spacing:-.007em}
+.quote .qs{font-size:14px;font-weight:650;color:#FFD566;margin-top:-2px}
 .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .qlist li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .qlist li:last-child{border-bottom:0}

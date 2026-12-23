@@ -30,7 +30,7 @@
 <style>
 /* Sabrly – Gestaltung
    Hell und dunkel:  html[data-theme="light|dark"], gesetzt in shell.html (Einstellungen → Darstellung, sonst wie das Handy).
-   Farbton je Seite: html[data-tone="gruen|rot|blau|safran|petrol"], gesetzt in render() – Heute/Habits/Einstellungen grün, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
+   Farbton je Seite: html[data-tone="gruen|pflaume|rot|blau|safran|petrol"], gesetzt in render() – Heute/Einstellungen grün, Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol.
    --ink    = Grundton für Linien und zarte Flächen (dunkel auf hell, weiß auf dunkel)
    --accent = Flächen mit weißer Schrift, --accent-t = Schrift und Symbole, --ok/--ok-t = „erledigt“ (immer grün, auf jeder Seite)
    Auf den farbigen Köpfen (.top, .ptopbar, .phero) und der Gebetskarte ist die Schrift in beiden Modi weiß. */
@@ -55,7 +55,7 @@
   --gold:#946500;--gold-f:#F2B530;--gold-2:#D69100; /* gold Schrift · gold Fläche · große Zahl und Balken im selben Ton */
   --ro-1:#1F8650;--ro-2:#4DBB7E;--ro-3:#F9CC5A;--ro-4:#DF9A10;
   --amber:#B35C00;--orange:#CF4F16;--blue:#1769C4;--crit:#CC2F45;--green:var(--ok-t);
-  --c-g:#1F8650;--c-b:#1C76D6;--c-o:#C94F12;--c-r:#D2364C;--c-t:#0C8A8C;--c-y:#956600;--c-sa:#B04508;--c-p:#6D55CF;
+  --c-g:#1F8650;--c-b:#1C76D6;--c-o:#C94F12;--c-r:#D2364C;--c-t:#0C8A8C;--c-y:#956600;--c-sa:#B04508;--c-p:#6D55CF;--c-pf:#8A2F92;
   --m1:#D9455A;--m2:#E07B3A;--m3:#D9A514;--m4:#6FAF45;--m5:#23905A;
   --i-g:#23794A;--i-b:#1C76D6;--i-r:#D2364C;--i-o:#E0631F;--i-y:#D99A0B;--i-t:#0C8A8C;--i-p:#6D55CF;--i-n:#66716C;
   --num:"Barlow Condensed","SF Pro Display",-apple-system,system-ui,sans-serif;
@@ -88,17 +88,18 @@ html[data-theme="dark"]{
   --gold:#FFCE5C;--gold-f:#F7BE42;--gold-2:#F7BE42;
   --ro-1:#2C9159;--ro-2:#5BD697;--ro-3:#FFE08C;--ro-4:#F0AE2A;
   --amber:#FFB04D;--orange:#FF8B52;--blue:#64B1FF;--crit:#FF7381;
-  --c-g:#4FCB8A;--c-b:#64B1FF;--c-o:#FF9259;--c-r:#FF7381;--c-t:#46CFCB;--c-y:#FFC94F;--c-sa:#FFB04A;--c-p:#A794FF;
+  --c-g:#4FCB8A;--c-b:#64B1FF;--c-o:#FF9259;--c-r:#FF7381;--c-t:#46CFCB;--c-y:#FFC94F;--c-sa:#FFB04A;--c-p:#A794FF;--c-pf:#E79AE0;
   --m1:#FF7381;--m2:#FF9E63;--m3:#FFCE5C;--m4:#9BD66C;--m5:#4FCB8A;
   --sheet:#191D1C;--toast:#343C38;
   color-scheme:dark;
 }
-/* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen */
-:root,[data-tone="gruen"]{--h0:#0C4A2E;--h1:#23794A;--h2:#2B9556;--h3:#93C043;--bar:#207246;--accent:#23794A;--accent-2:#2C9159;--accent-t:var(--ok-t)}
+/* Farbton der Seite: h0 dunkel, h1 Grund, h2 hell, h3 Licht; --bar = Kopf beim Scrollen; --l0/--l1/--l2 = wo Schatten, Licht und Helles liegen */
+:root,[data-tone="gruen"]{--h0:#043D2F;--h1:#167148;--h2:#2F9E4C;--h3:#C3DB3C;--bar:#14673F;--accent:#1E7748;--accent-2:#2C9159;--accent-t:var(--ok-t);--l1:96% 52% at 108% 27%;--l2:100% 46% at 72% 56%;--l0:92% 62% at -12% 24%}
 [data-tone="rot"]{--h0:#7E1431;--h1:#C62F48;--h2:#DF4A2F;--h3:#F58A35;--bar:#BA2B45;--accent:#C62F48;--accent-2:#D94453;--accent-t:var(--c-r)}
-[data-tone="safran"]{--h0:#8E2C06;--h1:#C04D08;--h2:#DD640C;--h3:#FFB52E;--bar:#B4480A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa)}
-[data-tone="petrol"]{--h0:#043F49;--h1:#07747C;--h2:#0B9490;--h3:#43D0A8;--bar:#07646C;--accent:#07747C;--accent-2:#0B8E90;--accent-t:var(--c-t)}
-[data-tone="blau"]{--h0:#0D58B4;--h1:#1676D4;--h2:#1F8ADB;--h3:#52B6F0;--bar:#156FC9;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue)}
+[data-tone="safran"]{--h0:#8F1F0C;--h1:#C4480A;--h2:#E96A0C;--h3:#FFC02E;--bar:#B23C0A;--accent:#BF4B0A;--accent-2:#D55F10;--accent-t:var(--c-sa);--l1:88% 44% at -6% 52%;--l2:92% 46% at 24% 62%;--l0:96% 60% at 112% 20%}
+[data-tone="petrol"]{--h0:#04475A;--h1:#067D8A;--h2:#0AA3A6;--h3:#4FE3CC;--bar:#066C7A;--accent:#067A86;--accent-2:#0A959B;--accent-t:var(--c-t)}
+[data-tone="blau"]{--h0:#1A2C9A;--h1:#1560D2;--h2:#1488E4;--h3:#52DDF8;--bar:#1853C4;--accent:#1769C4;--accent-2:#2A84E0;--accent-t:var(--blue);--l1:92% 50% at 108% 27%;--l2:100% 48% at 78% 56%;--l0:94% 64% at -12% 22%}
+[data-tone="pflaume"]{--h0:#3C1150;--h1:#7D2A86;--h2:#A03A92;--h3:#F096B4;--bar:#6C2476;--accent:#7D2A86;--accent-2:#96389A;--accent-t:var(--c-pf)}
 html[data-theme="dark"],html[data-theme="dark"] [data-tone]{--bar:color-mix(in srgb,var(--h1) 72%,#000)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0}
@@ -117,9 +118,9 @@ body.paged .tabbar,body.authmode .tabbar{display:none}
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
    .bgfx = Farbfläche hinter allem · .kante = dieselbe Fläche über dem Blatt, ausgeschnitten bis auf Kopfzeile und runde Ecken ·
    .kappe = Statusleiste. Sie muss ein echtes festes Element mit background-color sein: dann legt iOS dort keinen Schleier über die Seite. */
-.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(85% 46% at 106% 24%,color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(95% 50% at 80% 52%,color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(90% 60% at -10% 22%,var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
+.bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(var(--l1,85% 46% at 106% 24%),color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(var(--l2,95% 50% at 80% 52%),color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(var(--l0,90% 60% at -10% 22%),var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
 .bgfx,.kante,.fg{--gl:80%;--gd:100%;--gr:var(--h1)}
-html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:62%;--gd:86%;--gr:color-mix(in srgb,var(--h1) 82%,#000)}
+html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:70%;--gd:90%;--gr:color-mix(in srgb,var(--h1) 86%,#000)}
 .bgfx{height:var(--mh);z-index:0}
 html.start .bgfx,.fg{height:100vh;height:100lvh;background-color:var(--gr)}
 .kante{--kh:var(--sat);height:calc(var(--kh) + 26px);z-index:14;
@@ -271,13 +272,18 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 .dring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--num);font-size:17px;font-weight:700;line-height:1}
 
 /* Spruch des Tages: die Überschrift der Seite */
-.quote{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;width:100%;padding:0 8px;margin-top:21px;color:#fff;transition:opacity .15s;padding-bottom:9px}
+.quote{position:relative;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;width:100%;padding:0 6px 12px;margin-top:22px;color:#fff;transition:opacity .15s}
+.quote::before{content:"";position:absolute;z-index:-1;inset:4px calc(-1*var(--side)) -14px;background:radial-gradient(closest-side,rgba(0,34,20,.44),transparent)}
 .quote:active{opacity:.6}
-.quote .ql{font-size:13px;font-weight:550;color:rgba(255,255,255,.94)}
-.quote .qt{font-family:var(--serif);font-size:33px;line-height:1.08;letter-spacing:-.014em;overflow-wrap:anywhere;text-wrap:balance}
-.quote .qt.m{font-size:27px;line-height:1.13}
-.quote .qt.l{font-size:21px;line-height:1.22;letter-spacing:-.005em}
-.quote .qs{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.9)}
+.quote .ql{display:flex;align-items:center;gap:12px;width:min(270px,78%);color:#FFD566}
+.quote .ql i{flex:1;height:1.5px;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor);transform-origin:100% 50%}
+.quote .ql i:last-child{background:linear-gradient(270deg,transparent,currentColor);transform-origin:0 50%}
+.quote .ql svg{width:19px;height:19px;fill:currentColor;flex:none}
+.quote .qt{font-family:var(--serif);font-size:40px;line-height:1.05;letter-spacing:-.016em;text-wrap:balance}
+.quote .qt span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.quote .qt.m{font-size:32px;line-height:1.09}
+.quote .qt.l{font-size:24px;line-height:1.19;letter-spacing:-.007em}
+.quote .qs{font-size:14px;font-weight:650;color:#FFD566;margin-top:-2px}
 .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .qlist li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .qlist li:last-child{border-bottom:0}
@@ -1068,12 +1074,12 @@ html[data-theme="dark"]{--mp:#FF8A5C;--mc:#FFC94F;--mf:#4FCFC0}
 .ef .pf .ic{width:16px;height:16px;color:var(--faint);margin-right:2px}
 .mini.ja{background:var(--ok-2)}
 /* Scannen und Eintragen sitzen im schwarzen Sockel über den Reitern: mit dem Daumen erreichbar und nichts wird verdeckt */
-.blatt:has(>.eact){padding-bottom:calc(var(--tabh) + 118px + var(--sab))}
-.blatt>.eact{position:fixed;z-index:19;left:0;right:0;bottom:calc(var(--tabh) + var(--sab) - 1px);padding:12px max(16px,calc((100vw - 528px)/2)) 5px;background:#050706;display:flex;gap:8px}
+.wrap:has(>.eact)>.blatt{padding-bottom:calc(var(--tabh) + 118px + var(--sab))}
+.wrap>.eact{position:fixed;z-index:19;left:0;right:0;bottom:calc(var(--tabh) + var(--sab) - 1px);padding:12px max(16px,calc((100vw - 528px)/2)) 5px;background:#050706;display:flex;gap:8px}
 .eact::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:26px;pointer-events:none;background:radial-gradient(circle at 26px 0,transparent 25.5px,#050706 26px) left/26px 26px no-repeat,radial-gradient(circle at 0 0,transparent 25.5px,#050706 26px) right/26px 26px no-repeat}
 body:has(.eact) .tabbar::before{display:none}
-.blatt>.eact.fuss{bottom:0;padding-bottom:calc(12px + var(--sab))}
-body.paged .blatt:has(>.eact){padding-bottom:calc(112px + var(--sab))}
+.wrap>.eact.fuss{bottom:0;padding-bottom:calc(12px + var(--sab))}
+body.paged .wrap:has(>.eact)>.blatt{padding-bottom:calc(112px + var(--sab))}
 body.paged:has(.eact) .toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .eact button{min-height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:9px;color:#fff;font-size:16px;font-weight:650;transition:transform .15s}
@@ -1148,38 +1154,46 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 #ef-w:empty{display:none}
 @media (max-width:374px){#e-tabs button{font-size:12.5px;padding-inline:2px;letter-spacing:-.01em}}
 @media (max-width:350px){.emac{gap:9px}.emac b{font-size:20px}.emac b small{font-size:13px}.eqi input{font-size:52px}.ek b{font-size:46px}.ekopf{gap:14px}.sec-h h2{overflow-wrap:anywhere}}
-/* Kalender. Jede Schicht hat eine Farbe (.kc-…: --kf Fläche, --kt Schrift darauf, --kh Ton auf dem farbigen Kopf) und eine Höhe nach der Tageszeit (.l0 Früh, .l1 Spät, .l2 Nacht, .lv rund um die Uhr) */
+/* Kalender. Jede Schicht hat eine Farbe (.kc-…: --kf Fläche, --kt Schrift darauf, --kh Ton auf dem farbigen Kopf) und im Monat ein Band; darunter stehen Termine, Training und Aufgaben mit Namen */
 .kc-y{--kf:#FFC933;--kt:#3B2A00;--kh:#FFD35C}.kc-o{--kf:#FF8F45;--kt:#3D1700;--kh:#FFB07C}.kc-r{--kf:#DC3A50;--kt:#fff;--kh:#FF8E93}.kc-b{--kf:#1F76DB;--kt:#fff;--kh:#8FC6FF}
 .kc-n{--kf:#34418F;--kt:#fff;--kh:#C3CDFF}.kc-t{--kf:#0B827D;--kt:#fff;--kh:#83E5D9}.kc-g{--kf:#2A8A52;--kt:#fff;--kh:#9DE6B4}.kc-p{--kf:#7457D0;--kt:#fff;--kh:#D5C6FF}
 html[data-theme="dark"] .kc-n{--kf:#5262C6}html[data-theme="dark"] .kc-r{--kf:#E2485C}
 .ku-u{--kf:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent-t) 34%,var(--bg)) 0 5px,color-mix(in srgb,var(--accent-t) 17%,var(--bg)) 5px 10px);--kt:var(--fg)}
 .ku-k{--kf:repeating-linear-gradient(135deg,rgb(var(--ink)/.2) 0 5px,rgb(var(--ink)/.09) 5px 10px);--kt:var(--fg)}
 .kfrei{--kf:rgb(var(--ink)/.08);--kt:var(--fg)}
-/* Kopf */
-.kkopf .big{font-size:40px}.kkopf .ql{font-size:14px}.kkopf{padding-bottom:4px}.kkopf.leer{padding-bottom:18px}
-.kwelle{display:block;width:100%;max-width:380px;margin-top:16px;overflow:visible}
-.kwelle .s path{fill:none;stroke:var(--kh);stroke-linecap:round}.kwelle .v path{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2.6;stroke-linecap:round}
-.kwelle circle{fill:rgba(255,255,255,.62)}.kwelle text{font:600 12px var(--ui);fill:rgba(255,255,255,.86);text-anchor:middle}.kwelle text.h{fill:#fff;font-weight:800}
+/* Kopf: Lauf der Sonne über sieben Tage, von Rand zu Rand */
+.kkopf{align-items:flex-start!important}.kkopf>div:first-child{min-width:0;flex:1}.kkopf .ql{display:block;font-size:14px;font-weight:600;color:rgba(255,255,255,.95)}.top .kkopf .big{font-size:30px;line-height:1.05;margin-top:4px;text-wrap:balance}
+.khim{margin:5px calc(-1*var(--side)) 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.khim::-webkit-scrollbar{display:none}.khim svg{display:block}
+.khim .tief{fill:rgba(0,20,36,.34)}.khim .hoch{fill:rgba(255,255,255,.13)}.khim .nst{fill:#fff;opacity:.6}.khim .hor{fill:none;stroke:rgba(255,255,255,.36);stroke-width:1;stroke-dasharray:1.5 5;stroke-linecap:round}.khim .weg{fill:none;stroke:rgba(255,255,255,.44);stroke-width:1.8;stroke-linecap:round}
+.khim stop{stop-color:var(--kh)}.khim .gl{fill:none;stroke:var(--kh);stroke-width:16;stroke-linecap:round;opacity:.17}.khim .ba{fill:none;stroke:var(--kh);stroke-width:6;stroke-linecap:round}.khim .alt0{opacity:.55}
+.khim text{font:700 12.5px var(--ui);fill:var(--kh);text-anchor:middle}.khim .st{fill:#FFD566;stroke:rgba(0,44,56,.75);stroke-width:1.6}
+.khim .jt circle,.khim .jt path{fill:#fff}.khim .jt .h1{opacity:.32}.khim .jt .h2{opacity:.17}
+.ktage{display:grid;grid-template-columns:repeat(14,1fr);padding-bottom:2px}.ktage button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:46px;color:#fff;border-radius:12px}
+.ktage small{font-size:12px;font-weight:600;opacity:.92}.ktage b{font-size:20px;font-weight:600;line-height:26px;min-width:32px;border-radius:13px}.ktage .frei b{opacity:.72}.ktage .heute b{background:#fff;color:var(--h1);font-weight:700;opacity:1}
 /* Monat */
 .kmsec{gap:12px;touch-action:pan-y}.kmsec .right{gap:8px}
+html[data-tone="petrol"] body:not(.paged) .blatt{padding-top:19px}
+/* Alle Bänder einer Woche liegen auf derselben Höhe, damit die Zahlen auf einer Linie stehen. Darunter wächst die Woche mit ihren Einträgen */
 .kmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;margin:0 -4px}
 .kmon .wd{font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;padding-bottom:5px}
-.kd{position:relative;height:50px;min-width:0;display:block;padding:0}
+.kd{position:relative;min-height:42px;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:4px 0}.kvoll .kd{min-height:53px}
 .kd.ft{background:rgb(var(--ink)/.05);border-radius:12px}
-.kb{position:absolute;left:2px;right:2px;top:8px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--kf,none);color:var(--kt,var(--fg))}
-.kb.l0{top:1px}.kb.l2{top:15px}.kb.lv{top:1px;height:48px}
+.kb{position:relative;margin:0 2px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--kf,none);color:var(--kt,var(--fg))}
+.kn1{position:relative;display:block;flex:none;height:14px;margin:2px 2px 0;border-radius:4.5px;background:color-mix(in srgb,var(--kf) 26%,var(--bg));font-size:10.3px;line-height:14px;font-weight:650;letter-spacing:-.025em;color:var(--fg);text-align:left;white-space:nowrap}
+.kn1 i{position:absolute;z-index:2;left:0;top:0;width:calc(var(--n,1)*100% + (var(--n,1) - 1)*4px);padding-left:3px;overflow:hidden;font-style:normal;pointer-events:none}
+.kn1.ka{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kn1.ke{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.kn1.ktr{--kf:var(--c-r)}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
+html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
 /* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
 .kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
 .kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
-.kb.ka{left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}.kb.ke{right:-1px;border-top-right-radius:0;border-bottom-right-radius:0}
+.kb.ka{margin-left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}.kb.ke{margin-right:-1px;border-top-right-radius:0;border-bottom-right-radius:0}
 .kb b{font-family:var(--num);font-size:20px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;min-width:27px;height:27px;border-radius:14px;display:grid;place-items:center}
 .kb.kx{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--kt) 62%,transparent)}
 .kd.kweg .kb{border:2px dashed var(--kf);background:none;color:var(--fg)}
 .kd.heute .kb b{background:var(--fg);color:var(--bg);font-weight:700}
-.kd.sel,.kd.cur{z-index:1}.kd.vor .kb.ka,.kb.ka[class*="ku-"]{left:0}.kd.vor .kb.ke,.kb.ke[class*="ku-"]{right:0}
-.kd.sel::after,.kd.cur::after{content:"";position:absolute;inset:-2px;border-radius:14px;border:2.5px solid var(--accent-t);pointer-events:none}
-.kpt{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px}.kpt i{width:5px;height:5px;border-radius:50%;background:var(--kf)}
-.kb[class*="kc-"] .kpt i,.kb[class*="ku-"] .kpt i{background:currentColor}.kb:has(.kpt) b{transform:translateY(-4px);height:24px;min-width:24px}.kd.heute .kb:has(.kpt) b{font-size:16.5px}.kb.lv:has(.kpt) b{transform:none}
+.kd.sel,.kd.cur{z-index:1}.kd.vor .kb.ka,.kb.ka[class*="ku-"]{margin-left:0}.kd.vor .kb.ke,.kb.ke[class*="ku-"]{margin-right:0}
+.kd.sel::after,.kd.cur::after{content:"";position:absolute;inset:-1px 0;border-radius:14px;border:2.5px solid var(--accent-t);pointer-events:none}
 .ksum{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13.5px;color:var(--muted);font-weight:550;padding-top:3px}
 .ksum span{display:inline-flex;align-items:center;gap:6px}.ksum i{width:13px;height:9px;border-radius:4px;background:var(--kf)}.ksum b{font-size:17px;font-weight:600;color:var(--fg)}
 /* Tag */
@@ -1197,21 +1211,42 @@ html[data-theme="dark"] .kc-n{--kf:#5262C6}html[data-theme="dark"] .kc-r{--kf:#E
 .kstand{border-radius:var(--r-md);padding:13px 16px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:3px;min-height:74px}
 .kstand b{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.08;letter-spacing:-.01em}.kstand span{font-size:14px;color:var(--muted)}.kstand .qchips{margin-top:9px}.kstand .qchips button{text-align:left}
 .kstand.ja{background:var(--accent);border-color:transparent;color:#fff}.kstand.ja span{color:rgba(255,255,255,.93)}.kstand.ja .qchips button{background:rgba(255,255,255,.17);color:#fff}.kstand.ja .qchips button.on{background:#fff;color:var(--accent)}
-.kd.vor .kb[class*="kc-"]{opacity:.42}.kd .mo{position:absolute;top:-1px;left:0;right:0;text-align:center;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em}.kd .kb:has(.mo) b{transform:translateY(4px);font-size:18px}
-.blatt>.kpal{gap:7px;padding-inline:12px}.kpal button{flex:1 1 0;min-width:0;background:var(--kf);color:var(--kt);font-size:15.5px}.kpal .kfrei{background:#2B3331;color:#fff}.kpal .kn{flex:0 0 42px;background:#1B2120;color:#C9D3CF}.kpal .kn .ic{width:19px;height:19px}.kpal button:disabled{opacity:.4}
-.kstreif{display:flex;gap:0;height:22px;min-width:0;flex:none;width:108px}.kstreif i{flex:1 1 0;min-width:0;height:11px;margin-top:6px;position:relative;font-style:normal}
-.kstreif i[class]{background:var(--kf);border-radius:3px}.kstreif .l0{margin-top:0}.kstreif .l2{margin-top:11px}.kstreif .lv{margin-top:0;height:22px}
-.kstreif i:not([class])::after{content:"";position:absolute;left:50%;top:4px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:rgb(var(--ink)/.24)}
-.card>.kstreif{width:100%;height:30px}.card>.kstreif i{height:15px}.card>.kstreif .l2{margin-top:15px}
+.kd.vor .kb[class*="kc-"]{opacity:.42}.kd .mo{position:absolute;top:1px;left:0;right:0;text-align:center;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em}.kd .kb:has(.mo) b{transform:translateY(4px);font-size:18px}
+.wrap>.kpal{gap:7px;padding-inline:12px}.kpal button{flex:1 1 0;min-width:0;background:var(--kf);color:var(--kt);font-size:15.5px}.kpal .kfrei{background:#2B3331;color:#fff}.kpal .kn{flex:0 0 42px;background:#1B2120;color:#C9D3CF}.kpal .kn .ic{width:19px;height:19px}.kpal button:disabled{opacity:.4}
+.kstreif{display:flex;gap:0;height:22px;min-width:0;flex:none;width:108px}.kstreif i{flex:1 1 0;min-width:0;height:14px;margin-top:4px;position:relative;font-style:normal}
+.kstreif i[class]{background:var(--kf);border-radius:3px}
+.kstreif i:not([class])::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:rgb(var(--ink)/.24)}
+.card>.kstreif{width:100%;height:22px}.card>.kstreif i{height:20px;margin-top:0}.card>.kstreif i:not([class])::after{top:8px}
 .ksr{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 16px;min-height:58px}.ksr b{font-size:15.5px;font-weight:600;line-height:1.25}
 .kgr{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;text-align:left;padding:12px 16px 14px}.kgr .tx{flex-direction:row;align-items:baseline;gap:9px}.kgr b{font-size:16px;font-weight:600}
-.kstreif.bu{width:100%;height:36px}.kstreif.bu i{height:22px;font:700 14px/22px var(--num);text-align:center;color:var(--kt);margin-top:7px}.kstreif.bu .l0{margin-top:0}.kstreif.bu .l2{margin-top:14px}.kstreif.bu i:not([class])::after{top:9px}
+.kstreif.bu{width:100%;height:24px}.kstreif.bu i{height:24px;font:700 15px/24px var(--num);text-align:center;color:var(--kt);margin-top:0}.kstreif.bu i:not([class])::after{top:9px}
 .kgr.on{background:color-mix(in srgb,var(--accent-t) 15%,transparent)}.kgr.on b::after{content:"✓";margin-left:8px;color:var(--accent-t);font-weight:800}
 .kzyk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kzyk button{min-height:56px;border-radius:14px;background:var(--kf);color:var(--kt);display:flex;flex-direction:column;align-items:center;justify-content:center}.kzyk b{font-family:var(--num);font-size:21px;line-height:1}.kzyk small{font-size:12px;font-weight:600;margin-top:2px}.kzyk button.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--accent-t)}
 .txtbtn:disabled{opacity:.45}
-/* Heute: die Schicht als Strich unter dem Tag, wieder in ihrer Höhe */
-.kst{position:relative;display:block;width:22px;height:13px;margin-top:-1px}.kst[class*="kc-"]::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:var(--kh)}.kst.l1::after{top:4px}.kst.l2::after{top:8px}.kst.lv::after{height:13px}
-.kst.ku-u::after,.kst.ku-k::after{content:"";position:absolute;left:0;right:0;top:4px;height:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75)}
+/* Heute: die Schicht als Strich unter dem Tag */
+.kst{position:relative;display:block;width:22px;height:8px;margin-top:1px}.kst[class*="kc-"]::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:var(--kh)}
+.kst.ku-u::after,.kst.ku-k::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75)}
+
+/* Knopfleiste und Kurzwahl */
+html[data-tone="petrol"] .eact .es{background:#1A2729}html[data-tone="petrol"] .eact .es .ic{width:20px;height:20px;color:#5FE3D2}
+body.kkurz .tabbar{display:none}body.kkurz .wrap>.blatt{padding-bottom:calc(150px + var(--sab))}body.kkurz .toast{bottom:calc(136px + var(--sab))}
+.kkh{align-items:center!important}.kkh .sub{color:rgba(255,255,255,.95)}
+.wrap>.kkp{flex-direction:column;gap:9px;padding:12px 0 calc(10px + var(--sab))}
+.kkt{display:flex;align-items:baseline;gap:9px;padding:0 18px;color:#fff;min-height:24px}.kkt b{font-size:17px;font-weight:700}.kkt span{font-size:14px;color:#AEBAB6;flex:1}.eact .kkt button{min-height:0;padding:6px 0 6px 16px;margin:-6px 0;font-size:15px;color:#6FE8D8}
+.kkr{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}.kkr::-webkit-scrollbar{display:none}
+.kkr button{flex:none;min-width:62px;max-width:150px;padding:0 15px;min-height:46px;background:var(--kf);color:var(--kt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kkr button.on{box-shadow:0 0 0 2.5px #050706,0 0 0 5px #fff}
+.kkr .kfrei{background:#2B3331;color:#fff}.kkr .ku-u,.kkr .ku-k{--kf:repeating-linear-gradient(135deg,#1F4B4C 0 5px,#163537 5px 10px);color:#fff}.kkr .ku-k{--kf:repeating-linear-gradient(135deg,#3B4341 0 5px,#2A302F 5px 10px)}
+.kkr .kke{background:#1B2221;color:#fff}.kkr .kke::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--kh);flex:none}.kkr .kn{min-width:46px;padding:0;background:#1B2221;color:#6FE8D8}.kkr .kn .ic{width:20px;height:20px}
+/* kleines Fenster */
+.fovl{position:fixed;inset:0;z-index:56;background:rgba(4,14,16,.52);display:flex;justify-content:center;align-items:flex-start;padding:calc(var(--oben) + 5vh) 14px 14px;overflow:auto;overscroll-behavior:contain}
+.fen{--fill:var(--card-2);width:100%;max-width:372px;border-radius:30px;background:var(--sheet);padding:17px 16px 16px;display:flex;flex-direction:column;gap:13px;box-shadow:0 30px 70px -18px rgba(0,10,14,.6)}
+.feh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-left:3px}.feh h3{margin:0;font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-.012em;line-height:1.05}.feh .rbtn{background:var(--fill);box-shadow:none}
+.fen .fen-n{min-height:52px;font-size:18px;font-weight:600;border-radius:16px}.fen .hint{padding:0 3px;margin-top:-3px}
+.fel{border-radius:18px;background:var(--fill)}.fer{display:flex;align-items:center;gap:7px;min-height:48px;padding:5px 7px 5px 15px;font-size:16px}.fer>span:first-child{flex:1;min-width:0}.fer+.fer{border-top:1px solid var(--line)}.fer .switch{margin-right:5px}.fer em{font-style:normal;font-size:14px;color:var(--muted)}
+.fei,.fes{background:var(--sheet);border:0;border-radius:11px;min-height:36px;padding:0 10px;font-size:15.5px;font-weight:600;color:var(--fg);-webkit-appearance:none;appearance:none;min-width:0;text-align:center}.fei[type=date]{width:138px}.fei[type=time]{width:76px}.fei::-webkit-date-and-time-value{text-align:center;margin:0}.fei::-webkit-calendar-picker-indicator{display:none}.kz2{width:64px}
+.fes{position:relative;display:inline-flex;align-items:center;gap:4px;padding-right:9px}.fes select{-webkit-appearance:none;appearance:none;background:none;border:0;font:inherit;color:inherit;min-height:36px;text-align:right;text-align-last:right;max-width:176px}.fes .ic{width:12px;height:12px;transform:rotate(90deg);color:var(--muted);pointer-events:none}
+.fef{display:flex;gap:9px}.fef .btn{flex:1;background:var(--fill)}.fef .btn.pri{background:var(--accent);color:#fff}.fef .btn.danger{flex:0 0 54px;padding:0;display:grid;place-items:center}.fef .btn.danger .ic{width:21px;height:21px}.fef .btn.danger.arm{background:#D2364C;color:#fff}
+.fen>.btn{background:var(--fill)}.fen .kwahl button.on{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 5px var(--accent-t)}.fen .kwahl button{min-height:58px}
 /* Leiste unten, kurze Meldungen */
 /* schwarzer Sockel: die Seite liegt mit runden Ecken darüber (die Ecken malt ::before) */
 .tabbar{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(var(--sab) - 4px);min-height:calc(var(--tabh) + var(--sab));display:grid;grid-template-columns:repeat(var(--tabs,4),1fr);align-items:start;background:#050706}
@@ -1243,6 +1278,7 @@ html[data-motion="aus"] :is(.wrap.enter,.wrap.push,.tovl,.toast,.trest){animatio
 <div class="toast" id="toast" hidden></div>
 <div id="restbar"></div>
 <div id="sheet"></div>
+<div id="fenster"></div>
 <div id="start" aria-hidden="true"></div>
 <script>
 /* Rose als Zeichnung: Stern (5 Gebete), Blätter (Habits), Rahmen (Training). Für App-Start und „Alles geschafft“. */
@@ -1539,7 +1575,7 @@ function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',i
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
      ern         {on: ±Zeit des Schalters, z: Ziele, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, positiv = „Tag fertig“
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -1689,14 +1725,18 @@ function offFood(p){if(!p)return null;const set=(p.nutrition&&p.nutrition.aggreg
 async function offGet(code){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('p',12))return {st:'busy'};
   const r=await offJson(`${OFF}/api/v3.6/product/${code}.json?fields=code,product_name,product_name_de,brands,product_quantity,product_quantity_unit,serving_quantity,serving_quantity_unit,nutrition&${OFFID}`);
   if(r.st!=='ok')return r;if(!r.j.product)return {st:/not_found/.test(JSON.stringify(r.j.result||''))?'none':'err'};const x=offFood(r.j.product);return x?{st:'ok',...x}:{st:'none'}}
+// Fertigprodukte mit Schwein oder Gelatine im Namen zeigt die Suche nicht (die eigene Liste ist schon beim Bauen ohne, siehe dev/essen/halal.py)
+const HARAM=/schwein(?!eohr)|domuz|\bpork\b|gelatine|blutwurst|eisbein|kassel|prosciutto|serrano|guanciale|pancetta|jambon|\bham\b/i,WURSTIG=/speck|bacon|schinken|salami|chorizo|leberk[äa]s|fleischk[äa]s|mett(wurst|brötchen|enden)|wiener würst|bockwurst|bratwurst|currywurst/i,
+  HALAL=/halal|helal|vegan|vegetar|pflanzlich|sucuk|ohne (schwein|speck|gelatine)/i,TIERE=/pute|geflügel|hähnchen|huhn|truthahn|rind|kalb|lamm|beef|turkey/i;
+const offOk=n=>HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n)));
 async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('s',8))return {st:'busy'};
   const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments`); // die Suche lehnt unbekannte Angaben ab, auch app_name (422)
   if(r.st!=='ok')return r;const seen=new Set();
   return {st:'ok',L:(r.j.hits||[]).map(h=>({code:eanNorm(h.code),n:String(h.product_name_de||h.product_name||'').trim(),br:String((h.brands||[])[0]||'').replace(/^xx:/,''),k:eNum(h.nutriments&&h.nutriments['energy-kcal_100g'])}))
-    .filter(h=>h.n&&h.code&&!seen.has(h.code)&&seen.add(h.code))}}
+    .filter(h=>h.n&&h.code&&offOk(h.n)&&!seen.has(h.code)&&seen.add(h.code))}}
 
 /* --- Liste der Lebensmittel ohne Barcode (essen/lebensmittel-….json, gebaut von dev/essen/bauen.py) --- */
-const EFILE='essen/lebensmittel-1.json';let EDB=null,edbP=null;
+const EFILE='essen/lebensmittel-2.json';let EDB=null,edbP=null;
 const enorm=s=>String(s).toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
 function edbLoad(){if(EDB)return Promise.resolve(EDB);if(!edbP)edbP=fetch(EFILE).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>EDB=edbMake(j)).catch(e=>{edbP=null;throw e});return edbP}
 function edbMake(j){const byId={},L=[];
@@ -1725,8 +1765,11 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
-// Woche: Schnitt nur aus Tagen, die als fertig markiert sind
-function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),x=eDay(d),L=eList(d);D.push({d,ok:!!(x&&x.ok>0),L,sum:eSum(L),tr:eTrain(d)})}
+// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war
+const EENDE=6,eVorbei=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return NOW()>=m.getTime()};
+const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0&&eVorbei(d)))};
+// Woche: Schnitt nur aus fertigen Tagen
+function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge
   return {D,F,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
 
@@ -1747,16 +1790,17 @@ function fMenge(x){const g=nf0.format(x.q)+' '+(x.u==='ml'?'ml':'g');
 function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.',','),t=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const R=[['Datum','Mahlzeit','Lebensmittel','Menge','Einheit','Angabe','kcal','Protein g','Kohlenhydrate g','davon Zucker g','Fett g','davon gesättigt g','Ballaststoffe g','Salz g','geschätzt','Tag fertig']];
   const ds=Object.values(ELOG).flatMap(m=>Object.keys(m.days)).sort();
-  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eDay(d).ok>0?'ja':'']);
+  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
   return '\ufeff'+R.map(r=>r.join(';')).join('\r\n')+'\r\n'}
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
-     {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}}
+     {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
    l = Bundesland für Feiertage ('' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
      Ein neuer Plan gilt ab seinem Tag, der alte bleibt für die Zeit davor. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
    e = Termine und Eigenes: z = letzter Tag, v/b = Uhrzeit, r = 'w' jede Woche, 'm' jeden Monat, 'j' jedes Jahr, w = Erinnerung in Minuten vorher
+   k = eigene Kurzwahlen: Vorlagen, die ein Tipp als Termin auf einen Tag setzt
    Im Jahr entstehen so nur die Abweichungen, nie 365 Einträge. */
 const KCOLS=['y','o','n','b','t','g','p','r'],KABW={u:'Urlaub',k:'Krank'};
 const KSTD={F:{n:'Früh',k:'F',c:'y',v:'06:00',b:'14:00'},S:{n:'Spät',k:'S',c:'r',v:'14:00',b:'22:00'},N:{n:'Nacht',k:'N',c:'b',v:'22:00',b:'06:00'},T:{n:'Tag',k:'T',c:'o',v:'06:00',b:'18:00'},X:{n:'Nacht 12 h',k:'N',c:'n',v:'18:00',b:'06:00'},D:{n:'24 Stunden',k:'24',c:'t',v:'07:00',b:'07:00'}};
@@ -1780,19 +1824,21 @@ const KSYS=[
   {g:'12 und 24 Stunden',n:'2-2-3, Tag und Nacht',m:'TT--TTT--TT---XX--XXX--XX---',w:1},
   {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 48 frei',m:'D--'},
   {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 72 frei',m:'D---'}].map(s=>({...s,m:[...s.m].map(c=>c==='-'?'':c)}));
-const kalLeer=()=>({on:0,l:'',a:{},o:[],p:[],d:{},e:{}});
+const kalLeer=()=>({on:0,l:'',a:{},o:[],p:[],d:{},e:{},k:[]});
 let KAL=kalLeer();
 const kOn=()=>!!KAL.on;
 const kId=x=>typeof x==='string'&&/^[A-Za-z0-9-]{1,24}$/.test(x)&&!/^(constructor|prototype|__proto__)$/.test(x),kDat=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(pdate(s))===s;
 const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:String(a.k||a.n||'?').trim().slice(0,2)||'?',c:KCOLS.includes(a.c)?a.c:'t',v:validTime(a.v),b:validTime(a.b)});
 function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
   if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
+function normKw(x){if(!x||typeof x!=='object'||!kId(x.i))return null;const n=String(x.n||'').trim().slice(0,40);if(!n)return null;const o={i:x.i,n,c:KCOLS.includes(x.c)?x.c:'t'};if(validTime(x.v)){o.v=x.v;if(validTime(x.b))o.b=x.b}return o}
 function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
   for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
   o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
   o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
   for(const [d,v] of Object.entries(ob(r.d)).sort((a,b)=>a[0]<b[0]?-1:1)){if(!kDat(d)||!v||typeof v!=='object')continue;const x={};if(v.s===''||o.a[v.s])x.s=v.s;if(KABW[v.u])x.u=v.u;if(Object.keys(x).length)o.d[d]=x}
   for(const [k,v] of Object.entries(ob(r.e)).sort((a,b)=>a[0]<b[0]?-1:1)){const e=kId(k)&&normEv(v);if(e)o.e[k]=e}
+  o.k=(Array.isArray(r.k)?r.k:[]).map(normKw).filter(Boolean).slice(0,24);
   return o}
 const kSichern=(ms=300)=>touch('kal',ms);
 function kalLokal(){try{localStorage.setItem(lsKey()+':kal',JSON.stringify(KAL))}catch(e){}}
@@ -1860,12 +1906,12 @@ function kSetzen(m,d,gilt,n){const von=gilt||[d,today()].sort()[0].slice(0,8)+'0
 function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o.push(id)}
 /* ---------- render ---------- */
 let pendingRender=false;
-function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
-// Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A',petrol:'#07646C'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','kev','kzeit','karts','kart','skal'];
-function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':'gruen'}
+// Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
+const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
+function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
 function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
 // Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
 // Dass dabei feste Elemente dazukommen und gehen, bringt iOS auch dazu, die Farbe der Statusleiste neu zu lesen.
@@ -1874,9 +1920,9 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
   for(const e of document.querySelectorAll('.bgfx,.kante,.kappe')){if(!e.animate||RM()){e.replaceWith(e.cloneNode());continue}
     const c=e.cloneNode();c.removeAttribute('id');c.classList.add('alt');c.dataset.tone=alt;e.before(c);
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
-// alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet
-function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero')));view.append(b)}
-function render(anim){const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
+// alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
+function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
@@ -1887,7 +1933,8 @@ function render(anim){const zu=document.documentElement.classList.contains('star
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -1985,7 +2032,13 @@ function addNote(d,input){const v=(input.value||'').trim();if(!v)return;const e=
   input.value='';const ul=$('#nlist');if(ul)ul.insertAdjacentHTML('beforeend',noteLi(n,d));}
 function dayHash(d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function quoteHTML(q,d){const v=q.type==='vers',L=q.t.length;
-  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" aria-label="Spruch des Tages, antippen für den nächsten"><span class="ql">${v?'Vers':'Satz'} des Tages</span><span class="qt${L>150?' l':L>64?' m':''}">${esc(q.t)}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
+  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" data-k="${esc(q.id)+d}" aria-label="${v?'Vers':'Satz'} des Tages, antippen für den nächsten: ${esc(q.t)}"><span class="ql" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 .8 15.3 4H20v4.7L23.2 12 20 15.3V20h-4.7L12 23.2 8.7 20H4v-4.7L.8 12 4 8.7V4h4.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><i></i></span><span class="qt${L>150?' l':L>64?' m':''}">${q.t.trim().split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join(' ')}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
+// Ein neuer Spruch schreibt sich Wort für Wort: einmal nach dem App-Start, an einem neuen Tag oder beim Weitertippen. Zeichnet die Seite dabei neu, läuft es an derselben Stelle weiter.
+let QA=null;
+function quoteAnim(){const q=document.querySelector('.quote');if(!q)return;const k=q.dataset.k,W=[...q.querySelectorAll('.qt span')],dt=Math.min(62,1100/W.length),t=performance.now();if(!QA||QA.k!==k)QA={k,t0:t};const el=t-QA.t0;if(RM()||!q.animate||el>2400)return;
+  const A=(n,f,o)=>{if(!n)return;const a=n.animate(f,{fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)',...o});a.currentTime=el},L=q.querySelectorAll('.ql i');
+  L.forEach(i=>A(i,[{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:120}));A(q.querySelector('.ql svg'),[{opacity:0,transform:'rotate(-90deg) scale(.4)'},{opacity:1,transform:'none'}],{duration:700,delay:60});
+  W.forEach((w,i)=>A(w,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:560,delay:300+i*dt}));A(q.querySelector('.qs'),[{opacity:0},{opacity:1}],{duration:500,delay:420+W.length*dt})}
 function pickQuote(d){const n=S.quotes.length;if(!n)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
 // Wie viele geplante Tage in Folge fehlt ein täglicher Habit (bis gestern)? last = zuletzt erledigt
 function missedRun(x,t){let n=0,d=addDays(t,-1);for(let i=0;i<400&&d>=x.created;i++,d=addDays(d,-1)){if(!scheduled(x,d))continue;if(isDone(x,d))return {n,last:d};n++}return {n,last:null}}
@@ -2131,8 +2184,9 @@ function vAufgaben(){const t=today(),open=S.todos.filter(x=>!x.done).sort(todoSo
   if(F)h+=`<div class="sec-h"><h2>Priorität ${PR[F].toLowerCase()}</h2><button type="button" class="link quiet" data-a="pfilter" data-p="">Alle zeigen</button></div>`;
   if(!G.length)h+=`<div class="card glass empty">${ICO.check}<span class="muted">${F?'In dieser Priorität ist nichts mehr zu tun.':S.todos.length?'Nichts mehr offen.':'Schreib auf, was du nicht vergessen willst.'}</span></div>`;
   for(const [n,L,c] of G)h+=`<section class="sec" style="gap:9px"><div class="gh ${c||''}">${n}<span>${L.length}</span></div><div class="list" style="--li:50px">${L.map(x=>todoRow(x,false,n==='Heute',1)).join('')}</div></section>`;
-  const dn=S.todos.filter(x=>x.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
-  if(dn.length)h+=`<section class="sec" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" style="align-self:flex-start">Erledigt (${dn.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="list" style="--li:50px">${dn.slice(0,40).map(x=>todoRow(x,false,1,1)).join('')}</div>`:''}</section>`;
+  // Erledigtes nur aus dieser Woche oder diesem Monat, älteres bleibt gespeichert, steht aber nicht mehr hier
+  const seit={w:weekStart(t),m:t.slice(0,8)+'01'},dn=k=>S.todos.filter(x=>x.done&&(x.doneAt||'')>=seit[k]).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)),W=dn('w'),M=dn('m'),z=UI.doneM?M:W;
+  if(W.length||M.length)h+=`<section class="sec" id="tdone" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" aria-expanded="${!!UI.showDone}" style="align-self:flex-start">Erledigt (${z.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="seg">${[['','Diese Woche'],['1',MN[pdate(t).getMonth()]]].map(([v,n])=>`<button type="button" class="${(UI.doneM||'')===v?'on':''}" data-a="donem" data-v="${v}" aria-pressed="${(UI.doneM||'')===v}">${n}</button>`).join('')}</div>${z.length?`<div class="list" style="--li:50px">${z.slice(0,60).map(x=>todoRow(x,false,1,1)).join('')}</div>`:'<span class="hint">Diese Woche noch nichts.</span>'}`:''}</section>`;
   return h}
 function pTForm(){const f=UI.page,isNew=!f.id,t=today();
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${isNew?'Neue Aufgabe':'Aufgabe'}</h2><button type="button" class="r txtbtn pri" data-a="tsave">Sichern</button></div>
@@ -2191,7 +2245,8 @@ function aufzugBild(){ // nach jedem Zeichnen: Bewegung auf den neuen Elementen 
     else A(Z.rose,[{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:260,easing:'ease-in'})}
   A(b,[{transform:`translateY(${Math.max(80,innerHeight-y)}px)`},{transform:'none'}],{duration:AUFZ,easing:'cubic-bezier(.3,.55,.15,1)'});
   A($('#tabbar'),[{transform:'translateY(calc(100% + 30px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});
-  v.querySelectorAll('.top>*,.phero>*,.ptopbar>*').forEach((n,i)=>A(n,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:120+i*50,easing:'ease-out'}));
+  A(v.querySelector('.eact'),[{transform:'translateY(calc(100% + 80px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});quoteAnim();
+  v.querySelectorAll('.top>:not(.quote),.phero>*,.ptopbar>*').forEach((n,i)=>A(n,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:120+i*50,easing:'ease-out'}));
   for(const k in RINGP)delete RINGP[k];ringsAnim('enter',360-el)}
 function aufzugLos(){const Z=AUFZUG;if(!Z||Z.t0!=null)return;Z.t0=performance.now();document.documentElement.classList.remove('zu');aufzugBild();setTimeout(()=>{if(AUFZUG===Z)aufzugEnde()},AUFZ+30)}
 function aufzugEnde(){const Z=AUFZUG;AUFZUG=null;document.documentElement.classList.remove('start','zu');if(!Z)return;Z.A.forEach(a=>a.cancel());Z.el.remove();roseAnim();
@@ -2339,7 +2394,7 @@ function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
-  tab:el=>{UI.ed=null;UI.kM=UI.kd=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
+  tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
   wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
@@ -2430,7 +2485,7 @@ const ACT={
     toast('Aufgabe gelöscht',()=>{S.todos.splice(Math.min(i,S.todos.length),0,x);touch('state');render()})},
   tdone:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(!x)return;if(!x.done&&x.due&&x.due>today()&&UI.tab==='heute'&&UI.sel&&UI.sel>today()){lockedMsg(UI.sel);return}
     x.done=!x.done;x.doneAt=x.done?today():null;touch('state');if(x.done&&UI.tab==='aufgaben'&&!UI.page&&abWeg(el))return;render()},
-  togdone:()=>{UI.showDone=!UI.showDone;render()},
+  togdone:()=>{UI.showDone=!UI.showDone;render()},donem:el=>{UI.doneM=el.dataset.v;render()},
   togarch:()=>{UI.showArch=!UI.showArch;render()},
   statw:el=>{UI.statW=addDays(UI.statW||weekStart(today()),7*+el.dataset.dir);render()},
   statm:el=>{UI.statM=shiftMonth(UI.statM||today().slice(0,7),+el.dataset.dir);render()},
@@ -3899,7 +3954,7 @@ function eZeile(d,x){const k=ePart(x,0);
   return swipeRow(`<button type="button" class="en" data-a="eedit" data-d="${d}" data-id="${esc(x.id)}"><span class="nx2"><b>${esc(x.n)}</b><small>${fMenge(x)}</small></span><span class="num kc">${x.c?'<i>ca.</i> ':''}${fKc(k)}</span></button>`,
     sa('sa-del','edel',`data-d="${d}" data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','eedit',`data-d="${d}" data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 const eNamen=L=>L.map(x=>x.n.split(',')[0]);
-function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eDay(d)?.ok>0;
+function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eDay(d)?.ok||0;
   let h=`<header class="top"><div class="head"><div><h1>Essen</h1><span class="sub">${eTagName(d)}${Math.abs(pdate(d)-pdate(t))<1.5*864e5?', '+fmtShort(d):''}${eTrain(d)?' · Training':''}</span></div><div class="acts">${d!==t?`<button type="button" class="txtbtn" data-a="etag" data-d="${t}">Heute</button>`:''}<button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,-1)}" aria-label="Tag davor">${ICO.left}</button><button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,1)}" aria-label="Tag danach">${ICO.right}</button></div></div>${eKopf(d)}</header>`;
   if(!Z)h+=`<div class="card glass stack ezf"><h2>Was sind deine Ziele?</h2><span class="hint">Kalorien, Protein, Kohlenhydrate und Fett am Tag. Sabrly schlägt nichts vor, die Zahlen kommen von dir. Du kannst jedes Feld leer lassen und alles später ändern.</span><div class="btns"><button type="button" class="btn pri" data-a="eziele">Ziele eintragen</button><button type="button" class="btn" data-a="eohne">Ohne Ziele</button></div></div>`;
   h+=`<div class="emeals">`;
@@ -3907,7 +3962,7 @@ function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),
     h+=`<section class="list" style="--li:16px"><div class="mh"><button type="button" class="mt" data-a="${L.length?'emahl':'ein'}" data-m="${m}" aria-label="${n}${L.length?', kopieren oder als Rezept sichern':', eintragen'}"><h2>${n}</h2>${L.length?ICO.more:''}</button>${L.length?`<span class="num">${eKz(s)}<small> kcal</small></span>`:''}<button type="button" class="mini" data-a="ein" data-m="${m}" aria-label="Zu ${n} eintragen">${ICO.plus}</button></div>${L.map(x=>eZeile(d,x)).join('')}
       ${G.length?`<button type="button" class="en wie" data-a="egestern" data-m="${m}"><span class="nx2"><small>${d===t?'Wie gestern':'Wie am Tag davor'}</small><b>${esc(eNamen(G).join(', '))}</b></span><span class="num kc">${eKz(eSum(G))}</span>${ICO.plus}</button>`:''}</section>`}
   h+='</div>';
-  if(all.length&&d<=t)h+=`<div class="list set flat"><div class="srow"><span class="sx">Tag fertig<small>${fertig?'Zählt für deinen Wochenschnitt':'Alles drin? Nur fertige Tage zählen für den Schnitt'}</small></span>${swBtn(fertig,'efertig','Tag fertig eingetragen')}</div></div>`;
+  if(all.length&&d<=t)h+=`<div class="list set flat"><div class="srow"><span class="sx">Tag fertig<small>${fertig?(hand?'Zählt für deinen Wochenschnitt':'Um 6 Uhr von selbst beendet'):hand?'Wieder offen, zählt nicht für den Schnitt':d===t?'Endet sonst morgen um 6 Uhr von selbst':'Endet um 6 Uhr von selbst'}</small></span>${swBtn(fertig,'efertig','Tag fertig eingetragen')}</div></div>`;
   h+=eWochenkarte(weekStart(d));
   return h+`<div class="eact"><button type="button" class="es" data-a="escan">${ICO.scan}Scannen</button><button type="button" class="ee" data-a="ein">${ICO.plus}Eintragen</button></div>`}
 function eBalken(W,gross){const Zk=W.D.map(x=>{const z=eZiel(x.d);return z&&z.k||0}),max=Math.max(1,...Zk,...W.D.map(x=>x.sum.s[0]))*1.06,t=today();
@@ -3922,7 +3977,7 @@ function pEWoche(){const P=UI.page,W=eWoche(P.ws),Z=ERN.z,zeile=(n,i,z)=>`<div c
   <div class="card glass">${eBalken(W,true)}<div class="eleg"><span><i class="q ok"></i>fertig</span><span><i class="q"></i>noch offen</span>${Z&&Z.k?'<span><i class="z"></i>Ziel</span>':''}${TR()?`<span>${ICO.gym}Training</span>`:''}</div></div>
   <section class="sec"><h2>Schnitt am Tag</h2><div class="list set flat">${zeile('Kalorien',0,zz('k'))}${EMAC.map(([c,n,i])=>zeile(n,i,zz(c))).join('')}${zeile('Ballaststoffe',N_B)}${zeile('Salz',N_N)}</div></section>
   ${TR()&&W.tr&&W.rest?`<section class="sec"><h2>Mit und ohne Training</h2><div class="card glass ecmp">${cmp('Trainingstage',W.ntr,W.tr)}${cmp('Andere Tage',W.F.length-W.ntr,W.rest)}</div></section>`:''}
-  <span class="hint">Der Schnitt nimmt nur Tage, die du als fertig markiert hast.${TR()?' Verbrannte Kalorien aus dem Training rechnet Sabrly nicht dazu.':''}</span>`}
+  <span class="hint">Der Schnitt nimmt nur fertige Tage. Jeder Tag endet am nächsten Morgen um 6 Uhr von selbst.${TR()?' Verbrannte Kalorien aus dem Training rechnet Sabrly nicht dazu.':''}</span>`}
 
 /* --- Zeile auf Heute --- */
 function heuteEssen(d){if(!ernOn()||d>today())return '';const T=eSum(eList(d)),Z=eZiel(d);
@@ -3981,13 +4036,16 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
   return {...p,...o}}
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
 const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
-function eVorschau(P){const E=eMengeE(P);if(!E)return `<span class="hint">${P.wahl?'Wähle oben aus, wie du es gewogen hast.':'Gib eine Menge ein.'}</span>`;const v=i=>ePart(E,i),g=E.u!=='x'&&P.s?`<span class="hint">${nf0.format(E.q)} ${E.u}</span>`:'';
+// Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
+const eZart=zs=>zs.some(z=>/^(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|frittiert|Ofen|Backofen|Dose)$/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
+const eZst=P=>{const x=EDB&&P.id?EDB.byId[P.id]:null;return x&&x.it.zs.length>1?x.it.zs:null};
+function eVorschau(P){const E=eMengeE(P);if(!E)return `<span class="hint">${P.wahl&&eZst(P)?eZart(eZst(P))[2]:'Gib eine Menge ein.'}</span>`;const v=i=>ePart(E,i),g=E.u!=='x'&&P.s?`<span class="hint">${nf0.format(E.q)} ${E.u}</span>`:'';
   return `<div class="evk"><b class="num">${E.c?'<small>ca.</small> ':''}${fKc(v(0))}<small> kcal</small></b>${g}</div><div class="evm">${EMAC.map(([c,n,i])=>`<div class="em-${c}"><b class="num">${fG(v(i))}<small>${v(i)===null?'':' g'}</small></b><span>${n}</span></div>`).join('')}</div>${P.mehr?`<div class="evl">${[N_Z,N_S,N_B,N_N].map(i=>`<div><span>${NNAME[i].replace('davon ','').replace(/^./,c=>c.toUpperCase())}</span><b>${fVal(v(i),i)}</b></div>`).join('')}</div>`:''}`}
-function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=x&&x.it.zs.length>1?x.it.zs:null,U=[...(f.u==='x'?[]:[['',f.u==='ml'?'Milliliter':'Gramm']]),...f.st.map(s=>[s[0],`${s[0]} · ${nf0.format(s[1])} ${f.u}`]),...(f.src==='rez'?[['Topf','Anteil vom Topf']]:[])],
+function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst(P),U=[...(f.u==='x'?[]:[['',f.u==='ml'?'Milliliter':'Gramm']]),...f.st.map(s=>[s[0],`${s[0]} · ${nf0.format(s[1])} ${f.u}`]),...(f.src==='rez'?[['Topf','Anteil vom Topf']]:[])],
     W=f.src==='bls'||f.src==='tr'||f.src==='rez'?[]:eCheck(f.v,f.u,P.kj),luecke=f.src==='off'&&!f.ok&&[N_K,N_P,N_C,N_F].some(i=>f.v[i]===null),qs=P.s==='Topf'?BR.map(b=>[b[0],b[1]==='1'?'ganz':b[1]]):P.s||f.u==='x'?EQS.map(q=>[q,q]):EQ.map(q=>[q,q]),cur=eNum(P.q);
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
   <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?zs.map(z=>`${z.l} ${fKc(z.v[0])}`).join(', ')+' kcal je 100 '+f.u:f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
-  ${zs?`<div class="fgroup"><span class="label">${P.wahl?'Wie hast du es gewogen?':'So hast du es gewogen'}</span><div class="seg${zs.length>3?' viele':''}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l)}</button>`).join('')}</div></div>`:''}
+  ${zs?`<div class="fgroup"><span class="label">${eZart(zs)[P.wahl?0:1]}</span><div class="seg${zs.length>3?' viele':''}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l)}</button>`).join('')}</div></div>`:''}
   <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
@@ -4002,7 +4060,7 @@ const eFuss=(a,P)=>`<div class="eact fuss"><button type="button" class="ee" data
 function eQuelle(id,f){const t=f.ok&&f.src!=='rez'?'Von dir geprüfte Werte':f.src==='off'&&/^b\d+$/.test(id)?`Werte: <a href="https://de.openfoodfacts.org/produkt/${id.slice(1)}" target="_blank" rel="noopener">Open Food Facts</a>`:f.src==='bls'?'Werte: Bundeslebensmittelschlüssel 4.0':f.src==='tr'?'Geschätzt aus üblichen Zutaten, mit etwas mehr Öl und Butter als im Rezept':'';return t?`<span class="hint mid">${t}</span>`:''}
 // Zutat ins Rezept legen; P.rz = die Zutat, die gerade geändert wird
 function eZutat(P,E){eBis('erez');const R=UI.page;if(!R)return;const z={n:E.n,r:E.r,q:E.q,u:E.u,v:E.v,s:E.s,c:E.c},i=P.rz?R.z.indexOf(P.rz):-1;if(i>=0)R.z[i]=z;else R.z.push(z);render()}
-function eSichern(){const P=UI.page,E=eMengeE(P);if(!E){toast(P.wahl?'Wähle erst aus, wie du es gewogen hast.':'Gib eine Menge ein.');return}if(eDoppelt('save'))return;const q=eNum(P.q);
+function eSichern(){const P=UI.page,E=eMengeE(P);if(!E){toast(P.wahl&&eZst(P)?eZart(eZst(P))[2]:'Gib eine Menge ein.');return}if(eDoppelt('save'))return;const q=eNum(P.q);
   if(P.ziel){if(P.id&&!P.rz)eMerken(P.id,P.f,q,P.s);eZutat(P,E);return}
   eRuhe();const D=P.eid&&eDay(P.d0),x=D&&D.e[P.eid];
   if(x&&!x.x){const alt=[[P.d0,P.eid,x]],neu={...x,...E,m:P.m,t:eNow()};
@@ -4093,7 +4151,7 @@ async function eExport(){const n=`sabrly-ernaehrung-${eKal()}.csv`,b=new Blob([e
 // Backup einspielen: der Stand aus dem Backup gilt, was es dort nicht gibt, ist danach auch hier weg
 function ernImport(b){if(!b||typeof b!=='object'||(!b.p&&!b.l))return;const P=normErn(b.p),L=normLog(b.l),neu=(a,n)=>{const o={};for(const k of Object.keys(a))if(!n[k])o[k]={t:eNow(),x:1};for(const [k,x] of Object.entries(n)){const t=eNow();o[k]=x.tv===undefined?{...x,t}:{...x,t,tv:t}}return o};
   ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,p:neu(ERN.p,P.p)};touch('ern');
-  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:(N[d]?.ok>0?1:-1)*eNow(),e:neu(A[d]?.e||{},N[d]?.e||{})};ELOG[k]={days};touch(k)}}
+  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{})};ELOG[k]={days};touch(k)}}
 
 /* --- Mahlzeit: kopieren oder als Rezept sichern --- */
 function eMahlBlatt(d,m){const L=eList(d,m),t=today(),k=eKal();if(!L.length)return;const T=[...new Set([t,addDays(t,1),k])].filter(x=>x!==d).sort();
@@ -4132,7 +4190,7 @@ Object.assign(ACT,{
   emrez:el=>{const L=eList(el.dataset.d,el.dataset.m);sheet('');go({t:'erez',n:'',w:'',z:L.map(x=>({n:x.n,r:x.r,q:x.q,u:x.u,v:x.v,s:x.s,c:x.c})),d:eTag(),m:el.dataset.m})},
   eedit:el=>eEdit(el.dataset.d,el.dataset.id),
   edel:el=>{const {d,id}=el.dataset;if(eDoppelt('d'+id))return;const x=eDay(d)?.e[id];if(!x||x.x)return;const alt=eWeg([{d,id}]);if(UI.page){UI.page=null;UI.stack=[];render('enter')}else render();toast(`${x.n} gelöscht`,()=>eZurueck(alt))},
-  efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(D.ok>0?-1:1)*eNow();touch(ekey(d));render()},
+  efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(eFertig(d)?-1:1)*eNow();touch(ekey(d));render()},
   eq:el=>{const P=UI.page;P.q=fIn(+el.dataset.q);render()},
   eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);P.s=s;P.q=s==='Topf'?'0,25':s?'1':E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
   ezust:el=>{const P=UI.page,f=eAny(el.dataset.id);if(!f)return;P.id=el.dataset.id;P.f=f;P.wahl=false;if(P.s&&!eTeilG(f,P.s)){P.s='';P.q='100'}render()},
@@ -4182,61 +4240,92 @@ document.addEventListener('change',e=>{const D=e.target.dataset;if(D&&D.emnach&&
 document.addEventListener('focusin',e=>{if(e.target.matches('#em-q'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
 /* ---------- Kalender: Seiten und Aktionen (Daten und Rechnen: kalender-daten.js) ----------
    vKalender = Reiter „Kalender“ · kplan = Tage eintippen, Muster erkennen · ksys = Schichtsystem wählen · kheute = Gruppe wählen oder antippen, wo man heute steht
-   kev = Termin · kzeit = Urlaub, krank oder Schicht für mehrere Tage · karts/kart = Schichten und Zeiten · skal = Einstellungen
-   Überall dieselbe Bildsprache: Farbe = Schicht, Höhe = Tageszeit (Früh oben, Spät in der Mitte, Nacht unten), gleiche Tage hängen zusammen. */
-const KLV={F:0,S:1,N:2},kLang=a=>{if(!a.v||!a.b)return 0;const n=kMin(a.b)-kMin(a.v);return n>0?n:n+1440},kHoehe=a=>kLang(a)>=1200?'v':KLV[kKl(a)];
+   karts = Schichten und Zeiten · skal = Einstellungen. Alles Kleine öffnet als Fenster über dem Kalender (FENS): kwahl = ein Tag, kzeit = mehrere Tage, kev = Termin, kart = Schicht oder Kurzwahl
+   Bildsprache: Farbe = Schicht, gleiche Tage hängen zusammen, alle Zahlen einer Woche stehen auf einer Linie. Die Uhrzeit einer Schicht zeigt nur der Kopf, als Stück des Sonnenlaufs. */
+const kLang=a=>{if(!a.v||!a.b)return 0;const n=kMin(a.b)-kMin(a.v);return n>0?n:n+1440};
 const kTagName=(d,j)=>`${DL[wd(d)]}, ${pdate(d).getDate()}. ${MN[pdate(d).getMonth()]}${j&&d.slice(0,4)!==today().slice(0,4)?' '+d.slice(0,4):''}`,kKurz=d=>`${pdate(d).getDate()}. ${MN[pdate(d).getMonth()]}`;
 // Ein Tag als Band: k = womit er zusammenhängt, null = frei oder unbekannt
-function kBand(T){if(T.u)return {k:'u'+T.u,c:'ku-'+T.u,l:1};if(!T.s)return null;const a=kArt(T.s);return {k:T.s+(T.x?'!':''),c:'kc-'+a.c+(T.x?' kx':''),l:kHoehe(a)}}
+function kBand(T){if(T.u)return {k:'u'+T.u,c:'ku-'+T.u};if(!T.s)return null;const a=kArt(T.s);return {k:T.s+(T.x?'!':''),c:'kc-'+a.c+(T.x?' kx':'')}}
 const kSagt=T=>T.u?KABW[T.u]:T.s?kName(kArt(T.s)):T.s===''?'frei':'';
-// Raster aus ganzen Wochen: fn(Tag) → {z: Band oder null, c: Klassen der Zelle, b: unter der Zahl, a: Attribute, s: Vorlesetext, leer}
-function kRaster(von,n,fn){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDays(von,i)));let h='';
+// Raster aus ganzen Wochen: fn(Tag) → {z: Band oder null, c: Klassen der Zelle, b: neben der Zahl, e: unter dem Band, a: Attribute, s: Vorlesetext, leer}
+function kRaster(von,n,fn,kl){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDays(von,i)));let h='';
   for(let i=0;i<n*7;i++){const d=addDays(von,i),x=X[i+1],z=x.z,an=z&&X[i].z&&X[i].z.k===z.k,en=z&&X[i+2].z&&X[i+2].z.k===z.k;
-    h+=x.leer?'<span class="kd leer"></span>':`<button type="button" class="kd${x.c?' '+x.c:''}" ${x.a} aria-label="${esc(fmtLong(d)+(x.s?', '+x.s:''))}"><span class="kb${z?` ${z.c} l${z.l}`:''}${an?' ka':''}${en?' ke':''}"><b>${+d.slice(8)}</b>${x.b||''}</span></button>`}
-  return `<div class="kmon">${DN.map(d=>`<span class="wd">${d}</span>`).join('')}${h}</div>`}
-const kPunkte=E=>E.length?`<i class="kpt">${E.slice(0,3).map(e=>`<i class="kc-${e.c}"></i>`).join('')}</i>`:'';
+    h+=x.leer?'<span class="kd leer"></span>':`<button type="button" class="kd${x.c?' '+x.c:''}" ${x.a} aria-label="${esc(fmtLong(d)+(x.s?', '+x.s:''))}"><span class="kb${z?' '+z.c:''}${an?' ka':''}${en?' ke':''}"><b>${+d.slice(8)}</b>${x.b||''}</span>${x.e||''}</button>`}
+  return `<div class="kmon${kl?' '+kl:''}">${DN.map(d=>`<span class="wd">${d}</span>`).join('')}${h}</div>`}
+// Was außer der Schicht ansteht, mit Namen: Termine, geplantes Training, fällige Aufgaben
+function kEintraege(d){const L=kTermine(d).map(e=>({id:e.id,n:e.n,c:'kc-'+e.c,z:e.z}));if(TR())for(const x of planDay(weekStart(d),wd(d)))L.push({n:itemName(x),c:'ktr'});for(const x of S.todos)if(x.due===d&&!x.done)L.push({n:x.title,c:'kau'});return L}
+// Eine Woche in Zeilen legen: Mehrtägiges zuerst und durchgehend auf derselben Zeile, der Rest füllt auf
+function kZeilen(L){const B=L.map(()=>[]),da=new Set();
+  L.forEach((E,i)=>{for(const e of E){if(!e.z||da.has(e.id))continue;da.add(e.id);let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
+  L.forEach((E,i)=>{for(const e of E)if(!e.z){let z=0;while(B[i][z])z++;B[i][z]=e}});return B}
+const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“
+function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,voll=b.length>KZ,h=[];for(let i=0;i<(voll?KZ-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
+  if(voll)h.push(`<span class="kn1 kmehr">+${n-h.filter(x=>!x.includes('kln')).length}</span>`);return h.join('')}
 // Muster als schmaler Streifen; b = Buchstaben zeigen
-const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.map(x=>{const a=x&&kArt(x);return a?`<i class="kc-${a.c} l${kHoehe(a)}">${b?esc(a.k):''}</i>`:'<i></i>'}).join('')}</span>`;
+const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.map(x=>{const a=x&&kArt(x);return a?`<i class="kc-${a.c}">${b?esc(a.k):''}</i>`:'<i></i>'}).join('')}</span>`;
 
 /* --- Reiter --- */
 const kMon=()=>UI.kM||today().slice(0,7),kSel=()=>UI.kd||today();
-// Kopf: die nächsten zwei Wochen als Welle, Arbeit farbig in ihrer Tageszeit, frei als Punkte
-function kWelle(t){const N=14,x=i=>13+i*24,Y={0:9,1:25,2:41,v:25},P=Array.from({length:N},(_,i)=>{const d=addDays(t,i),T=kTag(d);return {d,z:kArbeit(d)?kBand(T):null}});let a='',b='',c='';
-  P.forEach((p,i)=>{const q=P[i+1];if(p.z){const y=Y[p.z.l],da=q&&q.z&&q.z.k===p.z.k,vor=i&&P[i-1].z&&P[i-1].z.k===p.z.k;
-      if(!vor){let e=i;while(P[e+1]&&P[e+1].z&&P[e+1].z.k===p.z.k)e++;b+=`<path class="${p.z.c}" d="M${x(i)-6} ${y}H${x(e)+6}" stroke-width="${p.z.l==='v'?30:11}"/>`}
-      if(!da&&q&&q.z){const y2=Y[q.z.l];a+=`<path d="M${x(i)+6} ${y}C${x(i)+14} ${y} ${x(i)+10} ${y2} ${x(i+1)-6} ${y2}"/>`}}
-    else c+=`<circle cx="${x(i)}" cy="25" r="2.2"/>`;
-    c+=`<text x="${x(i)}" y="66"${i?'':' class="h"'}>${DN[wd(p.d)]}</text>`});
-  return `<svg class="kwelle" viewBox="0 0 338 70" aria-hidden="true"><g class="v">${a}</g><g class="s">${b}</g>${c}</svg>`}
-function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t);
-  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return `<div class="day-line kkopf"><span class="ql">Heute ${esc(kSagt(T))}${a&&a.v?`, ${kZeit(a)}`:''}</span><span class="big">${esc(s||(kArbeit(t)?kSagt(T):'Heute frei'))}</span>${kWelle(t)}</div>`}
-  if(n)return `<div class="day-line kkopf"><span class="ql">Dein Schichtplan</span><span class="big">Ab ${kKurz(n.ab)} geht es los</span>${kWelle(n.ab)}</div>`;
-  return `<div class="day-line kkopf leer"><span class="ql">${E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t)}</span><span class="big">${E?esc(E.e.n):'Freie Sicht'}</span></div>`}
+/* Kopf: der Lauf der Sonne über die nächsten zwei Wochen, zum Weiterschieben. Jeder Tag ist ein Bogen, dazwischen liegt die Nacht. Schichten leuchten zu ihrer echten Uhrzeit:
+   Früh steigt mit der Sonne auf, Spät sinkt mit ihr, Nacht liegt unter dem Horizont. Die Sonne (nachts der Mond) steht auf jetzt, Termine sind goldene Rauten auf dem Weg. */
+const KN=14,KTB=76,KH=KTB/24,KB=KN*KTB,KHY=58,kSonne=h=>KHY-29*Math.cos((h-13)/12*Math.PI),kHell=h=>kSonne(h)<KHY;
+function kLauf(a,b,f){let p='';const n=Math.max(1,Math.ceil((b-a)/.75));for(let i=0;i<=n;i++){const h=a+(b-a)*i/n;p+=(i?'L':'')+(h*KH).toFixed(1)+' '+(f?f(kSonne(h),KHY):kSonne(h)).toFixed(1)}return p}
+function kHimmel(t){const jetzt=t===today()?(NOW()-pdate(t).getTime())/36e5:-1,S0=[],farb=new Set();
+  for(let i=-1;i<KN;i++){const T=kTag(addDays(t,i));if(!T.s||T.u)continue;const a=kArt(T.s),v=a.v?kMin(a.v)/60:6;S0.push({a:i*24+v,b:i*24+v+(a.v?(kLang(a)||480)/60:16),c:a.c,n:a.n,i});farb.add(a.c)}
+  const bahn=(x,kl)=>`<path class="${kl}" d="M${kLauf(x.a,x.b)}"/>`;
+  let g='',nam='',st='',nacht='';for(const x of S0){const vor=jetzt>x.a?Math.min(jetzt,x.b):x.a;g+=`<g class="kc-${x.c}"><path fill="url(#kv-${x.c})" d="M${(x.a*KH).toFixed(1)} ${KHY}L${kLauf(x.a,x.b)}L${(x.b*KH).toFixed(1)} ${KHY}z"/>${bahn(x,'gl')}${vor>x.a?bahn({a:x.a,b:vor},'ba alt0'):''}${vor<x.b?bahn({a:vor,b:x.b},'ba'):''}</g>`}
+  // jede Schichtfolge einmal beim Namen nennen: am Tag über den Bögen, nachts darunter
+  for(let i=0;i<S0.length;){let e=i;while(S0[e+1]&&S0[e+1].n===S0[i].n&&S0[e+1].i===S0[e].i+1)e++;const L=S0.slice(i,e+1).filter(x=>x.b>6);if(L.length){const x=(L[0].a+L[L.length-1].b)/2*KH;nam+=`<text class="kc-${L[0].c}" x="${Math.max(26,Math.min(KB-26,x)).toFixed(0)}" y="${kHell((L[0].a+L[0].b)/2)?14:108}">${esc(L[0].n)}</text>`}i=e+1}
+  for(let i=0;i<KN;i++){const x=(i*24+1)*KH;nacht+=`<circle cx="${(x-9+i*5%7).toFixed(1)}" cy="${65+i*3%5}" r="1"/><circle cx="${(x+4+i*3%6).toFixed(1)}" cy="${71-i*2%5}" r=".8"/><circle cx="${(x-2+i*7%5).toFixed(1)}" cy="${77-i%4}" r=".7"/>`;
+    for(const e of kTermine(addDays(t,i)).slice(0,4))if(e.v&&(!e.z||e.d===addDays(t,i))){const h=i*24+kMin(e.v)/60;st+=`<rect class="st" x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" transform="translate(${(h*KH).toFixed(1)} ${kSonne(h).toFixed(1)}) rotate(45)"/>`}}
+  const sonne=jetzt<0?'':`<g class="jt" transform="translate(${(jetzt*KH).toFixed(1)} ${kSonne(jetzt).toFixed(1)})"><circle r="16" class="h2"/><circle r="11.5" class="h1"/>${kHell(jetzt)?'<circle r="7.5"/>':'<path d="M3.4-7A7.8 7.8 0 1 0 7.4 2.6 6.4 6.4 0 0 1 3.4-7z"/>'}</g>`;
+  return `<div class="khim"><div class="khr" style="width:${KB}px"><svg width="${KB}" height="112" viewBox="0 0 ${KB} 112" aria-hidden="true">${[...farb].map(c=>`<g class="kc-${c}"><linearGradient id="kv-${c}" gradientUnits="userSpaceOnUse" x1="0" y1="${KHY-29}" x2="0" y2="${KHY+29}"><stop offset="0" stop-opacity=".62"/><stop offset=".5" stop-opacity=".06"/><stop offset="1" stop-opacity=".62"/></linearGradient></g>`).join('')}<path class="hoch" d="M0 ${KHY}L${kLauf(0,KN*24,Math.min)}L${KB} ${KHY}z"/><path class="tief" d="M0 ${KHY}L${kLauf(0,KN*24,Math.max)}L${KB} ${KHY}z"/><g class="nst">${nacht}</g><path class="hor" d="M0 ${KHY}H${KB}"/><path class="weg" d="M${kLauf(0,KN*24)}"/>${g}${nam}${st}${sonne}</svg>
+    <div class="ktage">${Array.from({length:KN},(_,i)=>{const d=addDays(t,i),T=kTag(d);return `<button type="button" class="${d===today()?'heute':''}${kArbeit(d)?'':' frei'}" data-a="kday" data-d="${d}" aria-label="${esc(fmtLong(d)+(kSagt(T)?', '+kSagt(T):''))}"><small>${DN[wd(d)]}</small><b class="num">${+d.slice(8)}</b></button>`}).join('')}</div></div></div>`}
+// Der Weg zeichnet sich beim Öffnen von links nach rechts
+function himmelAnim(anim){const k=document.querySelector('.khim');if(!k)return;if(anim)UI.khx=0;k.scrollLeft=UI.khx||0;k.onscroll=()=>{UI.khx=k.scrollLeft};const s=k.querySelector('svg');if(!anim||RM()||!s.animate)return;s.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 55% 0 0)'}],{duration:1000,delay:120,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'})}
+function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t),bild=(ql,big,ab)=>`<div class="head kkopf"><div><span class="ql">${ql}</span><h1 class="big">${big}</h1></div><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button></div></div>${kHimmel(ab)}`;
+  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(`Heute ${esc(kSagt(T))}${a&&a.v?`, ${kZeit(a)}`:''}`,esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
+  if(n)return bild('Dein Schichtplan',`Ab ${kKurz(n.ab)} geht es los`,n.ab);
+  return bild(E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t),E?esc(E.e.n):'Freie Sicht',t)}
 function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}
 const kOhne=()=>KAL.p.length>0; // ein Eintrag ohne Muster heißt: Frage ist beantwortet
 function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};let frei=0;for(let i=1;i<=n;i++){const T=kTag(`${M}-${pad(i)}`);if(T.u)Z['u'+T.u]=(Z['u'+T.u]||0)+1;else if(T.s)Z[T.s]=(Z[T.s]||0)+1;else if(T.s==='')frei++}
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
-function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7);
-  return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const E=kTermine(d),f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),b:kPunkte(E),a:`data-a="kday" data-d="${d}"${d===sel?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...E.map(e=>e.n)].filter(Boolean).join(', ')}})}
-function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel();
-  return `<header class="top"><div class="head"><h1>Kalender</h1><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button><button type="button" class="iconbtn pri" data-a="kevneu" data-d="${d}" aria-label="Neuer Termin">${ICO.plus}</button></div></div>${kKopf()}</header>
-  ${kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
+function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i);return d.slice(0,7)===M?kEintraege(d):[]})));
+  return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(Boolean).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
+  return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
+  ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
   <section class="sec kmsec" data-kswipe><div class="sec-h"><h2>${MN[m-1]}${y===+t.slice(0,4)?'':' '+y}</h2><div class="right">${M===t.slice(0,7)&&d===t?'':'<button type="button" class="txtbtn sec2" data-a="khe">Heute</button>'}<button type="button" class="rbtn" data-a="kmon" data-dir="-1" aria-label="Vorheriger Monat">${ICO.left}</button><button type="button" class="rbtn" data-a="kmon" data-dir="1" aria-label="Nächster Monat">${ICO.right}</button></div></div>${kMonat()}${kSumme(M)}</section>
-  ${kTagKarte(d)}`}
+  ${kk?kPalette():kTagKarte(d)+`<div class="eact"><button type="button" class="es" data-a="kkauf">${ICO.pen}Kurzwahl</button><button type="button" class="ee" data-a="kevneu" data-d="${d}">${ICO.plus}Termin</button></div>`}`}
+
+/* --- Kurzwahl: unten Schicht oder eigenen Eintrag wählen, dann die Tage antippen. Noch ein Tipp nimmt es zurück ---
+   UI.kk = {v: gewählt, alt: Stand davor}. v = Schicht, '' = frei, '-u' Urlaub, '-k' krank, '=…' = eigene Kurzwahl aus KAL.k (trägt einen Termin ein) */
+const kkW=v=>v[0]==='='?KAL.k.find(x=>'='+x.i===v):null;
+const kkListe=()=>[...(kHat()||!kOhne()?KAL.o:[]).map(k=>({v:k,n:KAL.a[k].n,c:'kc-'+KAL.a[k].c,z:kZeit(KAL.a[k])})),...KAL.k.map(x=>({v:'='+x.i,n:x.n,c:'kc-'+x.c+' kke',z:kZeit(x)})),...(kHat()||!kOhne()?[{v:'',n:'Frei',c:'kfrei'}]:[]),{v:'-u',n:'Urlaub',c:'ku-u'},{v:'-k',n:'Krank',c:'ku-k'}];
+function kPalette(){const L=kkListe(),a=L.find(x=>x.v===UI.kk.v)||L[0];UI.kk.v=a.v;
+  return `<div class="eact fuss kkp"><div class="kkt"><b>${esc(a.n)}</b><span>${a.z||''}</span>${/^$|^-/.test(a.v)?'':'<button type="button" data-a="kkaend">Ändern</button>'}</div><div class="kkr">${L.map(x=>`<button type="button" class="${x.c}${x===a?' on':''}" data-a="kkw" data-v="${x.v}" aria-pressed="${x===a}">${esc(x.n)}</button>`).join('')}<button type="button" class="kn" data-a="kkneu" aria-label="Neue Kurzwahl">${ICO.plus}</button></div></div>`}
+function kkTag(d){const v=UI.kk.v,w=kkW(v);
+  if(w){const id=Object.keys(KAL.e).find(id=>{const e=KAL.e[id];return e.d===d&&!e.r&&!e.z&&e.n===w.n&&(e.v||'')===(w.v||'')});if(id)delete KAL.e[id];else KAL.e['e-'+newId()]=normEv({n:w.n,c:w.c,v:w.v,b:w.b,d})}
+  else if(kTagAkt(d)!==v)kSetzeTag(d,v);
+  else if(v==='-u'||v==='-k')kOhneU(d);
+  else{const T=kTag(d);kSetzeTag(d,T.x||T.p===null?'p':'')}
+  kSichern(900);render();const e=$(`.kd[data-d="${d}"]`);if(e&&e.animate&&!RM())e.querySelector(w?'.kn1:last-child':'.kb')?.animate([{transform:'scale(.82)'},{transform:'scale(1.05)',offset:.6},{transform:'none'}],{duration:280,easing:'ease-out'})}
+const kOhneU=d=>{const x={...KAL.d[d]};delete x.u;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]};
 const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender mit Gruppen und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
 const kEvText=(e,d)=>[e.z?`${kKurz(e.d)} bis ${kKurz(e.z)}`:e.b?'bis '+e.b:'',{w:'jede Woche',m:'jeden Monat',j:'jedes Jahr'}[e.r]||''].filter(Boolean).join(' · ');
-const kEvZeile=(e,d)=>`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`;
+const kEvZeile=(e,d)=>swipeRow(`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`,sa('sa-del','kevdel',`data-id="${e.id}"`,IC.del,'Löschen')+sa('sa-edit','kev',`data-id="${e.id}"`,IC.edit,'Ändern'));
 // Alles, was an diesem Tag ist: Schicht, Termine, Training, fällige Aufgaben
 function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTermine(d),f=feiertag(d),tr=TR()?planDay(weekStart(d),wd(d)):[],td=S.todos.filter(x=>x.due===d&&!x.done),z=kBand(T);
   const sub=T.u?(T.s?`statt ${kName(kArt(T.s))}`:''):[a?kZeit(a):'',T.x&&T.p?`${T.x}, geplant war ${kName(kArt(T.p))}`:T.x].filter(Boolean).join(' · ');
   return `<section class="sec" id="ktag"><div class="sec-h"><h2>${kTagName(d,1)}</h2>${f?`<span class="pill">${f}</span>`:''}</div><div class="list" style="--li:16px">
-    <button type="button" class="srow kz" data-a="kwahl" data-d="${d}"><span class="kma ${z?z.c:'kfrei'}">${a?esc(a.k):T.u?ICO[T.u==='u'?'sun':'heart']:''}</span><span class="sx">${T.s===null&&!T.u?'Keine Schicht':T.u?KABW[T.u]:a?esc(kName(a)):'Frei'}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="link">Ändern</span></button>
+    ${swipeRow(`<button type="button" class="srow kz" data-a="kwahl" data-d="${d}"><span class="kma ${z?z.c:'kfrei'}">${a?esc(a.k):T.u?ICO[T.u==='u'?'sun':'heart']:''}</span><span class="sx">${T.s===null&&!T.u?'Keine Schicht':T.u?KABW[T.u]:a?esc(kName(a)):'Frei'}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="link">Ändern</span></button>`,(T.s||T.u?sa('sa-del','kzdel',`data-d="${d}"`,IC.del,'Entfernen'):'')+(KAL.d[d]&&T.p!==null?sa('sa-ok','kzplan',`data-d="${d}"`,IC.undo,'Zurück zum Plan'):'')+sa('sa-edit','kwahl',`data-d="${d}"`,IC.edit,'Ändern'))}
     ${E.map(e=>kEvZeile(e,d)).join('')}
-    ${tr.map(id=>`<button type="button" class="srow kez" data-a="tplan" data-ws="${weekStart(d)}"><i class="tr"></i><span class="sx">${esc(itemName(id))}<small>Training</small></span></button>`).join('')}
-    ${td.map(x=>todoRow(x,d>t,1)).join('')}
-    <button type="button" class="addrow" data-a="kevneu" data-d="${d}">${ICO.plus}Termin</button></div></section>`}
+    ${tr.map((id,j)=>swipeRow(`<button type="button" class="srow kez" data-a="tplan" data-ws="${weekStart(d)}"><i class="tr"></i><span class="sx">${esc(itemName(id))}<small>Training</small></span></button>`,sa('sa-del','ktrdel',`data-d="${d}" data-id="${esc(id)}"`,IC.del,'Entfernen')+sa('sa-edit','tplan',`data-ws="${weekStart(d)}"`,IC.edit,'Ändern'))).join('')}
+    ${td.map(x=>todoRow(x,d>t,1)).join('')}</div></section>`}
 
 /* --- ein Tag: Schicht, Urlaub, krank --- */
 function kWahlHTML(akt,P){return `<div class="kwahl">${KAL.o.map(k=>[k,KAL.a[k]]).map(([k,a])=>`<button type="button" class="kc-${a.c}${akt===k?' on':''}" data-a="${P}" data-v="${k}" aria-pressed="${akt===k}"><b>${esc(a.n)}</b><small>${a.v||''}</small></button>`).join('')}<button type="button" class="kfrei${akt===''?' on':''}" data-a="${P}" data-v="" aria-pressed="${akt===''}"><b>Frei</b></button>${['u','k'].map(u=>`<button type="button" class="ku-${u}${akt==='-'+u?' on':''}" data-a="${P}" data-v="-${u}" aria-pressed="${akt==='-'+u}"><b>${KABW[u]}</b></button>`).join('')}</div>`}
@@ -4244,10 +4333,24 @@ function kArtenDa(){if(!KAL.o.length)for(const k of ['F','S','N'])kArtDa(k)}
 function kSetzeTag(d,v){const T=kTag(d),x={...KAL.d[d]};if(v==='-u'||v==='-k')x.u=v[1];else{delete x.u;if(v==='p'||v===T.p)delete x.s;else x.s=v}if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}
 function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,()=>{KAL=normKal(alt);kSichern();render()})}
 const kTagAkt=d=>{const T=kTag(d);return T.u?'-'+T.u:T.s===null?null:T.s};
-const pKZeit=()=>{const f=UI.page,ds=kSpanne(f);return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>Mehrere Tage</h2><button type="button" class="r txtbtn pri" data-a="kzsave">Sichern</button></div>
-  ${kWahlHTML(f.w,'kzw')}
-  <div class="list set flat"><label class="srow" for="k-von"><span class="sx">Von</span><input class="tinput" type="date" id="k-von" data-kz="d" value="${esc(f.d)}"></label><label class="srow" for="k-bis"><span class="sx">Bis</span><input class="tinput" type="date" id="k-bis" data-kz="z" value="${esc(f.z)}"></label></div>
-  <span class="hint" id="k-n">${kZaehl(ds)}</span>`};
+
+/* --- kleines Fenster über der Seite: der Kalender bleibt dahinter stehen. FEN = offenes Fenster {t, Felder}, fenster(f) öffnet, fenBild() zeichnet neu --- */
+let FEN=null;
+const kF=()=>FEN||UI.page;
+function fenster(f){sheet('');const [x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2],vorher=!!FEN;FEN=f;f.t0=JSON.stringify(f);fenBild();const w=$('#fenster .fen');if(!w)return;
+  if(!vorher&&w.animate&&!RM()){const r=w.getBoundingClientRect();w.style.transformOrigin=`${x-r.left}px ${y-r.top}px`;w.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.85,.25,1)'});w.parentNode.animate([{backgroundColor:'transparent'},{}],{duration:220})}
+  if(f.fokus)w.querySelector('input')?.focus({preventScroll:true})}
+function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true">${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
+function fenZu(sofort){const w=$('#fenster .fen');FEN=null;if(document.activeElement&&w&&w.contains(document.activeElement))document.activeElement.blur();
+  if(w&&w.animate&&!RM()&&!sofort){const o=w.parentNode;o.style.pointerEvents='none';o.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).onfinish=()=>{if(!FEN&&o.isConnected)o.remove()}}else fenBild();
+  if(pendingRender)setTimeout(renderIdle,170)}
+const fenKopf=(t,sub)=>`<div class="feh"><h3>${t}</h3><button type="button" class="rbtn" data-a="fenzu" aria-label="Schließen">${ICO.x}</button></div>${sub?`<span class="hint">${sub}</span>`:''}`;
+const fenFuss=(a,del)=>`<div class="fef">${del?`<button type="button" class="btn danger" data-a="${del[0]}" aria-label="${del[1]}">${ICO.trash}</button>`:''}<button type="button" class="btn pri" data-a="${a}">Sichern</button></div>`;
+const fDat=(id,k,v,l)=>`<input class="fei" type="date" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`,fUhr=(id,k,v,l)=>`<input class="fei" type="time" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`;
+const fWahl=(id,k,L,v)=>`<span class="fes"><select id="${id}" ${k}>${L}</select>${ICO.right}</span>`;
+const pKWahl=()=>{const d=FEN.d,T=kTag(d);return `${fenKopf(kTagName(d,1))}${kWahlHTML(kTagAkt(d),'kdset')}${KAL.d[d]?`<button type="button" class="btn" data-a="kdset" data-v="p">${T.p===null?'Eintrag löschen':'Zurück zum Plan'}</button>`:''}<button type="button" class="btn" data-a="kmehr" data-d="${d}">Für mehrere Tage</button>`};
+const pKZeit=()=>{const f=FEN;return `${fenKopf('Mehrere Tage')}${kWahlHTML(f.w,'kzw')}
+  <div class="fel"><div class="fer"><span>Von</span>${fDat('k-von','data-kz="d"',f.d,'Von')}</div><div class="fer"><span>Bis</span>${fDat('k-bis','data-kz="z"',f.z,'Bis')}</div></div><span class="hint" id="k-n">${kZaehl(kSpanne(f))}</span>${fenFuss('kzsave')}`};
 const kSpanne=f=>{const L=[];if(kDat(f.d)&&kDat(f.z))for(let d=f.d;d<=f.z&&L.length<370;d=addDays(d,1))L.push(d);return L};
 const kZaehl=L=>{if(!L.length)return 'Das Ende liegt vor dem Anfang.';const n=L.filter(d=>kTag(d).s).length;return `${L.length===1?'1 Tag':L.length+' Tage'}${kHat()?`, darin ${n===1?'1 Schicht':n+' Schichten'}`:''}`};
 
@@ -4255,16 +4358,15 @@ const kZaehl=L=>{if(!L.length)return 'Das Ende liegt vor dem Anfang.';const n=L.
 const KERI={v:[['','Keine'],['0','Zur Uhrzeit'],['60','1 Stunde vorher'],['1440','Am Tag vorher']],g:[['','Keine'],['0','Am selben Tag, 8 Uhr'],['840','Am Abend vorher']]};
 const kEriOpt=f=>KERI[f.v?'v':'g'].map(([v,n])=>`<option value="${v}"${String(f.w??'')===v?' selected':''}>${n}</option>`).join('');
 function kEriFit(f){const w=String(f.w??''),ok=KERI[f.v?'v':'g'].some(([v])=>v===w);f.w=ok?w:f.v?'1440':w==='1440'?'840':'0'}
-function pKEv(){const f=UI.page,neu=!f.id;return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${neu?'Neuer Termin':'Termin'}</h2><button type="button" class="r txtbtn pri" data-a="kevsave">Sichern</button></div>
-  <input class="tinput" id="k-n" data-ff="n" value="${esc(f.n)}" placeholder="Was steht an?" aria-label="Termin" maxlength="80" autocomplete="off" enterkeyhint="done" style="min-height:56px;font-size:18px;font-weight:600">
-  <div class="list set flat"><label class="srow" for="k-d"><span class="sx">Datum</span><input class="tinput" type="date" id="k-d" data-ff="d" value="${esc(f.d)}"></label>
-    <label class="srow" for="k-z"><span class="sx">Bis<small>Nur bei mehreren Tagen</small></span><input class="tinput" type="date" id="k-z" data-ff="z" value="${esc(f.z||'')}"><button type="button" class="nx" data-a="kclr" data-k="z" aria-label="Ende entfernen">${ICO.x}</button></label></div>
-  <div class="list set flat"><label class="srow" for="k-v"><span class="sx">Beginn<small>Leer heißt ganztägig</small></span><input class="tinput" type="time" id="k-v" data-kt="v" value="${esc(f.v||'')}"><button type="button" class="nx" data-a="kclr" data-k="v" aria-label="Uhrzeit entfernen">${ICO.x}</button></label>
-    <label class="srow" for="k-b"><span class="sx">Ende</span><input class="tinput" type="time" id="k-b" data-kt="b" value="${esc(f.b||'')}"><button type="button" class="nx" data-a="kclr" data-k="b" aria-label="Ende entfernen">${ICO.x}</button></label></div>
-  <div class="fgroup"><span class="label">Wiederholen</span><div class="seg">${[['','Nie'],['w','Woche'],['m','Monat'],['j','Jahr']].map(([v,n])=>`<button type="button" class="${(f.r||'')===v?'on':''}" data-a="kset" data-k="r" data-v="${v}" aria-pressed="${(f.r||'')===v}">${n}</button>`).join('')}</div></div>
-  <div class="list set flat"><label class="srow" for="k-w"><span class="sx">Erinnerung</span><select class="tinput" id="k-w" data-ff="w">${kEriOpt(f)}</select></label></div>
-  <div class="fgroup"><span class="label">Farbe</span>${kFarben(f.c)}</div>
-  ${neu?'':'<button type="button" class="btn danger" data-a="kevdel">Termin löschen</button>'}`}
+// Termin: d/z = erster und letzter Tag, v/b = Uhrzeit (leer = ganztägig). z steht im Fenster immer da, gesichert wird es nur, wenn es nach d liegt
+function pKEv(){const f=FEN,neu=!f.id;return `${fenKopf(neu?'Neuer Termin':'Termin')}
+  <input class="tinput fen-n" id="k-n" data-ff="n" value="${esc(f.n)}" placeholder="Was steht an?" aria-label="Termin" maxlength="80" autocomplete="off" enterkeyhint="done">
+  <div class="fel"><div class="fer"><span>Ganztägig</span>${swBtn(!f.v,'kganz','Ganztägig')}</div>
+    <div class="fer"><span>Beginn</span>${fDat('k-d','data-kt="d"',f.d,'Tag')}${f.v?fUhr('k-v','data-kt="v"',f.v,'Beginn'):''}</div>
+    <div class="fer"><span>Ende</span>${fDat('k-z','data-kt="z"',f.z,'Letzter Tag')}${f.v?fUhr('k-b','data-kt="b"',f.b,'Ende'):''}</div></div>
+  <div class="fel"><label class="fer" for="k-r"><span>Wiederholen</span>${fWahl('k-r','data-ff="r"',[['','Nie'],['w','Jede Woche'],['m','Jeden Monat'],['j','Jedes Jahr']].map(([v,n])=>`<option value="${v}"${(f.r||'')===v?' selected':''}>${n}</option>`).join(''))}</label>
+    <label class="fer" for="k-w"><span>Erinnerung</span>${fWahl('k-w','data-ff="w"',kEriOpt(f))}</label></div>
+  ${kFarben(f.c)}${fenFuss('kevsave',neu?null:['kevdel','Termin löschen'])}`}
 const kFarben=c=>`<div class="kfarb">${KCOLS.map(k=>`<button type="button" class="kc-${k}${c===k?' on':''}" data-a="kset" data-k="c" data-v="${k}" aria-label="Farbe ${{y:'Gelb',o:'Orange',n:'Nachtblau',b:'Blau',t:'Türkis',g:'Grün',p:'Violett',r:'Rot'}[k]}" aria-pressed="${c===k}">${c===k?ICO.check:''}</button>`).join('')}</div>`;
 
 /* --- Schichtplan eintippen: Sabrly erkennt das Muster --- */
@@ -4309,11 +4411,14 @@ const kGilt=s=>[KAL.p.some(p=>p.m.length)?today():today().slice(0,8)+'01',s.ab||
 /* --- Schichten und Zeiten, Einstellungen --- */
 function pKArts(){return `${topbar('Schichten')}<div class="list" style="--li:16px">${KAL.o.map(k=>{const a=KAL.a[k];return `<button type="button" class="srow" data-a="kart" data-id="${k}"><span class="kma kc-${a.c}">${esc(a.k)}</span><span class="sx">${esc(a.n)}</span><span class="sv num">${kZeit(a).replace(' bis ','–')}</span>${ICO.right}</button>`}).join('')}<button type="button" class="addrow" data-a="kart">${ICO.plus}Neue Schicht</button></div>
   <span class="hint">Nach den Uhrzeiten richten sich auch die Trainingswoche und die Widgets.</span>`}
-function pKArt(){const f=UI.page;return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Schicht':'Neue Schicht'}</h2><button type="button" class="r txtbtn pri" data-a="kartsave">Sichern</button></div>
-  <div class="list set flat"><label class="srow" for="k-an"><span class="sx">Name</span><input class="tinput" id="k-an" data-ff="n" value="${esc(f.n)}" placeholder="z. B. Bereitschaft" maxlength="20" autocomplete="off" enterkeyhint="done"></label>
-    <label class="srow" for="k-ak"><span class="sx">Kürzel</span><input class="tinput" id="k-ak" data-ff="k" value="${esc(f.k)}" placeholder="B" maxlength="2" autocomplete="off" autocapitalize="characters" enterkeyhint="done"></label></div>
-  <div class="list set flat"><label class="srow" for="k-av"><span class="sx">Beginn</span><input class="tinput" type="time" id="k-av" data-ff="v" value="${esc(f.v||'')}"></label><label class="srow" for="k-ab2"><span class="sx">Ende</span><input class="tinput" type="time" id="k-ab2" data-ff="b" value="${esc(f.b||'')}"></label></div>
-  <div class="fgroup"><span class="label">Farbe</span>${kFarben(f.c)}</div>${f.id?'<button type="button" class="btn danger" data-a="kartdel">Schicht löschen</button>':''}`}
+// Schicht oder Kurzwahl. art: 's' = Schicht, 'e' = Eintrag, der neben der Schicht steht (nur in der Kurzwahl)
+function pKArt(){const f=FEN,e=f.art==='e';return `${fenKopf(f.id?(e?'Kurzwahl':'Schicht'):f.kk?'Neue Kurzwahl':'Neue Schicht')}
+  ${f.kk&&!f.id?`<div class="seg">${[['e','Eintrag'],['s','Schicht']].map(([v,n])=>`<button type="button" class="${f.art===v?'on':''}" data-a="kset" data-k="art" data-v="${v}" aria-pressed="${f.art===v}">${n}</button>`).join('')}</div>`:''}
+  <input class="tinput fen-n" id="k-an" data-ff="n" value="${esc(f.n)}" placeholder="${e?'z. B. Laufen':'z. B. Bereitschaft'}" aria-label="Name" maxlength="${e?40:20}" autocomplete="off" enterkeyhint="done">
+  <div class="fel"><div class="fer"><span>Ganztägig</span>${swBtn(!f.v,'kganz','Ganztägig')}</div>${f.v?`<div class="fer"><span>Uhrzeit</span>${fUhr('k-av','data-ff="v"',f.v,'Beginn')}<em>bis</em>${fUhr('k-ab2','data-ff="b"',f.b,'Ende')}</div>`:''}
+    ${e?'':`<label class="fer" for="k-ak"><span>Kürzel</span><input class="fei kz2" id="k-ak" data-ff="k" value="${esc(f.k)}" placeholder="${esc((f.n||'B').slice(0,1).toUpperCase())}" maxlength="2" autocomplete="off" autocapitalize="characters" enterkeyhint="done"></label>`}</div>
+  ${kFarben(f.c)}<span class="hint">${e?'Steht im Kalender neben deiner Schicht.':'Zählt als Arbeit und ersetzt die Schicht an dem Tag.'}</span>${fenFuss('kartsave',f.id?[e?'kwdel':'kartdel',e?'Kurzwahl löschen':'Schicht löschen']:null)}`}
+const FENS={kwahl:pKWahl,kzeit:pKZeit,kev:pKEv,kart:pKArt};
 function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().find(p=>p.ab<=t&&p.m.length)||KAL.p.find(p=>p.m.length),u=Object.keys(KAL.d).filter(d=>d.startsWith(y)&&KAL.d[d].u==='u'&&kTag(d).s).length;
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
@@ -4322,28 +4427,40 @@ function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().
   <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen über Scriptable.</span>`:''}`}
 
-Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,kev:pKEv,kzeit:pKZeit,karts:pKArts,kart:pKArt,skal:pSKal});
+Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
 function kBlaettern(dir){const M=shiftMonth(kMon(),dir),t=today();UI.kM=M;UI.kd=M===t.slice(0,7)?null:M+'-01';render();const e=$('.kmsec .kmon');if(!e||!e.animate)return;
   e.animate(RM()?[{opacity:.35},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:RM()?200:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
 const kpNeu=()=>({t:'kplan',von:weekStart(today()),cur:today(),q:{},w:'',ganz:0,ab:''});
 Object.assign(ACT,{
-  kday:el=>{UI.kd=el.dataset.d===today()?null:el.dataset.d;UI.kM=el.dataset.d.slice(0,7);render();const k=$('#ktag'),b=k&&k.getBoundingClientRect(),u=innerHeight-110;if(b&&b.top+130>u)window.scrollBy({top:b.top+130-u,behavior:RM()?'auto':'smooth'})},
+  kday:el=>{if(UI.kk){kkTag(el.dataset.d);return}UI.kd=el.dataset.d===today()?null:el.dataset.d;UI.kM=el.dataset.d.slice(0,7);render();const k=$('#ktag'),b=k&&k.getBoundingClientRect(),u=innerHeight-175;if(b&&b.top+130>u)window.scrollBy({top:b.top+130-u,behavior:RM()?'auto':'smooth'})},
   kmon:el=>kBlaettern(+el.dataset.dir),
   khe:()=>{UI.kM=UI.kd=null;render()},
   kohne:()=>{KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kSichern();render();toast('Alles klar, nur Termine.')},
   kon:()=>{KAL.on=KAL.on?0:1;if(KAL.on)kArtenDa();kSichern();render()},
-  kwahl:el=>{const d=el.dataset.d,T=kTag(d);kArtenDa();sheet(`<h3>${kTagName(d,1)}</h3>${kWahlHTML(kTagAkt(d),'kdset')}${KAL.d[d]?`<button type="button" class="btn" data-a="kdset" data-v="p">${T.p===null?'Eintrag löschen':'Zurück zum Plan'}</button>`:''}<button type="button" class="btn" data-a="kmehr" data-d="${d}">Für mehrere Tage</button>`);UI.kw=d},
-  kdset:el=>{const d=UI.kw,v=el.dataset.v;sheet('');if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
-  kmehr:el=>{sheet('');const d=el.dataset.d;go({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
-  kzw:el=>{UI.page.w=el.dataset.v;render()},
-  kzsave:()=>{const f=UI.page,L=kSpanne(f);if(!L.length){toast('Das Ende liegt vor dem Anfang.');return}UI.kM=f.d.slice(0,7);UI.kd=f.d===today()?null:f.d;UI.page=UI.stack.pop()||null;kMerken(()=>L.forEach(d=>kSetzeTag(d,f.w)),`${L.length===1?'1 Tag':L.length+' Tage'} eingetragen`)},
-  kevneu:el=>go({t:'kev',n:'',d:el.dataset.d||kSel(),z:'',v:'',b:'',r:'',w:'',c:'t'}),
-  kev:el=>{const e=KAL.e[el.dataset.id];if(e)go({t:'kev',id:el.dataset.id,n:e.n,d:e.d,z:e.z||'',v:e.v||'',b:e.b||'',r:e.r||'',w:e.w==null?'':String(e.w),c:e.c})},
-  kset:el=>{UI.page[el.dataset.k]=el.dataset.v;render()},
-  kclr:el=>{UI.page[el.dataset.k]='';if(el.dataset.k==='v'){UI.page.b='';if(UI.page.w!=='')kEriFit(UI.page)}render()},
-  kevsave:()=>{const f=UI.page,e=normEv({...f,w:f.w===''?null:f.w});if(!String(f.n).trim()){toast('Gib dem Termin einen Namen.');return}if(!e){toast('Wähle ein Datum.');return}if(kDat(f.z)&&f.z<f.d){toast('Das Ende liegt vor dem Anfang.');return}
-    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d;back()},
-  kevdel:()=>{const id=UI.page.id,e=KAL.e[id];delete KAL.e[id];kSichern();back();toast('Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
+  fenzu:()=>fenZu(),
+  // neben das Fenster getippt: schließt nur, wenn nichts eingetippt ist, sonst wackelt es kurz
+  fenaus:(el,e)=>{if(e&&e.target!==el)return;const {t0,...f}=FEN||{};if(!FEN||JSON.stringify(f)===t0){fenZu();return}const w=$('#fenster .fen');if(w.animate&&!RM())w.animate([{transform:'none'},{transform:'scale(1.02)'},{transform:'none'}],{duration:220,easing:'ease-out'})},
+  kganz:()=>{const f=FEN;if(f.v)f.v=f.b='';else{const h=Math.min(22,f.d===today()?new Date(NOW()).getHours()+1:9);f.v=pad(h)+':00';f.b=pad(h+1)+':00'}if(f.t==='kev'&&f.w!=='')kEriFit(f);fenBild()},
+  kwahl:el=>{kArtenDa();fenster({t:'kwahl',d:el.dataset.d})},
+  kzdel:el=>{const d=el.dataset.d,T=kTag(d);kMerken(()=>{if(T.u)kOhneU(d);else kSetzeTag(d,T.p===null?'p':'')},T.u?KABW[T.u]+' entfernt':kName(kArt(T.s))+' entfernt')},
+  kzplan:el=>{const d=el.dataset.d;kMerken(()=>{delete KAL.d[d]},'Zurück zum Plan')},
+  ktrdel:el=>{const d=el.dataset.d,ws=weekStart(d),i=wd(d),w=wkEnsure(ws),alt=clone(w.d),a=(w.d[i]||[]).slice(),k=a.indexOf(el.dataset.id);if(k<0)return;a.splice(k,1);if(a.length)w.d[i]=a;else delete w.d[i];touch('state',300);render();toast('Aus dem Trainingsplan entfernt',()=>{wkEnsure(ws).d=alt;touch('state',300);render()})},
+  kkauf:()=>{kArtenDa();UI.kk={v:UI.kkv||'',alt:clone(KAL)};if(!UI.kkv)UI.kk.v=kkListe()[0].v;UI.kkx=0;render('enter');window.scrollTo(0,0)},
+  kkzu:()=>{const alt=UI.kk.alt;UI.kkv=UI.kk.v;UI.kk=null;render('enter');window.scrollTo(0,0);if(JSON.stringify(normKal(alt))!==JSON.stringify(normKal(KAL)))toast('Eingetragen',()=>{const k=KAL.k,a=KAL.a,o=KAL.o;KAL=normKal({...alt,k,a:{...a,...alt.a},o});kSichern();render()})},
+  kkw:el=>{UI.kk.v=el.dataset.v;render()},
+  kkneu:()=>fenster({t:'kart',kk:1,art:'e',id:'',n:'',k:'',c:'t',v:'',b:'',fokus:1}),
+  kkaend:()=>{const v=UI.kk.v,w=kkW(v);fenster(w?{t:'kart',kk:1,art:'e',id:w.i,n:w.n,k:'',c:w.c,v:w.v||'',b:w.b||''}:{t:'kart',kk:1,art:'s',id:v,...KAL.a[v]})},
+  kwdel:()=>{const i=FEN.id,alt=KAL.k.slice();KAL.k=KAL.k.filter(x=>x.i!==i);kSichern();fenZu();render();toast('Kurzwahl gelöscht, Einträge bleiben',()=>{KAL.k=alt;kSichern();render()})},
+  kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
+  kmehr:el=>{const d=el.dataset.d;fenster({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
+  kzw:el=>{FEN.w=el.dataset.v;fenBild()},
+  kzsave:()=>{const f=FEN,L=kSpanne(f);if(!L.length){toast('Das Ende liegt vor dem Anfang.');return}UI.kM=f.d.slice(0,7);UI.kd=f.d===today()?null:f.d;fenZu();kMerken(()=>L.forEach(d=>kSetzeTag(d,f.w)),`${L.length===1?'1 Tag':L.length+' Tage'} eingetragen`)},
+  kevneu:el=>{const d=el.dataset.d||kSel();fenster({t:'kev',n:'',d,z:d,v:'',b:'',r:'',w:'',c:'t',fokus:1})},
+  kev:el=>{const e=KAL.e[el.dataset.id];if(e)fenster({t:'kev',id:el.dataset.id,n:e.n,d:e.d,z:e.z||e.d,v:e.v||'',b:e.b||'',r:e.r||'',w:e.w==null?'':String(e.w),c:e.c})},
+  kset:el=>{FEN[el.dataset.k]=el.dataset.v;fenBild()},
+  kevsave:()=>{const f=FEN,e=normEv({...f,w:f.w===''?null:f.w});if(!String(f.n).trim()){toast('Gib dem Termin einen Namen.');return}if(!e){toast('Wähle ein Datum.');return}if(kDat(f.z)&&f.z<f.d){toast('Das Ende liegt vor dem Anfang.');return}
+    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
+  kevdel:el=>{const id=el.dataset.id||FEN.id,e=KAL.e[id];if(!e)return;if(FEN)fenZu();delete KAL.e[id];kSichern();render();toast(e.r?'Termin mit allen Wiederholungen gelöscht':'Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
   kneu:()=>go(kpNeu()),
   kpneu:()=>sheet(`<h3>Neuer Schichtplan</h3><span class="hint">Dein bisheriger bleibt für die Zeit davor stehen.</span><div class="list" style="--li:16px">${kWege()}</div>`),
   kpweg:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Ab heute beenden?';return}const t=today();kMerken(()=>{KAL.p=KAL.p.filter(p=>p.ab<t);KAL.p.push({ab:t,m:[],n:''})},'Schichtplan beendet')},
@@ -4359,23 +4476,30 @@ Object.assign(ACT,{
   kgr:el=>{UI.page.k=+el.dataset.v;render()},
   khsave:()=>{const f=UI.page,s=KSYS[f.i];if(f.k===null)return;const ab=kDat(f.ab)?f.ab:kGilt(s);kFertig(()=>{if(s.l&&!KAL.l)KAL.l=s.l;kUebernehmen(s.m,kStart(s,f.k),null,ab,s.gr?`${s.n}${/^Gruppe/.test(s.gr[f.k][0])?', '+s.gr[f.k][0]:''}`:s.n)})},
   karts:()=>{kArtenDa();go({t:'karts'})},
-  kart:el=>{sheet('');const id=el.dataset.id,a=KAL.a[id]||{n:'',k:'',c:'p',v:'',b:''};go({t:'kart',id:id||'',...a})},
-  kartsave:()=>{const f=UI.page;if(!String(f.n).trim()){toast('Gib der Schicht einen Namen.');return}const id=f.id||'a-'+newId();KAL.a[id]=normArt(f);if(!KAL.o.includes(id))KAL.o.push(id);kSichern();const P=UI.stack[UI.stack.length-1];if(P&&P.t==='kplan'&&!f.id){P.q[P.cur]=id;P.cur=addDays(P.cur,1)}back()},
-  kartdel:el=>{const id=UI.page.id,n=KAL.p.some(p=>p.m.includes(id));if(n&&!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Kommt in deinem Plan vor. Trotzdem löschen?';return}
-    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();back();toast('Schicht gelöscht',()=>{KAL=normKal(alt);kSichern();render()})}});
-for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel'])HAPTIC.add(a);
+  kart:el=>{const id=el.dataset.id,a=KAL.a[id]||{n:'',k:'',c:'p',v:'08:00',b:'16:00'};fenster({t:'kart',art:'s',id:id||'',...a})},
+  kartsave:()=>{const f=FEN;if(!String(f.n).trim()){toast('Gib einen Namen ein.');return}
+    if(f.art==='e'){const w=normKw({...f,i:f.id||'k-'+newId()}),i=KAL.k.findIndex(x=>x.i===w.i);if(i<0)KAL.k.push(w);else KAL.k[i]=w;if(UI.kk)UI.kk.v='='+w.i;UI.kkx=1e4}
+    else{const id=f.id||'a-'+newId();KAL.a[id]=normArt(f);if(!KAL.o.includes(id))KAL.o.push(id);if(UI.kk)UI.kk.v=id;const P=UI.page;if(P&&P.t==='kplan'&&!f.id){P.q[P.cur]=id;P.cur=addDays(P.cur,1)}}
+    kSichern();fenZu();render()},
+  kartdel:el=>{const id=FEN.id,n=KAL.p.some(p=>p.m.includes(id));if(n&&!el.classList.contains('arm')){el.classList.add('arm');toast('Kommt in deinem Plan vor. Zum Löschen noch einmal tippen.');return}
+    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',()=>{KAL=normKal(alt);kSichern();render()})}});
+for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
-function kInput(el,fertig){const P=UI.page;if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
+function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
   if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
-  if(el.dataset.kt){const war=!!P.v;P[el.dataset.kt]=el.value;if(el.dataset.kt==='v'&&war!==!!P.v){if(P.w!=='')kEriFit(P);const w=$('#k-w');if(w)w.innerHTML=kEriOpt(P)}return true}
+  if(el.dataset.kt){const k=el.dataset.kt,v=el.value,zeig=(i,x)=>{const e=$(i);if(e&&e.value!==x)e.value=x};if(k==='d'&&kDat(v)){ // Ende wandert mit
+      const n=kDat(P.d)&&kDat(P.z)?Math.max(0,kNr(P.z)-kNr(P.d)):0;P.z=addDays(v,n);zeig('#k-z',P.z)}
+    else if(k==='v'&&validTime(v)&&validTime(P.v)&&validTime(P.b)&&P.b>P.v){const m=Math.min(1439,kMin(v)+kMin(P.b)-kMin(P.v));P.b=pad(Math.floor(m/60))+':'+pad(m%60);zeig('#k-b',P.b)}
+    if(k==='v'&&!v){if(fertig){P.v=P.b='';if(P.w!=='')kEriFit(P);fenBild()}return true} // Uhrzeit im Rad gelöscht: ganztägig
+    P[k]=v;return true}
   if(el.dataset.kab){P.ab=el.value;return true}return false}
 
 /* --- auf Heute: die Schicht in der Wochenleiste und die Termine des Tages --- */
-const kStrich=d=>{if(!kHat())return '';const z=kBand(kTag(d));return `<i class="kst${z?` ${z.c} l${z.l}`:''}"></i>`};
+const kStrich=d=>{if(!kHat())return '';const z=kBand(kTag(d));return `<i class="kst${z?' '+z.c:''}"></i>`};
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
   return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
-ACT.kzuk=el=>{const d=el.dataset.d||today();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
+ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
 /* ---------- Wochenleiste: sauberes Wechseln von Woche und Tag ---------- */
 const EASE='cubic-bezier(.2,.8,.2,1)';
 // neue Ansicht weich hereinschieben: die Tagesleiste (Woche) bzw. nur den Inhalt darunter (Tag)
@@ -4438,7 +4562,7 @@ document.addEventListener('click',e=>{
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(UI.page)back()}
+  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(FEN){fenZu();return}if(UI.page)back()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}
   if(e.key==='Enter'&&e.target.matches('#a-mail')){e.preventDefault();$('#a-pw')?.focus();return}
   if(e.key==='Enter'&&e.target.matches('#a-pw')){e.preventDefault();e.target.blur();ACT.asubmit();return}
@@ -4487,7 +4611,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pq&&UI.page&&UI.page.t==='pcity'){UI.page.q=el.value;const l=$('#pc-list');if(l)l.innerHTML=cityListHTML();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
-  if(el.dataset.ff&&UI.page){UI.page[el.dataset.ff]=el.value;
+  if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;
     if(el.dataset.ff==='labels'){const box=$('#tgtbox');if(box)box.hidden=labelList(el.value).length>0}return}
   const k=commitField(el);if(k)touch(k,1200)});
 document.addEventListener('change',e=>{const el=e.target;
@@ -4498,7 +4622,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
-  if(el.dataset.ff&&UI.page){UI.page[el.dataset.ff]=el.value;return}
+  if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;return}
   if(!el.dataset.f)return;const k=commitField(el);if(k){touch(k,100);flashSaved(el.dataset.f)}});
 
 let toastT=null;
@@ -4516,7 +4640,7 @@ function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).tr
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='kalender'&&kOn()?'kalender':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
+  UI.page=null;UI.stack=[];UI.sel=null;UI.kk=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='kalender'&&kOn()?'kalender':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
   render('enter');window.scrollTo(0,0);
   if(k==='mood')setTimeout(()=>{const m=document.getElementById('moodcard');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},80)}
 LINK=parseLink();

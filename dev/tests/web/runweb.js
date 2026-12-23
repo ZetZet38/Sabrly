@@ -30,21 +30,31 @@ const NACHT = new Date().getHours() >= 23;
     const bad = await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       ERN.on = 1; const E = { d: today(), m: 'f' }, F = normFood({ n: 'Testkeks', v: [480, 6, 60, 20, 22] });
-      const X = { tform: { id: null, title: '', prio: 'n', due: '', time: '' }, ein: { ...E, q: '', tab: 'z' }, escan: { ...E, nr: '', st: '' }, esuch: { ...E, code: '20724696', st: 'none' }, emenge: { ...E, id: '', f: F, q: '50', s: '' }, efood: eForm({}, E), efrei: eFreiP(E), erez: { ...E, n: '', w: '', z: [] }, eziele: eZForm(), ewoche: { ws: weekStart(today()) }, kplan: kpNeu(), kheute: { i: 1, k: 0, ab: '' }, kev: { n: 'x', d: today(), c: 't' }, kzeit: { d: today(), z: today(), w: '-u' }, kart: { n: 'x', k: 'x', c: 'p' } }; KAL.on = 1; kArtenDa(); kUebernehmen(KSYS[0].m, today());
-      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'swidget', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche', 'skal', 'ksys', 'kheute', 'kplan', 'kev', 'kzeit', 'karts', 'kart']) {
+      const X = { tform: { id: null, title: '', prio: 'n', due: '', time: '' }, ein: { ...E, q: '', tab: 'z' }, escan: { ...E, nr: '', st: '' }, esuch: { ...E, code: '20724696', st: 'none' }, emenge: { ...E, id: '', f: F, q: '50', s: '' }, efood: eForm({}, E), efrei: eFreiP(E), erez: { ...E, n: '', w: '', z: [] }, eziele: eZForm(), ewoche: { ws: weekStart(today()) }, kplan: kpNeu(), kheute: { i: 1, k: 0, ab: '' } }; KAL.on = 1; kArtenDa(); kUebernehmen(KSYS[0].m, today());
+      for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'swidget', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche', 'skal', 'ksys', 'kheute', 'kplan', 'karts']) {
         UI.page = { t, ...X[t] }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = document.querySelector('.blatt').firstElementChild.getBoundingClientRect();
         if (Math.round(a.top) !== 79 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
         document.querySelector('.wrap').style.minHeight = '1600px'; window.scrollTo(0, 300); await raf();
         if (Math.round(h.getBoundingClientRect().top) !== 79) out.push(`${t}: klebt nach dem Scrollen bei ${Math.round(h.getBoundingClientRect().top)}`);
         document.querySelector('.wrap').style.minHeight = ''; }
+      // kleine Fenster: unter der Statusleiste, ganz auf dem Schirm, nichts ragt heraus
+      const ev = { id: 'e-1', n: 'Zahnarzt', d: today(), z: today(), v: '09:30', b: '10:15', w: '60', r: '', c: 'p' };
+      for (const f of [{ t: 'kwahl', d: today() }, { t: 'kzeit', d: today(), z: today(), w: '-u' }, { t: 'kev', ...ev }, { t: 'kart', art: 's', id: 'F', ...KAL.a.F }, { t: 'kart', kk: 1, art: 'e', id: '', n: '', k: '', c: 't', v: '18:00', b: '19:00' }]) {
+        UI.page = null; UI.tab = 'kalender'; render(); fenster({ ...f }); await new Promise(r => setTimeout(r, 330));
+        const w = document.querySelector('#fenster .fen'), r = w.getBoundingClientRect(), raus = [...w.querySelectorAll('input,button,select,b,span')].some(e => { const x = e.getBoundingClientRect(); return x.width && (x.left < r.left - 1 || x.right > r.right + 1) });
+        if (r.top < 88 || r.left < 8 || r.right > 382 || r.bottom > 810 || raus) out.push(`Fenster ${f.t}: ${Math.round(r.left)}–${Math.round(r.right)}, ${Math.round(r.top)}–${Math.round(r.bottom)}${raus ? ', Inhalt ragt heraus' : ''}`); fenZu(1); }
+      // die schwarze Knopfleiste steht vom ersten Bild an an ihrem Platz, auch während die Seite aufsteigt
+      for (const t of ['essen', 'kalender']) { UI.tab = t; render('enter'); const e = document.querySelector('.eact'), y = e.getBoundingClientRect().bottom, o = document.querySelector('.tabbar').getBoundingClientRect().top; if (Math.abs(y - o) > 2) out.push(`${t}: Knopfleiste bei ${Math.round(y)} statt ${Math.round(o)}`); await raf(); if (document.querySelector('.eact').getBoundingClientRect().bottom !== y) out.push(t + ': Knopfleiste bewegt sich') }
       return out });
     // Reiter: Kopf steht, das Blatt gleitet darüber und dockt unter der Statusleiste an; Schrift beginnt erst unter dem Schleier von iOS (Statusleiste + 28 pt)
     bad.push(...await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), R = s => document.querySelector(s).getBoundingClientRect();
       const k = getComputedStyle(document.querySelector('#kappe')); if (k.position !== 'fixed' || R('#kappe').height !== 59 || !/^(rgb|color)\(/.test(k.backgroundColor)) out.push('Statusleiste ohne festen Grund ' + k.backgroundColor);
+      S.quotes = [{ id: 'q1', t: 'Disziplin ist, das zu tun, was du willst, auch wenn du gerade nicht willst.', src: 'Unbekannt', type: 'satz' }]; // mit Spruch: sein Schatten darf die Seite nicht breiter machen
       for (const t of ['heute', 'kalender', 'habits', 'essen', 'training', 'aufgaben']) {
         UI.page = null; UI.stack = []; UI.tab = t; render(); window.scrollTo(0, 0); await raf();
+        if (document.documentElement.scrollWidth > 390 || innerWidth > 390) out.push(`${t}: Seite ist ${Math.max(document.documentElement.scrollWidth, innerWidth)} px breit`);
         const y = document.querySelector('.top h1').getBoundingClientRect().top, b = R('.blatt').top, h = R('.top');
         if (y < 87) out.push(`${t}: Überschrift bei ${Math.round(y)}`); if (Math.abs(h.bottom - b) > 1) out.push(`${t}: Lücke zwischen Kopf und Blatt`);
         if (R('.blatt').bottom < innerHeight - 1) out.push(`${t}: Blatt endet vor dem Rand`);

@@ -20,7 +20,7 @@ Einstellungen öffnet der runde Knopf oben links auf Heute.
 
 - **Hell oder dunkel:** Sabrly richtet sich nach dem Handy. Fest einstellen: Einstellungen → Darstellung → Hell oder Dunkel (gilt nur auf diesem Gerät).
 - **Animationen:** Einstellungen → Darstellung → Animationen. Ohne eigene Wahl richtet sich Sabrly nach „Bewegung reduzieren“ auf dem iPhone; eingeschaltet laufen sie auch dann, wenn das an ist (gilt nur auf diesem Gerät). App-Start und „Alles geschafft“ lassen sich mit einem Tipp überspringen.
-- **Farben:** Heute und Habits sind grün, Training rot, Aufgaben blau, Essen orange, der Kalender petrol. Erledigtes ist überall grün.
+- **Farben:** Heute ist grün, Habits pflaumenfarben, Training rot, Aufgaben blau, Essen orange, der Kalender türkis. Erledigtes ist überall grün.
 - **Kalender oben:** wischen wechselt die Woche. Der kleine Ring zeigt außen, wie viel vom Tag geschafft ist, innen, wie pünktlich du gebetet hast. Antippen springt zu „Dein Tag“.
 - **Dein Tag:** Die Rose füllt sich mit dem Tag: innen der goldene Stern für die fünf Gebete, außen die grünen Blätter für deine Habits, der rote Rahmen für die Trainings der Woche.
 - **Profilbild:** Einstellungen → großen Kreis antippen, Foto wählen, Ausschnitt schieben (zwei Finger vergrößern), „Sichern“. Nochmal antippen: neues Foto oder entfernen. Es liegt in deinem Konto und erscheint auf all deinen Geräten.
@@ -29,7 +29,7 @@ Einstellungen öffnet der runde Knopf oben links auf Heute.
 - **Gebet abhaken:** Kreis antippen. Ein abgehaktes Gebet geht durch Antippen nicht mehr verloren: Es öffnet sich ein Blatt mit Uhrzeit, Wertung, „Uhrzeit oder Moschee ändern“
   und „Haken entfernen“. „Rückgängig“ stellt die ursprüngliche Uhrzeit wieder her.
 - **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen. Die Kacheln Hoch, Normal, Niedrig filtern die Liste.
-  Oben steht, wie viel heute noch offen ist; der Bogen füllt sich mit jeder erledigten Aufgabe.
+  Oben steht, wie viel heute noch offen ist; der Bogen füllt sich mit jeder erledigten Aufgabe. Unter „Erledigt“ stehen nur die Aufgaben dieser Woche oder dieses Monats.
 
 ## Mitteilungen
 
@@ -82,8 +82,13 @@ Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. D
 - **Schichtplan auswählen:** Ganz oben stehen die beiden Schichtkalender 2027 (4 Schichten mit 28 Tagen, 5 Gruppen mit 35 Tagen). Antippen, deine Schicht wählen, Vorschau prüfen, sichern.
   Darunter gut ein Dutzend bekannte Schichtsysteme, vom Wochenwechsel bis zu 24-Stunden-Diensten.
 - **Ein paar Tage eintippen:** Früh, Spät, Nacht, Frei der Reihe nach antippen, wie sie auf deinem Plan stehen. Sabrly erkennt das Muster und zeichnet den Rest blass vor. Ein getauschter Tag stört dabei nicht.
-- **Tag ändern:** Tag antippen, dann die Schicht: Zusatzschicht, Tausch, frei, Urlaub, krank. Mit „Mehrere Tage“ gehen zwei Wochen Urlaub auf einmal. Der Plan darunter bleibt erhalten.
-- **Termine:** Plus oben rechts. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung (kommt über Scriptable). Sie stehen auch auf Heute.
+- **Kurzwahl:** Unten „Kurzwahl“ tippen, eine Schicht, Urlaub oder etwas Eigenes auswählen, dann die Tage antippen. Ein zweiter Tipp auf den Tag nimmt es zurück, „Rückgängig“ nach „Fertig“ alles auf einmal.
+  Eigene Kurzwahlen legst du ganz rechts mit „Neu“ an (zum Beispiel „Laufen, 18 bis 19 Uhr“), geändert werden sie über „Ändern“.
+- **Monat:** Unter jeder Zahl stehen Termine, Training und Aufgaben mit Namen, ohne dass du den Tag antippst. Passt nicht alles hin, steht dort „+2“.
+- **Oben** siehst du den Lauf der Sonne über die nächsten zwei Wochen, zum Weiterschieben: Deine Schichten leuchten zu ihrer Uhrzeit, Termine sind goldene Rauten, Sonne oder Mond stehen auf jetzt.
+- **Tag ändern:** Tag antippen, dann unten in der Liste auf die Schicht: Zusatzschicht, Tausch, frei, Urlaub, krank. „Für mehrere Tage“ trägt zwei Wochen Urlaub auf einmal ein. Der Plan darunter bleibt erhalten.
+- **Nach links wischen** in der Liste unter dem Monat: Schicht, Termin, Training oder Aufgabe entfernen oder ändern.
+- **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung (kommt über Scriptable). Sie stehen auch auf Heute.
 - **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
 - **Neuer Plan:** gilt ab dem Tag, den du nennst. Was davor war, bleibt stehen.
 - **Feiertage:** Bundesland wählen, fertig.
@@ -109,13 +114,15 @@ Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter *
   Fragt das iPhone nach jedem Neustart wieder nach der Kamera: Das legt iOS für Apps vom Home-Bildschirm so fest.
 - **Eintragen:** suchen (Reis, Lahmacun, Mercimek …) oder unter „Zuletzt“ das Plus tippen, dann kommt dieselbe Menge wie beim letzten Mal. „Mahlzeiten“ trägt ein ganzes Essen auf einmal ein,
   „Wie gestern“ steht direkt in der leeren Mahlzeit.
-- **Roh oder gekocht:** Bei Reis, Nudeln oder Fleisch fragt Sabrly beim ersten Mal, wie du gewogen hast, und merkt es sich.
+- **Roh oder zubereitet:** 100 g roher Reis sind gekocht etwa 250 g. Darum fragt Sabrly bei Reis, Nudeln oder Fleisch beim ersten Mal, ob du roh oder zubereitet gewogen hast, und merkt es sich.
+  Bei anderem fragt es nach der Sorte, zum Beispiel Thunfisch in Öl oder im eigenen Saft.
+- **Halal:** Schwein, Gelatine, Blut und alles, wo Schwein üblich ist, steht nicht in der Liste. Bei Fertigprodukten aus dem Netz filtert die Suche nach dem Namen; dort im Zweifel auf die Zutaten schauen.
 - **Produkt fehlt:** Werte einmal vom Etikett abtippen, danach kennt Sabrly es. Falsche Werte: „Werte korrigieren“. Deine Korrektur gilt ab dann immer. Leere Felder heißen „unbekannt“, nicht 0.
 - **Rezepte:** Zutaten eintragen, fertigen Topf wiegen (ohne Topfgewicht), dann nach Gramm oder als Anteil eintragen („¼ vom Topf“). Beim nächsten Kochen das Gewicht anpassen; alte Einträge bleiben, wie sie waren.
 - **Auswärts und bei der Familie:** 180 türkische Gerichte mit üblichen Größen, gerechnet aus üblichen Zutaten mit einem Viertel mehr Öl und Butter. Sie stehen mit „ca.“ da. Für Hochzeit und Kantine reicht „Nur Kalorien“.
 - **Nach Mitternacht** fragt Sabrly, zu welchem Tag das Essen gehört.
 - **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu.
-- **Tag fertig:** Nur Tage mit diesem Schalter zählen für den Wochenschnitt.
+- **Tag fertig:** Der Tag endet am nächsten Morgen um 6 Uhr von selbst (oder früher mit dem Schalter) und zählt dann für den Wochenschnitt. Fehlt noch etwas, schalte ihn an dem Tag wieder aus. Leere Tage zählen nie.
 - **Export:** Einstellungen → Ernährung → „Als CSV exportieren“.
 
 Werte: Fertigprodukte von [Open Food Facts](https://de.openfoodfacts.org) (ODbL), alles andere vom Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0,

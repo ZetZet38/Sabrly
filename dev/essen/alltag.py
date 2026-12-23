@@ -183,7 +183,6 @@ Ahornsirup | | =S151100 | Esslöffel=20
 Vollmilchschokolade | schokolade çikolata | =S539900 | Riegel=20, Tafel=100
 Zartbitterschokolade | schokolade bitterschokolade | =S560000 | Riegel=20, Tafel=100
 Kekse | plätzchen butterkeks bisküvi | =D630400 | Stück=6
-Fruchtgummi | gummibärchen haribo süßigkeiten | =S361000 | Handvoll=30
 Kartoffelchips | chips cips | =K280100 | Handvoll=25, Packung=150
 Salzstangen | salzbrezeln | =D064000 | Handvoll=25
 Popcorn | | gesüßt=C519000, gesalzen=C518000 | Schale=30

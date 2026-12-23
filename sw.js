@@ -1,8 +1,8 @@
 // Offline-Unterstützung: App-Dateien aus dem Netz, bei fehlender Verbindung aus dem Cache.
-const CACHE = 'sabrly-v4';
+const CACHE = 'sabrly-v5';
 // Scanner und Lebensmittelliste: groß, tragen ihre Version im Namen und ändern sich nie. Einmal geladen (nur mit eingeschalteter Ernährung), dann immer vom Handy,
 // auch bei schlechtem Netz im Supermarkt. Neue Version = neuer Dateiname, hier und in dev/src/js eintragen.
-const FEST = 'sabrly-fest', FESTE = ['scanner/zxing-3.1.9.js', 'scanner/zxing-3.1.9.wasm', 'essen/lebensmittel-1.json'].map(f => new URL(f, location.href).href);
+const FEST = 'sabrly-fest', FESTE = ['scanner/zxing-3.1.9.js', 'scanner/zxing-3.1.9.wasm', 'essen/lebensmittel-2.json'].map(f => new URL(f, location.href).href);
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png',
   './fonts/barlow-condensed-latin-600-normal.woff2', './fonts/barlow-condensed-latin-700-normal.woff2',
   './fonts/instrument-serif-latin-400-normal.woff2'];
