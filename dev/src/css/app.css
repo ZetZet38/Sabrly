@@ -243,7 +243,7 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 
 /* Spruch des Tages: die Überschrift der Seite */
 .quote{position:relative;display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center;width:100%;padding:0 6px 12px;margin-top:22px;color:#fff;transition:opacity .15s}
-.quote::before{content:"";position:absolute;z-index:-1;inset:4px -30px -14px;background:radial-gradient(closest-side,rgba(0,34,20,.44),transparent)}
+.quote::before{content:"";position:absolute;z-index:-1;inset:4px calc(-1*var(--side)) -14px;background:radial-gradient(closest-side,rgba(0,34,20,.44),transparent)}
 .quote:active{opacity:.6}
 .quote .ql{display:flex;align-items:center;gap:12px;width:min(270px,78%);color:#FFD566}
 .quote .ql i{flex:1;height:1.5px;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor);transform-origin:100% 50%}

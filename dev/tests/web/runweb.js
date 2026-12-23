@@ -51,8 +51,10 @@ const NACHT = new Date().getHours() >= 23;
     bad.push(...await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), R = s => document.querySelector(s).getBoundingClientRect();
       const k = getComputedStyle(document.querySelector('#kappe')); if (k.position !== 'fixed' || R('#kappe').height !== 59 || !/^(rgb|color)\(/.test(k.backgroundColor)) out.push('Statusleiste ohne festen Grund ' + k.backgroundColor);
+      S.quotes = [{ id: 'q1', t: 'Disziplin ist, das zu tun, was du willst, auch wenn du gerade nicht willst.', src: 'Unbekannt', type: 'satz' }]; // mit Spruch: sein Schatten darf die Seite nicht breiter machen
       for (const t of ['heute', 'kalender', 'habits', 'essen', 'training', 'aufgaben']) {
         UI.page = null; UI.stack = []; UI.tab = t; render(); window.scrollTo(0, 0); await raf();
+        if (document.documentElement.scrollWidth > 390 || innerWidth > 390) out.push(`${t}: Seite ist ${Math.max(document.documentElement.scrollWidth, innerWidth)} px breit`);
         const y = document.querySelector('.top h1').getBoundingClientRect().top, b = R('.blatt').top, h = R('.top');
         if (y < 87) out.push(`${t}: Überschrift bei ${Math.round(y)}`); if (Math.abs(h.bottom - b) > 1) out.push(`${t}: Lücke zwischen Kopf und Blatt`);
         if (R('.blatt').bottom < innerHeight - 1) out.push(`${t}: Blatt endet vor dem Rand`);
