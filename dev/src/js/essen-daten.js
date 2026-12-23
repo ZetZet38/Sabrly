@@ -1,7 +1,7 @@
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
      ern         {on: ±Zeit des Schalters, z: Ziele, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, positiv = „Tag fertig“
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}}}}         was gegessen wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -151,14 +151,18 @@ function offFood(p){if(!p)return null;const set=(p.nutrition&&p.nutrition.aggreg
 async function offGet(code){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('p',12))return {st:'busy'};
   const r=await offJson(`${OFF}/api/v3.6/product/${code}.json?fields=code,product_name,product_name_de,brands,product_quantity,product_quantity_unit,serving_quantity,serving_quantity_unit,nutrition&${OFFID}`);
   if(r.st!=='ok')return r;if(!r.j.product)return {st:/not_found/.test(JSON.stringify(r.j.result||''))?'none':'err'};const x=offFood(r.j.product);return x?{st:'ok',...x}:{st:'none'}}
+// Fertigprodukte mit Schwein oder Gelatine im Namen zeigt die Suche nicht (die eigene Liste ist schon beim Bauen ohne, siehe dev/essen/halal.py)
+const HARAM=/schwein(?!eohr)|domuz|\bpork\b|gelatine|blutwurst|eisbein|kassel|prosciutto|serrano|guanciale|pancetta|jambon|\bham\b/i,WURSTIG=/speck|bacon|schinken|salami|chorizo|leberk[äa]s|fleischk[äa]s|mett(wurst|brötchen|enden)|wiener würst|bockwurst|bratwurst|currywurst/i,
+  HALAL=/halal|helal|vegan|vegetar|pflanzlich|sucuk|ohne (schwein|speck|gelatine)/i,TIERE=/pute|geflügel|hähnchen|huhn|truthahn|rind|kalb|lamm|beef|turkey/i;
+const offOk=n=>HALAL.test(n)||(!HARAM.test(n)&&(!WURSTIG.test(n)||TIERE.test(n)));
 async function offSuche(q){if(navigator.onLine===false)return {st:'offline'};if(!offFrei('s',8))return {st:'busy'};
   const r=await offJson(`${OFFS}/search?q=${encodeURIComponent(q)}&langs=de&page_size=24&fields=code,product_name,product_name_de,brands,nutriments`); // die Suche lehnt unbekannte Angaben ab, auch app_name (422)
   if(r.st!=='ok')return r;const seen=new Set();
   return {st:'ok',L:(r.j.hits||[]).map(h=>({code:eanNorm(h.code),n:String(h.product_name_de||h.product_name||'').trim(),br:String((h.brands||[])[0]||'').replace(/^xx:/,''),k:eNum(h.nutriments&&h.nutriments['energy-kcal_100g'])}))
-    .filter(h=>h.n&&h.code&&!seen.has(h.code)&&seen.add(h.code))}}
+    .filter(h=>h.n&&h.code&&offOk(h.n)&&!seen.has(h.code)&&seen.add(h.code))}}
 
 /* --- Liste der Lebensmittel ohne Barcode (essen/lebensmittel-….json, gebaut von dev/essen/bauen.py) --- */
-const EFILE='essen/lebensmittel-1.json';let EDB=null,edbP=null;
+const EFILE='essen/lebensmittel-2.json';let EDB=null,edbP=null;
 const enorm=s=>String(s).toLowerCase().replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/\s+/g,' ').trim();
 function edbLoad(){if(EDB)return Promise.resolve(EDB);if(!edbP)edbP=fetch(EFILE).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>EDB=edbMake(j)).catch(e=>{edbP=null;throw e});return edbP}
 function edbMake(j){const byId={},L=[];
@@ -187,8 +191,11 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
-// Woche: Schnitt nur aus Tagen, die als fertig markiert sind
-function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),x=eDay(d),L=eList(d);D.push({d,ok:!!(x&&x.ok>0),L,sum:eSum(L),tr:eTrain(d)})}
+// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war
+const EENDE=6,eVorbei=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return NOW()>=m.getTime()};
+const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0&&eVorbei(d)))};
+// Woche: Schnitt nur aus fertigen Tagen
+function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge
   return {D,F,avg:avg(F),tr:avg(F.filter(x=>x.tr)),rest:avg(F.filter(x=>!x.tr)),ntr:F.filter(x=>x.tr).length}}
 
@@ -209,5 +216,5 @@ function fMenge(x){const g=nf0.format(x.q)+' '+(x.u==='ml'?'ml':'g');
 function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.',','),t=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const R=[['Datum','Mahlzeit','Lebensmittel','Menge','Einheit','Angabe','kcal','Protein g','Kohlenhydrate g','davon Zucker g','Fett g','davon gesättigt g','Ballaststoffe g','Salz g','geschätzt','Tag fertig']];
   const ds=Object.values(ELOG).flatMap(m=>Object.keys(m.days)).sort();
-  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eDay(d).ok>0?'ja':'']);
+  for(const d of ds)for(const [m] of MEALS)for(const x of eList(d,m))R.push([d,MEALN[m],t(x.n),n(x.q),x.u==='x'?'Portion':x.u,t(fMenge(x).replace(/&amp;/g,'&')),...Array.from({length:8},(_,i)=>n(ePart(x,i))),x.c?'ja':'',eFertig(d)?'ja':'']);
   return '\ufeff'+R.map(r=>r.join(';')).join('\r\n')+'\r\n'}

@@ -1,15 +1,17 @@
 """Baut essen/lebensmittel-<N>.json: Alltagsliste, türkische Gerichte und den ganzen Bundeslebensmittelschlüssel.
 Aufruf: python3 dev/essen/bauen.py <BLS_4_0_Daten_2025_DE.xlsx>   (kostenlos auf blsdb.de, nicht im Repo; braucht openpyxl)
         python3 dev/essen/bauen.py --pruefen <xlsx>               zeigt alle Gerichte mit Werten, schreibt nichts
-Ändert sich der Inhalt, N hochzählen: hier, EFILE in essen-daten.js und SHELL in sw.js."""
+        python3 dev/essen/bauen.py --raus <xlsx>                  zeigt, was halal.py aussortiert (Schwein, Gelatine …), schreibt nichts
+Ändert sich der Inhalt, N hochzählen: hier, EFILE in essen-daten.js und FESTE in sw.js."""
 import json,os,re,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from alltag import LISTE
 from gerichte_aus import AUS
+from halal import raus,NAMEN
 try: from gerichte_haus import HAUS
 except ImportError: HAUS=''
 HIER=os.path.dirname(os.path.abspath(__file__))
-ZIEL=os.path.join(HIER,'..','..','essen','lebensmittel-1.json')
+ZIEL=os.path.join(HIER,'..','..','essen','lebensmittel-2.json')
 QUELLE='Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0 – Deutsche Nährstoffdatenbank. Karlsruhe. DOI: 10.25826/Data20251217-134202-0. Lizenz CC BY 4.0. Werte gerundet; Alltagsnamen und Gerichte von Sabrly.'
 # Zeynels Familie kocht mit mehr Öl und Butter als in Rezepten steht: zugegebenes Fett zählt überall ein Viertel mehr
 FETT=1.25
@@ -58,7 +60,7 @@ def alltag(B):
         p=[x.strip() for x in z.split('|')]; p+=['']*(5-len(p))
         zs=[]
         for x in teile(p[2]):
-            n,c=x.rsplit('=',1); c=c.strip(); assert c in B,(p[0],c); zs.append([n.strip(),c,rund(B[c][1])])
+            n,c=x.rsplit('=',1); c=c.strip(); assert c in B and not raus(c,B[c][0]),(p[0],c); zs.append([n.strip(),c,rund(B[c][1])])
         out.append([p[0],p[1],'ml' if p[4]=='ml' else 'g',zs,stuecke(p[3])])
     assert len({x[0] for x in out})==len(out),'Name doppelt'
     return out
@@ -89,6 +91,9 @@ if __name__=='__main__':
     zeigen='--pruefen' in sys.argv; pfad=[x for x in sys.argv[1:] if not x.startswith('--')][0]
     B=bls(pfad); T=gerichte(B,zeigen); A=alltag(B)
     if zeigen: sys.exit()
+    weg={c:(raus(c,n),n) for c,(n,v) in B.items() if raus(c,n)}
+    if '--raus' in sys.argv: print('\n'.join(f'{g}: {c} {n}' for c,(g,n) in sorted(weg.items(),key=lambda x:(x[1][0],x[0])))); sys.exit()
+    B={c:(NAMEN.get(n,n),v) for c,(n,v) in B.items() if c not in weg}; print(len(weg),'aussortiert')
     f=lambda x:'' if x is None else ('%g'%x)
     b='\n'.join('|'.join([c,re.sub(r'\s+',' ',n).replace('|','/')]+[f(x) for x in rund(v)]) for c,(n,v) in sorted(B.items()))
     s=json.dumps(dict(q=QUELLE,a=A,t=T,b=b),ensure_ascii=False,separators=(',',':'))

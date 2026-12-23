@@ -1,11 +1,12 @@
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
-     {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}}
+     {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
    l = Bundesland für Feiertage ('' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
      Ein neuer Plan gilt ab seinem Tag, der alte bleibt für die Zeit davor. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
    e = Termine und Eigenes: z = letzter Tag, v/b = Uhrzeit, r = 'w' jede Woche, 'm' jeden Monat, 'j' jedes Jahr, w = Erinnerung in Minuten vorher
+   k = eigene Kurzwahlen: Vorlagen, die ein Tipp als Termin auf einen Tag setzt
    Im Jahr entstehen so nur die Abweichungen, nie 365 Einträge. */
 const KCOLS=['y','o','n','b','t','g','p','r'],KABW={u:'Urlaub',k:'Krank'};
 const KSTD={F:{n:'Früh',k:'F',c:'y',v:'06:00',b:'14:00'},S:{n:'Spät',k:'S',c:'r',v:'14:00',b:'22:00'},N:{n:'Nacht',k:'N',c:'b',v:'22:00',b:'06:00'},T:{n:'Tag',k:'T',c:'o',v:'06:00',b:'18:00'},X:{n:'Nacht 12 h',k:'N',c:'n',v:'18:00',b:'06:00'},D:{n:'24 Stunden',k:'24',c:'t',v:'07:00',b:'07:00'}};
@@ -29,19 +30,21 @@ const KSYS=[
   {g:'12 und 24 Stunden',n:'2-2-3, Tag und Nacht',m:'TT--TTT--TT---XX--XXX--XX---',w:1},
   {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 48 frei',m:'D--'},
   {g:'12 und 24 Stunden',n:'24 Stunden Dienst, 72 frei',m:'D---'}].map(s=>({...s,m:[...s.m].map(c=>c==='-'?'':c)}));
-const kalLeer=()=>({on:0,l:'',a:{},o:[],p:[],d:{},e:{}});
+const kalLeer=()=>({on:0,l:'',a:{},o:[],p:[],d:{},e:{},k:[]});
 let KAL=kalLeer();
 const kOn=()=>!!KAL.on;
 const kId=x=>typeof x==='string'&&/^[A-Za-z0-9-]{1,24}$/.test(x)&&!/^(constructor|prototype|__proto__)$/.test(x),kDat=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(pdate(s))===s;
 const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:String(a.k||a.n||'?').trim().slice(0,2)||'?',c:KCOLS.includes(a.c)?a.c:'t',v:validTime(a.v),b:validTime(a.b)});
 function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
   if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
+function normKw(x){if(!x||typeof x!=='object'||!kId(x.i))return null;const n=String(x.n||'').trim().slice(0,40);if(!n)return null;const o={i:x.i,n,c:KCOLS.includes(x.c)?x.c:'t'};if(validTime(x.v)){o.v=x.v;if(validTime(x.b))o.b=x.b}return o}
 function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
   for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
   o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
   o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
   for(const [d,v] of Object.entries(ob(r.d)).sort((a,b)=>a[0]<b[0]?-1:1)){if(!kDat(d)||!v||typeof v!=='object')continue;const x={};if(v.s===''||o.a[v.s])x.s=v.s;if(KABW[v.u])x.u=v.u;if(Object.keys(x).length)o.d[d]=x}
   for(const [k,v] of Object.entries(ob(r.e)).sort((a,b)=>a[0]<b[0]?-1:1)){const e=kId(k)&&normEv(v);if(e)o.e[k]=e}
+  o.k=(Array.isArray(r.k)?r.k:[]).map(normKw).filter(Boolean).slice(0,24);
   return o}
 const kSichern=(ms=300)=>touch('kal',ms);
 function kalLokal(){try{localStorage.setItem(lsKey()+':kal',JSON.stringify(KAL))}catch(e){}}

@@ -55,7 +55,7 @@ function eZeile(d,x){const k=ePart(x,0);
   return swipeRow(`<button type="button" class="en" data-a="eedit" data-d="${d}" data-id="${esc(x.id)}"><span class="nx2"><b>${esc(x.n)}</b><small>${fMenge(x)}</small></span><span class="num kc">${x.c?'<i>ca.</i> ':''}${fKc(k)}</span></button>`,
     sa('sa-del','edel',`data-d="${d}" data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','eedit',`data-d="${d}" data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 const eNamen=L=>L.map(x=>x.n.split(',')[0]);
-function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eDay(d)?.ok>0;
+function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eDay(d)?.ok||0;
   let h=`<header class="top"><div class="head"><div><h1>Essen</h1><span class="sub">${eTagName(d)}${Math.abs(pdate(d)-pdate(t))<1.5*864e5?', '+fmtShort(d):''}${eTrain(d)?' · Training':''}</span></div><div class="acts">${d!==t?`<button type="button" class="txtbtn" data-a="etag" data-d="${t}">Heute</button>`:''}<button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,-1)}" aria-label="Tag davor">${ICO.left}</button><button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,1)}" aria-label="Tag danach">${ICO.right}</button></div></div>${eKopf(d)}</header>`;
   if(!Z)h+=`<div class="card glass stack ezf"><h2>Was sind deine Ziele?</h2><span class="hint">Kalorien, Protein, Kohlenhydrate und Fett am Tag. Sabrly schlägt nichts vor, die Zahlen kommen von dir. Du kannst jedes Feld leer lassen und alles später ändern.</span><div class="btns"><button type="button" class="btn pri" data-a="eziele">Ziele eintragen</button><button type="button" class="btn" data-a="eohne">Ohne Ziele</button></div></div>`;
   h+=`<div class="emeals">`;
@@ -63,7 +63,7 @@ function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),
     h+=`<section class="list" style="--li:16px"><div class="mh"><button type="button" class="mt" data-a="${L.length?'emahl':'ein'}" data-m="${m}" aria-label="${n}${L.length?', kopieren oder als Rezept sichern':', eintragen'}"><h2>${n}</h2>${L.length?ICO.more:''}</button>${L.length?`<span class="num">${eKz(s)}<small> kcal</small></span>`:''}<button type="button" class="mini" data-a="ein" data-m="${m}" aria-label="Zu ${n} eintragen">${ICO.plus}</button></div>${L.map(x=>eZeile(d,x)).join('')}
       ${G.length?`<button type="button" class="en wie" data-a="egestern" data-m="${m}"><span class="nx2"><small>${d===t?'Wie gestern':'Wie am Tag davor'}</small><b>${esc(eNamen(G).join(', '))}</b></span><span class="num kc">${eKz(eSum(G))}</span>${ICO.plus}</button>`:''}</section>`}
   h+='</div>';
-  if(all.length&&d<=t)h+=`<div class="list set flat"><div class="srow"><span class="sx">Tag fertig<small>${fertig?'Zählt für deinen Wochenschnitt':'Alles drin? Nur fertige Tage zählen für den Schnitt'}</small></span>${swBtn(fertig,'efertig','Tag fertig eingetragen')}</div></div>`;
+  if(all.length&&d<=t)h+=`<div class="list set flat"><div class="srow"><span class="sx">Tag fertig<small>${fertig?(hand?'Zählt für deinen Wochenschnitt':'Um 6 Uhr von selbst beendet'):hand?'Wieder offen, zählt nicht für den Schnitt':d===t?'Endet sonst morgen um 6 Uhr von selbst':'Endet um 6 Uhr von selbst'}</small></span>${swBtn(fertig,'efertig','Tag fertig eingetragen')}</div></div>`;
   h+=eWochenkarte(weekStart(d));
   return h+`<div class="eact"><button type="button" class="es" data-a="escan">${ICO.scan}Scannen</button><button type="button" class="ee" data-a="ein">${ICO.plus}Eintragen</button></div>`}
 function eBalken(W,gross){const Zk=W.D.map(x=>{const z=eZiel(x.d);return z&&z.k||0}),max=Math.max(1,...Zk,...W.D.map(x=>x.sum.s[0]))*1.06,t=today();
@@ -78,7 +78,7 @@ function pEWoche(){const P=UI.page,W=eWoche(P.ws),Z=ERN.z,zeile=(n,i,z)=>`<div c
   <div class="card glass">${eBalken(W,true)}<div class="eleg"><span><i class="q ok"></i>fertig</span><span><i class="q"></i>noch offen</span>${Z&&Z.k?'<span><i class="z"></i>Ziel</span>':''}${TR()?`<span>${ICO.gym}Training</span>`:''}</div></div>
   <section class="sec"><h2>Schnitt am Tag</h2><div class="list set flat">${zeile('Kalorien',0,zz('k'))}${EMAC.map(([c,n,i])=>zeile(n,i,zz(c))).join('')}${zeile('Ballaststoffe',N_B)}${zeile('Salz',N_N)}</div></section>
   ${TR()&&W.tr&&W.rest?`<section class="sec"><h2>Mit und ohne Training</h2><div class="card glass ecmp">${cmp('Trainingstage',W.ntr,W.tr)}${cmp('Andere Tage',W.F.length-W.ntr,W.rest)}</div></section>`:''}
-  <span class="hint">Der Schnitt nimmt nur Tage, die du als fertig markiert hast.${TR()?' Verbrannte Kalorien aus dem Training rechnet Sabrly nicht dazu.':''}</span>`}
+  <span class="hint">Der Schnitt nimmt nur fertige Tage. Jeder Tag endet am nächsten Morgen um 6 Uhr von selbst.${TR()?' Verbrannte Kalorien aus dem Training rechnet Sabrly nicht dazu.':''}</span>`}
 
 /* --- Zeile auf Heute --- */
 function heuteEssen(d){if(!ernOn()||d>today())return '';const T=eSum(eList(d)),Z=eZiel(d);
@@ -137,13 +137,16 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
   return {...p,...o}}
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
 const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
-function eVorschau(P){const E=eMengeE(P);if(!E)return `<span class="hint">${P.wahl?'Wähle oben aus, wie du es gewogen hast.':'Gib eine Menge ein.'}</span>`;const v=i=>ePart(E,i),g=E.u!=='x'&&P.s?`<span class="hint">${nf0.format(E.q)} ${E.u}</span>`:'';
+// Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
+const eZart=zs=>zs.some(z=>/^(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|frittiert|Ofen|Backofen|Dose)$/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
+const eZst=P=>{const x=EDB&&P.id?EDB.byId[P.id]:null;return x&&x.it.zs.length>1?x.it.zs:null};
+function eVorschau(P){const E=eMengeE(P);if(!E)return `<span class="hint">${P.wahl&&eZst(P)?eZart(eZst(P))[2]:'Gib eine Menge ein.'}</span>`;const v=i=>ePart(E,i),g=E.u!=='x'&&P.s?`<span class="hint">${nf0.format(E.q)} ${E.u}</span>`:'';
   return `<div class="evk"><b class="num">${E.c?'<small>ca.</small> ':''}${fKc(v(0))}<small> kcal</small></b>${g}</div><div class="evm">${EMAC.map(([c,n,i])=>`<div class="em-${c}"><b class="num">${fG(v(i))}<small>${v(i)===null?'':' g'}</small></b><span>${n}</span></div>`).join('')}</div>${P.mehr?`<div class="evl">${[N_Z,N_S,N_B,N_N].map(i=>`<div><span>${NNAME[i].replace('davon ','').replace(/^./,c=>c.toUpperCase())}</span><b>${fVal(v(i),i)}</b></div>`).join('')}</div>`:''}`}
-function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=x&&x.it.zs.length>1?x.it.zs:null,U=[...(f.u==='x'?[]:[['',f.u==='ml'?'Milliliter':'Gramm']]),...f.st.map(s=>[s[0],`${s[0]} · ${nf0.format(s[1])} ${f.u}`]),...(f.src==='rez'?[['Topf','Anteil vom Topf']]:[])],
+function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst(P),U=[...(f.u==='x'?[]:[['',f.u==='ml'?'Milliliter':'Gramm']]),...f.st.map(s=>[s[0],`${s[0]} · ${nf0.format(s[1])} ${f.u}`]),...(f.src==='rez'?[['Topf','Anteil vom Topf']]:[])],
     W=f.src==='bls'||f.src==='tr'||f.src==='rez'?[]:eCheck(f.v,f.u,P.kj),luecke=f.src==='off'&&!f.ok&&[N_K,N_P,N_C,N_F].some(i=>f.v[i]===null),qs=P.s==='Topf'?BR.map(b=>[b[0],b[1]==='1'?'ganz':b[1]]):P.s||f.u==='x'?EQS.map(q=>[q,q]):EQ.map(q=>[q,q]),cur=eNum(P.q);
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
   <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?zs.map(z=>`${z.l} ${fKc(z.v[0])}`).join(', ')+' kcal je 100 '+f.u:f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
-  ${zs?`<div class="fgroup"><span class="label">${P.wahl?'Wie hast du es gewogen?':'So hast du es gewogen'}</span><div class="seg${zs.length>3?' viele':''}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l)}</button>`).join('')}</div></div>`:''}
+  ${zs?`<div class="fgroup"><span class="label">${eZart(zs)[P.wahl?0:1]}</span><div class="seg${zs.length>3?' viele':''}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l)}</button>`).join('')}</div></div>`:''}
   <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
@@ -158,7 +161,7 @@ const eFuss=(a,P)=>`<div class="eact fuss"><button type="button" class="ee" data
 function eQuelle(id,f){const t=f.ok&&f.src!=='rez'?'Von dir geprüfte Werte':f.src==='off'&&/^b\d+$/.test(id)?`Werte: <a href="https://de.openfoodfacts.org/produkt/${id.slice(1)}" target="_blank" rel="noopener">Open Food Facts</a>`:f.src==='bls'?'Werte: Bundeslebensmittelschlüssel 4.0':f.src==='tr'?'Geschätzt aus üblichen Zutaten, mit etwas mehr Öl und Butter als im Rezept':'';return t?`<span class="hint mid">${t}</span>`:''}
 // Zutat ins Rezept legen; P.rz = die Zutat, die gerade geändert wird
 function eZutat(P,E){eBis('erez');const R=UI.page;if(!R)return;const z={n:E.n,r:E.r,q:E.q,u:E.u,v:E.v,s:E.s,c:E.c},i=P.rz?R.z.indexOf(P.rz):-1;if(i>=0)R.z[i]=z;else R.z.push(z);render()}
-function eSichern(){const P=UI.page,E=eMengeE(P);if(!E){toast(P.wahl?'Wähle erst aus, wie du es gewogen hast.':'Gib eine Menge ein.');return}if(eDoppelt('save'))return;const q=eNum(P.q);
+function eSichern(){const P=UI.page,E=eMengeE(P);if(!E){toast(P.wahl&&eZst(P)?eZart(eZst(P))[2]:'Gib eine Menge ein.');return}if(eDoppelt('save'))return;const q=eNum(P.q);
   if(P.ziel){if(P.id&&!P.rz)eMerken(P.id,P.f,q,P.s);eZutat(P,E);return}
   eRuhe();const D=P.eid&&eDay(P.d0),x=D&&D.e[P.eid];
   if(x&&!x.x){const alt=[[P.d0,P.eid,x]],neu={...x,...E,m:P.m,t:eNow()};
@@ -249,7 +252,7 @@ async function eExport(){const n=`sabrly-ernaehrung-${eKal()}.csv`,b=new Blob([e
 // Backup einspielen: der Stand aus dem Backup gilt, was es dort nicht gibt, ist danach auch hier weg
 function ernImport(b){if(!b||typeof b!=='object'||(!b.p&&!b.l))return;const P=normErn(b.p),L=normLog(b.l),neu=(a,n)=>{const o={};for(const k of Object.keys(a))if(!n[k])o[k]={t:eNow(),x:1};for(const [k,x] of Object.entries(n)){const t=eNow();o[k]=x.tv===undefined?{...x,t}:{...x,t,tv:t}}return o};
   ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,p:neu(ERN.p,P.p)};touch('ern');
-  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:(N[d]?.ok>0?1:-1)*eNow(),e:neu(A[d]?.e||{},N[d]?.e||{})};ELOG[k]={days};touch(k)}}
+  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{})};ELOG[k]={days};touch(k)}}
 
 /* --- Mahlzeit: kopieren oder als Rezept sichern --- */
 function eMahlBlatt(d,m){const L=eList(d,m),t=today(),k=eKal();if(!L.length)return;const T=[...new Set([t,addDays(t,1),k])].filter(x=>x!==d).sort();
@@ -288,7 +291,7 @@ Object.assign(ACT,{
   emrez:el=>{const L=eList(el.dataset.d,el.dataset.m);sheet('');go({t:'erez',n:'',w:'',z:L.map(x=>({n:x.n,r:x.r,q:x.q,u:x.u,v:x.v,s:x.s,c:x.c})),d:eTag(),m:el.dataset.m})},
   eedit:el=>eEdit(el.dataset.d,el.dataset.id),
   edel:el=>{const {d,id}=el.dataset;if(eDoppelt('d'+id))return;const x=eDay(d)?.e[id];if(!x||x.x)return;const alt=eWeg([{d,id}]);if(UI.page){UI.page=null;UI.stack=[];render('enter')}else render();toast(`${x.n} gelöscht`,()=>eZurueck(alt))},
-  efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(D.ok>0?-1:1)*eNow();touch(ekey(d));render()},
+  efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(eFertig(d)?-1:1)*eNow();touch(ekey(d));render()},
   eq:el=>{const P=UI.page;P.q=fIn(+el.dataset.q);render()},
   eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);P.s=s;P.q=s==='Topf'?'0,25':s?'1':E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
   ezust:el=>{const P=UI.page,f=eAny(el.dataset.id);if(!f)return;P.id=el.dataset.id;P.f=f;P.wahl=false;if(P.s&&!eTeilG(f,P.s)){P.s='';P.q='100'}render()},

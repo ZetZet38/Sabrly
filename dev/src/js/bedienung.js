@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(UI.page)back()}
+  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(FEN){fenZu();return}if(UI.page)back()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}
   if(e.key==='Enter'&&e.target.matches('#a-mail')){e.preventDefault();$('#a-pw')?.focus();return}
   if(e.key==='Enter'&&e.target.matches('#a-pw')){e.preventDefault();e.target.blur();ACT.asubmit();return}
@@ -109,7 +109,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pq&&UI.page&&UI.page.t==='pcity'){UI.page.q=el.value;const l=$('#pc-list');if(l)l.innerHTML=cityListHTML();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
-  if(el.dataset.ff&&UI.page){UI.page[el.dataset.ff]=el.value;
+  if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;
     if(el.dataset.ff==='labels'){const box=$('#tgtbox');if(box)box.hidden=labelList(el.value).length>0}return}
   const k=commitField(el);if(k)touch(k,1200)});
 document.addEventListener('change',e=>{const el=e.target;
@@ -120,7 +120,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
-  if(el.dataset.ff&&UI.page){UI.page[el.dataset.ff]=el.value;return}
+  if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;return}
   if(!el.dataset.f)return;const k=commitField(el);if(k){touch(k,100);flashSaved(el.dataset.f)}});
 
 let toastT=null;
@@ -138,7 +138,7 @@ function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).tr
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  UI.page=null;UI.stack=[];UI.sel=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='kalender'&&kOn()?'kalender':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
+  UI.page=null;UI.stack=[];UI.sel=null;UI.kk=null;UI.tab=k==='essen'&&ernOn()?'essen':k==='kalender'&&kOn()?'kalender':k==='aufgaben'?'aufgaben':k==='training'?'training':k==='statistik'||k==='habits'?'habits':'heute';
   render('enter');window.scrollTo(0,0);
   if(k==='mood')setTimeout(()=>{const m=document.getElementById('moodcard');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},80)}
 LINK=parseLink();

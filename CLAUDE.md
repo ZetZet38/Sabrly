@@ -54,11 +54,11 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/foto.js` | Profilbild: Auswahl, Ausschnitt, Verkleinern, Entfernen | ja |
 | `dev/src/js/widgets.js` | Verbindung zu den Claude-Widgets: Auszug senden, Haken übernehmen, Seite „Widgets“ | ja |
 | `dev/src/js/kalender-daten.js` | Kalender: Datenmodell, Schichtsysteme `KSYS`, Mustererkennung `kErkenne`, Feiertage, Termine | ja |
-| `dev/src/js/kalender.js` | Kalender: Reiter, Einrichten, Tag ändern, Termine, Einstellungen | ja |
+| `dev/src/js/kalender.js` | Kalender: Reiter, Kopfbild, Monat, Kurzwahl, kleine Fenster, Einrichten, Einstellungen | ja |
 | `dev/src/js/essen-daten.js` | Ernährung: Datenmodell, Zusammenführen, Rechnen, Open Food Facts, Suche, CSV | ja |
 | `dev/src/js/essen.js`, `scanner.js` | Ernährung: Seiten, Aktionen, Eingaben; Barcode-Scanner | ja |
-| `dev/essen/` | Quellen der Lebensmittelliste: `alltag.py` (212 Lebensmittel), `gerichte_haus.py`, `gerichte_aus.py` (180 Gerichte), `bauen.py` baut `essen/lebensmittel-1.json` | ja |
-| `essen/lebensmittel-1.json` | **gebaute** Lebensmittelliste | nein |
+| `dev/essen/` | Quellen der Lebensmittelliste: `alltag.py` (211 Lebensmittel), `gerichte_haus.py`, `gerichte_aus.py` (180 Gerichte), `halal.py` (was nicht in die Liste kommt), `bauen.py` baut `essen/lebensmittel-2.json` | ja |
+| `essen/lebensmittel-2.json` | **gebaute** Lebensmittelliste | nein |
 | `scanner/` | zxing-wasm 3.1.9 (MIT, enthält zxing-cpp Apache-2.0), unverändert | nein |
 | `dev/icon/icon.svg` | Vorlage des App-Symbols (PNGs in 512/192/180 daraus gerendert) | ja |
 | `fonts/` | Barlow Condensed 600/700 (Ziffern) und Instrument Serif 400 (Überschriften, Spruch), beide OFL mit Lizenzdatei | selten |
@@ -81,9 +81,9 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 272 Tests, Claude-Widgets 51 und 83, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1179 Tests, App und Claude-Widgets zusammen 26.
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 272 Tests, Claude-Widgets 51 und 83, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1243 Tests, App und Claude-Widgets zusammen 26.
 - Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`).
-  `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken.
+  `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken; dazu die kleinen Fenster und dass die Knopfleiste beim Seitenwechsel stillsteht.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_kal_tests.js` = Kalender, `web_tests.js` = Basis-App.
 - **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` („Gebet“) und `vier.mjs` (die vier anderen, Gemeinsames in `helfer.mjs`) = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
@@ -136,21 +136,30 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Gerichte: Zutaten in `dev/essen/gerichte_*.py`, `FETT=1.25` = ein Viertel mehr zugesetztes Öl/Butter (Wunsch von Zeynel). Hackfleisch immer Rind, kein Schwein. Bauen braucht die BLS-Datei (xlsx von blsdb.de): `python3 dev/essen/bauen.py <Datei> [--pruefen]`.
 - Kennungen und Tage aus Backups prüft `eKenn` bzw. `normMonat`, sonst landet fremder Text in HTML. Nach jedem Sichern mit Seitenwechsel `eRuhe()` (steckt in `ersetze`, `eBis`, `eZur`), damit der zweite Tipp nicht die nächste Seite auslöst.
 - Seiten: Reiter `essen` (nur wenn `ernOn()`; `tabsRender` baut die Leiste neu), Unterseiten `ESP` in `views.js`, Ton `safran`. `.eact` = Knöpfe im schwarzen Sockel über der Leiste, `.eact.fuss` auf Unterseiten.
+  `.eact` legt `blatt()` **neben** das bewegte `.blatt`, nie hinein: Ein `transform` am Blatt würde die feste Leiste beim Seitenwechsel mitziehen (sie kam sichtbar verspätet).
   Kopf = Schale `schale()`: Füllhöhe = Anteil am Kalorienziel, Schichten = Protein, Kohlenhydrate, Fett nach Kalorien; über dem Ziel ein kleiner Berg, kein Alarm.
 - Scanner: Safari kann `BarcodeDetector` nicht, darum immer zxing. Zwei gleiche Lesungen nötig, wechselnde Ausschnitte (`SCG`). Kamera aus bei Treffer, Seitenwechsel (`render`), Hintergrund. `renderIdle` wartet, solange sie läuft.
   iOS fragt bei Home-Bildschirm-Apps nach jedem Neustart neu nach der Kamera (WebKit-Fehler 327237).
-- Wochenschnitt nur aus Tagen mit „Tag fertig“. Verbrannte Kalorien nie dazurechnen.
+- Wochenschnitt nur aus fertigen Tagen. `eFertig(d)`: `ok>0` von Hand, `ok<0` von Hand wieder offen (bleibt offen), sonst fertig, sobald etwas eingetragen ist und der nächste Morgen 6 Uhr war (`EENDE`; `dayStart`, falls später). Das wird nur gerechnet, nie gespeichert. Verbrannte Kalorien nie dazurechnen.
+- **Halal** (Wunsch vom 23.12.2026): `dev/essen/halal.py` sortiert beim Bauen aus (Schwein, Blut, Gelatine, Pferd, Schnecken und was üblicherweise Schwein enthält; im Zweifel raus). `python3 dev/essen/bauen.py --raus <xlsx>` zeigt, was wegfällt. Geblieben sind Fisch, Meeresfrüchte, Hase, Reh und Gerichte mit Alkohol.
+  Die Suche bei Open Food Facts filtert `offOk` nach dem Namen; gescannte Produkte werden nicht gefiltert.
+- Zustände einer Zeile (roh/gekocht, Öl/eigener Saft): `eZart` wählt die Frage. „gewogen“ nur, wenn es um roh gegen zubereitet geht, sonst „Welche Sorte war es?“.
 - Verbrauch: je Eintrag 2 Schreibvorgänge, etwa 30 am Tag je Person (frei sind 20.000 am Tag für alle zusammen).
 - `firestore.rules` am 22.12.2026 live mit zwei Testkonten geprüft (fremd lesen, schreiben, löschen, auflisten: abgelehnt).
 
 ### Schichtkalender (seit 23.12.2026, Kopf von `dev/src/js/kalender-daten.js`)
 
-- Eigenes Dokument `kal` = `{on,l,a,o,p,d,e}`, `state` bleibt unberührt. Lokal in `KAL`, gesichert nur über `kSichern()`, gelesen nur über `normKal`. Gespeichert werden das **Muster** (ein Durchlauf) und Abweichungen (`d`), nie die Tage des Jahres.
+- Eigenes Dokument `kal` = `{on,l,a,o,p,d,e,k}` (`k` = eigene Kurzwahlen `[{i,n,c,v?,b?}]`), `state` bleibt unberührt. Lokal in `KAL`, gesichert nur über `kSichern()`, gelesen nur über `normKal`. Gespeichert werden das **Muster** (ein Durchlauf) und Abweichungen (`d`), nie die Tage des Jahres.
 - Die zwei Schichtkalender, die Zeynel braucht, stehen in `KSYS` ganz oben (Gruppe „Schichtkalender 2027“): 4 Schichten/28 Tage (aus einem PDF, alle 365 Tage geprüft) und 5 Gruppen/35 Tage (vom Foto, nur Januar bis Juni sichtbar, das Muster läuft weiter). `gr` = um wie viele Tage die Gruppe später dran ist.
   Repo ist öffentlich: nie Arbeitgeber oder Personen zu einem Plan schreiben. Die Namen der vier Gruppen im 28-Tage-Plan sind nicht bekannt, darum „Eine Woche später“ usw.
 - Rechnen: `kPlan(d)` = Plan (`null` = nichts bekannt, `''` = frei), `kTag(d)` = Plan samt Abweichung (`x` = „Zusatzschicht“, „Getauscht“ …), `kArbeit(d)`, `kTermine(d)`, `kWieLange(d)` = Satz im Kopf, `schichtKl(d)` = F/S/N für Training und Widgets. `kHat()` = Kalender an und mit Plan oder Schichten.
 - Mustererkennung `kErkenne(Q,mo)`: erst die bekannten Systeme an jeder Stelle, dann eigene Durchläufe; einzelne Ausreißer (`ab`) und Lücken (`null`) sind erlaubt, zu wenig Tage = kein Vorschlag.
-- Reiter `kalender` (nur wenn `KAL.on`), Ton `petrol`, Unterseiten `kplan, ksys, kheute, kev, kzeit, karts, kart, skal`. Kopf = Wellenlinie `kWelle` (Früh oben, Nacht unten), Monat = verbundene Bänder je Schicht (`.kb` mit `.ka`/`.ke`; `.an/.en` gehören dem Essen).
+- Reiter `kalender` (nur wenn `KAL.on`), Ton `petrol` (türkis), Unterseiten `KAP` = `kplan, ksys, kheute, karts, skal`. Vorbild für die Bedienung ist Zeynels App „Supershift“, das Aussehen bleibt Sabrly.
+- **Kopf** `kKopf()` + `kHimmel()`: Lauf der Sonne über 14 Tage zum Schieben, Schichten leuchten zur echten Uhrzeit, Termine als Rauten, Sonne/Mond = jetzt; `himmelAnim` zeichnet ihn beim Öffnen einmal.
+- **Monat:** Zahlen und Bänder stehen je Woche auf **einer Linie** (kein Versatz je Schicht mehr, Wunsch vom 23.12.2026, Test prüft es). Darunter Einträge mit Namen: `kEintraege(d)` (Termine, Training, Aufgaben), `kZeilen` verteilt sie auf Zeilen, `kNamen` zeigt höchstens `KZ` = 3, dann „+n“.
+- **Kurzwahl** `UI.kk={v,alt}`: Leiste unten statt der Reiter (`body.kkurz`), Tipp auf Tage trägt ein, zweiter Tipp nimmt zurück, nach „Fertig“ ein „Rückgängig“ für alles.
+- **Kleine Fenster** `FEN` (`kwahl, kzeit, kev, kart` in `FENS`, gezeichnet in `#fenster`) statt ganzer Seiten: öffnen mit `fenster({t,…})`, schließen `fenZu()`, Eingaben über `data-ff` in `kF()`. Solange eines offen ist, gilt `editing()` (Sync zeichnet erst danach neu). Klassen im Fenster: `.feh .fel .fer .fei .fes .fef`.
+- Zeilen unter dem Monat und auf Heute sind `swipeRow`: links wischen = entfernen oder ändern, immer mit „Rückgängig“.
 - Trainingswoche: Mit Kalender zeigt `pPlan` dessen Schicht (`.tshift.k`, Tipp führt in den Kalender), `weeks[].s` gilt nur noch ohne Kalender und für Tage ohne Plan.
 - Termine erinnern über das Scriptable-Skript (`terminNotifs`, Kennung `sabrly-e-<id>-<tag>`, höchstens 8, 35 Tage voraus). `beginnt()` dort und `kEvAm` in der App müssen gleich rechnen (31. im kurzen Monat = letzter Tag).
 
@@ -158,7 +167,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - **Hell/Dunkel:** `setTheme()` im Kopf von `shell.html` setzt `html[data-theme]` vor dem ersten Bild: `localStorage sabrly-theme` (`light`/`dark`, leer = wie das Handy, wechselt live mit).
   Schalter „Darstellung“ `#s-theme` in den Einstellungen, gilt je Gerät (nicht in Firestore). Helle Werte in `:root`, dunkle in `html[data-theme="dark"]`. Neue Farben immer als Variable für beide anlegen, nie fest in JS oder CSS.
-- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Habits/Einstellungen `gruen`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`, Essen samt Unterseiten (`ESP`) `safran`, Kalender `petrol`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t`.
+- **Seitenton:** `setTone()` (läuft in `render()`) setzt `html[data-tone]`: Heute/Einstellungen `gruen`, Habits samt `habit`/`hform` `pflaume`, Training samt Unterseiten (`TRP`) `rot`, Aufgaben `blau`, Essen samt Unterseiten (`ESP`) `safran`, Kalender `petrol`. Der Ton liefert `--h0…--h3`, `--bar`, `--accent`, `--accent-t` und mit `--l0…--l2`, wo die Lichter im Verlauf sitzen (jede Seite soll so deutlich verlaufen wie Training und Kalender). `TONE` in `views.js` muss zu `--bar` passen.
   „Erledigt“ und Verbesserungen sind auf jeder Seite grün (`--ok`, `--ok-t`), nicht im Seitenton.
 - **Bewegung an/aus:** `html[data-motion]` = `an`/`aus`, gesetzt von `setMotion()` im Kopf von `shell.html`: `localStorage sabrly-motion` (`an`/`aus`, leer = wie das Handy), je Gerät. In JS immer `RM()` fragen, in CSS `html[data-motion="aus"]` –
   **nie** `@media (prefers-reduced-motion)`, das würde den Schalter umgehen (Test prüft das).
@@ -178,7 +187,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   `html.low` schaltet die Farbe hinter dem Gummiband um (oben Seitenton, unten Seitengrund).
 - **Karten auf Heute** haben kräftigeren Rand und Schatten (Wunsch vom 22.12.2026): `.blatt:has(>#habits)` setzt `--edge` und `--shadow` neu, die übrigen Seiten bleiben beim feineren Standard.
 - Leiste unten: durchgehend schwarz in beiden Darstellungen, Seite endet darüber mit runden Ecken (`.tabbar::before`).
-- Heute von oben: `heuteTop(sel)` = `.top.weekbar` mit Avatar, Gruß (`h1`; andere Tage „Gestern“/Wochentag), Tagesring `.dring` (Tipp springt zu „Dein Tag“), 7 Tage als Ringe `.day .dc`, Spruch `.quote` groß; dann **Habits** `#habits` (Gebetskarte `#pray` zuerst,
+- Heute von oben: `heuteTop(sel)` = `.top.weekbar` mit Avatar, Gruß (`h1`; andere Tage „Gestern“/Wochentag), Tagesring `.dring` (Tipp springt zu „Dein Tag“), 7 Tage als Ringe `.day .dc`, Spruch `.quote` sehr groß mit goldenem Stern davor und goldener Quelle, `quoteAnim()` schreibt ihn einmal je Spruch Wort für Wort hin; dann **Habits** `#habits` (Gebetskarte `#pray` zuerst,
   dann je Habit eine Karte `.hrow`), Training, Aufgaben (`#f-quick`), Tagesplan nur wenn vorhanden, zuletzt „Dein Tag“ `#recap` mit der Fensterrose (`rose`, `ringRows`), Stimmung und Satz `#moodcard` (Notizfeld `#note-add` erst, wenn ein Satz da ist).
 - **Fensterrose** `rose(H,P,T,pc)` statt Ringen: innen goldener Stern = 5 Gebete, außen grüne Blätter = Habits (je Habit `ceil(10/N)` Blätter, damit es bei wenigen nicht leer wirkt), roter Rahmen = Trainings der Woche; ohne Gebet steht die Prozentzahl in der Mitte.
   `roseAnim()` lässt nur neu dazugekommene Felder aufblühen (`.neu`), `.voll` = alles geschafft, goldener Schein.
@@ -186,6 +195,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - „Liegen geblieben“: kein eigener Kasten mehr. `missOf(x,t)` liefert den Text am Habit (`.miss[data-n]`, Karte `.m1` gelb / `.m2` rot) und zählt weiter, bis abgehakt ist; Wochen-Habits nur, wenn das Wochenziel knapp wird.
 - Gebetskarte: `sunPath` zeichnet die flache Bahn hinter den fünf Kreisen (Höhen in `PY`). Kreis, Ring und Haken liegen absolut im selben Quadrat – so bleibt der Haken exakt mittig.
 - **Ein abgehaktes Gebet wird nie durch Antippen entfernt:** Tipp öffnet das Blatt `prayerSheet` (`pdone`), entfernt wird nur über „Haken entfernen“ (`prayerRemove`) mit „Rückgängig“, das `pt`/`pe`/`pm` genau wiederherstellt. `calday` öffnet beim Gebets-Habit nur den Tag.
+- „Erledigt“ auf der Aufgaben-Seite (`#tdone`): nur diese Woche oder dieser Monat (`UI.doneM`), nie die ganze Historie.
 - Aufgaben: Kopf mit Satz `taskLine` („Noch drei Dinge“) und Bogen `taskBow` (Anteil erledigt), Kacheln `.prio.p-h|n|l` (Filter `UI.prio`), Schnelleingabe `.qbox`, Gruppen nach Datum als `.list`; Kästchen `.check` in der Farbe der Priorität, Datum rechts.
 - Entfernt und nicht wieder einbauen, außer Zeynel fragt danach: Reiter „Mehr“ und „Statistik“, eigene Hinweistexte, einklappbare Einstellungen, alte Scriptable-Widgets samt Parametern, Morgen-/Abend-Box.
 
@@ -292,8 +302,9 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“; sechste Runde: Kurzwahl, kleine Fenster, Einträge im Monat, neues Kopfbild, Wischen, Liste ohne Schwein, Tag endet um 6 Uhr, neue Verläufe, Habits in Pflaume, größerer Spruch. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
+- **Suche beim Essen übersichtlicher:** Vorschlag liegt bei Zeynel (23.12.2026), erst nach einem Ja bauen: je Sorte eine Zeile („Weizenbrötchen“), Zusätze (Sesam, Mohn, Käse …) als Auswahl auf der Mengenseite, 6–8 beste Treffer, der Rest hinter „Mehr anzeigen“, Eigenes und zuletzt Gegessenes oben; nichts wird entfernt. Ebenfalls offen: Sollen auch Gerichte mit Alkohol raus?
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange. Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
 - **Schichtkalender:** Rückmeldung einholen – stimmt die gewählte Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027 (das Foto zeigte nur bis Juni)?
 - **Claude-Widgets:** Rückmeldung zu Schriftgrößen und zu den neuen Sperrbildschirm-Fassungen holen. „Sabrly Schicht“ hat Zeynel am 23.12.2026 umgebaut haben wollen (zeigte vorher Gebet, Training und Offenes). Das alte Widget „Gebetszeiten“ ist gelöscht.

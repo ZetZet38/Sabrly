@@ -1,11 +1,11 @@
 /* ---------- render ---------- */
 let pendingRender=false;
-function editing(){const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
-// Farbton der Seite: Training rot, Aufgaben blau, Essen safran, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#207246',rot:'#BA2B45',blau:'#156FC9',safran:'#B4480A',petrol:'#07646C'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','kev','kzeit','karts','kart','skal'];
-function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':'gruen'}
+// Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
+const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
+function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
 function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
 // Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
 // Dass dabei feste Elemente dazukommen und gehen, bringt iOS auch dazu, die Farbe der Statusleiste neu zu lesen.
@@ -14,9 +14,9 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
   for(const e of document.querySelectorAll('.bgfx,.kante,.kappe')){if(!e.animate||RM()){e.replaceWith(e.cloneNode());continue}
     const c=e.cloneNode();c.removeAttribute('id');c.classList.add('alt');c.dataset.tone=alt;e.before(c);
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
-// alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet
-function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero')));view.append(b)}
-function render(anim){const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
+// alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
+function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
@@ -27,7 +27,8 @@ function render(anim){const zu=document.documentElement.classList.contains('star
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
 const tic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -125,7 +126,13 @@ function addNote(d,input){const v=(input.value||'').trim();if(!v)return;const e=
   input.value='';const ul=$('#nlist');if(ul)ul.insertAdjacentHTML('beforeend',noteLi(n,d));}
 function dayHash(d){let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function quoteHTML(q,d){const v=q.type==='vers',L=q.t.length;
-  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" aria-label="Spruch des Tages, antippen für den nächsten"><span class="ql">${v?'Vers':'Satz'} des Tages</span><span class="qt${L>150?' l':L>64?' m':''}">${esc(q.t)}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
+  return `<button type="button" class="quote${v?' vers':''}" data-a="qnext" data-d="${d}" data-k="${esc(q.id)+d}" aria-label="${v?'Vers':'Satz'} des Tages, antippen für den nächsten: ${esc(q.t)}"><span class="ql" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 .8 15.3 4H20v4.7L23.2 12 20 15.3V20h-4.7L12 23.2 8.7 20H4v-4.7L.8 12 4 8.7V4h4.7zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg><i></i></span><span class="qt${L>150?' l':L>64?' m':''}">${q.t.trim().split(/\s+/).map(w=>`<span>${esc(w)}</span>`).join(' ')}</span>${q.src?`<span class="qs">${esc(q.src)}</span>`:''}</button>`}
+// Ein neuer Spruch schreibt sich Wort für Wort: einmal nach dem App-Start, an einem neuen Tag oder beim Weitertippen. Zeichnet die Seite dabei neu, läuft es an derselben Stelle weiter.
+let QA=null;
+function quoteAnim(){const q=document.querySelector('.quote');if(!q)return;const k=q.dataset.k,W=[...q.querySelectorAll('.qt span')],dt=Math.min(62,1100/W.length),t=performance.now();if(!QA||QA.k!==k)QA={k,t0:t};const el=t-QA.t0;if(RM()||!q.animate||el>2400)return;
+  const A=(n,f,o)=>{if(!n)return;const a=n.animate(f,{fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)',...o});a.currentTime=el},L=q.querySelectorAll('.ql i');
+  L.forEach(i=>A(i,[{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:120}));A(q.querySelector('.ql svg'),[{opacity:0,transform:'rotate(-90deg) scale(.4)'},{opacity:1,transform:'none'}],{duration:700,delay:60});
+  W.forEach((w,i)=>A(w,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:560,delay:300+i*dt}));A(q.querySelector('.qs'),[{opacity:0},{opacity:1}],{duration:500,delay:420+W.length*dt})}
 function pickQuote(d){const n=S.quotes.length;if(!n)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
 // Wie viele geplante Tage in Folge fehlt ein täglicher Habit (bis gestern)? last = zuletzt erledigt
 function missedRun(x,t){let n=0,d=addDays(t,-1);for(let i=0;i<400&&d>=x.created;i++,d=addDays(d,-1)){if(!scheduled(x,d))continue;if(isDone(x,d))return {n,last:d};n++}return {n,last:null}}
@@ -271,8 +278,9 @@ function vAufgaben(){const t=today(),open=S.todos.filter(x=>!x.done).sort(todoSo
   if(F)h+=`<div class="sec-h"><h2>Priorität ${PR[F].toLowerCase()}</h2><button type="button" class="link quiet" data-a="pfilter" data-p="">Alle zeigen</button></div>`;
   if(!G.length)h+=`<div class="card glass empty">${ICO.check}<span class="muted">${F?'In dieser Priorität ist nichts mehr zu tun.':S.todos.length?'Nichts mehr offen.':'Schreib auf, was du nicht vergessen willst.'}</span></div>`;
   for(const [n,L,c] of G)h+=`<section class="sec" style="gap:9px"><div class="gh ${c||''}">${n}<span>${L.length}</span></div><div class="list" style="--li:50px">${L.map(x=>todoRow(x,false,n==='Heute',1)).join('')}</div></section>`;
-  const dn=S.todos.filter(x=>x.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
-  if(dn.length)h+=`<section class="sec" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" style="align-self:flex-start">Erledigt (${dn.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="list" style="--li:50px">${dn.slice(0,40).map(x=>todoRow(x,false,1,1)).join('')}</div>`:''}</section>`;
+  // Erledigtes nur aus dieser Woche oder diesem Monat, älteres bleibt gespeichert, steht aber nicht mehr hier
+  const seit={w:weekStart(t),m:t.slice(0,8)+'01'},dn=k=>S.todos.filter(x=>x.done&&(x.doneAt||'')>=seit[k]).sort((a,b)=>b.doneAt.localeCompare(a.doneAt)),W=dn('w'),M=dn('m'),z=UI.doneM?M:W;
+  if(W.length||M.length)h+=`<section class="sec" id="tdone" style="gap:10px"><button type="button" class="link quiet" data-a="togdone" aria-expanded="${!!UI.showDone}" style="align-self:flex-start">Erledigt (${z.length})${UI.showDone?ICO.up:ICO.down}</button>${UI.showDone?`<div class="seg">${[['','Diese Woche'],['1',MN[pdate(t).getMonth()]]].map(([v,n])=>`<button type="button" class="${(UI.doneM||'')===v?'on':''}" data-a="donem" data-v="${v}" aria-pressed="${(UI.doneM||'')===v}">${n}</button>`).join('')}</div>${z.length?`<div class="list" style="--li:50px">${z.slice(0,60).map(x=>todoRow(x,false,1,1)).join('')}</div>`:'<span class="hint">Diese Woche noch nichts.</span>'}`:''}</section>`;
   return h}
 function pTForm(){const f=UI.page,isNew=!f.id,t=today();
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${isNew?'Neue Aufgabe':'Aufgabe'}</h2><button type="button" class="r txtbtn pri" data-a="tsave">Sichern</button></div>

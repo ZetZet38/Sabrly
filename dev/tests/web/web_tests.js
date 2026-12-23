@@ -460,7 +460,7 @@ await step('gebet',async()=>{
 });
 await step('Farben, hell und dunkel',async()=>{
   const H=document.documentElement,bg=()=>getComputedStyle(document.body).backgroundColor;UI.page=null;UI.stack=[];UI.sel=null;
-  for(const [tab,tone] of [['heute','gruen'],['habits','gruen'],['training','rot'],['aufgaben','blau']]){click('#tab-'+tab);ok('tone '+tab,H.dataset.tone===tone&&document.querySelector('meta[name=theme-color]').content===TONE[tone],H.dataset.tone)}
+  for(const [tab,tone] of [['heute','gruen'],['habits','pflaume'],['training','rot'],['aufgaben','blau']]){click('#tab-'+tab);ok('tone '+tab,H.dataset.tone===tone&&document.querySelector('meta[name=theme-color]').content===TONE[tone],H.dataset.tone)}
   go({t:'thist',f:''});ok('training subpage keeps the red tone',H.dataset.tone==='rot');UI.page=null;UI.stack=[];
   localStorage.removeItem('sabrly-theme');setTheme();const auto=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';ok('automatic follows the phone',H.dataset.theme===auto);
   setg();ok('Darstellung: Automatisch is default',q('#s-theme .on').dataset.v==='');
@@ -515,11 +515,13 @@ await step('Abhaken und „Alles geschafft“',async()=>{
   click('#tab-heute');document.documentElement.dataset.motion='aus';localStorage.removeItem('sabrly-voll');B().click();B().click();await wait(100);ok('animations off: no celebration, no drawn tick',!F()&&fr()===0&&tagVoll());setMotion();
   S.todos.push(normTodo({id:'t-weg',title:'Weg damit',prio:'n',due:null,done:false,created:t}));click('#tab-aufgaben');click('[data-a="tdone"][data-id="t-weg"]');const td=q('.check[data-id="t-weg"]');
   ok('task page: tick is seen before the row leaves',S.todos.find(q=>q.id==='t-weg').done&&!!td&&td.classList.contains('frisch'));await wait(800);ok('then the row is gone',!q('.check[data-id="t-weg"]'));
+  {const alt=S.todos,ws=weekStart(t),E=(id,d)=>normTodo({id,title:id,prio:'n',due:null,done:true,doneAt:d,created:d});S.todos=[E('heute',t),E('uralt',addDays(t,-40)),E('vorwoche',addDays(ws,-1)),E('monat',t.slice(0,8)+'01')];UI.showDone=false;UI.doneM='';render();click('[data-a="togdone"]');const da=()=>qa('#tdone .todo').map(e=>e.querySelector('b').textContent),soll=f=>S.todos.filter(x=>x.done&&x.doneAt>=f).map(x=>x.id).sort().join();
+    ok('done tasks: this week only',da().sort().join()===soll(ws),da());click('[data-a="donem"][data-v="1"]');ok('or this month, never older',da().sort().join()===soll(t.slice(0,8)+'01')&&!da().includes('uralt'),da());S.todos=alt;UI.showDone=false;UI.doneM='';render()}
   S.todos=S.todos.filter(x=>x.id!=='t-weg');LOGS[mkey(t)].days[t]=JSON.parse(keep);localStorage.removeItem('sabrly-voll');click('#tab-heute');
 });
 await step('Farbwechsel',async()=>{
   click('#tab-habits');ok('sheet rises on a page change',q('.wrap').classList.contains('enter'));render();ok('no movement when only redrawing',!q('.wrap').classList.contains('enter')&&q('.blatt').getAnimations().length===0);
-  click('#tab-training');ok('old colour stays below while the new one rises',qa('.alt').length===3&&qa('.alt').every(e=>e.dataset.tone==='gruen'));click('#tab-aufgaben');ok('fast switching leaves no leftovers',qa('.alt').length===3);
+  click('#tab-training');ok('old colour stays below while the new one rises',qa('.alt').length===3&&qa('.alt').every(e=>e.dataset.tone==='pflaume'));click('#tab-aufgaben');ok('fast switching leaves no leftovers',qa('.alt').length===3);
   await wait(750);ok('copies are gone',qa('.alt').length===0&&qa('.bgfx,.kante,.kappe').length===3&&!!q('#kappe'));click('#tab-heute');await wait(700);
 });
 await wait(1500);
