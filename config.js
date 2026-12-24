@@ -9,4 +9,4 @@ window.FIREBASE_CONFIG = {
   appId: "1:111460068969:web:2260d0b18647c3642b3cf8"
 };
 // Adresse des kleinen Dienstes für Mitteilungen direkt aus Sabrly (server/mitteilungen.js). Leer = Mitteilungen laufen über Scriptable.
-window.PUSH_URL = "";
+window.PUSH_URL = "https://sabrly.sabrlyzet.workers.dev";
