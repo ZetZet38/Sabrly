@@ -240,9 +240,9 @@ await step('einstellungen',async()=>{
   click('[data-a="ds"][data-dir="-1"]');ok('daystart 0',S.settings.dayStart===0);
   setg('skonto');click('[data-a="copy"]');await wait(200);ok('backup action ok',!!q('#f-bk')&&q('#f-bk').value.includes('"app":"sabrly"'));
   // Mitteilungen
-  setg('snotif');ok('notifications: setup hint while nothing ran yet',q('.nudge').dataset.st==='neu'&&q('.steps').textContent.includes('sync')&&q('.steps').textContent.includes('19:45'));
-  typeIn('#n-at','21:30');await wait(400);ok('nudge time saved, steps follow',S.settings.nudge.at===1290&&cloud('state').settings.nudge.at===1290);
-  render();ok('automation time = 15 min earlier',q('.steps').textContent.includes('21:15'));
+  setg('snotif');ok('notifications: setup hint while nothing ran yet',q('.nudge').dataset.st==='neu'&&qa('.steps li').length===4&&['sync','WhatsApp','Beim Ausführen öffnen'].every(x=>q('.steps').textContent.includes(x)));
+  typeIn('#n-at','21:30');await wait(400);ok('nudge time saved',S.settings.nudge.at===1290&&cloud('state').settings.nudge.at===1290);
+  render();ok('nudge time shown again',q('#n-at').value==='21:30');
   click('[data-a="nudge"]');await wait(300);ok('nudge off saved, time hidden',S.settings.nudge.on===false&&cloud('state').settings.nudge.on===false&&!q('#n-at'));click('[data-a="nudge"]');
   const st=(h,u)=>{__store.set('users/u1/data/notif',{at:new Date(NOW()-h*3600e3).toISOString(),until:u?new Date(NOW()+u*3600e3).toISOString():'',n:40});__emit({fromCache:false,hasPendingWrites:false})};
   st(2,72);await wait(60);render();ok('status from Scriptable: running',q('.nudge').dataset.st==='ok'&&q('.nudge').textContent.includes('vor 2 h')&&q('.nudge').textContent.includes('Geplant bis'),q('.nudge').textContent);
