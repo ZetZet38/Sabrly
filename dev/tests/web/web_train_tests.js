@@ -92,7 +92,7 @@ await step('workout push',async()=>{
 await step('info + swap',async()=>{
   click('[data-a="exinfo"][data-e="dips"]');ok('info sheet',q('#sheet h3')?.textContent==='Dips'&&qa('#sheet li').length===3&&!!q('#sheet a.btn[href*="youtube"]'));
   q('#sheet h3').click();ok('inner tap keeps sheet',!!q('#sheet .tsheet'));
-  q('#sheet .tovl').click();ok('overlay tap closes',!q('#sheet .tsheet'));
+  q('#sheet .tovl').click();await wait(320);ok('overlay tap closes',!q('#sheet .tsheet'));
   click('[data-a="wswap"][data-i="2"]');ok('swap sheet alts',qa('#sheet [data-a="swapto"]').length===3);
   click('#sheet [data-a="swapto"][data-e="khbank"]');ok('swapped today',UI.w.it[2].e==='khbank'&&UI.w.it[2].sw&&P().blocks[2].e==='brustpresse');
   ok('card shows swap',qa('.texc')[2].textContent.includes('Kurzhantel-Bankdrücken')&&qa('.texc')[2].textContent.includes('heute getauscht'));
@@ -393,7 +393,7 @@ await step('emom tag C',async()=>{
 await step('EMOM hinzufügen: Trainingstag, laufendes Training, neuer Plan',async()=>{
   // 1) in einen Trainingstag, der noch keinen EMOM hat
   const D=P(),n0=D.blocks.length;UI.page=null;UI.stack=[];click('#tab-training');click('[data-a="tdays"]');click(`.tdaycard[data-id="${D.id}"]`);
-  click('[data-a="tpick"][data-m="add"]');ok('emom: first entry when adding',q('#pk-list').firstElementChild.dataset.a==='pkemom'&&q('#pk-list').firstElementChild.textContent.includes('EMOM'));
+  click('[data-a="tpick"][data-m="add"]');ok('emom: first entry when adding',q('#pk-list [data-a]').dataset.a==='pkemom'&&q('#pk-list [data-a]').textContent.includes('EMOM'));
   typeIn('#pk-q','emo');ok('emom: found by search',!!q('#pk-list [data-a="pkemom"]')&&!q('#pk-list').textContent.includes('Nichts gefunden'));
   typeIn('#pk-q','rudern');ok('emom: not in the way of other searches',!q('#pk-list [data-a="pkemom"]')&&qa('#pk-list .tlrow').length>0);
   typeIn('#pk-q','');click('#pk-list [data-a="pkemom"]');
@@ -479,6 +479,46 @@ await step('zweite einheit am tag',async()=>{
   w.d[wd(t)]=['@L','@I'];render();ok('mehr: offener Lauf im Plan, kein doppelter Knopf',!q('#tmehr [data-a="runnew"]')&&!!q('.thero.run [data-a="runnew"]'));
   UI.tsel=addDays(t,1);w.d={0:[P().id],1:[P().id],2:[P().id],3:[P().id],4:[P().id],5:[P().id],6:[P().id]};wkEnsure(weekStart(UI.tsel)).d[wd(UI.tsel)]=[P().id];render();ok('mehr: morgen noch nicht',!m());
   S.training.weeks=altW;if(alt)LOGS[k]=alt;else delete LOGS[k];touch('state');touch(k);zu();await wait(300);
+});
+await step('freies training',async()=>{
+  // Wunsch vom 24.12.2026: spontan trainieren und eine Übung nach der anderen aussuchen, ohne Trainingstag
+  const k=mkey(t),alt=clone(LOGS[k]||null),altW=clone(S.training.weeks),altD=S.training.days,ws=weekStart(t),e=dayEnsure(t);
+  const zu=()=>{wClear();UI.page=null;UI.stack=[];sheet('');UI.tsel=null;click('#tab-training')},knopf=()=>q('[data-a="waddex"]')?.textContent.trim(),titel=()=>q('.ptopbar h2')?.textContent;
+  const fd=addDays(t,-45),fk2=mkey(fd),altF=clone(LOGS[fk2]||null);dayEnsure(fd).tr=[{id:'s-frei',day:'d-weg',n:'Alt',st:pdate(fd).getTime()+36e6,en:pdate(fd).getTime()+39e6,feel:1,x:[['bank',80],['dips',0],['squat',100],['latzug',70],['khbank',30],['chinup',10],['curls',35],['trizeps',30],['beinpresse',160],['plank',0]].map(([e,k],i)=>({b:'f'+i,e,pa:120,lo:6,hi:9,s:[{k,r:8},{k,r:7}]}))}];
+  delete e.tr;delete e.run;delete e.ga;wkEnsure(ws).d={};zu();const vor=JSON.stringify(S.training.days),alle=allSess('tr').length;
+  click('.thero.rest [data-a="wfree"]');ok('frei: steht oben in der Auswahl',q('#sheet .opt')?.dataset.a==='wfrei'&&qa('#sheet .opt[data-a="wfree2"]').length===S.training.days.length);
+  click('#sheet [data-a="wfrei"]');await wait(30);ok('frei: gleich zur Auswahl',UI.page.t==='pick'&&UI.page.m==='wadd'&&titel()==='Erste Übung'&&UI.w.day===''&&UI.w.n==='Freies Training'&&!UI.w.it.length&&!q('#sheet .tsheet'));
+  ok('frei: EMOM oben, dann zuletzt Gemachtes mit Stand',q('#pk-list [data-a]')?.dataset.a==='pkemom'&&qa('#pk-list .gh').map(x=>x.textContent).join()==='Zuletzt gemacht,Alle Übungen'&&/^\d.* · \d+\. /.test(q('#pk-list .tlrow small')?.textContent||''),q('#pk-list .tlrow small')?.textContent);
+  const zl=qa('#pk-list .list')[1].querySelectorAll('.tlrow').length;ok('frei: höchstens acht',zl>0&&zl<=8,zl);
+  click('.ptopbar [data-a="back"]');ok('frei: ohne Übung kein Beenden',UI.page.t==='work'&&knopf()==='Übung aussuchen'&&q('.blatt [data-a="wfinish"]').hidden&&q('#view').textContent.includes('Such dir die erste Übung aus'));
+  ACT.wmin();await wait(500);ok('frei: Leiste sagt, was fehlt',q('.wb')?.textContent.includes('Freies Training')&&q('.wb').textContent.includes('Erste Übung aussuchen'),q('.wb')?.textContent);wAuf();await wait(500);
+  click('[data-a="waddex"]');typeIn('#pk-q','latz');ok('frei: Suche',qa('#pk-list .list').length===1&&q('#pk-list b').textContent.startsWith('Latz'));click('#pk-list .tlrow');await wait(30);
+  const x=UI.w.it[0],st=exStand('latzug')||exStd('latzug');ok('frei: Übung bringt ihren Stand mit',UI.page.t==='work'&&x.e==='latzug'&&x.rest===st.rest&&x.lo===st.lo&&x.sets.length===st.p.length&&knopf()==='Nächste Übung'&&!q('.blatt [data-a="wfinish"]').hidden);
+  ok('frei: kein „für heute“',!qa('.btn').some(b=>/für heute/.test(b.textContent)));
+  ACT.wstart({dataset:{day:P().id,d:t}});ok('frei: wird nicht ersetzt',UI.w.day===''&&UI.w.it.length===1&&UI.page.t==='work');
+  wPersist();{const w0=UI.w;UI.w=null;UI.wTried=null;UI.rest=null;wRestore();ok('frei: übersteht einen Neustart',UI.w&&UI.w!==w0&&UI.w.day===''&&UI.w.it[0].e==='latzug');render()}
+  x.sets.forEach((_,j)=>click(`[data-a="wset"][data-i="0"][data-j="${j}"]`));ok('frei: Pause läuft',!!UI.rest&&!!q('.trest'));
+  click('[data-a="waddex"]');restbar();ok('frei: Pause auch beim Aussuchen sichtbar',titel()==='Nächste Übung'&&!!q('.trest'));
+  ok('frei: schon dabei',![...qa('#pk-list .list')[1].querySelectorAll('.tlrow')].some(b=>b.dataset.e==='latzug')&&q('#pk-list .tlrow[data-e="latzug"]').textContent.includes('schon dabei'));
+  click('[data-a="pkmu"][data-v="Bizeps"]');ok('frei: nach Muskel, ohne Zwischentitel',!q('#pk-list .gh')&&!q('#pk-list [data-a="pkemom"]')&&qa('#pk-list .tlrow').length>1);
+  pickApply('curls');await wait(30);ok('frei: neue Übung ist im Bild',UI.w.it.length===2&&(()=>{const c=q('[data-a="wmore"][data-i="1"]').closest('.texc').getBoundingClientRect(),h=q('.ptopbar').getBoundingClientRect().bottom;return c.top>=h-1&&c.top<innerHeight*.6})());
+  click('[data-a="wswap"][data-i="1"]');ok('frei: kein Plan, kein „dauerhaft ersetzen“',!q('#swperm')&&!!q('#sheet [data-a="swapto"]'));click('#sheet [data-a="swapto"]');ok('frei: getauscht ohne Hinweis',!UI.w.it[1].sw&&UI.w.it[1].e!=='curls'&&!q('#view').textContent.includes('heute getauscht'));
+  const e2=UI.w.it[1].e;UI.w.it[1].sets.forEach((_,j)=>click(`[data-a="wset"][data-i="1"][data-j="${j}"]`));
+  UI.rest={end:NOW()-10,total:90};q('#toast').textContent='';restbar();ok('frei: nach der letzten Pause kein „nächster Satz“',q('#toast').textContent==='Pause vorbei',q('#toast').textContent);
+  click('.ptopbar [data-a="wfinish"]');ok('frei: heißt nach den Muskeln',titel()==='Rücken & Bizeps',titel());click('.ptopbar [data-a="wsave"]');await wait(30);
+  for(let i=0;i<60&&cloud(k)?.days?.[t]?.tr?.length!==1;i++)await wait(50);const c=cloud(k).days[t].tr[0];
+  ok('frei: gespeichert mit Pause und Bereich',c.day===''&&c.n==='Rücken & Bizeps'&&c.x.length===2&&c.x[0].pa===st.rest&&c.x[0].lo===st.lo&&c.x[1].e===e2,JSON.stringify(c));
+  ok('frei: Trainingstage unverändert',JSON.stringify(S.training.days)===vor&&allSess('tr').length===alle+1);
+  zu();const h=qa('.thero').find(b=>b.textContent.includes('Rücken & Bizeps'));ok('frei: Karte am Tag, nicht „zusätzlich“',!!h&&!h.textContent.includes('zusätzlich')&&!h.dataset.a);
+  ok('frei: zählt als letztes Mal',lastFor('','latzug').d===t);
+  const s=sessOf(t)[0];ACT.wedit({dataset:{d:t,id:s.id}});ok('frei: Bearbeiten',titel()==='Rücken & Bizeps'&&knopf()==='Übung oder EMOM');click('[data-a="wmore"][data-i="1"]');click('#sheet [data-a="wdelex"]');click('.ptopbar [data-a="wsave"]');await wait(30);ok('frei: Name zieht mit',sessOf(t).length===1&&sessOf(t)[0].n==='Rücken'&&sessOf(t)[0].day==='');
+  // Namen
+  const W=L=>wName({day:'',n:'x',it:L.map(e=>({k:'ex',e,sets:[{done:true},{done:true}]}))});
+  ok('frei: Namen',W(['bank'])==='Brust'&&W(['bank','squat','latzug'])==='Ganzkörper'&&W([])==='Freies Training'&&wName({day:'',it:[{k:'emom',n:4,ok:[true,true,true,true],its:[{e:'chinup'},{e:'dips'}]}]}).includes('Rücken')&&wName({day:'d',n:'Push',it:[]})==='Push',[W(['bank']),W(['bank','squat','latzug'])].join('|'));
+  // nachtragen und ganz ohne Trainingstage
+  const g=addDays(t,-1),kg=mkey(g),altG=clone(LOGS[kg]||null);if(dayGet(g))delete dayGet(g).tr;ACT.wfrei({dataset:{d:g}});ok('frei: nachtragen',UI.w.lt===1&&UI.w.d===g);pickApply('latzug');click('[data-a="wset"][data-i="0"][data-j="0"]');const m1=wMins(UI.w);click('[data-a="wset"][data-i="0"][data-j="1"]');ok('frei: geschätzte Minuten aus den Sätzen',m1>=5&&wMins(UI.w)>=m1&&wMins(UI.w)<30,m1+' '+wMins(UI.w));
+  zu();S.training.days=[];ACT.wfree({dataset:{d:t}});ok('frei: geht ganz ohne Trainingstage',qa('#sheet .opt').length===1&&!!q('#sheet [data-a="wfrei"]'));click('#sheet [data-a="wfrei"]');ok('frei: startet ohne Trainingstage',UI.page.t==='pick'&&UI.w.day==='');
+  S.training.days=altD;S.training.weeks=altW;if(altF)LOGS[fk2]=altF;else delete LOGS[fk2];if(alt)LOGS[k]=alt;else delete LOGS[k];if(kg!==k){if(altG)LOGS[kg]=altG;else delete LOGS[kg]}touch('state');touch(k);zu();await wait(300);
 });
 await step('runs',async()=>{
   click('#tab-training');ok('big header',q('.head h1')?.textContent==='Training'&&parseFloat(getComputedStyle(q('.head h1')).fontSize)>=30);click('.thero [data-a="runnew"]');ok('run page easy',UI.page.t==='run'&&UI.page.r.t==='easy');

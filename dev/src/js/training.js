@@ -248,8 +248,8 @@ function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),l
     h+=`<div class="thero tap" style="--c:${TCOL[D.col]}" data-a="dayed" data-id="${esc(id)}" role="button" tabindex="0" aria-label="${esc(D.name)} bearbeiten"><span class="label">${esc(lbl)}</span><h3>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</h3><span class="meta">${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span>
       <div class="exl">${D.blocks.map(b=>`<span>${esc(b.k==='emom'?'EMOM '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}<small>${b.k==='emom'?b.n+' Runden':`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}`}</small></span>`).join('')}</div>${gm(s)}
       ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${id}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
-  for(const s of ses)if(!usedS.has(s.id))h+=`<div class="thero${TDAY(s.day)?' tap':''}" style="--c:${TCOL[TDAY(s.day)?.col||'g']}"${TDAY(s.day)?` data-a="dayed" data-id="${esc(s.day)}" role="button" tabindex="0"`:''}><span class="label">${esc(lbl)} · zusätzlich</span><h3>${esc(s.n)}</h3>${gm(s)}<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button></div>`;
-  for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)} · zusätzlich</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
+  for(const s of ses)if(!usedS.has(s.id))h+=`<div class="thero${TDAY(s.day)?' tap':''}" style="--c:${TCOL[TDAY(s.day)?.col||'g']}"${TDAY(s.day)?` data-a="dayed" data-id="${esc(s.day)}" role="button" tabindex="0"`:''}><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${esc(s.n)}</h3>${gm(s)}<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button></div>`;
+  for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
   for(const x of GP.free)h+=gaHero(sel,x,lbl);
   if(!L.length&&!ses.length&&!runs.length&&!GP.free.length)h+=`<div class="thero rest"><span class="label">${esc(lbl)}</span><h3>${hasPlan(ws)?'Ruhetag':'Nichts geplant'}</h3><span class="meta">${hasPlan(ws)?'Erholung gehört dazu.':'Starte einfach oder plane die Woche.'}</span>${sel<=t?`<div class="btns"><button type="button" class="btn" data-a="wfree" data-d="${sel}">Training starten</button><button type="button" class="btn" data-a="runnew" data-d="${sel}" data-k="easy">Lauf eintragen</button></div>`:''}</div>`;
   else if(sel<=t){ // an einem Tag darf es mehr geben als geplant: zweites Training, Lauf danach
@@ -289,6 +289,15 @@ function wItemFromBlock(b,skip){if(b.k==='emom')return {k:'emom',b:b.id,v:b.v,n:
   return {k:'ex',b:b.id,e:b.e,orig:b.e,sets:b.p.map((_,j)=>({k:src(j).k,r:src(j).r,done:false})),rest:b.rest,lo:b.lo,hi:b.hi,note:b.note,last:L?L.x.s:null,lf:L?L.f:null,plat:plateau(b.id,b.e),nq:[],nt:'',ln:L?noteTxt(L.x.nq,L.x.n):'',...(b.ss?{ss:b.ss}:{})}}
 function wStart(dayId,d){const D=TDAY(dayId);if(!D)return;if(!D.blocks.length){toast('Dieser Tag hat noch keine Übungen.');go({t:'dayed',id:dayId});return}
   exFrisch(D);UI.w={d,day:dayId,n:D.name+(D.sub?' · '+D.sub:''),st:NOW(),edit:null,lt:d<today()?1:0,feel:null,wt:[],wm:null,fs:null,it:ssClean(D.blocks.map(b=>wItemFromBlock(b)))};UI.rest=null;UI.wy=0;wPersist();acUnlock();wakeOn();go({t:'work'})}
+/* ---------- Freies Training: kein Trainingstag, Übung für Übung ausgesucht ----------
+   day ist leer (''), jede Übung kommt mit ihrem Stand dazu. Gespeichert heißt es nach den Muskeln („Rücken & Bizeps“). */
+const wFrei=W=>!!W&&W.day==='';
+function wStartFrei(d){UI.w={d,day:'',n:'Freies Training',st:NOW(),edit:null,lt:d<today()?1:0,feel:null,wt:[],wm:null,fs:null,it:[]};UI.rest=null;UI.wy=0;wPersist();acUnlock();wakeOn();go({t:'work'});ACT.waddex()}
+function wName(W){if(!wFrei(W))return W.n;const S2={};for(const x of W.it)for(const [e,n] of x.k==='emom'?x.its.map((t,k)=>[t.e,x.ok.filter((o,r)=>o&&r%x.its.length===k).length]):[[x.e,x.sets.filter(wDone).length]])for(const [m,v] of Object.entries(EXD(e).m||{}))if(v>=1)S2[m]=(S2[m]||0)+n; // nur Hauptmuskeln
+  const L=MUS.filter(m=>S2[m]>0).sort((a,b)=>S2[b]-S2[a]),K=MUS.filter(m=>L.length&&S2[m]>=S2[L[0]]*.4);if(!K.length)return 'Freies Training';
+  if(K.length>2&&K.includes('Beine'))return 'Ganzkörper';if(K.length>3)return 'Oberkörper';return K.length<2?K[0]:K.slice(0,-1).join(', ')+' & '+K[K.length-1]}
+// eine Übung im Training unter die Kopfzeile holen
+function wZeig(i){const c=document.querySelector(`.wrap [data-a="wmore"][data-i="${i}"]`)?.closest('.tss,.texc'),k=$('.wrap>.ptopbar');if(c)window.scrollTo(0,Math.max(0,window.scrollY+c.getBoundingClientRect().top-(k?k.offsetHeight+(parseFloat(getComputedStyle(k).top)||0):0)-14))}
 // gespeichertes Training als Arbeitszustand (zum Ändern und für die Zusammenfassung); t = Sekunden seit Start
 function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en:s.en||null,edit:edit?s.id:null,lt:s.lt?1:0,feel:s.feel??null,wt:s.wu&&Array.isArray(s.wu.t)?s.wu.t.slice():[],wm:s.wu&&s.wu.m!=null?s.wu.m:null,fs:null,it:ssClean((s.x||[]).map(x=>{const b0=blockOf(s.day,x.b),b=b0&&(b0.k==='emom'||b0.e===x.e||x.lo==null)?b0:null;
     if(x.em)return {k:'emom',b:x.b,v:x.em.v,n:x.em.n,its:clone(x.em.it),ok:x.em.ok.slice(),r:x.em.n,run:false,end:0,left:null,note:''};
@@ -312,7 +321,7 @@ function warmCard(W){const ed=!!W.edit,retro=W.d<today(),t=Array.isArray(W.wt)?W
     ${ed||retro?'':`<span class="hint">${W.fs?'Aufwärmzeit gemessen.':'Läuft bis zu deinem ersten Arbeitssatz.'}</span>`}</div>`}
 function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast=!ss||i===ss[ss.length-1];
   let h=`<div class="texc glass${cur?' cur':''}"><div class="texh"><button type="button" class="nm" data-a="exd" data-e="${esc(x.e)}">${esc(D.n)}${x.sw?' <small>· heute getauscht</small>':''}</button><button type="button" class="tib" data-a="exinfo" data-e="${esc(x.e)}" aria-label="Ausführung und Tipps">${ICO.info}</button><button type="button" class="tib" data-a="wswap" data-i="${i}" aria-label="Alternative">${ICO.swap}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Supersatz, Entfernen">${ICO.more}</button></div>`;
-  if(!ed){if(x.last)h+=`<span class="tlast">Letztes Mal: ${esc(setsTxt(x.last,x.e))}</span>`;else h+=`<span class="tlast">${x.sw?'Neu für dich – noch keine Werte':'Noch keine Einheit – Startwerte aus dem Plan'}</span>`;
+  if(!ed){if(x.last)h+=`<span class="tlast">Letztes Mal: ${esc(setsTxt(x.last,x.e))}</span>`;else h+=`<span class="tlast">${x.sw||!blockOf(UI.w&&UI.w.day,x.b)?'Neu für dich – noch keine Werte':'Noch keine Einheit – Startwerte aus dem Plan'}</span>`;
     const sg=x.last?suggest(x.lo,x.hi,x.e,x.last,x.lf):'';if(sg)h+=`<span class="tsug">${ICO.right}${esc(sg)}</span>`;else if(!x.last)h+=`<span class="tsug">${ICO.right}Ziel ${x.lo}${x.hi>x.lo?'–'+x.hi:''} ${R}${D.sd?' je Seite':''}</span>`;
     if(x.ln)h+=`<span class="tlast">Notiz letztes Mal: ${esc(x.ln)}</span>`;if(x.note)h+=`<span class="tnote">${esc(x.note)}</span>`;if(x.plat&&!x.sw)h+=`<div class="tplat">${esc(x.plat)}</div>`}
   h+=`<div class="tsets">${x.sets.map((s,j)=>`<div class="tsrow${s.done?' done':''}${s.w?' warm':''}"><button type="button" class="no num" data-a="wwarm" data-i="${i}" data-j="${j}" aria-pressed="${!!s.w}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} – antippen: Aufwärmsatz ein oder aus">${s.w?'A':wNo(x,j)+1}</button>
@@ -341,9 +350,9 @@ function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()
   for(let i=0;i<W.it.length;i++){const x=W.it[i],r=ssRun(W.it,i);
     if(r){h+=`<div class="tss" role="group" aria-label="Supersatz">${ssHead(W,r,cur,ed)}${r.map(j=>exCard(W.it[j],j,j===cur,ed,r)).join('')}</div>`;i=r[r.length-1];continue}
     h+=x.k==='ex'?exCard(x,i,i===cur,ed):emomCard(x,i,i===cur,ed)}
-  if(!W.it.length)h+=`<span class="hint" style="text-align:center">Keine Übungen mehr. Füge eine für heute hinzu.</span>`;
-  h+=`<button type="button" class="btn" data-a="waddex">${ICO.plus}Übung oder EMOM für heute</button>`;
-  h+=ed?`<button type="button" class="btn danger" data-a="wdel" data-d="${W.d}" data-id="${esc(W.edit)}">Training löschen</button>`:`<button type="button" class="btn pri" data-a="wfinish">Training beenden</button><button type="button" class="btn danger" data-a="wcancel">Training verwerfen</button>`;
+  const fr=wFrei(W);if(!W.it.length)h+=`<span class="hint" style="text-align:center">${fr?'Such dir die erste Übung aus.':'Keine Übungen mehr. Füge eine für heute hinzu.'}</span>`;
+  h+=`<button type="button" class="btn${fr&&!ed?' pri':''}" data-a="waddex">${ICO.plus}${!fr?'Übung oder EMOM für heute':ed?'Übung oder EMOM':W.it.length?'Nächste Übung':'Übung aussuchen'}</button>`;
+  h+=ed?`<button type="button" class="btn danger" data-a="wdel" data-d="${W.d}" data-id="${esc(W.edit)}">Training löschen</button>`:`<button type="button" class="btn${fr?'':' pri'}" data-a="wfinish"${fr&&!W.it.length?' hidden':''}>Training beenden</button><button type="button" class="btn danger" data-a="wcancel">Training verwerfen</button>`;
   return h}
 /* ---------- Supersatz im Trainingsmodus ---------- */
 const wN=x=>x.sets.filter(wDone).length;
@@ -387,12 +396,12 @@ function wPRs(W,bef){const out=[];for(const x of W.it){if(x.k!=='ex')continue;co
     if(t.k>best.k||(t.k===best.k&&t.r>best.r))out.push(`${D.n} ${fk(t.k)} kg × ${t.r}`)}return out}
 const wNext=W=>W.it.filter(x=>x.k==='ex'&&x.sets.some(wDone)).map(x=>[EXD(x.e).n,suggest(x.lo,x.hi,x.e,x.sets.filter(wDone),W.feel)]);
 const wNotes=W=>W.it.filter(x=>x.k==='ex'&&noteTxt(x.nq,x.nt)&&x.sets.some(wDone)).map(x=>[EXD(x.e).n,noteTxt(x.nq,x.nt)]);
-function wMins(W){const D=TDAY(W.day);return W.lt?(D?dayMin(D):60):Math.max(1,Math.round((wEnde(W)-W.st)/60000))}
+function wMins(W){const D=TDAY(W.day);return W.lt?(D?dayMin(D):wFrei(W)?dayMin({blocks:W.it.map(x=>x.k==='emom'?x:{...x,p:x.sets.filter(wDone)})}):60):Math.max(1,Math.round((wEnde(W)-W.st)/60000))}
 const prCard=(L,t)=>L.length?`<div class="prs">${ICO.trophy}<div><b>${t}</b>${L.map(p=>`<span>${esc(p)}</span>`).join('')}</div></div>`:'';
 function pWDone(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const st=wStats(W),mins=wMins(W),pr=wPRs(W),hb=trHabit('tr');
   const N=wNext(W),NT=wNotes(W),wu=wuTxt(W.edit||W.lt?0:Math.round(((W.fs||NOW())-W.st)/60000),W.wt);
-  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${esc(W.n)}</h2><button type="button" class="r txtbtn pri" data-a="wsave">Speichern</button></div>
+  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${esc(wName(W))}</h2><button type="button" class="r txtbtn pri" data-a="wsave">Speichern</button></div>
    <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins}</b><span>${W.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>Sätze</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div>${wRuhe(W)?`<div class="wbis"><span>${W.bj?'Gezählt bis jetzt':`Gezählt bis zum letzten Satz um ${uhrz(wLetzt(W))}`}</span><button type="button" class="link" data-a="wbis">${W.bj?'Bis zum letzten Satz':'Bis jetzt zählen'}</button></div>`:''}</div>
    ${prCard(pr,pr.length>1?'Neue Bestwerte':'Neuer Bestwert')}
    ${timesCard(W)}
@@ -423,13 +432,13 @@ function wSave(){const W=UI.w;if(!W)return;
     :{b:it.b,em:{v:it.v,n:it.n,it:it.its.map(t=>({e:t.e,r:t.r,k:+t.k||0})),ok:Array.from({length:it.n},(_,k)=>!!it.ok[k])}}).filter(o=>o.em?o.em.ok.some(Boolean):o.s.length);ssClean(x);
   if(!x.length){toast('Hake mindestens einen Satz ab.');return false}
   const wm=W.edit?W.wm:(W.fs&&!W.lt?Math.max(0,Math.round((W.fs-W.st)/60000)):null),wt=(W.wt||[]).filter(k=>WUK[k]);
-  const sess={id:W.edit||'s-'+newId(),day:W.day,n:W.n,st:W.st,en:W.edit?(W.en||W.st):W.st+wMins(W)*60000,...(W.lt?{lt:1}:{}),feel:W.feel??null,...(wm!=null||wt.length?{wu:{...(wm!=null?{m:wm}:{}),t:wt}}:{}),x};
+  const sess={id:W.edit||'s-'+newId(),day:W.day,n:wName(W),st:W.st,en:W.edit?(W.en||W.st):W.st+wMins(W)*60000,...(W.lt?{lt:1}:{}),feel:W.feel??null,...(wm!=null||wt.length?{wu:{...(wm!=null?{m:wm}:{}),t:wt}}:{}),x};
   const e=dayEnsure(W.d);if(!Array.isArray(e.tr))e.tr=[];const k=e.tr.findIndex(s=>s.id===sess.id);if(k>=0)e.tr[k]=sess;else e.tr.push(sess);
   const hb=W.edit?null:tickHabit(W.d,'tr');touch(mkey(W.d));const ed=!!W.edit,si=ed?UI.stack.map(p=>p&&p.t==='wsum'&&p.id===sess.id).lastIndexOf(true):-1;wClear();
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
-function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&UI.page.t==='work',left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(onW||!x||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -449,7 +458,7 @@ const wOffen=()=>wLaeuft()&&!!UI.page&&UI.page.t==='work';
 function wbAn(){if(!wLaeuft())return false;const p=UI.page&&UI.page.t;if(!p)return !(UI.kk&&UI.tab==='kalender');
   return !['work','wdone','sleiste'].includes(p)&&!(['pick','cex','blk'].includes(p)&&UI.stack.some(q=>q&&q.t==='work'))}
 // {n,s,z,l,p}: Übung, Satz, Zeit, was die Zeit ist, verstrichener Anteil der Pause (wird von rechts dunkel)
-function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=W.it.length?'Alle Sätze erledigt':'',z=msx((NOW()-W.st)/1000),l='Dauer',p=0;
+function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=wFrei(W)?(W.it.length?'Nächste Übung aussuchen':'Erste Übung aussuchen'):W.it.length?'Alle Sätze erledigt':'',z=msx((NOW()-W.st)/1000),l='Dauer',p=0;
   if(x&&x.k==='emom'){n='EMOM';s=`Runde ${Math.min(x.n,x.r+1)} von ${x.n}`;if(x.run){z=msx(Math.max(0,Math.ceil((x.end-NOW())/1000)));l='Runde'}}
   else if(x){const D=EXD(x.e),j=x.sets.findIndex(q=>!q.done),q=x.sets[j],kg=q.k?(D.t==='bw'?'+':'')+fk(q.k)+' kg × ':'';n=D.n;
     s=(q.w?'Aufwärmsatz':`Satz ${wNo(x,j)+1} von ${x.sets.filter(t=>!t.w).length}`)+(q.r?` · ${kg}${q.r}${D.t==='time'?' s':kg?'':' Wdh.'}`:'')}
