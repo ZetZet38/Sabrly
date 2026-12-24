@@ -98,7 +98,7 @@ function vHeute(){
   const t=today(),sel=curSel(),fut=sel>t,e=dayGet(sel)||{};
   let h=heuteTop(sel);
   if(fut)h+=`<div class="futnote">Hier planst du voraus. Abhaken geht ${sel===addDays(t,1)?'ab morgen':'an diesem Tag'}.</div>`;
-  if(sel===t)h+=weekCardHeute(t);
+  if(sel===t)h+=weekCardHeute(t)+pnTipp();
   // Habits: das Herzstück, das Gebet als Erstes mit eigener Karte
   const pc=prayerCard(sel,fut),pd=pc?prayerDay(sel):null,all=active(sel),hs=all.filter(x=>!(pd&&x===pd.x)),op=all.filter(x=>x.freq==='daily'?!isDone(x,sel):sel===t&&!!missOf(x,t)).length; // Wochen-Habits zählen erst, wenn es knapp wird
   const pill=!all.length?'':fut?`<span class="pill">${all.length} geplant</span>`:op?`<span class="pill">${op} offen</span>`:`<span class="pill ok">${ICO.check}erledigt</span>`;

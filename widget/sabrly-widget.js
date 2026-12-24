@@ -1,7 +1,7 @@
-// SABRLY_WIDGET v18
+// SABRLY_WIDGET v19
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen, laufendes Training), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
-//   · Kurzbefehle-Automation „Tageszeit“ mit „Run Script“, Parameter: sync (Anleitung in Sabrly → Einstellungen → Mitteilungen)
+//   · Kurzbefehle-Automation „App geöffnet“ mit „Run Script“, Text: sync (Anleitung in README.md)
 //   · oder das kleine Sabrly-Widget irgendwo ablegen, iOS aktualisiert es von selbst.
 // Garmin: In Scriptable „Garmin“ wählen und den Schlüssel aus Garmin Connect (Einstellungen → Personal API Key) eingeben.
 // Danach kommen neue Läufe und Trainings automatisch in Sabrly. Der Schlüssel liegt nur im Schlüsselbund.
@@ -20,7 +20,7 @@ const MS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
 /* ---------- Rechenlogik (gleich wie in der App) ---------- */
-let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {}, TERMINE = [], LAUF = null;
+let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {}, TERMINE = [], LAUF = null, STUMM = false;
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const pdate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -139,12 +139,12 @@ async function loadRemote() {
     if (j.error) { if (j.error.code === 401 || j.error.status === 'UNAUTHENTICATED') { Keychain.remove(K.id); } throw new Error(j.error.status === 'PERMISSION_DENIED' || j.error.code === 401 ? 'LOGIN' : (j.error.message || 'Fehler')); }
     docs = docs.concat(j.documents || []); pt = j.nextPageToken || ''; if (!pt) break;
   }
-  let state = null, wid = null, kal = null, lauf = null; const logs = {};
+  let state = null, wid = null, kal = null, lauf = null, push = null; const logs = {};
   for (const d of docs) {
     const id = String(d.name || '').split('/').pop(), obj = fv({ mapValue: { fields: d.fields || {} } });
-    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id === 'kal') kal = obj; else if (id === 'lauf') lauf = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
+    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id === 'kal') kal = obj; else if (id === 'lauf') lauf = obj; else if (id === 'push') push = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
   }
-  const out = { state, logs, kal, lauf, at: Date.now() };
+  const out = { state, logs, kal, lauf, push, at: Date.now() };
   if (state && wid && wid.u && wid.e && wid.p) { try { await widgetHaken(out, await widgetEingang(wid)); } catch (e) {} }
   return out;
 }
@@ -503,7 +503,10 @@ async function laufCheck() {
   try { await loadAll(); } catch (e) { return info('Keine Verbindung', 'Versuch es gleich noch einmal.'); }
   return LAUF ? info('Dein Training läuft noch', 'Öffne Sabrly und tippe auf „Training beenden“.') : info('Training beendet', 'Es kommt keine Erinnerung mehr.');
 }
+// Sabrly schickt seine Mitteilungen selbst (Dokument „push“ mit mindestens einem Gerät) und der Schalter „Zusätzlich über Scriptable“ ist aus: hier nichts mehr planen
+const istStumm = p => !!(p && p.sc === 0 && Object.values(p.d || {}).some(Boolean));
 function buildPlan(now) {
+  if (STUMM) return { plan: [], done: new Set(), until: 0 };
   const t = today(), P = PS(), N = S.settings.nudge, fut = at => at > now + 30000, plan = [], adhan = [], rep = [], done = new Set();
   const add = (L, o) => { if (fut(o.at)) L.push(o); };
   const W = weekNotif(); if (W) add(plan, W);
@@ -668,7 +671,7 @@ async function getWidget(fam) {
     data = readCache(); stale = true;
     if (!data) return messageWidget(fam, 'Keine Verbindung', 'Das Widget lädt deine Daten, sobald du online bist.');
   }
-  S = normalizeState(data.state); LOGS = data.logs || {}; TERMINE = termineVon(data.kal); LAUF = laeuft(data.lauf);
+  S = normalizeState(data.state); LOGS = data.logs || {}; TERMINE = termineVon(data.kal); LAUF = laeuft(data.lauf); STUMM = istStumm(data.push);
   await ensureTimes(); if (!stale) { await syncNotifs(); await garminAuto(); }
   return build(fam, data, stale);
 }
@@ -700,7 +703,7 @@ async function showResult(r) {
   }
   if (r.undo) { try { await loadAll(); } catch (e) {} } // Mitteilungen an den neuen Stand anpassen
 }
-async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; TERMINE = termineVon(d.kal); LAUF = laeuft(d.lauf); await syncNotifs(); return d; }
+async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; TERMINE = termineVon(d.kal); LAUF = laeuft(d.lauf); STUMM = istStumm(d.push); await syncNotifs(); return d; }
 const openToday = t => active(t).filter(h => !isDone(h, t) && !(h.freq === 'weekly' && weekCount(h, weekStart(t), t) >= h.target));
 function habitLabel(h, t) {
   if (prayerHabit() === h) { const tg = prayerTarget(); if (tg && !tg.done) return h.emoji + '  ' + h.name + ' · ' + pLabel(tg.i) + (tg.lock ? ' ab ' + hmM(tg.s) : tg.yest ? ' (gestern)' : '') + '  (' + hv(h, t) + '/5)'; }
@@ -1482,7 +1485,7 @@ async function main() {
   let fresh = true; try { await loadAll(); } catch (e) { fresh = false; }
   const a = new Alert(), L = syncState();
   a.title = 'Sabrly';
-  a.message = 'Angemeldet als ' + (kget(K.email) || '…') + '.\n' + (!fresh ? 'Mitteilungen konnten nicht aktualisiert werden. Prüfe die Internetverbindung.' : L.err ? 'Mitteilungen konnten nicht geplant werden.\n(' + L.err + ')' : L.until ? 'Mitteilungen sind bis ' + dShort(iso(new Date(L.until))) + ' geplant.' : 'Gerade ist keine Mitteilung nötig.');
+  a.message = 'Angemeldet als ' + (kget(K.email) || '…') + '.\n' + (!fresh ? 'Mitteilungen konnten nicht aktualisiert werden. Prüfe die Internetverbindung.' : L.err ? 'Mitteilungen konnten nicht geplant werden.\n(' + L.err + ')' : L.until ? 'Mitteilungen sind bis ' + dShort(iso(new Date(L.until))) + ' geplant.' : STUMM ? 'Mitteilungen kommen direkt von Sabrly.' : 'Gerade ist keine Mitteilung nötig.');
   a.addAction('Heute abhaken'); a.addAction('Garmin'); a.addDestructiveAction('Abmelden'); a.addCancelAction('Fertig');
   const i = await a.presentAlert();
   if (i === 0) return pickToday();

@@ -12,5 +12,7 @@ export const leeren = () => X.D.set(DB + H.localId + '/data/ein', { f: { o: { ma
 export const auszug = j => X.D.set(DB + H.localId + '/data/auszug', { f: { j: { stringValue: JSON.stringify(j) } }, t: 'A' + Math.random() });
 export const zeiten = ab => { const z = {}; for (let i = -8; i <= 40; i++) z[add(ab, i)] = Z + '|0500'; return z; };
 export const alle = ['small', 'medium', 'large', 'extraLarge', 'extraWide'], schirm = ['circular', 'rectangular', 'inline'];
-export const oeffnen = async name => { const W = app(hier('../../widgets/out/' + name + '/widget.js'), { fetch: F, uhr: () => uhr.jetzt }); W.vorher = alle.map(f => W.text(f)); W.store.set('zugang', JSON.stringify({ r: H.refreshToken, u: H.localId })); await W.load(); return W; };
+// Der Dienst für Mitteilungen: merkt sich nur, was stummgeschaltet wurde
+export const RUHE = []; const mit = async (u, o) => { if (!String(u).startsWith('https://dienst.test')) return F(u, o); if (X.aus) throw new Error('Netz'); RUHE.push([String(u).slice(19), JSON.parse(o.body)]); return { ok: true, status: 200, headers: { get: () => null }, text: async () => '{"ok":1}' }; };
+export const oeffnen = async name => { const W = app(hier('../../widgets/out/' + name + '/widget.js'), { fetch: mit, uhr: () => uhr.jetzt }); W.vorher = alle.map(f => W.text(f)); W.store.set('zugang', JSON.stringify({ r: H.refreshToken, u: H.localId })); await W.load(); return W; };
 export const ende = () => { console.log(R.filter(x => x.startsWith('FAIL')).join('\n')); const f = R.filter(x => x.startsWith('FAIL')).length; console.log('TOTAL ' + R.length + ' FAIL ' + f); process.exit(f ? 1 : 0); };

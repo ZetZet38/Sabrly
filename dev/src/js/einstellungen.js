@@ -4,7 +4,7 @@ const NUD=()=>{const n=S.settings.nudge;if(!n||typeof n!=='object')S.settings.nu
 const notifOn=()=>!!((PS().on&&PS().notify)||NUD().on||S.settings.weekNotify!==false);
 const notifAge=()=>{const t=NST&&Date.parse(NST.at||'');return t?(NOW()-t)/3600e3:null}; // Stunden seit der letzten Planung
 // Warnen, wenn Scriptable seit über zwei Tagen nichts mehr geplant hat – sonst verstummen Mitteilungen unbemerkt
-const notifWarn=()=>notifOn()&&notifAge()!=null&&notifAge()>48;
+const notifWarn=()=>notifOn()&&!pnKonto()&&notifAge()!=null&&notifAge()>48;
 const topbar=(t,r)=>`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${t}</h2><span class="r">${r||''}</span></div>`;
 const swBtn=(on,a,l)=>`<button type="button" class="switch${on?' on':''}" data-a="${a}" role="switch" aria-checked="${!!on}" aria-label="${l}"></button>`;
 const srow=(i,c,t,v,a,sub)=>`<button type="button" class="srow" ${a}><span class="si" style="--c:${c}">${ICO[i]}</span><span class="sx">${t}${sub?`<small>${sub}</small>`:''}</span><span class="sv">${v}</span>${ICO.right}</button>`;
@@ -16,7 +16,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
   <div class="list set"><label class="srow" for="s-name"><span class="si" style="--c:var(--i-n)">${ICO.user}</span><span class="sx">Name</span><input class="tinput" id="s-name" data-set="userName" value="${esc(S.settings.userName)}" placeholder="Dein Vorname" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="list set">
     ${srow('mosque','var(--i-g)','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
-    ${srow('bell','var(--i-r)','Mitteilungen',notifWarn()?'<span style="color:var(--amber)">Pausiert</span>':notifOn()?(notifAge()==null?'Einrichten':'An'):'Aus','data-a="spage" data-v="snotif"')}
+    ${srow('bell','var(--i-r)','Mitteilungen',pnWert(),'data-a="spage" data-v="snotif"')}
     ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
     ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
@@ -68,20 +68,7 @@ function pSGebet(){const P=PS(),x=prayerHabit(),t=today(),L=S.habits.filter(h=>!
   ${P.on&&!x?`<div class="card glass stack"><b>Es fehlt noch ein Gebets-Habit</b><span class="hint">Leg den Habit „Beten“ mit den fünf Gebeten an, dann erscheint die Gebetskarte auf Heute.</span><button type="button" class="btn pri" data-a="pmk">Beten anlegen</button></div>`:''}
   ${z?`<div class="card glass"><div class="ptimes">${[['Fajr',z.F],['Sonne',z.S],['Dhuhr',z.D],['Asr',z.A],['Maghrib',z.M],['Isha',z.I]].map(([n,m])=>`<span><small>${n}</small><b class="num">${hm(m)}</b></span>`).join('')}</div></div>`:P.on&&P.city?'<span class="hint">Zeiten werden geladen …</span>':''}
   ${P.on?`<span class="hint">Je früher du im Zeitfenster abhakst, desto mehr Prozent. Bei Fajr zählen die letzten 40 Minuten vor Sonnenaufgang am meisten. Halte ein Gebet gedrückt, um die Uhrzeit zu ändern oder „In der Moschee“ einzutragen. Offizielle Diyanet-Zeiten.</span>`:''}`}
-function pSNotif(){const P=PS(),N=NUD(),age=notifAge(),old=age!=null&&age>48,u=NST&&NST.until?new Date(NST.until):null,ago=age==null?'':age<1?'gerade eben':age<48?`vor ${Math.round(age)} h`:`vor ${Math.round(age/24)} Tagen`;
-  return `${topbar('Mitteilungen')}
-  <div class="nudge" style="--c:${age==null?'var(--faint)':old?'var(--amber)':'var(--ok-t)'}" data-st="${age==null?'neu':old?'alt':'ok'}"><span style="color:${age==null?'var(--muted)':'var(--c)'}">${ICO.bell}</span><span class="tx"><b>${age==null?'Noch nicht eingerichtet':old?`Seit ${Math.round(age/24)} Tagen nicht erneuert`:'Mitteilungen laufen'}</b>${age==null?'Mitteilungen schickt die App Scriptable für Sabrly.':`Zuletzt erneuert ${ago}.${u?` Geplant bis ${fmtShort(iso(u))}.`:''}`}</span></div>
-  <div class="list set flat">
-    ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann alle 15 Min., bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>`:''}
-    <div class="srow"><span class="sx">Habits und Aufgaben<small>Täglich, solange etwas offen ist, und zu deinen Uhrzeiten</small></span>${swBtn(N.on,'nudge','Erinnerung an Habits und Aufgaben')}</div>
-    ${N.on?`<label class="srow" for="n-at"><span class="sx">Tägliche Erinnerung um</span><input class="tinput" type="time" id="n-at" data-nat="1" value="${hm(N.at)}" style="width:auto"></label>`:''}
-    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>`:''}
-    <div class="srow"><span class="sx">Woche planen<small>Sonntag um 18 Uhr mit kurzem Rückblick</small></span>${swBtn(S.settings.weekNotify!==false,'weeknotify','Sonntags-Erinnerung')}</div></div>
-  <section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen im Hintergrund, sobald du zum Beispiel WhatsApp öffnest. So weiß dein iPhone, was du schon abgehakt hast${TR()?' und ob ein Training läuft':''}. Einmal einrichten genügt.</span>
-    <ol class="steps"><li>App „Kurzbefehle“ öffnen, unten „Automation“, dann „+“ und „App“.</li><li>Apps wählen, die du jeden Tag öffnest, zum Beispiel WhatsApp. Dazu „Geöffnet“ und „Sofort ausführen“, falls danach gefragt wird.</li><li>Unter „Suchen“ Scriptable eingeben, „Run Script“ hinzufügen und als Skript „Sabrly“ wählen.</li><li>Mit dem kleinen Pfeil aufklappen, als Text <code>sync</code> eintragen, „Beim Ausführen öffnen“ und „Beim Ausführen anzeigen“ ausschalten.</li></ol>
-    <span class="hint">In älteren Versionen heißen die Felder „Parameter“ und „Run In App“.</span>
-    ${TR()&&TR().rem!==false?'<span class="hint">Fürs Training: Öffne währenddessen einmal eine dieser Apps, dann erinnert dich dein iPhone auch gesperrt. In Sabrly selbst kommt die Erinnerung immer.</span>':''}</div></section>`}
-Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto,sleiste:pSLeiste});
+Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,squote:pSQuote,splan:pSPlan,skonto:pSKonto,sleiste:pSLeiste});
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),
   spage:el=>go({t:el.dataset.v}),

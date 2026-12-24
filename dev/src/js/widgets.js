@@ -5,7 +5,7 @@
    Seine Zugangsdaten liegen im eigenen Dokument „wid“ {u,e,p,t}. Alle Widgets teilen sich ein Hilfskonto. Trennen = Hilfskonto löschen.
    Verbinden: Das Widget legt einen Briefkasten an (k-<Code>@widget.sabrly.invalid) und zeigt den Code. Sabrly legt den Schlüssel zum Hilfskonto hinein,
    das Widget nimmt ihn heraus und löscht den Briefkasten. Die Regeln in firestore.rules bleiben dabei, wie sie sind. */
-let WID=null,WT=null,wT=0,wRun=null,wNoch=false,wKasten=null; // WT: Anmeldung am Hilfskonto, wKasten: offener Briefkasten {code,tok,uid,bis}
+let WID=null,WT=null,wT=0,wRun=null,wNoch=false,wEin=false,wKasten=null; // WT: Anmeldung am Hilfskonto, wEin: Eingang seit dem Öffnen schon übernommen, wKasten: offener Briefkasten {code,tok,uid,bis}
 const WDOM='@widget.sabrly.invalid',WPRE=c=>'Sabrly-'+c,WABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const wCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const wKonf=()=>{const c=window.FIREBASE_CONFIG;return USER&&c&&c.apiKey&&c.projectId?c:null};
@@ -39,6 +39,8 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(ernOn()){const T=eSum(eList(t)),Z=ERN.z||{};o.e={d:t,z:[Z.k??null,Z.p??null,Z.c??null,Z.f??null],s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)};
     // Wasser: Stand, Ziel, Glasgröße. i = Gläser vom Widget, die schon drin sind (0 = wieder gelöscht), damit das Widget sie nicht doppelt zählt
     if(wasserOn()){const E=eWEin();o.u={d:t,ml:Math.round(eMl(t)),z:E.z,g:E.ml,i:Object.fromEntries(Object.entries(eDay(t)?.w||{}).filter(([k])=>k[0]==='g').map(([k,x])=>[k,x.x?0:x.q]))}}}
+  // Haken im Widget: damit schaltet es die Erinnerungen dafür sofort stumm (Dienst, Zugang, Eingangs-Kennung → Gruppe)
+  const M=pnKonto()&&pnL();if(M&&M.k)o.m={u:pnUrl(),k:M.k,g:Object.fromEntries(Object.entries(M.g||{}).filter(([k])=>k[0]==='t'||k.slice(2,12)<=addDays(t,1)))};
   return JSON.stringify(o)}
 
 /* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
@@ -66,7 +68,7 @@ function wBald(ms=2500){if(!WID||!wKonf())return;clearTimeout(wT);wT=setTimeout(
 const wFehlt=()=>{const c=PS().on&&PS().since&&cityFor(today());return !!c&&!PT[c.id]};
 function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||wFehlt())return Promise.resolve(false);if(wRun){wNoch=true;return wRun}
   const uid=USER.uid;return wRun=(async()=>{try{for(let n=0;n<4;n++){const T=await wTok(),ein=await wGet(T.id,T.uid,'ein');if(!USER||USER.uid!==uid||!WID)return false;
-      const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';const da=Object.keys(o);if(da.length)wNimm(o);
+      const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';const da=Object.keys(o);if(da.length)wNimm(o);wEin=true;
       const j=wAuszug(),W=[];if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
       if(da.length)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
       if(!W.length)return true;try{await wCommit(T.id,W,ende);wStand(j);return true}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e}} // inzwischen kam ein neuer Haken: noch einmal lesen
@@ -91,7 +93,7 @@ async function wTrennen(){const w=WID;if(!w)return;try{const T=await wTok();awai
   await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');clearTimeout(wT);wT=0}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;wStand('')}if(n)wBald(600);return true}
-function wLeeren(){WID=null;WT=null;wKasten=null;clearTimeout(wT);wT=0;clearTimeout(wWT)}
+function wLeeren(){WID=null;wEin=false;WT=null;wKasten=null;clearTimeout(wT);wT=0;clearTimeout(wWT)}
 
 function pSWidget(){const P=UI.page,K=wKasten,feld=`<label class="fgroup"><span class="label">Code vom Widget</span><input class="tinput wcode" id="w-code" value="${esc(P.v||'')}" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
     ${P.err?`<div class="nudge crit" id="w-err">${esc(P.err)}</div>`:''}<button type="button" class="btn pri" data-a="wverb" ${P.busy?'disabled':''}>${P.busy?'Einen Moment …':'Verbinden'}</button>`;

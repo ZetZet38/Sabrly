@@ -10,6 +10,7 @@ Persönlicher Habit-Tracker als Web-App. Login und Sync über Firebase, gehostet
 - `fonts/` – Barlow Condensed für Ziffern, Instrument Serif für Überschriften (freie Lizenzen, liegen bei)
 - `essen/` – Nährwerte für Lebensmittel ohne Barcode und türkische Gerichte (gebaut von `dev/essen/bauen.py`)
 - `scanner/` – freie Bibliothek zum Lesen von Barcodes (zxing-wasm, Lizenz liegt bei)
+- `server/`, `wrangler.jsonc` – kleiner Dienst bei Cloudflare, der die Mitteilungen von Sabrly pünktlich verschickt
 - `widget/` – Skript für die App „Scriptable“: Mitteilungen und Garmin (`loader.js` einmal in Scriptable einfügen, es lädt `sabrly-widget.js`)
 
 ## Aufbau der App
@@ -33,7 +34,25 @@ Einstellungen öffnet der runde Knopf oben links auf Heute.
 
 ## Mitteilungen
 
-Eine Web-App auf dem Home-Bildschirm kann sich ohne eigenen Server nicht selbst melden. Das übernimmt das Scriptable-Skript:
+### Direkt aus Sabrly
+
+Sobald der Dienst läuft (Adresse `PUSH_URL` in `config.js`), schickt Sabrly seine Mitteilungen selbst, bei dir und bei Freunden:
+
+1. Sabrly auf den Home-Bildschirm legen und anmelden (iOS 16.4 oder neuer).
+2. Auf Heute „Mitteilungen einschalten“ antippen, dann „Mitteilungen erlauben“.
+
+Mehr ist nicht nötig, kein Scriptable und keine Automation. Es kommt das Gleiche wie bisher: Gebete, Habits und Aufgaben, Termine, „Woche planen“ und das laufende Training.
+Hakst du etwas in Sabrly ab, sind die übrigen Erinnerungen dafür sofort weg (dein Handy braucht dafür kurz Internet). Ein Tipp öffnet die passende Seite. Knöpfe in der Mitteilung gibt es nicht.
+Nutzt du daneben noch Scriptable, kommt alles doppelt, bis du unter Einstellungen → Mitteilungen „Zusätzlich über Scriptable“ ausschaltest. Garmin läuft dort weiter.
+
+**Was der Dienst weiß:** wann er welchem Gerät etwas schicken soll. Die Texte verschlüsselt dein Handy vorher, lesen kann sie nur dein Gerät. Nach 60 Tagen ohne Sabrly löscht er alles.
+
+**Dienst einrichten (einmal, kostenlos):** Bei Cloudflare ein Konto anlegen → „Workers & Pages“ → „Create“ → Repository `Sabrly` verbinden → Name `sabrly` → „Deploy“. Danach die Adresse (`https://sabrly.….workers.dev`) in `config.js` eintragen.
+Änderungen an `server/` auf `main` spielt Cloudflare von selbst ein. Frei sind 100.000 Aufrufe am Tag; darüber kommt bis zum nächsten Tag nichts mehr, Kosten entstehen nicht.
+
+### Über Scriptable
+
+Ohne den Dienst übernimmt das Scriptable-Skript:
 
 - **Habits und Aufgaben:** jeden Tag zur eingestellten Uhrzeit (Standard 20:00), solange etwas offen ist – auch nach dem 3., 10. oder 21. ausgelassenen Tag.
   Dazu Habits und Aufgaben mit eigener Uhrzeit.
@@ -76,7 +95,7 @@ Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwa
 „Gebet abhaken“ und „Glas Wasser“ gibt es auch als Taste fürs Kontrollzentrum.
 
 Auf den Sperrbildschirm passen alle fünf: „Sabrly Heute“ als Fensterrose, „Sabrly Gebet“ mit Gebetsbahn und Countdown, „Sabrly Schicht“ mit der Schicht von heute.
-Klingeln können Claude-Widgets nicht, das macht Scriptable.
+Klingeln können Claude-Widgets nicht, das machen die Mitteilungen.
 
 Jedes der fünf wird einmal so verbunden, danach gilt es für alle seine Größen.
 Haken aus dem Widget übernimmt Sabrly, sobald du es öffnest. Verklickt? Zehn Minuten lang gibt es im Widget „Rückgängig“.
@@ -95,7 +114,7 @@ Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. D
 - **Oben** siehst du den Lauf der Sonne über die nächsten zwei Wochen, zum Weiterschieben: Deine Schichten leuchten zu ihrer Uhrzeit, Termine sind goldene Rauten, Sonne oder Mond stehen auf jetzt.
 - **Tag ändern:** Tag antippen, dann unten in der Liste auf die Schicht: Zusatzschicht, Tausch, frei, Urlaub, krank. „Für mehrere Tage“ trägt zwei Wochen Urlaub auf einmal ein. Der Plan darunter bleibt erhalten.
 - **Nach links wischen** in der Liste unter dem Monat: Schicht, Termin, Training oder Aufgabe entfernen oder ändern.
-- **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung (kommt über Scriptable). Sie stehen auch auf Heute.
+- **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung. Sie stehen auch auf Heute.
 - **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
 - **Neuer Plan:** gilt ab dem Tag, den du nennst. Was davor war, bleibt stehen.
 - **Feiertage:** Bundesland wählen, fertig.
@@ -109,9 +128,9 @@ In Sabrly unter Einstellungen → Gebet einschalten und die Stadt wählen. Je fr
 dann 20, im letzten Drittel der Nacht 10; nachgeholt 10). Gesperrt vor Beginn, Uhrzeit ändern per langem Druck (✎).
 In der Moschee gebetet: lange auf das Gebet drücken → Schalter „In der Moschee“ → Sichern. Das Gebet bekommt eine kleine
 goldene Kuppel; die Statistik zeigt pro Gebet und insgesamt (7/30 Tage), wie oft, der Wochenrückblick ebenfalls. Ein Gebet in der Moschee zählt immer 100 %.
-Adhan-Mitteilungen plant das Scriptable-Skript: zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
-bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken über die Mitteilung
-stoppt die Erinnerungen sofort; in der App abgehakt, sobald das Skript das nächste Mal läuft (siehe Mitteilungen).
+Adhan-Mitteilungen kommen zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
+bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken
+stoppt die Erinnerungen sofort. Laufen sie noch über Scriptable, geht das nur in der Mitteilung selbst, sonst erst beim nächsten Lauf des Skripts (siehe Mitteilungen).
 
 ## Ernährung
 
@@ -167,7 +186,7 @@ Eine geänderte Pause gilt sofort an jedem Tag mit dieser Übung (nur im Supersa
 **Training verkleinern:** Zieh das Training oben herunter oder tippe auf den Pfeil. Es läuft als rote Leiste unten weiter, mit Übung, Satz und Pause, während du überall in Sabrly nachsehen kannst.
 Tippen oder hochwischen bringt dich an dieselbe Stelle zurück. Das Pausenende hörst du auf jeder Seite. Verwerfen steht ganz unten im Training, mit „Rückgängig“.
 **Beenden vergessen?** Ab 60 Minuten erinnert dich Sabrly alle 15 Minuten. Hast du länger nichts abgehakt, fragt ein Fenster nach, auch erst beim nächsten Öffnen; die Dauer zählt dann bis zum letzten Satz.
-Bei gesperrtem iPhone erinnert das Scriptable-Skript (siehe Mitteilungen). Abschalten: Einstellungen → Training.
+Bei gesperrtem iPhone erinnern die Mitteilungen (siehe dort). Abschalten: Einstellungen → Training.
 **Notiz pro Übung:** „+ Notiz“ unter der Übung – Schnellauswahl (Pause verlängert, links/rechts ungleich, Technik unsauber) und Freitext.
 Die Notiz erscheint in der Zusammenfassung, beim nächsten Training („Notiz letztes Mal“) und im Text für Claude.
 Das Notizfeld wächst mit dem Text (mehrere Zeilen, kein Scrollen zur Seite).

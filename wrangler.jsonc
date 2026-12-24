@@ -1,0 +1,13 @@
+// Einstellungen für den kleinen Mitteilungs-Dienst bei Cloudflare (Code: server/mitteilungen.js).
+// Cloudflare liest diese Datei bei jedem Merge auf „main“ und stellt die neue Fassung selbst online. Hier steht nichts Geheimes.
+{
+  "name": "sabrly",
+  "main": "server/mitteilungen.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "PROJEKT": "sabrly-b38ee", "HERKUNFT": "https://zetzet38.github.io" },
+  "durable_objects": { "bindings": [{ "name": "KONTO", "class_name": "Konto" }, { "name": "SCHLUESSEL", "class_name": "Schluessel" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Konto", "Schluessel"] }]
+}
