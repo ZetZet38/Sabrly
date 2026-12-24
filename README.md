@@ -40,20 +40,22 @@ Eine Web-App auf dem Home-Bildschirm kann sich ohne eigenen Server nicht selbst 
 - **Gebete:** zum Beginn, danach alle 15 Minuten, bis abgehakt ist.
 - **Termine** aus dem Kalender, wenn du dort eine Erinnerung gewählt hast (die nächsten acht, bis fünf Wochen voraus).
 - **Woche planen:** Sonntag um 18 Uhr, wenn die nächste Woche noch leer ist.
-- **Laufendes Training:** ab 60 Minuten alle 15, falls du das Beenden vergisst. Dafür muss das Skript während des Trainings einmal laufen (Schritt 4).
+- **Laufendes Training:** ab 60 Minuten alle 15, falls du das Beenden vergisst. Dafür muss das Skript während des Trainings einmal laufen.
 
 Das Skript plant im Voraus: die Erinnerung an Habits bis zu 21 Tage, die Gebete bis zu 6 Tage. Damit alles aktuell bleibt, muss es regelmäßig laufen. Einmal einrichten:
 
-1. App „Kurzbefehle“ → „Automation“ → „+“ → „Tageszeit“, 15 Minuten vor der täglichen Erinnerung, täglich, „Sofort ausführen“.
-2. „Neue leere Automation“ → Aktion „Run Script“ von Scriptable → Skript „Sabrly“, „Run In App“ aus, Parameter `sync`.
-3. Empfohlen: dieselbe Automation noch einmal mit Auslöser „App“ (z. B. beim Öffnen von WhatsApp). Dann verstummen Gebets-Erinnerungen bald, nachdem in Sabrly abgehakt wurde.
-4. Fürs Training: dieselbe Automation noch einmal mit Auslöser „Verlassen“ und der Adresse deines Gyms. Läuft das Training dann noch, kommen die Erinnerungen auch bei gesperrtem iPhone.
-   Hast du es inzwischen beendet, tippe in der Mitteilung auf „Schon beendet“, dann verschwinden die übrigen.
+1. App „Kurzbefehle“ → „Automation“ → „+“ → „App“.
+2. Apps wählen, die du jeden Tag öffnest (z. B. WhatsApp), dazu „Geöffnet“ und „Sofort ausführen“, falls danach gefragt wird.
+3. Unter „Suchen“ Scriptable eingeben, „Run Script“ hinzufügen, als Skript „Sabrly“ wählen.
+4. Aufklappen: „Input Type“ Text, darunter `sync`; „Beim Ausführen öffnen“ und „Beim Ausführen anzeigen“ aus. (Ältere Fassung der Aktion: Parameter `sync`, „Run In App“ aus.)
+
+Ab dann läuft das Skript nebenbei, sobald du eine dieser Apps öffnest: Erinnerungen verstummen, nachdem du abgehakt hast. Fürs Training öffnest du währenddessen einmal eine der Apps,
+dann kommen die Erinnerungen ans Beenden auch bei gesperrtem iPhone. Hast du es inzwischen beendet, tippe in der Mitteilung auf „Schon beendet“, dann verschwinden die übrigen.
 
 Ob es läuft, zeigt Sabrly unter Einstellungen → Mitteilungen. Statt der Automation geht auch das kleine Scriptable-Widget
 (nächstes Gebet, offene Habits): iOS aktualisiert es von selbst.
 
-Abhaken per Kurzbefehl: „Run Script“ mit einem Habit-Namen (z. B. `Beten`) oder `stimmung: 4` als Parameter, „Run In App“ aus.
+Abhaken per Kurzbefehl: „Run Script“ mit einem Habit-Namen (z. B. `Beten`) oder `stimmung: 4` als Text (bzw. Parameter), „Beim Ausführen öffnen“ aus.
 
 ## Claude-Widgets mit Sabrly verbunden
 
