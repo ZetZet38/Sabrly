@@ -459,7 +459,7 @@ await step('gebet',async()=>{
   window.__now=null;click('#tab-heute');
 });
 await step('Farben, hell und dunkel',async()=>{
-  const H=document.documentElement,bg=()=>getComputedStyle(document.body).backgroundColor;UI.page=null;UI.stack=[];UI.sel=null;
+  const H=document.documentElement,bg=()=>getComputedStyle(q('.grund')).backgroundColor;UI.page=null;UI.stack=[];UI.sel=null;
   for(const [tab,tone] of [['heute','gruen'],['habits','pflaume'],['training','rot'],['aufgaben','blau']]){click('#tab-'+tab);ok('tone '+tab,H.dataset.tone===tone&&document.querySelector('meta[name=theme-color]').content===TONE[tone],H.dataset.tone)}
   go({t:'thist',f:''});ok('training subpage keeps the red tone',H.dataset.tone==='rot');UI.page=null;UI.stack=[];
   localStorage.removeItem('sabrly-theme');setTheme();const auto=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';ok('automatic follows the phone',H.dataset.theme===auto);
