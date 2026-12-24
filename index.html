@@ -2989,6 +2989,10 @@ function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),l
   for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)} · zusätzlich</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
   for(const x of GP.free)h+=gaHero(sel,x,lbl);
   if(!L.length&&!ses.length&&!runs.length&&!GP.free.length)h+=`<div class="thero rest"><span class="label">${esc(lbl)}</span><h3>${hasPlan(ws)?'Ruhetag':'Nichts geplant'}</h3><span class="meta">${hasPlan(ws)?'Erholung gehört dazu.':'Starte einfach oder plane die Woche.'}</span>${sel<=t?`<div class="btns"><button type="button" class="btn" data-a="wfree" data-d="${sel}">Training starten</button><button type="button" class="btn" data-a="runnew" data-d="${sel}" data-k="easy">Lauf eintragen</button></div>`:''}</div>`;
+  else if(sel<=t){ // an einem Tag darf es mehr geben als geplant: zweites Training, Lauf danach
+    const live=UI.w&&!UI.w.edit,rOffen=L.filter(id=>RUNK[id]).length>usedR.size,n=ses.length||GP.free.length;
+    const B=[live?'':`<button type="button" class="btn" data-a="wfree" data-d="${sel}">${sel<t?'Training nachtragen':n?'Weiteres Training':'Anderes Training'}</button>`,rOffen?'':`<button type="button" class="btn" data-a="runnew" data-d="${sel}" data-k="easy">${runs.length?'Weiterer Lauf':'Lauf eintragen'}</button>`].filter(Boolean);
+    if(B.length)h+=`<div class="btns" id="tmehr">${B.join('')}</div>`}
   return h}
 // Abschnitt auf der Heute-Seite
 function heuteTraining(sel){if(!TR())return '';wRestore();const t=today(),fut=sel>t,L=planDay(weekStart(sel),wd(sel)),ses=sessOf(sel),runs=runsOf(sel),rows=[],usedS=new Set(),usedR=new Set();
