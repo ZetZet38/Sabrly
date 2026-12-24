@@ -17,6 +17,7 @@ function aufzugBild(){ // nach jedem Zeichnen: Bewegung auf den neuen Elementen 
     else A(Z.rose,[{transform:'none',opacity:1},{transform:'scale(.7)',opacity:0}],{duration:260,easing:'ease-in'})}
   A(b,[{transform:`translateY(${Math.max(80,innerHeight-y)}px)`},{transform:'none'}],{duration:AUFZ,easing:'cubic-bezier(.3,.55,.15,1)'});
   A($('#tabbar'),[{transform:'translateY(calc(100% + 30px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});
+  A($('#wbar'),[{transform:'translateY(calc(100% + 110px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});
   A(v.querySelector('.eact'),[{transform:'translateY(calc(100% + 80px))'},{transform:'none'}],{duration:380,delay:140,easing:'cubic-bezier(.2,.8,.25,1)'});quoteAnim();
   v.querySelectorAll('.top>:not(.quote),.phero>*,.ptopbar>*').forEach((n,i)=>A(n,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,delay:120+i*50,easing:'ease-out'}));
   for(const k in RINGP)delete RINGP[k];ringsAnim('enter',360-el)}

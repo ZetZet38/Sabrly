@@ -41,6 +41,7 @@ function syncHTML(){const m={cloud:['ok','Synchronisiert · auf all deinen Gerä
 function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(k==='garmin'){if(JSON.stringify(data)===JSON.stringify(GST))return false;GST=data;return true}
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
+  if(k==='lauf'){LST=data;return false}
   if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
   if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
   if(k==='wid')return wDocStand(data);
@@ -48,7 +49,7 @@ function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
   if(isE(k))return ernApply(k,data);
   if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
-function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null;wLeeren()}
+function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null;LST=null;lstAb=0;wLeeren()}
 function startCloud(){
   stopCloud();SYNC='loading';let first=true;const uid=USER.uid;
   const timer=setTimeout(()=>{if(SYNC==='loading')setSync(navigator.onLine===false?'offline':'slow')},10000);
@@ -65,6 +66,7 @@ function startCloud(){
           if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
           else if(k==='garmin')GST=data;
           else if(k==='notif')NST=data;
+          else if(k==='lauf')LST=data;
           else if(k==='wid')wDocStand(data);
           else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
           else if(k==='kal'){if(!localPending('kal'))applyDoc(k,data)}
@@ -113,7 +115,7 @@ async function boot(){
     try{
       if(u){if(USER&&USER.uid===u.uid&&unsub){USER.email=u.email||'';return}enterAccount(u);return}
       if(USER)leaveAccount();
-      if(MODE!=='guest'){MODE='auth';UI.page=null;UI.stack=[];render('enter')}
+      if(MODE!=='guest'){UI.w=UI.rest=UI.wTried=null;MODE='auth';UI.page=null;UI.stack=[];render('enter')}
     }catch(e){console.error(e)}
   });
 }

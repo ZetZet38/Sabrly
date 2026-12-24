@@ -83,7 +83,7 @@ function trInput(el,commit){const P=UI.page;
   if(el.dataset.wn&&UI.w){const x=UI.w.it[+el.dataset.i];if(/\n/.test(el.value))el.value=el.value.replace(/\s*\n\s*/g,' ');if(x)x.nt=String(el.value).slice(0,200);noteFit(el);wPersistSoon();return true}
   if(el.dataset.ws&&UI.w){const x=UI.w.it[+el.dataset.i],q=x&&x.sets[+el.dataset.j];if(q){const v=String(el.value).trim();q[el.dataset.ws]=v===''?null:el.dataset.ws==='k'?pnum(v):clampI(v,0,9999,null)}wPersistSoon();return true}
   if(el.dataset.tw){const v=twVal(el.value);if(v==null)return true;const b=el.parentElement.querySelector('b');if(b)b.textContent=msx(v);const k=el.dataset.tw;
-    if(k==='rest'&&UI.w){const x=UI.w.it[+el.dataset.i];if(x){x.rest=v;wPersistSoon();if(commit){const bl=blockOf(UI.w.day,x.b);if(bl&&bl.rest!==v){bl.rest=v;touch('state')}}}}
+    if(k==='rest'&&UI.w){const x=UI.w.it[+el.dataset.i];if(x){x.rest=v;wPersistSoon();if(commit){const bl=blockOf(UI.w.day,x.b);if(bl&&bl.e===x.e&&bl.rest!==v){bl.rest=v;touch('state')}if(!ssRun(UI.w.it,+el.dataset.i)&&exPause(x.e,v,UI.w.day))toast(exPauseTxt(x.e,v))}}}
     else if(k==='bv'&&P&&P.b)P.b.v=Math.max(10,v);else if(k==='brest'&&P&&P.b)P.b.rest=v;return true}
   if(el.dataset.bk&&P&&P.b){const k=el.dataset.bk,v=el.value,b=P.b;if(k==='n'){b.n=clampI(v,1,60,10);if(commit)render()}else if(k==='note')b.note=v;else if(k==='k'){const n=pnum(v);b.p.forEach(x=>x.k=n)}else b[k]=clampI(v,1,999,b[k]);return true}
   if(el.dataset.bp&&P&&P.b&&P.b.p){const x=P.b.p[+el.dataset.j];if(x){const v=String(el.value).trim();x[el.dataset.bp]=el.dataset.bp==='k'?(v===''?null:pnum(v)):clampI(v,0,999,x.r)}return true}

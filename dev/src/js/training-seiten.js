@@ -19,7 +19,7 @@ function pExd(){const e=UI.page.e,D=EXD(e),H=histFor(e).slice(0,12);
     const P=pts.map((v,i)=>[n>1?12+i*(296/(n-1)):160,mx===mn?60:100-(v-mn)/(mx-mn)*80]);
     const ld=pdate(H[0].d);h+=`<div class="card glass"><div class="kpis"><div class="kpi"><b>${D.t==='bw'?'+':''}${fk(best.k)}<small> kg</small></b><span>Bestwert × ${best.r}${D.t==='time'?' s':''}</span></div><div class="kpi"><b>${H.length}${H.length>=12?'+':''}</b><span>Einheiten</span></div><div class="kpi"><b>${ld.getDate()}.${pad(ld.getMonth()+1)}.</b><span>Zuletzt</span></div></div></div>`;
     if(n>1)h+=`<div class="card glass stack" style="gap:8px"><span class="label">Schwerster Satz · letzte ${n} Einheiten</span><svg class="tchart" viewBox="0 0 320 112"><polyline fill="none" style="stroke:${TCOL.g}" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p=>p.map(q=>q.toFixed(1)).join(',')).join(' ')}"/>${P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" style="fill:${TCOL.g}"/>`).join('')}</svg><span class="hint">${fk(pts[0])} → ${fk(pts[n-1])} kg</span></div>`;
-    h+=`<div class="card glass stack" style="gap:2px"><span class="label" style="margin-bottom:6px">Letzte Einheiten</span>${H.slice(0,8).map(x=>`<div class="row between tlh"><span>${fmtShort(x.d)}</span><span class="num">${esc(setsTxt(x.s,e))}</span></div>`).join('')}</div>`}
+    h+=`<div class="card glass stack" style="gap:2px"><span class="label" style="margin-bottom:6px">Letzte Einheiten</span>${H.slice(0,8).map(x=>`<div class="row between tlh"><span>${fmtShort(x.d)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="num">${esc(setsTxt(x.s,e))}</span></div>`).join('')}</div>`}
   if(D.own)h+=`<button type="button" class="btn" data-a="cexedit" data-e="${esc(e)}">Eigene Übung bearbeiten</button>`;
   return h}
 // Auswahl aus Bibliothek + eigenen Übungen. m: view | add | blkex | blkemom | swap | wadd
@@ -44,14 +44,17 @@ function pickEmom(){const f=UI.page;if(f.m!=='add'&&f.m!=='wadd')return;back();g
 function pickApply(e){const f=UI.page,m=f.m;
   if(m==='view'){go({t:'exd',e});return}
   back();const P=UI.page;
-  if(m==='add'){const D=TDAY(f.day);if(!D)return;const X=EXD(e),tm=X.t==='time';D.blocks.push(normBlock({k:'ex',e,p:TP(3,tm?0:null,tm?40:10),lo:tm?40:8,hi:tm?60:12,rest:90}));touch('state');render();toast(`${X.n} hinzugefügt`);return}
-  if(m==='blkex'&&P&&P.t==='blk'){P.b.e=e;render();return}
+  if(m==='add'){const D=TDAY(f.day);if(!D)return;D.blocks.push(exNeu(e));touch('state');render();toast(exDaTxt(e,'hinzugefügt'));return}
+  if(m==='blkex'&&P&&P.t==='blk'){const z=e!==P.b.e&&exStand(e,P.b.id);P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
   if(m==='blkemom'&&P&&P.t==='blk'){if(f.i!=null&&P.b.it[f.i]){P.b.it[f.i].e=e;render();return}if(P.b.it.length>=6){toast('Höchstens 6 Übungen pro EMOM.');return}P.b.it.push({e,r:6,k:0});render();return}
   if(m==='swap'&&UI.w){const x=UI.w.it[f.i];if(!x)return;swapTo(x,e,f.perm);render();return}
-  if(m==='wadd'&&UI.w){const X=EXD(e),tm=X.t==='time';UI.w.it.push({k:'ex',b:'w-'+newId(),e,orig:e,sets:TP(3,tm?0:null,tm?40:10).map(s=>({...s,done:false})),rest:90,lo:tm?40:8,hi:tm?60:12,note:'',nq:[],nt:'',ln:(()=>{const L=lastFor('',e);return L?noteTxt(L.x.nq,L.x.n):''})(),last:(()=>{const L=lastFor('',e);return L?L.x.s:null})()});wPersist();render();window.scrollTo(0,document.body.scrollHeight);toast(`${X.n} für heute hinzugefügt`)}}
-function swapTo(x,e,perm){const L=lastFor(x.b,e);x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
-  x.sets.forEach((s,j)=>{s.done=false;delete s.q;const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):null;s.k=src?src.k:null;s.r=src?src.r:x.lo});
-  if(perm){const b=blockOf(UI.w.day,x.b);if(b){b.e=e;x.orig=e;x.sw=false;touch('state')}}wPersist();toast(perm?'Im Plan dauerhaft ersetzt':'Für heute getauscht')}
+  if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();window.scrollTo(0,document.body.scrollHeight);toast(exDaTxt(e,'für heute hinzugefügt'))}}
+const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
+// Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
+function swapTo(x,e,perm){const L=lastFor(x.b,e),b=blockOf(UI.w.day,x.b),z=b&&b.e===e?b:exStand(e,x.b);x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
+  if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
+  x.sets.forEach((s,j)=>{s.done=false;delete s.q;const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;s.k=src?src.k:null;s.r=src?src.r:x.lo});
+  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=x.sets.map(s=>({k:s.k,r:s.r}));x.orig=e;x.sw=false;touch('state')}wPersist();toast(perm?'Im Plan dauerhaft ersetzt':'Für heute getauscht')}
 // eigene Übung anlegen/bearbeiten
 function pCex(){const f=UI.page,d=f.x;
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Übung bearbeiten':'Eigene Übung'}</h2><button type="button" class="r txtbtn pri" data-a="cexsave">Sichern</button></div>
@@ -135,6 +138,7 @@ function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'
   <section class="sec"><h2>Im Training</h2><div class="list set flat">
     <div class="srow"><span class="sx">Ton am Pausenende<small><button type="button" class="link" data-a="tsndtest" style="font-size:13px">Testen</button></small></span>${swBtn(T.snd!==false,'tsnd','Ton am Ende der Pause')}</div>
     <div class="srow"><span class="sx">Bildschirm anlassen<small>Damit Timer und Ton weiterlaufen</small></span>${swBtn(T.wake!==false,'twake','Bildschirm anlassen')}</div>
+    <div class="srow"><span class="sx">Ans Beenden erinnern<small>Ab 60 Minuten, dann alle 15</small></span>${swBtn(T.rem!==false,'trem','Ans Beenden erinnern')}</div>
     <div class="srow"><span class="sx">Pulsgrenze locker<small>Für die Pace-Auswertung</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="thr" data-dir="-1" aria-label="Weniger">−</button><b style="font-size:20px;min-width:40px">${T.hr}</b><button type="button" class="cbtn" data-a="thr" data-dir="1" aria-label="Mehr">+</button></div></div></div></section>
   ${gSetCard()}`}
 function gAgo(iso){const t=Date.parse(iso||'');if(!t)return '';const m=Math.round((NOW()-t)/60000);return m<2?'gerade eben':m<60?`vor ${m} min`:m<60*24?`vor ${Math.round(m/60)} h`:`vor ${Math.round(m/1440)} Tagen`}

@@ -3,8 +3,8 @@ let AC=null,WL=null;
 // Audio muss auf dem iPhone einmal durch einen Tipp freigeschaltet werden (passiert beim Abhaken eines Satzes)
 function acUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
-function beep(force){if(!force&&(!TR()||TR().snd===false))return;try{if(!AC)return;if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02;
-  [[0,880],[.24,880],[.48,1320]].forEach(([dt,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.55,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+.45)})}catch(e){}}
+function beep(force,T){if(!force&&(!TR()||TR().snd===false))return;try{if(!AC)return;if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02;
+  (T||[[0,880],[.24,880],[.48,1320]]).forEach(([dt,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.55,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+.45)})}catch(e){}}
 function tflash(){document.body.classList.remove('tflash');void document.body.offsetWidth;document.body.classList.add('tflash');setTimeout(()=>document.body.classList.remove('tflash'),1000)}
 async function wakeOn(){if(!TR()||TR().wake===false||!('wakeLock' in navigator))return;try{if(!WL||WL.released)WL=await navigator.wakeLock.request('screen')}catch(e){}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
@@ -95,6 +95,7 @@ Object.assign(ACT,{
   wsavecopy:()=>{const d=UI.w&&UI.w.d,s=wSave();if(s&&s.id)copyText(sessText(d,s))},
   tsnd:()=>{const T=TR();T.snd=T.snd===false;touch('state',300);if(T.snd){acUnlock();beep(true)}render()},
   twake:()=>{const T=TR();T.wake=T.wake===false;touch('state',300);render()},
+  trem:()=>{const T=TR();T.rem=T.rem===false;touch('state',300);wMelden();render()},
   tsndtest:()=>{acUnlock();setTimeout(()=>beep(true),60);tflash()},
   weeknotify:()=>{S.settings.weekNotify=S.settings.weekNotify===false;touch('state',300);render()},
   gahide:el=>gaHide(el.dataset.d,el.dataset.id)});

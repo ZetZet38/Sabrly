@@ -40,12 +40,15 @@ Eine Web-App auf dem Home-Bildschirm kann sich ohne eigenen Server nicht selbst 
 - **Gebete:** zum Beginn, danach alle 15 Minuten, bis abgehakt ist.
 - **Termine** aus dem Kalender, wenn du dort eine Erinnerung gewählt hast (die nächsten acht, bis fünf Wochen voraus).
 - **Woche planen:** Sonntag um 18 Uhr, wenn die nächste Woche noch leer ist.
+- **Laufendes Training:** ab 60 Minuten alle 15, falls du das Beenden vergisst. Dafür muss das Skript während des Trainings einmal laufen (Schritt 4).
 
 Das Skript plant im Voraus: die Erinnerung an Habits bis zu 21 Tage, die Gebete bis zu 6 Tage. Damit alles aktuell bleibt, muss es regelmäßig laufen. Einmal einrichten:
 
 1. App „Kurzbefehle“ → „Automation“ → „+“ → „Tageszeit“, 15 Minuten vor der täglichen Erinnerung, täglich, „Sofort ausführen“.
 2. „Neue leere Automation“ → Aktion „Run Script“ von Scriptable → Skript „Sabrly“, „Run In App“ aus, Parameter `sync`.
 3. Empfohlen: dieselbe Automation noch einmal mit Auslöser „App“ (z. B. beim Öffnen von WhatsApp). Dann verstummen Gebets-Erinnerungen bald, nachdem in Sabrly abgehakt wurde.
+4. Fürs Training: dieselbe Automation noch einmal mit Auslöser „Verlassen“ und der Adresse deines Gyms. Läuft das Training dann noch, kommen die Erinnerungen auch bei gesperrtem iPhone.
+   Hast du es inzwischen beendet, tippe in der Mitteilung auf „Schon beendet“, dann verschwinden die übrigen.
 
 Ob es läuft, zeigt Sabrly unter Einstellungen → Mitteilungen. Statt der Automation geht auch das kleine Scriptable-Widget
 (nächstes Gebet, offene Habits): iOS aktualisiert es von selbst.
@@ -155,7 +158,13 @@ Ganz unten unter „Letzte Trainings“ stehen die letzten fünf Krafttrainings 
 **Aufwärmen:** Oben im Training läuft die Aufwärmzeit bis zu deinem ersten abgehakten Arbeitssatz oder bis du einen EMOM startest; tippe an, was du gemacht hast
 (Rad, Laufband, Mobility, Aufwärmsätze). Die Satznummer antippen macht den Satz zum Aufwärmsatz (blaues „A“), ⋯ → „Aufwärmsatz davor“ fügt einen mit halbem Gewicht ein.
 Aufwärmsätze zählen nicht für Progression, Bestwerte, Tonnen und Wochensätze.
-„Letztes Mal“ und der Vorschlag kommen immer vom letzten Mal, als du die Übung gemacht hast – egal an welchem Trainingstag.
+**Stand einer Übung:** „Letztes Mal“ und der Vorschlag kommen immer vom letzten Mal, als du die Übung gemacht hast – egal an welchem Trainingstag.
+Fügst du sie einem anderen Tag oder dem laufenden Training hinzu, bringt sie Gewicht, Wiederholungen, Pause, Wiederholungsbereich und Notiz von dort mit.
+Eine geänderte Pause gilt sofort an jedem Tag mit dieser Übung (nur im Supersatz bleibt sie eigen).
+**Training verkleinern:** Zieh das Training oben herunter oder tippe auf den Pfeil. Es läuft als rote Leiste unten weiter, mit Übung, Satz und Pause, während du überall in Sabrly nachsehen kannst.
+Tippen oder hochwischen bringt dich an dieselbe Stelle zurück. Das Pausenende hörst du auf jeder Seite. Verwerfen steht ganz unten im Training, mit „Rückgängig“.
+**Beenden vergessen?** Ab 60 Minuten erinnert dich Sabrly alle 15 Minuten. Hast du länger nichts abgehakt, fragt ein Fenster nach, auch erst beim nächsten Öffnen; die Dauer zählt dann bis zum letzten Satz.
+Bei gesperrtem iPhone erinnert das Scriptable-Skript (siehe Mitteilungen). Abschalten: Einstellungen → Training.
 **Notiz pro Übung:** „+ Notiz“ unter der Übung – Schnellauswahl (Pause verlängert, links/rechts ungleich, Technik unsauber) und Freitext.
 Die Notiz erscheint in der Zusammenfassung, beim nächsten Training („Notiz letztes Mal“) und im Text für Claude.
 Das Notizfeld wächst mit dem Text (mehrere Zeilen, kein Scrollen zur Seite).

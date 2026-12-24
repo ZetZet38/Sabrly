@@ -1,7 +1,7 @@
 /* ---------- Training: Datenmodell ----------
    S.training: {days:[{id,name,sub,col,blocks}], ex:{eigene Übungen}, weeks:{Montag:{d:{0..6:[ids]},s:{0..6:'F'|'S'|'N'}}}, habit, rhabit, hr}
    Baustein: {k:'ex',id,e,p:[{k,r}],lo,hi,rest,note,ss?} (ss = Supersatz-Kennung, gilt nur für direkt aufeinanderfolgende Bausteine) oder {k:'emom',id,v(Sek.),n(Runden),it:[{e,r,k}],note}
-   Pro Tag in LOGS: tr:[{id,day,n,st,en,feel,wu?:{m?,t:[…]},x:[{b,e,s:[{k,r,q?}],ws?:[{k,r}],nq?:[Index],n?:Text,ss?} | {b,em:{v,n,it,ok}}]}]  (ws = Aufwärmsätze, zählen nirgends mit; wu = Aufwärmen: Minuten bis zum 1. Arbeitssatz + was gemacht wurde; nq/n = Notiz zur Übung), run:[{id,t,dur,km,hr,max,iv,g}]
+   Pro Tag in LOGS: tr:[{id,day,n,st,en,feel,wu?:{m?,t:[…]},x:[{b,e,s:[{k,r,q?}],ws?:[{k,r}],nq?:[Index],n?:Text,ss?,pa?,lo?,hi?} | {b,em:{v,n,it,ok}}]}]  (ws = Aufwärmsätze, zählen nirgends mit; wu = Aufwärmen: Minuten bis zum 1. Arbeitssatz + was gemacht wurde; nq/n = Notiz zur Übung; pa = geplante Pause, lo/hi = Bereich, wenn die Übung nicht im Plan des Tages steht), run:[{id,t,dur,km,hr,max,iv,g}]
    Garmin (vom Widget): run[].g = Werte der Uhr (km-Splits, Zonen …), ga:[{id,k:'str'|'oth',n,st,ts,dur,hr,max,kcal,te,z}], gdel:[gelöschte Garmin-IDs]
    Firestore kennt keine Arrays in Arrays – darum überall Objekte in Listen. */
 const TCOL={g:'var(--c-g)',b:'var(--c-b)',o:'var(--c-o)',p:'var(--c-p)',r:'var(--c-r)',y:'var(--c-y)'};
@@ -30,7 +30,7 @@ function normTraining(t){if(!t||typeof t!=='object')return null;
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
-  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false}}
+  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false,rem:t.rem!==false}}
 
 /* ---------- Vorlagen ---------- */
 const TB=(e,p,lo,hi,rest,note)=>({k:'ex',e,p,lo,hi,rest,note:note||''});
@@ -127,7 +127,25 @@ function ssClean(L){L.forEach((x,i)=>{if(x&&x.ss&&!ssRun(L,i))delete x.ss});retu
 function lastFor(b,e,skip){for(const {d,s} of allSess('tr')){if(skip&&s.id===skip)continue;const L=s.x||[];
   for(let i=L.length-1;i>=0;i--){const x=L[i];if(x&&x.e===e&&Array.isArray(x.s)&&x.s.length)return {d,x,f:s.feel}}}return null}
 // bef: nur Einheiten vor {d,st} (für Bestwerte einer gespeicherten Einheit)
-function histFor(e,b,bef){const L=[];for(const {d,s} of allSess('tr')){if(bef&&!(d<bef.d||(d===bef.d&&(s.st||0)<(bef.st||0))))continue;for(const x of s.x||[])if(x.e===e&&(!b||x.b===b)&&Array.isArray(x.s)&&x.s.length)L.push({d,s:x.s,f:s.feel})}return L}
+function histFor(e,b,bef){const L=[];for(const {d,s} of allSess('tr')){if(bef&&!(d<bef.d||(d===bef.d&&(s.st||0)<(bef.st||0))))continue;for(const x of s.x||[])if(x.e===e&&(!b||x.b===b)&&Array.isArray(x.s)&&x.s.length)L.push({d,s:x.s,f:s.feel,n:TDAY(s.day)?.name||s.n||''})}return L}
+/* ---------- Stand einer Übung: überall derselbe, egal an welchem Tag sie steht ----------
+   Gewicht und Wdh. = letztes Mal (lastFor). Pause, Bereich, Satzzahl und Plan-Notiz = Baustein, nach dem sie zuletzt gemacht wurde, sonst ein anderer Tag mit ihr,
+   sonst was die letzte Einheit selbst gespeichert hat (pa/lo/hi: „nur für heute“ hinzugefügt oder getauscht). Im Supersatz zählt die Pause der Runde, darum kommt sie nie von dort. */
+const exStd=e=>{const t=EXD(e).t==='time';return {p:TP(3,t?0:null,t?40:10),lo:t?40:8,hi:t?60:12,rest:90,note:''}};
+// noch auf den Vorgaben, also nie eingestellt
+function exRoh(b){const d=exStd(b.e);return b.rest===d.rest&&b.lo===d.lo&&b.hi===d.hi&&!b.note&&b.p.length===3&&b.p.every(x=>x.k===d.p[0].k&&x.r===d.p[0].r)}
+// {p,lo,hi,rest,note,d,ref}, null = nie gemacht und nirgends eingestellt. bid = dieser Baustein zählt nicht als Quelle
+function exStand(e,bid){const P=[],H=[];TR().days.forEach(D=>D.blocks.forEach((b,i)=>{if(b.k==='ex'&&b.e===e&&b.id!==bid&&!exRoh(b))P.push({b,ss:!!ssRun(D.blocks,i)})}));
+  for(const {s} of allSess('tr'))for(const x of (s.x||[]).slice().reverse())if(x&&x.e===e&&x.b!==bid&&Array.isArray(x.s)&&x.s.length)H.push(x);
+  const L=lastFor('',e),solo=P.filter(q=>!q.ss),q=H.map(x=>solo.find(q=>q.b.id===x.b)).find(Boolean)||solo[0],hx=q?null:H.find(x=>x.pa!=null),R=q?q.b:P.length?P[0].b:null;if(!L&&!R)return null;
+  const s=exStd(e),lo=R?R.lo:hx&&hx.lo||s.lo,l=L?L.x.s:null;
+  return {p:l?Array.from({length:Math.min(12,R?R.p.length:l.length)},(_,j)=>{const z=l[j]||l[l.length-1];return {k:z.k,r:z.r}}):clone(R.p),lo,hi:Math.max(lo,R?R.hi:hx&&hx.hi||s.hi),rest:q?q.b.rest:hx?hx.pa:s.rest,note:R?R.note:'',d:L?L.d:null,ref:!!(R||hx)}}
+const exNeu=(e,o)=>{const n=exStand(e)||exStd(e);return normBlock({k:'ex',e,p:n.p,lo:n.lo,hi:n.hi,rest:n.rest,note:n.note,...o})};
+// Bausteine, die noch auf den Vorgaben stehen, bekommen den Stand der Übung
+function exFrisch(D){let n=0;D.blocks.forEach((b,i)=>{if(b.k!=='ex'||!exRoh(b))return;const z=exStand(b.e,b.id);if(!z||!z.ref)return;b.p=z.p;b.lo=z.lo;b.hi=z.hi;b.note=z.note;if(!ssRun(D.blocks,i))b.rest=z.rest;n++});if(n)touch('state');return n}
+// Pause geändert: gilt an jedem Tag mit dieser Übung (nicht im Supersatz). Liefert die Zahl der anderen Tage
+function exPause(e,v,dayId){let n=0;TR().days.forEach(D=>{if(D.id===dayId)return;let c=0;D.blocks.forEach((b,i)=>{if(b.k==='ex'&&b.e===e&&b.rest!==v&&!ssRun(D.blocks,i)){b.rest=v;c=1}});n+=c});if(n)touch('state');return n}
+const exPauseTxt=(e,v)=>`${EXD(e).n}: ${msx(v)} Pause gilt jetzt an jedem Tag`;
 function setsTxt(sets,e){const D=EXD(e);if(!sets||!sets.length)return '';const ks=sets.map(s=>+s.k||0),rs=sets.map(s=>s.r),same=ks.every(k=>k===ks[0]);
   const kt=D.t==='bw'&&!ks.some(Boolean)?'KG':same?(sets.length>1?sets.length+' × ':'')+(D.t==='bw'?'+':'')+fk(ks[0])+' kg':ks.map(fk).join(' · ')+' kg';
   return kt+' × '+rs.join(' · ')+(D.t==='time'?' s':'')+(D.sd?' je Seite':'')}
@@ -189,7 +207,6 @@ function vTraining(){const T=TR();if(!T)return vTSetup();wRestore();
   const st=(v,g,n)=>`<div><b>${v}${g?`<small>/${g}</small>`:''}</b><span>${n}</span></div>`;
   let h=`<header class="top"><div class="head"><div><h1>Training</h1><span class="sub">KW ${kw(ws)} · ${dsd.getDate()}. ${MS[dsd.getMonth()]} – ${de.getDate()}. ${MS[de.getMonth()]}</span></div><div class="acts"><button type="button" class="iconbtn" data-a="tweek" data-dir="-1" aria-label="Vorherige Woche">${ICO.left}</button><button type="button" class="iconbtn" data-a="tweek" data-dir="1" aria-label="Nächste Woche">${ICO.right}</button></div></div>
     <div class="wst">${st(C.kd,C.kp,'Kraft')}${st(C.ld,C.lp,'Laufen')}${st(Math.round(mn),0,'Minuten')}${km?st(fk(Math.round(km*10)/10),0,'Kilometer'):''}</div><div class="twk">${days}</div></header>`;
-  if(UI.w&&!UI.w.edit)h+=`<button type="button" class="trun press" data-a="wresume">${ICO.timer}<span class="tx"><b>Training läuft: ${esc(UI.w.n)}</b><span class="bs">Seit ${msx((NOW()-UI.w.st)/1000)} min</span></span>${ICO.right}</button>`;
   if(!hasPlan(ws)){const pv=hasPlan(addDays(ws,-7));
     h+=`<div class="card glass stack" style="gap:10px"><b style="font-size:17px">${ws===weekStart(t)?'Diese Woche':'KW '+kw(ws)} ist noch nicht geplant</b><span class="hint" style="font-size:14px">Verteil deine Trainings rund um deine Schichten.</span>
       <div class="btns"><button type="button" class="btn pri" data-a="tplan" data-ws="${ws}">Woche planen</button>${pv?`<button type="button" class="btn" data-a="tplancopy" data-ws="${ws}">Wie Vorwoche</button>`:''}</div></div>`}
@@ -267,15 +284,15 @@ function wItemFromBlock(b,skip){if(b.k==='emom')return {k:'emom',b:b.id,v:b.v,n:
   const L=lastFor(b.id,b.e,skip),src=j=>(L?(L.x.s[j]||L.x.s[L.x.s.length-1]):null)||b.p[j]||b.p[b.p.length-1]||{k:null,r:b.lo};
   return {k:'ex',b:b.id,e:b.e,orig:b.e,sets:b.p.map((_,j)=>({k:src(j).k,r:src(j).r,done:false})),rest:b.rest,lo:b.lo,hi:b.hi,note:b.note,last:L?L.x.s:null,lf:L?L.f:null,plat:plateau(b.id,b.e),nq:[],nt:'',ln:L?noteTxt(L.x.nq,L.x.n):'',...(b.ss?{ss:b.ss}:{})}}
 function wStart(dayId,d){const D=TDAY(dayId);if(!D)return;if(!D.blocks.length){toast('Dieser Tag hat noch keine Übungen.');go({t:'dayed',id:dayId});return}
-  UI.w={d,day:dayId,n:D.name+(D.sub?' · '+D.sub:''),st:NOW(),edit:null,lt:d<today()?1:0,feel:null,wt:[],wm:null,fs:null,it:ssClean(D.blocks.map(b=>wItemFromBlock(b)))};UI.rest=null;wPersist();acUnlock();wakeOn();go({t:'work'})}
+  exFrisch(D);UI.w={d,day:dayId,n:D.name+(D.sub?' · '+D.sub:''),st:NOW(),edit:null,lt:d<today()?1:0,feel:null,wt:[],wm:null,fs:null,it:ssClean(D.blocks.map(b=>wItemFromBlock(b)))};UI.rest=null;UI.wy=0;wPersist();acUnlock();wakeOn();go({t:'work'})}
 // gespeichertes Training als Arbeitszustand (zum Ändern und für die Zusammenfassung); t = Sekunden seit Start
-function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en:s.en||null,edit:edit?s.id:null,lt:s.lt?1:0,feel:s.feel??null,wt:s.wu&&Array.isArray(s.wu.t)?s.wu.t.slice():[],wm:s.wu&&s.wu.m!=null?s.wu.m:null,fs:null,it:ssClean((s.x||[]).map(x=>{const b=blockOf(s.day,x.b);
+function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en:s.en||null,edit:edit?s.id:null,lt:s.lt?1:0,feel:s.feel??null,wt:s.wu&&Array.isArray(s.wu.t)?s.wu.t.slice():[],wm:s.wu&&s.wu.m!=null?s.wu.m:null,fs:null,it:ssClean((s.x||[]).map(x=>{const b0=blockOf(s.day,x.b),b=b0&&(b0.k==='emom'||b0.e===x.e||x.lo==null)?b0:null;
     if(x.em)return {k:'emom',b:x.b,v:x.em.v,n:x.em.n,its:clone(x.em.it),ok:x.em.ok.slice(),r:x.em.n,run:false,end:0,left:null,note:''};
-    return {k:'ex',b:x.b,e:x.e,orig:x.e,sets:[...(x.ws||[]).map(q=>({k:q.k,r:q.r,done:true,w:1})),...(x.s||[]).map(q=>({k:q.k,r:q.r,done:true,...(q.q!=null?{q:q.q}:{}),...(q.t!=null?{t:q.t}:{})}))],rest:b?b.rest:90,nb:!b,lo:b?b.lo:8,hi:b?b.hi:12,note:'',last:null,nq:Array.isArray(x.nq)?x.nq.slice():[],nt:x.n||'',ln:'',...(x.ss?{ss:x.ss}:{})}}))}}
-function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFromSess(d,s,true);UI.rest=null;go({t:'work'})}
+    return {k:'ex',b:x.b,e:x.e,orig:x.e,sets:[...(x.ws||[]).map(q=>({k:q.k,r:q.r,done:true,w:1})),...(x.s||[]).map(q=>({k:q.k,r:q.r,done:true,...(q.q!=null?{q:q.q}:{}),...(q.t!=null?{t:q.t}:{})}))],rest:x.pa!=null?x.pa:b?b.rest:90,nb:!b&&x.pa==null,...(x.pa==null?{np:1}:{}),lo:b?b.lo:x.lo||8,hi:b?b.hi:x.hi||12,note:'',last:null,nq:Array.isArray(x.nq)?x.nq.slice():[],nt:x.n||'',ln:'',...(x.ss?{ss:x.ss}:{})}}))}}
+function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFromSess(d,s,true);UI.rest=null;UI.wy=0;go({t:'work'})}
 const WKEY=()=>lsKey()+':wo';
-function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify(UI.w));else localStorage.removeItem(WKEY())}catch(e){}}
-function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&w.d>=addDays(today(),-1)){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});UI.w=w}}catch(e){}}
+function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify({...UI.w,rs:UI.rest||null}));else localStorage.removeItem(WKEY())}catch(e){}}
+function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
 function wClear(){UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit
 const noteRows=t=>Math.max(2,Math.min(7,Math.ceil(String(t||'').length/30)));
@@ -292,8 +309,8 @@ function warmCard(W){const ed=!!W.edit,retro=W.d<today(),t=Array.isArray(W.wt)?W
 function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast=!ss||i===ss[ss.length-1];
   let h=`<div class="texc glass${cur?' cur':''}"><div class="texh"><button type="button" class="nm" data-a="exd" data-e="${esc(x.e)}">${esc(D.n)}${x.sw?' <small>· heute getauscht</small>':''}</button><button type="button" class="tib" data-a="exinfo" data-e="${esc(x.e)}" aria-label="Ausführung und Tipps">${ICO.info}</button><button type="button" class="tib" data-a="wswap" data-i="${i}" aria-label="Alternative">${ICO.swap}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Supersatz, Entfernen">${ICO.more}</button></div>`;
   if(!ed){if(x.last)h+=`<span class="tlast">Letztes Mal: ${esc(setsTxt(x.last,x.e))}</span>`;else h+=`<span class="tlast">${x.sw?'Neu für dich – noch keine Werte':'Noch keine Einheit – Startwerte aus dem Plan'}</span>`;
-    const sg=x.last&&!x.sw?suggest(x.lo,x.hi,x.e,x.last,x.lf):'';if(sg)h+=`<span class="tsug">${ICO.right}${esc(sg)}</span>`;else if(!x.last)h+=`<span class="tsug">${ICO.right}Ziel ${x.lo}${x.hi>x.lo?'–'+x.hi:''} ${R}${D.sd?' je Seite':''}</span>`;
-    if(x.ln&&!x.sw)h+=`<span class="tlast">Notiz letztes Mal: ${esc(x.ln)}</span>`;if(x.note)h+=`<span class="tnote">${esc(x.note)}</span>`;if(x.plat&&!x.sw)h+=`<div class="tplat">${esc(x.plat)}</div>`}
+    const sg=x.last?suggest(x.lo,x.hi,x.e,x.last,x.lf):'';if(sg)h+=`<span class="tsug">${ICO.right}${esc(sg)}</span>`;else if(!x.last)h+=`<span class="tsug">${ICO.right}Ziel ${x.lo}${x.hi>x.lo?'–'+x.hi:''} ${R}${D.sd?' je Seite':''}</span>`;
+    if(x.ln)h+=`<span class="tlast">Notiz letztes Mal: ${esc(x.ln)}</span>`;if(x.note)h+=`<span class="tnote">${esc(x.note)}</span>`;if(x.plat&&!x.sw)h+=`<div class="tplat">${esc(x.plat)}</div>`}
   h+=`<div class="tsets">${x.sets.map((s,j)=>`<div class="tsrow${s.done?' done':''}${s.w?' warm':''}"><button type="button" class="no num" data-a="wwarm" data-i="${i}" data-j="${j}" aria-pressed="${!!s.w}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} – antippen: Aufwärmsatz ein oder aus">${s.w?'A':wNo(x,j)+1}</button>
     <label>${D.t==='bw'?'<span>+</span>':''}<input inputmode="decimal" value="${fk(s.k)}" placeholder="0" data-ws="k" data-i="${i}" data-j="${j}" aria-label="Gewicht ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>kg${D.du?' ×2':''}</span></label>
     <label><input inputmode="numeric" value="${s.r??''}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
@@ -313,7 +330,7 @@ function emomCard(x,i,cur,ed){const done=x.ok.filter(Boolean).length,fin=x.r>=x.
   return h+'</div>'}
 function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const ed=!!W.edit;
-  let h=`<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button><h2>${esc(W.n)}${ed?'':` · <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span>`}</h2><button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>`;
+  let h=`<div class="ptopbar${ed?'':' zieh'}">${ed?'<button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button>':`<button type="button" class="hbtn glass" data-a="wmin" aria-label="Verkleinern, das Training läuft weiter">${ICO.down}</button>`}<h2>${esc(W.n)}${ed?'':` · <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span>`}</h2><button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>${ed?'':'<i class="wgriff" aria-hidden="true"></i>'}`;
   if(ed)h+=`<span class="hint" style="text-align:center;margin-top:-10px">${fmtLong(W.d)} · nachträglich ändern</span><button type="button" class="btn" data-a="copysess" data-d="${W.d}" data-id="${esc(W.edit)}">${ICO.copy}Für Claude kopieren</button>`;
   h+=warmCard(W);
   const cur=ed?-1:wCur(W);
@@ -322,7 +339,7 @@ function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()
     h+=x.k==='ex'?exCard(x,i,i===cur,ed):emomCard(x,i,i===cur,ed)}
   if(!W.it.length)h+=`<span class="hint" style="text-align:center">Keine Übungen mehr. Füge eine für heute hinzu.</span>`;
   h+=`<button type="button" class="btn" data-a="waddex">${ICO.plus}Übung oder EMOM für heute</button>`;
-  h+=ed?`<button type="button" class="btn danger" data-a="wdel" data-d="${W.d}" data-id="${esc(W.edit)}">Training löschen</button>`:`<button type="button" class="btn pri" data-a="wfinish">Training beenden</button>`;
+  h+=ed?`<button type="button" class="btn danger" data-a="wdel" data-d="${W.d}" data-id="${esc(W.edit)}">Training löschen</button>`:`<button type="button" class="btn pri" data-a="wfinish">Training beenden</button><button type="button" class="btn danger" data-a="wcancel">Training verwerfen</button>`;
   return h}
 /* ---------- Supersatz im Trainingsmodus ---------- */
 const wN=x=>x.sets.filter(wDone).length;
@@ -366,13 +383,13 @@ function wPRs(W,bef){const out=[];for(const x of W.it){if(x.k!=='ex')continue;co
     if(t.k>best.k||(t.k===best.k&&t.r>best.r))out.push(`${D.n} ${fk(t.k)} kg × ${t.r}`)}return out}
 const wNext=W=>W.it.filter(x=>x.k==='ex'&&x.sets.some(wDone)).map(x=>[EXD(x.e).n,suggest(x.lo,x.hi,x.e,x.sets.filter(wDone),W.feel)]);
 const wNotes=W=>W.it.filter(x=>x.k==='ex'&&noteTxt(x.nq,x.nt)&&x.sets.some(wDone)).map(x=>[EXD(x.e).n,noteTxt(x.nq,x.nt)]);
-function wMins(W){const D=TDAY(W.day);return W.d<today()?(D?dayMin(D):60):Math.max(1,Math.round((NOW()-W.st)/60000))}
+function wMins(W){const D=TDAY(W.day);return W.lt?(D?dayMin(D):60):Math.max(1,Math.round((wEnde(W)-W.st)/60000))}
 const prCard=(L,t)=>L.length?`<div class="prs">${ICO.trophy}<div><b>${t}</b>${L.map(p=>`<span>${esc(p)}</span>`).join('')}</div></div>`:'';
 function pWDone(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const st=wStats(W),mins=wMins(W),pr=wPRs(W),hb=trHabit('tr');
-  const N=wNext(W),NT=wNotes(W),wu=wuTxt(W.edit||W.d<today()?0:Math.round(((W.fs||NOW())-W.st)/60000),W.wt);
+  const N=wNext(W),NT=wNotes(W),wu=wuTxt(W.edit||W.lt?0:Math.round(((W.fs||NOW())-W.st)/60000),W.wt);
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${esc(W.n)}</h2><button type="button" class="r txtbtn pri" data-a="wsave">Speichern</button></div>
-   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins}</b><span>${W.d<today()?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>Sätze</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div></div>
+   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins}</b><span>${W.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>Sätze</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div>${wRuhe(W)?`<div class="wbis"><span>${W.bj?'Gezählt bis jetzt':`Gezählt bis zum letzten Satz um ${uhrz(wLetzt(W))}`}</span><button type="button" class="link" data-a="wbis">${W.bj?'Bis zum letzten Satz':'Bis jetzt zählen'}</button></div>`:''}</div>
    ${prCard(pr,pr.length>1?'Neue Bestwerte':'Neuer Bestwert')}
    ${timesCard(W)}
    <div class="card glass stack" style="gap:10px"><span class="label">Wie schwer war's?</span><div class="seg">${['Leicht','Okay','Hart'].map((t,i)=>`<button type="button" class="${W.feel===i?'on':''}" data-a="wfeel" data-v="${i}">${t}</button>`).join('')}</div>
@@ -398,24 +415,102 @@ function pWSum(){const f=UI.page,s=sessOf(f.d).find(x=>x.id===f.id);if(!s){UI.pa
 function wSave(){const W=UI.w;if(!W)return;
   const x=W.it.map(it=>it.k==='ex'?{b:it.b,e:it.e,s:it.sets.filter(wDone).map(s=>({k:pnum(s.k)||0,r:clampI(s.r,0,9999,0),...(s.q!=null?{q:clampI(s.q,0,4,0)}:{}),...(s.t!=null?{t:clampI(s.t,0,86400,0)}:{})})),
       ...(it.sets.some(s=>s.done&&s.w)?{ws:it.sets.filter(s=>s.done&&s.w).map(s=>({k:pnum(s.k)||0,r:clampI(s.r,0,9999,0)}))}:{}),
-      ...((it.nq&&it.nq.length)||String(it.nt||'').trim()?{nq:(it.nq||[]).filter(i=>NQ[i]),n:String(it.nt||'').trim().slice(0,200)}:{}),...(it.ss?{ss:it.ss}:{})}
+      ...((it.nq&&it.nq.length)||String(it.nt||'').trim()?{nq:(it.nq||[]).filter(i=>NQ[i]),n:String(it.nt||'').trim().slice(0,200)}:{}),...(it.ss?{ss:it.ss}:it.np?{}:{pa:clampI(it.rest,0,1800,90)}),...(blockOf(W.day,it.b)?.e===it.e||it.np?{}:{lo:it.lo,hi:it.hi})}
     :{b:it.b,em:{v:it.v,n:it.n,it:it.its.map(t=>({e:t.e,r:t.r,k:+t.k||0})),ok:Array.from({length:it.n},(_,k)=>!!it.ok[k])}}).filter(o=>o.em?o.em.ok.some(Boolean):o.s.length);ssClean(x);
   if(!x.length){toast('Hake mindestens einen Satz ab.');return false}
-  const wm=W.edit?W.wm:(W.fs&&W.d>=today()?Math.max(0,Math.round((W.fs-W.st)/60000)):null),wt=(W.wt||[]).filter(k=>WUK[k]);
+  const wm=W.edit?W.wm:(W.fs&&!W.lt?Math.max(0,Math.round((W.fs-W.st)/60000)):null),wt=(W.wt||[]).filter(k=>WUK[k]);
   const sess={id:W.edit||'s-'+newId(),day:W.day,n:W.n,st:W.st,en:W.edit?(W.en||W.st):W.st+wMins(W)*60000,...(W.lt?{lt:1}:{}),feel:W.feel??null,...(wm!=null||wt.length?{wu:{...(wm!=null?{m:wm}:{}),t:wt}}:{}),x};
   const e=dayEnsure(W.d);if(!Array.isArray(e.tr))e.tr=[];const k=e.tr.findIndex(s=>s.id===sess.id);if(k>=0)e.tr[k]=sess;else e.tr.push(sess);
   const hb=W.edit?null:tickHabit(W.d,'tr');touch(mkey(W.d));const ed=!!W.edit,si=ed?UI.stack.map(p=>p&&p.t==='wsum'&&p.id===sess.id).lastIndexOf(true):-1;wClear();
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
-function restbar(){const b=$('#restbar');if(!b)return;const R=UI.rest;if(!R||!UI.w||UI.w.edit||!UI.page||UI.page.t!=='work'){if(b.innerHTML)b.innerHTML='';return}
-  const left=Math.max(0,Math.ceil((R.end-NOW())/1000));
-  if(left<=0){UI.rest=null;b.innerHTML='';beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}toast('Pause vorbei – nächster Satz');return}
+function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&UI.page.t==='work',left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(onW||!x||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
 setInterval(()=>{if(!UI.w||UI.w.edit)return;const onW=UI.page&&UI.page.t==='work';
-  if(onW){const t=$('#wtime');if(t)t.textContent=msx((NOW()-UI.w.st)/1000);const wu=$('#wwu');if(wu&&!UI.w.fs)wu.textContent=msx((NOW()-UI.w.st)/1000);restbar()}
+  if(onW){const t=$('#wtime');if(t)t.textContent=msx((NOW()-UI.w.st)/1000);const wu=$('#wwu');if(wu&&!UI.w.fs)wu.textContent=msx((NOW()-UI.w.st)/1000)}restbar();
   let ch=false;UI.w.it.forEach((x,i)=>{if(x.k!=='emom'||!x.run)return;
-    while(x.run&&NOW()>=x.end){x.ok[x.r]=true;x.r++;ch=true;if(x.r>=x.n){x.run=false;x.left=null;break}x.end+=x.v*1000}
+    while(x.run&&NOW()>=x.end){UI.w.la=Math.max(UI.w.la||0,x.end);x.ok[x.r]=true;x.r++;ch=true;if(x.r>=x.n){x.run=false;x.left=null;break}x.end+=x.v*1000}
     if(!ch&&onW){const el=document.getElementById('em-'+i);if(el)el.textContent=msx(Math.ceil((x.end-NOW())/1000))}});
-  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW&&!editing())render()}},500);
+  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW&&!editing()&&!ZUG)render()}
+  wErinnern()},500);
 
+/* ---------- Training verkleinern: woanders nachsehen, ohne dass es endet ----------
+   Das Blatt lässt sich herunterziehen: am Kopf immer, sonst ganz oben auf der Seite. Dann steht das Training als rote Leiste (#wbar) im schwarzen Sockel,
+   auf jeder Seite, mit Übung, Satz und Pause. Tipp oder nach oben wischen = zurück an dieselbe Stelle (UI.wy); UI.uy = Stelle auf der Seite darunter. */
+const wLaeuft=()=>MODE!=='auth'&&!!UI.w&&!UI.w.edit;
+const wOffen=()=>wLaeuft()&&!!UI.page&&UI.page.t==='work';
+function wbAn(){if(!wLaeuft())return false;const p=UI.page&&UI.page.t;if(!p)return !(UI.kk&&UI.tab==='kalender');
+  return !['work','wdone','sleiste'].includes(p)&&!(['pick','cex','blk'].includes(p)&&UI.stack.some(q=>q&&q.t==='work'))}
+// {n,s,z,l,p}: Übung, Satz, Zeit, was die Zeit ist, verstrichener Anteil der Pause (wird von rechts dunkel)
+function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=W.it.length?'Alle Sätze erledigt':'',z=msx((NOW()-W.st)/1000),l='Dauer',p=0;
+  if(x&&x.k==='emom'){n='EMOM';s=`Runde ${Math.min(x.n,x.r+1)} von ${x.n}`;if(x.run){z=msx(Math.max(0,Math.ceil((x.end-NOW())/1000)));l='Runde'}}
+  else if(x){const D=EXD(x.e),j=x.sets.findIndex(q=>!q.done),q=x.sets[j],kg=q.k?(D.t==='bw'?'+':'')+fk(q.k)+' kg × ':'';n=D.n;
+    s=(q.w?'Aufwärmsatz':`Satz ${wNo(x,j)+1} von ${x.sets.filter(t=>!t.w).length}`)+(q.r?` · ${kg}${q.r}${D.t==='time'?' s':kg?'':' Wdh.'}`:'')}
+  if(R){const left=Math.max(0,(R.end-NOW())/1000);z=msx(Math.ceil(left));l='Pause';p=Math.max(0,1-left/R.total)}
+  return {n,s,z,l,p}}
+function wbar(){const el=$('#wbar');if(!el)return;if(!UI.w&&MODE!=='auth'&&TR())wRestore();wMelden();
+  const an=wbAn();document.body.classList.toggle('wlauf',an);if(!an){if(el.innerHTML)el.innerHTML='';return}
+  const I=wbInfo();
+  if(!el.firstChild)el.innerHTML=`<button type="button" class="wb" data-a="wresume" data-tone="rot"><i></i>${ICO.up}<span class="tx"><b></b><span></span></span><span class="zt"><b class="num"></b><small></small></span></button>`;
+  const B=el.firstChild,set=(q,t)=>{const e=B.querySelector(q);if(e.textContent!==t)e.textContent=t};
+  set('.tx b',I.n);set('.tx span',I.s);set('.zt b',I.z);set('.zt small',I.l);B.querySelector('i').style.transform=`scaleX(${I.p.toFixed(3)})`;
+  B.setAttribute('aria-label',`Zurück zum Training: ${I.n}${I.s?', '+I.s:''}`)}
+// Das Blatt gleitet als Ganzes: Was beim Scrollen unter dem Kopf verschwunden ist, bleibt dabei verdeckt
+function wSchnitt(b){const k=$('.wrap>.ptopbar'),t=k?k.getBoundingClientRect().bottom-b.getBoundingClientRect().top:0;return t>1?`inset(${Math.round(t)}px calc(50% - 50vw) -100vh round 26px 26px 0 0)`:'none'}
+const wTief=()=>{const k=$('.wrap>.ptopbar');return Math.max(200,innerHeight-(k?k.getBoundingClientRect().bottom:0))};
+function wAuf(){if(wOffen())return;let i=UI.stack.length-1;while(i>=0&&!(UI.stack[i]&&UI.stack[i].t==='work'))i--;
+  if(i>=0){UI.page=UI.stack[i];UI.stack=UI.stack.slice(0,i)}else{UI.uy=window.scrollY;if(UI.page)UI.stack.push(UI.page);UI.page={t:'work'}}
+  render(RM()?'enter':null);window.scrollTo(0,UI.wy||0);const b=$('.wrap>.blatt');if(RM()||!b||!b.animate)return;
+  const c=wSchnitt(b);b.animate([{transform:`translateY(${wTief()}px)`,clipPath:c},{transform:'none',clipPath:c}],{duration:440,easing:'cubic-bezier(.2,.8,.2,1)'})}
+let ZUG=null,zugHoert=false; // {x,y,sy,dy,ab,L,b} während das Blatt gezogen wird
+function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;back()};
+  if(!ZUG)ZUG={zu:true};ZUG.zu=true;if(RM()||!b||!b.animate){weg();return}
+  const h=wTief(),c=wSchnitt0(b,y),ms=Math.round(Math.max(150,Math.min(280,(h-y)/Math.max(1.6,v||0)*.6)));
+  b.animate([{transform:`translateY(${y}px)`,clipPath:c},{transform:`translateY(${h+30}px)`,clipPath:c}],{duration:ms,easing:y?'cubic-bezier(.3,.6,.6,1)':'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});setTimeout(weg,ms)}
+const wSchnitt0=(b,y)=>{if(!y)return wSchnitt(b);return b.style.clipPath||'none'};
+function zugStart(e){if(ZUG&&ZUG.zu)return;ZUG=null;const t=e.touches[0],k=e.target.closest&&e.target.closest('.ptopbar');
+  if(e.touches.length>1||!wOffen()||editing()||$('#sheet').innerHTML||!(k||window.scrollY<=0))return;
+  ZUG={x:t.clientX,y:t.clientY,dy:0,ab:k?6:e.target.closest('button,input,textarea,label')?8:2,L:[],b:null}}
+function zugMove(e){const Z=ZUG;if(!Z||Z.zu)return;const t=e.touches[0],dx=t.clientX-Z.x,dy=t.clientY-Z.y;
+  if(!Z.b){if(dy<0||Math.abs(dx)>Math.max(4,dy)){zugWeg();return}if(dy<Z.ab)return;
+    Z.b=$('.wrap>.blatt');Z.clip=wSchnitt(Z.b);Z.b.style.clipPath=Z.clip;Z.b.style.willChange='transform';Z.y+=Z.ab;Z.t=document.createElement('div');Z.t.className='wzug';Z.t.textContent='Training läuft weiter';$('#view').append(Z.t)}
+  if(e.cancelable)e.preventDefault();Z.dy=Math.max(0,t.clientY-Z.y);Z.L.push([e.timeStamp,t.clientY]);if(Z.L.length>6)Z.L.shift();
+  Z.b.style.transform=`translateY(${Z.dy.toFixed(1)}px)`;Z.t.style.opacity=Math.max(0,Math.min(1,(Z.dy-30)/70)).toFixed(2)}
+function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender&&!editing())setTimeout(()=>{if(pendingRender&&!ZUG)renderIdle()},300)}
+function zugEnde(e){const Z=ZUG;if(!Z||Z.zu)return;if(!Z.b){zugWeg();return}swallowUntil=Date.now()+350;
+  const L=Z.L,a=L[0],z=L[L.length-1],v=L.length>1?(z[1]-a[1])/Math.max(8,z[0]-a[0]):0;
+  if(e.type!=='touchcancel'&&(Z.dy>130||(Z.dy>36&&v>.45))&&v>-.2){haptic();wAb(Z.dy,v);return}
+  const b=Z.b,y=Z.dy,c=Z.clip;zugWeg();if(!RM()&&b.animate)b.animate([{transform:`translateY(${y}px)`,clipPath:c},{transform:'none',clipPath:c}],{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
+// nur auf der Trainingsseite: ein touchmove, das scrollen verhindern darf, bremst sonst alle Seiten
+function zugHoeren(){const an=wOffen(),v=$('#view');if(an===zugHoert||!v)return;zugHoert=an;const f=an?'addEventListener':'removeEventListener';
+  v[f]('touchstart',zugStart,{passive:true});v[f]('touchmove',zugMove,{passive:false});v[f]('touchend',zugEnde);v[f]('touchcancel',zugEnde)}
+// Leiste nach oben wischen
+let WBZ=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.wb');WBZ=b?{b,y:e.clientY}:null});
+document.addEventListener('pointermove',e=>{if(!WBZ)return;const dy=e.clientY-WBZ.y;if(dy<-26){WBZ=null;swallowUntil=Date.now()+350;ACT.wresume()}else WBZ.b.style.translate=`0 ${Math.max(-26,Math.min(0,dy))}px`});
+for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if(WBZ)WBZ.b.style.translate='';WBZ=null});
+
+/* ---------- Vergessen zu beenden? ----------
+   Ab 60 Minuten alle 15 Minuten (Schalter TR().rem): Wer gerade Sätze abhakt, bekommt nur eine kurze Meldung. Ist seit 15 Minuten nichts passiert, fragt ein Fenster,
+   auf jeder Seite und auch beim nächsten Öffnen. Beendet wird dann zur Zeit des letzten Satzes (wEnde), nicht zur jetzigen.
+   Auf dem Sperrbildschirm erinnert das Scriptable-Skript: Es liest das Dokument „lauf“ {st Beginn, 0 = keins · n Name · g Gerät}, das wMelden() aktuell hält. */
+const WAB=60,WALLE=15,uhrz=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// wann zuletzt etwas abgehakt wurde (0 = noch nichts)
+const wLetzt=W=>Math.max(W.la||0,...W.it.flatMap(x=>x.k==='ex'?x.sets.filter(s=>s.done&&s.t!=null).map(s=>W.st+s.t*1000):[]));
+const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
+const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
+const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
+function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
+  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
+  W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
+  if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}
+function pWLang(){const W=UI.w;if(!W)return '';const l=wLetzt(W),fertig=UI.page&&UI.page.t==='wdone';
+  return `${fenKopf('Noch am Trainieren?')}<p class="fent">${W.d===today()?`${esc(W.n)} läuft seit ${wSeit(W).replace(/\.$/,'')}.`:`${esc(W.n)} vom ${fmtShort(W.d)} läuft noch.`} ${l?`Dein letzter Satz war um ${uhrz(l)}, bis dahin zählt die Zeit.`:'Du hast noch keinen Satz abgehakt.'}</p>
+  <button type="button" class="btn pri" data-a="${l?'wlend':'wlweg'}">${!l?'Training verwerfen':fertig?'Training speichern':'Training beenden'}</button><button type="button" class="btn" data-a="fenzu">Ich trainiere noch</button>`}
+let LST=null,lstAb=0; // Stand von „lauf“ auf dem Server, Ruhe nach einem abgelehnten Schreiben
+const wGer=()=>{try{let g=localStorage.getItem('sabrly-ger');if(!g){g=newId();localStorage.setItem('sabrly-ger',g)}return g}catch(e){return ''}};
+function wMelden(){if(!USER||!fs||!cloudReady||NOW()<lstAb)return;const g=wGer(),an=wLaeuft()&&!UI.w.lt&&!!TR()&&TR().rem!==false,L=LST||{st:0,g:''},n=an?{st:UI.w.st,n:UI.w.n,g}:{st:0,n:'',g};
+  if(L.st===n.st||(!an&&L.g!==g))return; // ein anderes Gerät trainiert: nicht anfassen
+  LST=n;const u=USER.uid;dataCol().doc('lauf').set(n).catch(()=>{if(USER&&USER.uid===u){LST=L;lstAb=NOW()+60000}})}

@@ -100,7 +100,7 @@ const kF=()=>FEN||UI.page;
 function fenster(f){sheet('');const [x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2],vorher=!!FEN;FEN=f;f.t0=JSON.stringify(f);fenBild();const w=$('#fenster .fen');if(!w)return;
   if(!vorher&&w.animate&&!RM()){const r=w.getBoundingClientRect();w.style.transformOrigin=`${x-r.left}px ${y-r.top}px`;w.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.85,.25,1)'});w.parentNode.animate([{backgroundColor:'transparent'},{}],{duration:220})}
   if(f.fokus)w.querySelector('input')?.focus({preventScroll:true})}
-function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true">${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
+function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true"${FEN.ton?` data-tone="${FEN.ton}"`:''}>${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
 function fenZu(sofort){const w=$('#fenster .fen');FEN=null;if(document.activeElement&&w&&w.contains(document.activeElement))document.activeElement.blur();
   if(w&&w.animate&&!RM()&&!sofort){const o=w.parentNode;o.style.pointerEvents='none';o.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).onfinish=()=>{if(!FEN&&o.isConnected)o.remove()}}else fenBild();
   if(pendingRender)setTimeout(renderIdle,170)}
@@ -178,7 +178,7 @@ function pKArt(){const f=FEN,e=f.art==='e';return `${fenKopf(f.id?(e?'Kurzwahl':
   <div class="fel"><div class="fer"><span>Ganztägig</span>${swBtn(!f.v,'kganz','Ganztägig')}</div>${f.v?`<div class="fer"><span>Uhrzeit</span>${fUhr('k-av','data-ff="v"',f.v,'Beginn')}<em>bis</em>${fUhr('k-ab2','data-ff="b"',f.b,'Ende')}</div>`:''}
     ${e?'':`<label class="fer" for="k-ak"><span>Kürzel</span><input class="fei kz2" id="k-ak" data-ff="k" value="${esc(f.k)}" placeholder="${esc((f.n||'B').slice(0,1).toUpperCase())}" maxlength="2" autocomplete="off" autocapitalize="characters" enterkeyhint="done"></label>`}</div>
   ${kFarben(f.c)}<span class="hint">${e?'Steht im Kalender neben deiner Schicht.':'Zählt als Arbeit und ersetzt die Schicht an dem Tag.'}</span>${fenFuss('kartsave',f.id?[e?'kwdel':'kartdel',e?'Kurzwahl löschen':'Schicht löschen']:null)}`}
-const FENS={kwahl:pKWahl,kzeit:pKZeit,kev:pKEv,kart:pKArt};
+const FENS={wlang:pWLang,kwahl:pKWahl,kzeit:pKZeit,kev:pKEv,kart:pKArt};
 function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().find(p=>p.ab<=t&&p.m.length)||KAL.p.find(p=>p.m.length),u=Object.keys(KAL.d).filter(d=>d.startsWith(y)&&KAL.d[d].u==='u'&&kTag(d).s).length;
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
