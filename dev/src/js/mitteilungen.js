@@ -47,7 +47,7 @@ function pnWoche(){const t=today(),ws=weekStart(t),nws=addDays(ws,7),T=TR(),plan
   const R=weekReview(ws),a=[],n=R.days.reduce((s,d)=>s+sessOf(d).length,0),l=R.days.reduce((s,d)=>s+runsOf(d).length,0),schwach=R.weak.slice(0,2).map(o=>o.x.name);
   if(R.hp!=null)a.push(`Habits ${R.hp} %`+(R.hpPrev!=null?` (Vorwoche ${R.hpPrev} %)`:''));if(T)a.push(`Training ${n}`+(l?` · Läufe ${l} · ${String(R.km).replace('.',',')} km`:''));if(R.mood)a.push('Stimmung '+MOODS[Math.round(R.mood)-1]);
   return {id:'week-'+ws,at:pnAt(addDays(ws,6),1080),g:'w',l:'heute',ttl:360,title:'Deine Woche',body:a.join(' · ')+(schwach.length?'\nAusbaufähig: '+schwach.join(', '):R.per.length&&R.good.length===R.per.length?'\nAlle Habits geschafft.':'')+'\nPlane jetzt in Sabrly die nächste Woche.'}}
-function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
+function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
   add(pnWoche());
   const T=TR(),lz=T&&T.rem!==false&&LST&&+LST.st>0?+LST.st:0;
   if(lz)for(let m=WAB;m<=240;m+=WALLE)add({id:'l-'+m,at:lz+m*6e4,g:'l',l:'training',ttl:WALLE,title:`${String(LST.n||'Training').slice(0,60)} läuft seit ${dur(m)}`,body:'Fertig? Dann beende das Training in Sabrly.'});else zu.add('l');
@@ -63,7 +63,7 @@ function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),add=o=>{if
   if(P.on&&P.notify&&prayerHabit())for(let n=-1;n<=10;n++){const d=addDays(t,n),pd=prayerDay(d);if(!pd)continue;const z=pd.z,N2=z.M+(z.F2-z.M)/2;
     for(const it of pd.items){const i=it.i,g=`p_${d}_${i}`;if(it.tk){zu.add(g);continue}const nm=pLabel(i),end=i===0?z.S:i===4?N2:it.end,o={g,l:'heute'}; // erinnert wird bei Fajr bis Sonnenaufgang, bei Isha bis Mitternacht
       add({id:`p-${d}-${i}`,at:pnAt(d,it.s),ttl:Math.min(180,end-it.s),title:`${nm} · ${hm(it.s)}`,body:i===0?`Am besten ${hm(z.S-40)}–${hm(z.S-10)} · Sonnenaufgang ${hm(z.S)}`:i===4?`Am besten bis Mitternacht (${hm(N2)})`:`Zeit bis ${hm(it.end)}`,...o});
-      if(n<2)for(let k=1,m=it.s+15;end-m>=5;k++,m+=15){const at=pnAt(d,m);if(at>now+PNH*36e5)break;add({id:`p-${d}-${i}-r${k}`,at,ttl:14,title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}}
+      if(n<2)for(let k=1,m=it.s+alle;end-m>=5;k++,m+=alle){const at=pnAt(d,m);if(at>now+PNH*36e5)break;add({id:`p-${d}-${i}-r${k}`,at,ttl:Math.min(14,alle-1),title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}}
   return {L:L.sort((a,b)=>a.at-b.at).slice(0,450),zu}}
 // Beginnt der Termin am Tag d? kEvAm meldet bei mehrtägigen auch die Folgetage
 const kBeginnt=(e,d)=>kEvAm(e.z?{...e,z:undefined}:e,d);
@@ -103,6 +103,20 @@ function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===fal
 // Erledigtes aus der Mitteilungszentrale nehmen (klappt nicht auf jedem iOS)
 async function pnZu(zu){try{const r=pnDarf()==='granted'&&await pnReg();if(r)for(const n of await r.getNotifications())if(n.data&&zu.has(n.data.g))n.close()}catch(e){}}
 
+/* --- Pause im Training vorbei (Schalter TR().pm) ---
+   Eigener kurzer Weg zum Dienst (/pause), damit nicht nach jedem Satz der ganze Plan geht. Dort liegt höchstens eine, nur für dieses Gerät; eine neue Pause ersetzt sie, „Weiter“ löscht sie.
+   pzMelden() läuft mit der Leiste (wbar) zweimal je Sekunde mit und bei jedem Neuzeichnen, geschickt wird nur, was sich geändert hat. */
+let pzWar=null,pzT=0,pzLauf=false,pzAb=0; // {k, at} zuletzt abgelegt
+const pzZeile=()=>pnGeht()&&TR()?`<div class="srow"><span class="sx">Mitteilung am Pausenende<small>${TR().pm&&!pnHier()?'Schalte dafür zuerst Mitteilungen ein':'Auch bei gesperrtem Handy'}</small></span>${swBtn(TR().pm,'tpm','Mitteilung am Ende der Pause')}</div>`:'';
+function pzSoll(){const R=UI.rest,W=UI.w;if(!R||!W||W.edit||!TR()||!TR().pm||!pnHier()||R.end<=NOW()||(wCur(W)<0&&!wFrei(W)))return null;const I=wbInfo(),body=wCur(W)<0?I.s:`${I.n} · ${I.s}`;return {k:R.end+body,at:R.end,body}}
+function pzMelden(ende){if(!USER||!cloudReady){pzWar=null;return}if(!pzWar&&!UI.rest)return;const s=pzSoll();
+  if((s?s.k:'')===(pzWar?pzWar.k:'')){clearTimeout(pzT);pzT=0;return}if(!s&&(pzWar.at<=NOW()+300||!pnHier())){pzWar=null;return} // schon gekommen
+  if(pzLauf||NOW()<pzAb)return;if(!ende){if(!pzT)pzT=setTimeout(()=>{pzT=0;pzSend()},350);return}clearTimeout(pzT);pzT=0;pzSend(true)}
+async function pzSend(ende){const s=pzSoll(),g=wGer(),G=PND&&PND.d&&PND.d[g],uid=USER&&USER.uid;if(pzLauf||!G||!uid||(!s&&!pzWar))return;pzLauf=true;
+  try{const p=[];if(s){const o={title:'Pause vorbei',body:s.body,g:'r',l:'training'};p.push({h:await pnKenn('r'+s.k),i:await pnKenn('ir'),t:s.at,l:180,o:await pnKenn('gr'),c:{[g]:await pnChiff(G,pnText(o))}})}
+    pnZu(new Set(['r']));const r=await pnRuf('/pause',{g:{[g]:G.e},p},ende);if(r.st!==200)throw new Error('HTTP '+r.st);if(USER&&USER.uid===uid)pzWar=s?{k:s.k,at:s.at}:null}
+  catch(e){pzAb=NOW()+(/HTTP 4/.test(e.message)?6e5:4e3)}finally{pzLauf=false;if(document.hidden)pzMelden(true)}}
+
 /* --- Dieses Gerät an- und abmelden --- */
 const pnReg=async()=>{if(!('serviceWorker' in navigator))return null;return await navigator.serviceWorker.getRegistration()||null};
 const pnGeraet=d=>{const n={d,...(PND&&PND.x?{}:{x:pnB64(crypto.getRandomValues(new Uint8Array(24)))})};PND={...PND,...n,d:{...(PND&&PND.d),...d}};return dataCol().doc('push').set(clone(n),{merge:true})};
@@ -119,7 +133,7 @@ let pnGep=false;async function pnPruefen(neu){if(!pnKann()||!USER||!PND||!PND.d|
     const G=await pnAbo(neu),A=PND.d[wGer()];if(!USER||USER.uid!==uid)return;if(!A||A.e!==G.e||A.p!==G.p){await pnGeraet({[wGer()]:G});pnBald(200)}}catch(e){pnGep=false}}
 // Dokument „push“ vom Server
 function pnDocStand(d){const n=d&&d.d?d:null;if(JSON.stringify(n)===JSON.stringify(PND))return false;PND=n;if(n){pnPruefen();pnBald()}return true}
-function pnLeeren(ab){PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
+function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
 async function pnProbe(){const D=pnDev().filter(([k])=>k===wGer()),o={title:'Sabrly',body:'Mitteilungen sind an.',g:'probe',l:'heute'},txt=pnText(o),c={};for(const [k,v] of D)c[k]=await pnChiff(v,txt);
   const r=await pnRuf('/jetzt',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),p:[{h:await pnKenn('probe'+NOW()),i:'probe',t:0,l:300,c}]}),st=r.j.r&&r.j.r[wGer()];if(st===404||st===410){await pnGeraet({[wGer()]:0});await pnPruefen(1);return false}return st>=200&&st<300}
 // Tipp auf eine Mitteilung: sw.js legt das Ziel ab, weil iOS es beim Öffnen manchmal verliert
@@ -144,10 +158,10 @@ function pSNotif(){const P=PS(),N=NUD(),neu=pnGeht(),age=notifAge(),old=age!=nul
   return `${topbar('Mitteilungen')}
   ${neu?pnKopf():`<div class="nudge" style="--c:${age==null?'var(--faint)':old?'var(--amber)':'var(--ok-t)'}" data-st="${age==null?'neu':old?'alt':'ok'}"><span style="color:${age==null?'var(--muted)':'var(--c)'}">${ICO.bell}</span><span class="tx"><b>${age==null?'Noch nicht eingerichtet':old?`Seit ${Math.round(age/24)} Tagen nicht erneuert`:'Mitteilungen laufen'}</b>${age==null?'Mitteilungen schickt die App Scriptable für Sabrly.':`Zuletzt erneuert ${ago}.${u?` Geplant bis ${fmtShort(iso(u))}.`:''}`}</span></div>`}
   <div class="list set flat">
-    ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann alle 15 Min., bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>`:''}
+    ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>${P.notify?`<label class="srow" for="p-alle"><span class="sx">Ans Gebet erinnern</span><select class="tinput" id="p-alle" data-pset="alle">${PALLE.map(n=>`<option value="${n}"${n===pAlle()?' selected':''}>alle ${n} Min.</option>`).join('')}</select></label>`:''}`:''}
     <div class="srow"><span class="sx">Habits und Aufgaben<small>Täglich, solange etwas offen ist, und zu deinen Uhrzeiten</small></span>${swBtn(N.on,'nudge','Erinnerung an Habits und Aufgaben')}</div>
     ${N.on?`<label class="srow" for="n-at"><span class="sx">Tägliche Erinnerung um</span><input class="tinput" type="time" id="n-at" data-nat="1" value="${hm(N.at)}" style="width:auto"></label>`:''}
-    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>`:''}
+    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>${pzZeile()}`:''}
     <div class="srow"><span class="sx">Woche planen<small>Sonntag um 18 Uhr mit kurzem Rückblick</small></span>${swBtn(S.settings.weekNotify!==false,'weeknotify','Sonntags-Erinnerung')}</div></div>
   ${neu&&NST&&pnKonto()?`<div class="list set flat"><div class="srow"><span class="sx">Zusätzlich über Scriptable<small>${PND.sc===0?'Aus. Scriptable plant beim nächsten Lauf nichts mehr.':'Schalte das aus, sobald die neuen zuverlässig kommen. Bis dahin kommt alles doppelt.'}</small></span>${swBtn(PND.sc!==0,'pnsc','Mitteilungen zusätzlich über Scriptable')}</div></div>`:''}
   ${neu?'':`<section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen im Hintergrund, sobald du zum Beispiel WhatsApp öffnest. So weiß dein iPhone, was du schon abgehakt hast${TR()?' und ob ein Training läuft':''}. Einmal einrichten genügt.</span>

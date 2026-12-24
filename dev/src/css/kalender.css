@@ -67,10 +67,6 @@ html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(-
 .kgr.on{background:color-mix(in srgb,var(--accent-t) 15%,transparent)}.kgr.on b::after{content:"✓";margin-left:8px;color:var(--accent-t);font-weight:800}
 .kzyk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kzyk button{min-height:56px;border-radius:14px;background:var(--kf);color:var(--kt);display:flex;flex-direction:column;align-items:center;justify-content:center}.kzyk b{font-family:var(--num);font-size:21px;line-height:1}.kzyk small{font-size:12px;font-weight:600;margin-top:2px}.kzyk button.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--accent-t)}
 .txtbtn:disabled{opacity:.45}
-/* Heute: die Schicht als Strich unter dem Tag */
-.kst{position:relative;display:block;width:22px;height:8px;margin-top:1px}.kst[class*="kc-"]::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:var(--kh)}
-.kst.ku-u::after,.kst.ku-k::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75)}
-
 /* Knopfleiste und Kurzwahl */
 html[data-tone="petrol"] .eact .es{background:#1A2729}html[data-tone="petrol"] .eact .es .ic{width:20px;height:20px;color:#5FE3D2}
 body.kkurz .tabbar{display:none}body.kkurz .wrap>.blatt{padding-bottom:calc(150px + var(--sab))}body.kkurz .toast{bottom:calc(136px + var(--sab))}

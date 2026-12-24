@@ -30,7 +30,7 @@ function normTraining(t){if(!t||typeof t!=='object')return null;
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
-  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false,rem:t.rem!==false}}
+  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false,rem:t.rem!==false,laut:!!t.laut,pm:!!t.pm}}
 
 /* ---------- Vorlagen ---------- */
 const TB=(e,p,lo,hi,rest,note)=>({k:'ex',e,p,lo,hi,rest,note:note||''});
@@ -306,7 +306,7 @@ function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFro
 const WKEY=()=>lsKey()+':wo';
 function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify({...UI.w,rs:UI.rest||null}));else localStorage.removeItem(WKEY())}catch(e){}}
 function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
-function wClear(){UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
+function wClear(){if(UI.w&&!UI.w.edit&&pnHier())pnZu(new Set(['r']));UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit
 const noteRows=t=>Math.max(2,Math.min(7,Math.ceil(String(t||'').length/30)));
 function noteFit(el){if(!el||el.tagName!=='TEXTAREA')return;el.style.height='auto';el.style.height=Math.max(el.scrollHeight+2,64)+'px'}
@@ -438,7 +438,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -464,7 +464,7 @@ function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=wFrei(W)?(W
     s=(q.w?'Aufwärmsatz':`Satz ${wNo(x,j)+1} von ${x.sets.filter(t=>!t.w).length}`)+(q.r?` · ${kg}${q.r}${D.t==='time'?' s':kg?'':' Wdh.'}`:'')}
   if(R){const left=Math.max(0,(R.end-NOW())/1000);z=msx(Math.ceil(left));l='Pause';p=Math.max(0,1-left/R.total)}
   return {n,s,z,l,p}}
-function wbar(){const el=$('#wbar');if(!el)return;if(!UI.w&&MODE!=='auth'&&TR())wRestore();wMelden();
+function wbar(){const el=$('#wbar');if(!el)return;if(!UI.w&&MODE!=='auth'&&TR())wRestore();wMelden();pzMelden();
   const an=wbAn();document.body.classList.toggle('wlauf',an);if(!an){if(el.innerHTML)el.innerHTML='';return}
   const I=wbInfo();
   if(!el.firstChild)el.innerHTML=`<button type="button" class="wb" data-a="wresume" data-tone="rot"><i></i>${ICO.up}<span class="tx"><b></b><span></span></span><span class="zt"><b class="num"></b><small></small></span></button>`;

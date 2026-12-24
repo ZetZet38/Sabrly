@@ -55,7 +55,7 @@ function eZeile(d,x){const k=ePart(x,0);
   return swipeRow(`<button type="button" class="en" data-a="eedit" data-d="${d}" data-id="${esc(x.id)}"><span class="nx2"><b>${esc(x.n)}</b><small>${fMenge(x)}</small></span><span class="num kc">${x.c?'<i>ca.</i> ':''}${fKc(k)}</span></button>`,
     sa('sa-del','edel',`data-d="${d}" data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','eedit',`data-d="${d}" data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 const eNamen=L=>L.map(x=>x.n.split(',')[0]);
-function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eDay(d)?.ok||0;
+function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eHand(d);
   let h=`<header class="top"><div class="head"><div><h1>Essen</h1><span class="sub">${eTagName(d)}${Math.abs(pdate(d)-pdate(t))<1.5*864e5?', '+fmtShort(d):''}${eTrain(d)?' · Training':''}</span></div><div class="acts">${d!==t?`<button type="button" class="txtbtn" data-a="etag" data-d="${t}">Heute</button>`:''}<button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,-1)}" aria-label="Tag davor">${ICO.left}</button><button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,1)}" aria-label="Tag danach">${ICO.right}</button></div></div>${eKopf(d)}</header>`;
   if(!Z)h+=`<div class="card glass stack ezf"><h2>Was sind deine Ziele?</h2><span class="hint">Kalorien, Protein, Kohlenhydrate und Fett am Tag. Sabrly schlägt nichts vor, die Zahlen kommen von dir. Du kannst jedes Feld leer lassen und alles später ändern.</span><div class="btns"><button type="button" class="btn pri" data-a="eziele">Ziele eintragen</button><button type="button" class="btn" data-a="eohne">Ohne Ziele</button></div></div>`;
   h+=`<div class="emeals">${wasserZeile(d)}`;
@@ -261,7 +261,7 @@ async function eExport(){const n=`sabrly-ernaehrung-${eKal()}.csv`,b=new Blob([e
 // Backup einspielen: der Stand aus dem Backup gilt, was es dort nicht gibt, ist danach auch hier weg
 function ernImport(b){if(!b||typeof b!=='object'||(!b.p&&!b.l))return;const P=normErn(b.p),L=normLog(b.l),neu=(a,n)=>{const o={};for(const k of Object.keys(a))if(!n[k])o[k]={t:eNow(),x:1};for(const [k,x] of Object.entries(n)){const t=eNow();o[k]=x.tv===undefined?{...x,t}:{...x,t,tv:t}}return o};
   ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,g:P.g?{...P.g,t:eNow()}:ERN.g,p:neu(ERN.p,P.p)};touch('ern');
-  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{}),w:neu(A[d]?.w||{},N[d]?.w||{})};ELOG[k]={days};touch(k)}}
+  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok||A[d]?.ok?(eHand(d,N[d]?.ok||0)||(eVorbei(d)?1:-1))*eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{}),w:neu(A[d]?.w||{},N[d]?.w||{})};ELOG[k]={days};touch(k)}}
 
 /* --- Mahlzeit: kopieren oder als Rezept sichern --- */
 function eMahlBlatt(d,m){const L=eList(d,m),t=today(),k=eKal();if(!L.length)return;const T=[...new Set([t,addDays(t,1),k])].filter(x=>x!==d).sort();

@@ -1,7 +1,7 @@
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
      ern         {on: ±Zeit des Schalters, z: Ziele, g: Wasser-Einstellung, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eHand, eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -225,9 +225,11 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
-// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war
-const EENDE=6,eVorbei=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return NOW()>=m.getTime()};
-const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0&&eVorbei(d)))};
+// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war.
+// Wieder offen bleibt ein Tag nur, wenn man ihn danach öffnet (eHand -1). Vorher heißt an und wieder aus nur „noch nicht“, er endet trotzdem um 6
+const EENDE=6,eEnde=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return m.getTime()},eVorbei=d=>NOW()>=eEnde(d);
+const eHand=(d,o=eDay(d)?.ok||0)=>{return o>0?1:o<0&&-o>=eEnde(d)?-1:0};
+const eFertig=d=>{const x=eDay(d);return !!x&&(eHand(d)>0||(!eHand(d)&&eList(d).length>0&&eVorbei(d)))};
 // Woche: Schnitt nur aus fertigen Tagen
 function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge

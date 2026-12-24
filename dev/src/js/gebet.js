@@ -3,6 +3,7 @@ const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='var(--gold)';
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
 const MOSQ='<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7.6 0h.8v1.5h-.8zM8 1.6c0 1.3 4 2.2 4 5.9H4c0-3.7 4-4.6 4-5.9zM3.2 8h9.6v3.4H3.2zM.5 3.4l1-1.9 1 1.9v8H.5zM13.5 3.4l1-1.9 1 1.9v8h-2z"/></svg>';
 const PDEF={on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''};
+const PALLE=[10,15,20,30,45,60],pAlle=()=>{const n=+PS().alle;return PALLE.includes(n)?n:15}; // Abstand der Erinnerungen, bis abgehakt ist. Nicht in PDEF, damit sich „state“ nicht von selbst ändert (gleich im Skript: pEvery)
 function PS(){const p=S.settings.prayer;if(!p||typeof p!=='object'){S.settings.prayer={...PDEF};return S.settings.prayer}
   for(const k of Object.keys(PDEF))if(!(k in p))p[k]=PDEF[k];return p}
 const labelsOf=v=>Array.isArray(v)?v:[];

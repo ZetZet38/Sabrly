@@ -146,6 +146,8 @@ function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'
     <label class="srow" for="ts-r"><span class="sx">Nach Laufen${!T.rhabit?`<small>${ar?esc(ar.name):'Kein passender Habit'}</small>`:''}</span><select class="tinput" id="ts-r" data-ts="rhabit">${opt(T.rhabit,T.rhabit?null:ar)}</select></label></div></section>
   <section class="sec"><h2>Im Training</h2><div class="list set flat">
     <div class="srow"><span class="sx">Ton am Pausenende<small><button type="button" class="link" data-a="tsndtest" style="font-size:13px">Testen</button></small></span>${swBtn(T.snd!==false,'tsnd','Ton am Ende der Pause')}</div>
+    ${T.snd!==false&&navigator.audioSession?`<div class="srow"><span class="sx">Auch bei stummem iPhone<small>Musik setzt dafür kurz aus</small></span>${swBtn(T.laut,'tlaut','Ton auch bei stummem iPhone')}</div>`:''}
+    ${pzZeile()}
     <div class="srow"><span class="sx">Bildschirm anlassen<small>Damit Timer und Ton weiterlaufen</small></span>${swBtn(T.wake!==false,'twake','Bildschirm anlassen')}</div>
     <div class="srow"><span class="sx">Ans Beenden erinnern<small>Ab 60 Minuten, dann alle 15</small></span>${swBtn(T.rem!==false,'trem','Ans Beenden erinnern')}</div>
     <div class="srow"><span class="sx">Pulsgrenze locker<small>Für die Pace-Auswertung</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="thr" data-dir="-1" aria-label="Weniger">−</button><b style="font-size:20px;min-width:40px">${T.hr}</b><button type="button" class="cbtn" data-a="thr" data-dir="1" aria-label="Mehr">+</button></div></div></div></section>

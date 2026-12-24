@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v19
+// SABRLY_WIDGET v20
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen, laufendes Training), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „App geöffnet“ mit „Run Script“, Text: sync (Anleitung in README.md)
@@ -413,7 +413,8 @@ function notifBody(z, i, buf) {
   return 'Zeit bis ' + hmM(pWin(z, i, buf)[1]);
 }
 // Ende der Erinnerungen: Fajr bis Sonnenaufgang, Isha bis Mitternacht (nicht die ganze Nacht), sonst Ende des Fensters
-const PREP = 15;
+// Abstand dazwischen: Einstellung in Sabrly (Mitteilungen), sonst 15 Minuten
+const pEvery = () => { const n = +PS().alle; return [10, 15, 20, 30, 45, 60].includes(n) ? n : 15; };
 function remindEnd(z, i, buf) { return i === 0 ? z.S : i === 4 ? z.M + (z.F2 - z.M) / 2 : pWin(z, i, buf)[1]; }
 function remindBody(z, i, buf) { const e = remindEnd(z, i, buf); return 'Noch nicht abgehakt · ' + (i === 0 ? 'Sonnenaufgang ' : i === 4 ? 'Mitternacht ' : 'Zeit bis ') + hmM(e); }
 const notifPath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-notif.json'); };
@@ -431,7 +432,7 @@ const dropPrayerNotifs = (d, i) => dropNotifs(o => o.d === d && o.i === i);
 /* ---------- Mitteilungen: ein gemeinsamer Plan ----------
    iOS hält je App höchstens 64 geplante Mitteilungen. Das Skript plant bei jedem Lauf alles neu und so weit voraus,
    dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, laufendes Training, offene Habits, Uhrzeiten, Termine,
-   Adhan der nächsten 3 Tage, 15-Minuten-Erinnerungen der nächsten 24 h, dann der Adhan bis 6 Tage voraus. */
+   Adhan der nächsten 3 Tage, Gebets-Erinnerungen der nächsten 24 h, dann der Adhan bis 6 Tage voraus. */
 const NMAX = 62, HR = 3600e3, NDAYS = [0, 1, 2, 3, 4, 5, 6, 9, 14, 21];
 const dShort = d => { const x = pdate(d); return x.getDate() + '. ' + MN[x.getMonth()]; };
 const prayerX = () => (PS().on ? prayerHabit() : null); // Gebete haben eigene Mitteilungen
@@ -539,8 +540,8 @@ function buildPlan(now) {
         const L = pLabel(it.i), o = { d, i: it.i, th: 'sabrly-gebet', info: { sabrly: 'p', d, i: it.i }, act: ['Gebetet', run({ a: 'ptick', d, i: it.i })] };
         add(adhan, Object.assign({ id: 'sabrly-p-' + d + '-' + it.i, at: atMin(d, it.s), title: L + ' · ' + hmM(it.s), body: notifBody(pd.z, it.i, P.buf) }, o));
         if (n > 1) continue;
-        const end = remindEnd(pd.z, it.i, P.buf), R = [];
-        for (let k = 1, m = it.s + PREP; end - m >= 5; k++, m += PREP) R.push(Object.assign({ id: 'sabrly-p-' + d + '-' + it.i + '-r' + k, at: atMin(d, m), left: end - m, title: L + ' · noch ' + durM(end - m), body: remindBody(pd.z, it.i, P.buf) }, o));
+        const end = remindEnd(pd.z, it.i, P.buf), R = [], alle = pEvery();
+        for (let k = 1, m = it.s + alle; end - m >= 5; k++, m += alle) R.push(Object.assign({ id: 'sabrly-p-' + d + '-' + it.i + '-r' + k, at: atMin(d, m), left: end - m, title: L + ' · noch ' + durM(end - m), body: remindBody(pd.z, it.i, P.buf) }, o));
         const lc = R.filter(x => x.left >= 20).pop() || R[R.length - 1]; if (lc) lc.lc = 1; // letzte Erinnerung mit genug Zeit: hat Vorrang
         R.forEach(x => { if (x.at <= now + 24 * HR) add(rep, x); });
       }

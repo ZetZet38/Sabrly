@@ -524,6 +524,12 @@ await step('Farbwechsel',async()=>{
   click('#tab-training');ok('old colour stays below while the new one rises',qa('.alt').length===3&&qa('.alt').every(e=>e.dataset.tone==='pflaume'));click('#tab-aufgaben');ok('fast switching leaves no leftovers',qa('.alt').length===3);
   await wait(750);ok('copies are gone',qa('.alt').length===0&&qa('.bgfx,.kante,.kappe').length===3&&!!q('#kappe'));click('#tab-heute');await wait(700);
 });
+await step('Stimmung',async()=>{click('#tab-heute');UI.sel=null;const t=today(),alt=dayGet(t)?.mood;dayEnsure(t).mood=4;render();const b=q('.mood button.on'),f=(s,k)=>getComputedStyle(b.querySelector(s))[k];ok('chosen face keeps eyes and mouth',f('.e','fill')!==f('.f','fill')&&f('.l','stroke')!==f('.f','fill'),f('.e','fill')+' '+f('.f','fill'));dayEnsure(t).mood=alt||0;render()});
+await step('Rose',async()=>{const alt=document.documentElement.dataset.motion;document.documentElement.dataset.motion='an';click('#tab-heute');UI.sel=null;const t=today(),o=dayGet(t)&&clone(dayGet(t));dayEnsure(t).h={...(dayEnsure(t).h||{}),[S.habits[0].id]:S.habits[0].labels.length?S.habits[0].labels.map((_,i)=>i):tgt(S.habits[0])};
+  window.scrollTo(0,0);render();await wait(120);const r=()=>q('.rose'),on=()=>r().querySelectorAll('.on').length,neu=()=>r().querySelectorAll('.neu').length,zeig=async()=>{r().scrollIntoView({block:'center'});await wait(160)},hoch=async()=>{window.scrollTo(0,0);await wait(160)};
+  ok('rose waits below, closed',on()>0&&neu()===on()&&!r().classList.contains('auf')&&r().getBoundingClientRect().top>innerHeight,on()+' '+neu());await zeig();ok('opens when it comes into view',r().classList.contains('auf'));render();await wait(120);ok('staying in view: no second time',neu()===0);
+  await hoch();ok('closes unseen',!r().classList.contains('auf')&&neu()===on());await zeig();ok('and opens again every time',r().classList.contains('auf')&&neu()===on());await hoch();render();await wait(120);await zeig();ok('also after redrawing above',r().classList.contains('auf')&&neu()===on());
+  document.documentElement.dataset.motion='aus';await hoch();render();await zeig();ok('animations off: simply there',neu()===0);if(o)LOGS[mkey(t)].days[t]=o;document.documentElement.dataset.motion=alt||'';window.scrollTo(0,0);render()});
 await wait(1500);
 ok('localStorage written',(localStorage.getItem(lsKey())||'').includes('Reifen abholen'));
 ok('nothing pending',pendingKeys().length===0,pendingKeys().join(','));

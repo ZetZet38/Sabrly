@@ -686,6 +686,15 @@ await step('rest signal + settings',async()=>{
   click('[data-a="wcancel"]');click('[data-a="wcancel"]');
   ACT.tset();ok('sound + wake switches',!!q('[data-a="tsnd"].on')&&!!q('[data-a="twake"].on'));click('[data-a="tsnd"]');ok('sound off',S.training.snd===false&&!q('[data-a="tsnd"].on'));click('[data-a="tsnd"]');ok('sound on',S.training.snd===true);
   click('[data-a="tsndtest"]');click('[data-a="back"]');
+  // Ton: nachgebauter AudioContext, damit man sieht, was wann klingt
+  const echt=window.AudioContext,log=[],art=[];let zust='suspended';class A{constructor(){this.state=zust;this.currentTime=1;this.destination={};log.push('neu')}resume(){log.push('resume');this.state='running';return Promise.resolve()}close(){log.push('zu');this.state='closed';return Promise.resolve()}
+    createBuffer(){return {}}createBufferSource(){return {connect(){},start(){}}}createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}}createOscillator(){return {frequency:{},connect(){},start:t=>log.push('ton'+t.toFixed(2)),stop(){}}}}
+  window.AudioContext=A;Object.defineProperty(navigator,'audioSession',{value:{set type(v){art.push(v)}},configurable:true});AC=null;const toene=()=>log.filter(x=>/^ton/.test(x)).length;
+  acUnlock();beep();await wait(20);ok('sound: three tones, mixes with music',toene()===3&&art.join()==='transient'&&!log.includes('zu'),log+' '+art);AC.state='interrupted';log.length=0;beep();await wait(20);ok('sound: wakes an interrupted context',log[0]==='resume'&&toene()===3,log.join());
+  AC.resume=()=>new Promise(r=>setTimeout(r,1700));AC.state='interrupted';log.length=0;beep();await wait(1900);ok('sound: too late means silent',toene()===0,log.join());
+  ACT.tset();ok('switch for a muted iPhone, off at first',q('[data-a="tlaut"]').getAttribute('aria-checked')==='false'&&/Musik setzt dafür kurz aus/.test(q('#view').textContent));AC=null;log.length=art.length=0;click('[data-a="tlaut"]');await wait(120);ok('switching on plays it at once, louder kind',S.training.laut===true&&normTraining(S.training).laut===true&&toene()===3&&art.join()==='transient,playback',log+' '+art);
+  await wait(1800);ok('afterwards everything closed, music may go on',log[log.length-1]==='zu'&&art[art.length-1]==='transient'&&AC===null,log+' '+art);click('[data-a="tsnd"]');ok('no second switch without sound',!q('[data-a="tlaut"]'));click('[data-a="tsnd"]');click('[data-a="tlaut"]');
+  window.AudioContext=echt;delete navigator.audioSession;AC=null;render();ok('elsewhere no such switch',!q('[data-a="tlaut"]'));click('[data-a="back"]');
 });
 await step('copy for Claude',async()=>{
   let got=null;const orig=navigator.clipboard&&navigator.clipboard.writeText;try{Object.defineProperty(navigator,'clipboard',{value:{writeText:txt=>{got=txt;return Promise.resolve()}},configurable:true})}catch(e){}

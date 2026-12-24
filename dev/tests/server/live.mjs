@@ -15,6 +15,7 @@ try {
   T('fragt Fehlendes nach', (await ruf('/plan', plan([{ ...ohne, h: z(), i: z() }]), tok)).st === 409); T('Widgets dürfen stummschalten', (await ruf('/still', { k: p.j.k, i: [a.g] }, null, null)).st === 200); T('aber nur mit Zugang', (await ruf('/still', { k: p.j.k.slice(0, -3) + 'xyz', i: [a.g] }, null, null)).st === 403);
   // Ein Gerät, das es nicht gibt: Apple muss antworten und darf den Ausweis nicht ablehnen (401/403)
   p = await ruf('/jetzt', { g: { test: g.e }, p: [E(0, 'Probe')] }, tok); T('erreicht Apple, der Ausweis gilt', p.st === 200 && p.j.r.test >= 400 && ![401, 403].includes(p.j.r.test), p); console.log('   Antwort von Apple für ein erfundenes Gerät:', p.j?.r?.test);
+  const q = { g: { test: g.e }, p: [E(9e4, 'Pause vorbei')] }; p = await ruf('/pause', q, tok); T('nimmt das Pausenende', p.st === 200 && p.j.n === 1, p); p = await ruf('/pause', { ...q, p: [] }, tok); T('und vergisst es wieder', p.st === 200 && p.j.n === 0, p); T('Pausenende nur mit Anmeldung', (await ruf('/pause', q)).st === 401);
   T('löscht alles', (await ruf('/aus', {}, tok)).st === 200); T('danach kein Zugang mehr', (await ruf('/still', { k: 'f'.repeat(64) + '.' + S, i: [a.g] }, null, null)).st === 403);
 } catch (e) { T('Ablauf', false, String(e.stack).slice(0, 300) + ' ' + (e.cause || '')); }
 if (tok) { await ruf('/aus', {}, tok).catch(() => {}); const d = await konto('delete', { idToken: tok }); T('Wegwerfkonto gelöscht', !d.error, d.error); }
