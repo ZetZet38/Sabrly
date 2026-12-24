@@ -14,7 +14,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
 - **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto, mit Sabrly verbunden: „Sabrly Gebet“, „Sabrly Heute“, „Sabrly Schicht“, „Sabrly Essen“, „Sabrly Spruch“ (siehe unten).
 - **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
-- **Umgebung:** Für Sitzungen in Claude Code die Umgebung „Sabrly“ wählen: Dort sind Open Food Facts, blsdb.de und GitHub Pages freigegeben.
+- **Umgebung:** Für Sitzungen in Claude Code die Umgebung „Sabrly“ wählen: Dort sind Open Food Facts, blsdb.de, GitHub Pages und der Dienst für Mitteilungen freigegeben.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel ist Schichtarbeiter (Tagesbeginn einstellbar, siehe `dayStart`).
 
 ## Arbeitsweise mit Zeynel
@@ -93,6 +93,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` („Gebet“) und `vier.mjs` (die vier anderen, Gemeinsames in `helfer.mjs`) = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
   `ganz.mjs` = echte App und echter Widget-Code miteinander. `LIVE=1 PORT=… node dev/tests/claude-widget/ganz.mjs` macht dasselbe gegen das echte Firebase mit Wegwerfkonten und räumt sie wieder weg.
 - **Mitteilungen:** `web_mit_tests.js` + `pushmock.js` (Erlaubnis, Abo und Dienst nachgebaut), `dev/tests/server/run.mjs` = Dienst in Cloudflares Laufzeit (Miniflare), `dev/tests/server/ganz.mjs` = echte App, echter Dienst, echte `sw.js`, dazu der Vergleich mit dem Skript.
+  `NODE_USE_ENV_PROXY=1 node dev/tests/server/live.mjs` prüft den echten Dienst mit einem Wegwerfkonto (Apple antwortet auf ein erfundenes Gerät mit 400, 401/403 hieße: Ausweis falsch).
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
   `actions.js` enthält einen Firestore-REST-Emulator; `garmin_tests.js` / `garmin_sync_tests.js` testen Garmin mit Aufzeichnungen
   aus `fixtures/` (erzeugt von `dev/tests/garmin/gen_*.mjs`).
@@ -239,7 +240,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Ohne `PUSH_URL`** (config.js) verhält sich alles wie vorher (Seite `snotif` mit Anleitung für Scriptable).
 - `sw.js`: `push` zeigt an und ersetzt Älteres zur selben Sache (`data.g`; iOS beachtet `tag` nicht), `notificationclick` merkt das Ziel im Cache `sabrly-link` (iOS verliert manchmal die Adresse), `pnLink()` springt hin. Texte sind zugleich „Declarative Web Push“ (`web_push:8030`), damit sie auch ohne `sw.js` erscheinen.
 - **Grenzen, ehrlich sagen:** keine Knöpfe in der Mitteilung; der Text der täglichen Erinnerung kennt Haken aus Claude-Widgets erst, wenn Sabrly offen war; Haken brauchen kurz Internet.
-- **Claude-Widgets:** Der Auszug trägt `m` = `{u: Adresse, k: Zugang, g:{Eingangs-Kennung: Gruppe}}`; `ruhe()` in `verbindung.js` ruft nach jedem Haken `/still`. `bauen.mjs` trägt den Host aus `PUSH_URL` ein, also nach dem Eintragen „Sabrly Gebet“ und „Sabrly Heute“ neu hochladen.
+- **Claude-Widgets:** Der Auszug trägt `m` = `{u: Adresse, k: Zugang, g:{Eingangs-Kennung: Gruppe}}`; `ruhe()` in `verbindung.js` ruft nach jedem Haken `/still`. `bauen.mjs` trägt den Host aus `PUSH_URL` bei „Sabrly Gebet“ und „Sabrly Heute“ ein; ändert er sich, beide neu hochladen.
 
 ### Claude-Widgets mit Verbindung zu Sabrly (seit 23.12.2026, Kopf von `dev/src/js/widgets.js`)
 
@@ -344,7 +345,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“; sechste Runde: Kurzwahl, kleine Fenster, Einträge im Monat, neues Kopfbild, Wischen, Liste ohne Schwein, Tag endet um 6 Uhr, neue Verläufe, Habits in Pflaume, größerer Spruch; übersichtliche Essenssuche (eine Zeile je Sorte), Liste ohne Wild und alkoholische Getränke; Wasser in App und Widget; (24.12.2026): Training verkleinern, ein Stand je Übung, Erinnerung ans Beenden. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
-- **Mitteilungen direkt aus Sabrly** (gebaut 24.12.2026): Zeynel legt das Cloudflare-Konto an und nennt die Adresse → `PUSH_URL` in `config.js`, Host in der Umgebung freigeben, live prüfen, „Sabrly Gebet“ und „Sabrly Heute“ neu hochladen. Dann Test auf dem iPhone (Probe, Gebet, Training, gesperrt). Kommen sie zuverlässig: Schalter „Zusätzlich über Scriptable“ aus.
+- **Mitteilungen direkt aus Sabrly** (24.12.2026 live, Dienst `https://sabrly.sabrlyzet.workers.dev`): Test auf dem iPhone abwarten (Probe, Gebet, Training, gesperrt, Haken im Widget). Kommen sie zuverlässig: Schalter „Zusätzlich über Scriptable“ aus.
 - **Training:** Rückmeldung einholen – klappt das Herunterziehen am echten iPhone, ist die Pause der Brustpresse jetzt überall gleich, kommen die Erinnerungen bei gesperrtem iPhone (Automation mit WhatsApp und YouTube ist eingerichtet)?
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange, passt das Glas Wasser (auch die Taste fürs Kontrollzentrum). Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
 - **Schichtkalender:** Rückmeldung einholen – stimmt die gewählte Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027 (das Foto zeigte nur bis Juni)?
