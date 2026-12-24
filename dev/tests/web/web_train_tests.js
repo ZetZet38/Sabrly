@@ -460,6 +460,26 @@ await step('day editor + picker + custom',async()=>{
   click('[data-a="texl"]');ok('exercise list with own',q('#view').textContent.includes('Eigene Übungen')&&q('#view').textContent.includes('Sandbag Clean'));
   click('[data-a="exd"][data-e="dips"]');ok('detail kpis',qa('.kpi').length===3);click('[data-a="back"]');click('[data-a="back"]');
 });
+await step('zweite einheit am tag',async()=>{
+  // Wunsch vom 24.12.2026: nach einem Training muss am selben Tag noch eins und ein Lauf gehen
+  const k=mkey(t),alt=clone(LOGS[k]||null),altW=clone(S.training.weeks),ws=weekStart(t),w=wkEnsure(ws),e=dayEnsure(t);
+  const zu=()=>{wClear();UI.page=null;UI.stack=[];sheet('');UI.tsel=null;click('#tab-training')},m=()=>q('#tmehr'),txt=()=>m()?.textContent||'';
+  delete e.tr;delete e.run;delete e.ga;w.d[wd(t)]=[P().id];zu();
+  ok('mehr: geplant, noch nichts gemacht',txt()==='Anderes TrainingLauf eintragen',txt());
+  const bisWolke=async f=>{for(let i=0;i<60&&!f();i++)await wait(50)},mach=async()=>{click('[data-a="wset"][data-i="0"][data-j="0"]');click('.ptopbar [data-a="wfinish"]');click('.ptopbar [data-a="wsave"]');await wait(200)};
+  click('.thero [data-a="wstart"]');wAb(0);await wait(500);ok('mehr: läuft ein Training, kein zweiter Start',!UI.page&&!q('#tmehr [data-a="wfree"]')&&!!q('#tmehr [data-a="runnew"]'));wAuf();await wait(400);
+  await mach();zu();ok('mehr: nach dem Training',sessOf(t).length===1&&txt()==='Weiteres TrainingLauf eintragen',txt());
+  click('#tmehr [data-a="wfree"]');ok('mehr: Auswahl aller Tage',qa('.opt[data-a="wfree2"]').length===S.training.days.length);
+  click(`.opt[data-a="wfree2"][data-day="${P().id}"]`);ok('mehr: derselbe Tag noch einmal, Werte von vorhin',UI.page.t==='work'&&UI.w.day===P().id&&!!UI.w.it[0].last);
+  await mach();await bisWolke(()=>cloud(k)?.days?.[t]?.tr?.length===2);ok('mehr: beide gespeichert',sessOf(t).length===2&&new Set(sessOf(t).map(s=>s.id)).size===2&&cloud(k)?.days?.[t]?.tr?.length===2);
+  zu();ok('mehr: zweites steht als zusätzlich da',qa('.thero').filter(x=>x.textContent.includes('zusätzlich')).length===1&&qa('.thero [data-a="wview"]').length===2);
+  ok('mehr: Woche zählt beide',weekCounts(ws).kd>=2);
+  click('#tmehr [data-a="runnew"]');typeIn('#rn-dur','3000');typeIn('#rn-km','5');click('.ptopbar [data-a="runsave"]');await wait(200);
+  zu();ok('mehr: Lauf am selben Tag',runsOf(t).length===1&&sessOf(t).length===2&&txt()==='Weiteres TrainingWeiterer Lauf',txt());
+  w.d[wd(t)]=['@L','@I'];render();ok('mehr: offener Lauf im Plan, kein doppelter Knopf',!q('#tmehr [data-a="runnew"]')&&!!q('.thero.run [data-a="runnew"]'));
+  UI.tsel=addDays(t,1);w.d={0:[P().id],1:[P().id],2:[P().id],3:[P().id],4:[P().id],5:[P().id],6:[P().id]};wkEnsure(weekStart(UI.tsel)).d[wd(UI.tsel)]=[P().id];render();ok('mehr: morgen noch nicht',!m());
+  S.training.weeks=altW;if(alt)LOGS[k]=alt;else delete LOGS[k];touch('state');touch(k);zu();await wait(300);
+});
 await step('runs',async()=>{
   click('#tab-training');ok('big header',q('.head h1')?.textContent==='Training'&&parseFloat(getComputedStyle(q('.head h1')).fontSize)>=30);click('.thero [data-a="runnew"]');ok('run page easy',UI.page.t==='run'&&UI.page.r.t==='easy');
   await wait(400);{const di=q('#rn-d'),card=di.closest('.card');ok('date field inside card',di.getBoundingClientRect().right<=card.getBoundingClientRect().right+0.5,di.getBoundingClientRect().right+' '+card.getBoundingClientRect().right)}

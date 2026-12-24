@@ -144,6 +144,7 @@ DOI 10.25826/Data20251217-134202-0, [CC BY 4.0](https://creativecommons.org/lice
 Beim ersten Öffnen eine Vorlage wählen (Push · Pull · Tag C, Push · Pull · Beine, Oberkörper · Unterkörper, Ganzkörper oder leer),
 danach ist alles änderbar: Trainingstage, Übungen aus der Bibliothek oder eigene, Sätze, Wiederholungsbereich, Pause (Zeitrad).
 **EMOM:** steht beim Hinzufügen einer Übung ganz oben und lässt sich suchen – im Trainingstag und im laufenden Training (nur für heute). Takt, Runden und Übungen sind frei.
+Mehrere Einheiten am Tag gehen immer: Unter dem heutigen Training stehen „Weiteres Training“ und „Lauf eintragen“, an vergangenen Tagen zum Nachtragen.
 Die Woche wird pro Woche geplant (die Schicht je Tag kommt aus dem Kalender, ohne Kalender trägst du sie hier ein). Im Training: Sätze abhaken, Pausen-Timer (±10 s), ⓘ für Ausführung und Video,
 ⇄ für Alternativen. Vorschläge nach doppelter Progression, Plateau-Hinweis ab 5 Einheiten ohne Fortschritt.
 Nach dem Abhaken eines Satzes erscheint die Reserve-Reihe (RIR) `0 · 1 · 2 · 3 · 4+` – optional, der letzte Wert ist vorbelegt, nochmal

@@ -82,7 +82,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 24.12.2026: Skript 282 Tests, Claude-Widgets 51 und 109, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1376 Tests, App und Claude-Widgets zusammen 29.
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 24.12.2026: Skript 282 Tests, Claude-Widgets 51 und 109, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1387 Tests, App und Claude-Widgets zusammen 29.
 - Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`, `zug`). `zug` zieht das laufende Training mit echten Berührungen herunter und wieder hoch.
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken; dazu die kleinen Fenster und dass die Knopfleiste beim Seitenwechsel stillsteht.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
@@ -219,6 +219,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Die Scriptable-Aktion heißt neu „Run saved script named Sabrly“ mit „Input Type: Text“; „Beim Ausführen öffnen“ und „Beim Ausführen anzeigen“ müssen aus sein, sonst springt Scriptable auf. Die alte Aktion zeigt Kurzbefehle rot als veraltet an.
   Ohne Lauf gelten die vorausgeplanten bis zu 21 Tage.
 - **Aussehen der Mitteilungen:** iOS bestimmt es, Symbol und Name sind immer die von Scriptable. Frei sind Titel, Unterzeile, Text, Ton, Knöpfe (und `scriptName` = eigenes Bild beim langen Drücken). Echte Sabrly-Mitteilungen gingen nur per Web Push mit eigenem kleinen Server (z. B. Cloudflare), dann aber ohne Knöpfe wie „Gebetet“ (iOS zeigt sie bei Web-Apps nach bisherigen Berichten nicht). Zeynel am 24.12.2026 erklärt, nicht gebaut.
+  Plan, falls er Ja sagt: Sabrly rechnet den Plan selbst (wie `buildPlan`) und legt ihn verschlüsselt ab, ein kleiner Cloudflare-Dienst verschickt jede Minute, was fällig ist. Frei sind dort laut Doku 100.000 Aufrufe und 100.000 Schreibvorgänge am Tag, 5 Zeitpläne je Konto, 10 ms Rechenzeit je Lauf. Das Konto muss Zeynel selbst anlegen.
 - Zeiten immer über die Wanduhr (`atMin`, `nowMin`), sonst liegt an Umstellungstagen alles eine Stunde daneben. Fehler beim Planen stehen in `sabrly-sync.json` (`err`) und im Menü.
 
 ### Claude-Widgets mit Verbindung zu Sabrly (seit 23.12.2026, Kopf von `dev/src/js/widgets.js`)
@@ -242,7 +243,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Wochentag mit `PROBE_TAG=0–6`, anderer Fall mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
   Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
-- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Für sie bleibt das kleine Scriptable-Widget: Es hält zugleich die Mitteilungen aktuell.
+- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Das kleine Scriptable-Widget gefällt Zeynel nicht und soll nicht an Freunde gehen (24.12.2026); für ihre Mitteilungen reicht das Skript mit der Automation, ein Widget ist nicht nötig.
 
 ### Training (`S.training`, siehe Kopf von `dev/src/js/training.js`)
 
@@ -269,6 +270,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   Nach „Sichern“ im Bearbeiten kehrt man in die Zusammenfassung zurück, wenn man von dort kam.
 - **Stand einer Übung** (seit 24.12.2026): eine Übung hat überall denselben Stand. `exStand(e)` = Gewicht und Wdh. vom letzten Mal, Pause/Bereich/Satzzahl/Notiz aus dem zuletzt benutzten Baustein, sonst aus der Einheit (`x.pa`, `x.lo`, `x.hi`).
   `exNeu(e)` baut damit neue Bausteine (überall statt fester Vorgaben benutzen), `exFrisch(D)` füllt unberührte. **Die Pause gehört zur Übung:** `exPause(e,v,tag)` überträgt eine Änderung auf alle Tage; Supersätze bleiben außen vor. Alte, bewusst verschiedene Pausen werden nicht von selbst angeglichen.
+- **Mehrere Einheiten am Tag** (24.12.2026): `dayCards` hängt an jeden Tag bis heute, an dem schon etwas geplant oder gemacht ist, die Reihe `#tmehr` an („Weiteres/Anderes Training“ → `wfree`, „Lauf eintragen“ → `runnew`). Vorher gab es die Knöpfe nur an leeren Tagen. Kein Trainingsknopf, solange eins läuft; kein Laufknopf, solange ein geplanter Lauf offen ist.
 - **Training verkleinern** (seit 24.12.2026, Ende von `training.js`): `wAb()` = Blatt gleitet herunter, `wAuf()` = zurück an dieselbe Stelle (`UI.wy`; `UI.uy` = Stelle der Seite darunter). Leiste `#wbar` (`wbar()`, `wbAn()` sagt, wo sie steht), `body.wlauf` erhöht `--tabh`.
   Ziehen = `ZUG`; die Berührungs-Lauscher (nicht passiv) hängen nur auf der Trainingsseite (`zugHoeren`), sonst ruckelt das Scrollen. `renderIdle` wartet, solange gezogen wird. Die Pause überlebt einen Neustart (`rs` in `:wo`). „Verwerfen“ steht nur ganz unten.
 - **Beenden vergessen** (`wErinnern`, Schalter `T.rem`): ab 60 Min. alle 15 (`W.er` = zuletzt gemeldet). Wer trainiert, bekommt eine Meldung; nach 15 Min. ohne Haken kommt das Fenster `wlang`. `wLetzt(W)` = letzter Haken (`W.la` oder `t`), `wEnde(W)` = so lange zählt die Zeit, `W.bj` = „Bis jetzt zählen“.
