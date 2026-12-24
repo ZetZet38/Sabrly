@@ -378,6 +378,12 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     await NN('training kaputt', LF({ st: 'bald', n: 5 }), ns => ok('Training: Unsinn stört nicht', !TL(ns).length));
     const gepl = [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-l-60', at: at(18, 0), d: T, title: 'a', body: 'b' }, { id: 'sabrly-l-75', at: at(18, 15), d: T, title: 'a', body: 'b' }])]];
     await NN('training beendet', LF({ st: 0, n: '', g: 'x' }, { files: gepl }), (ns, st, ctx, rm, dr) => ok('Training beendet: geplante und gezeigte Erinnerungen weg', !TL(ns).length && rm.includes('sabrly-l-75') && dr.includes('sabrly-l-60'), JSON.stringify([rm, dr])));
+    // Sabrly schickt selbst (Dokument „push“)
+    const PU = (push, o = {}) => { const st = makeStore((s, l) => clean(s, l, 0)); st.docs.set('push', { fields: tv(push).mapValue.fields, updateTime: 'p' }); return Object.assign({ store: st, now: at(18, 10), files: gepl }, o); };
+    await NN('push stumm', PU({ x: 'k', sc: 0, d: { a: { e: 'x' }, b: 0 } }), (ns, st, ctx, rm) => ok('Sabrly schickt selbst: das Skript plant nichts mehr und räumt auf', !ns.length && rm.includes('sabrly-l-75'), JSON.stringify([ns.length, rm])));
+    await NN('push noch doppelt', PU({ x: 'k', d: { a: { e: 'x' } } }), ns => ok('Schalter noch an: plant weiter', ns.length > 0));
+    await NN('push kein gerät', PU({ x: 'k', sc: 0, d: { a: 0 } }), ns => ok('kein Gerät mehr angemeldet: plant wieder', ns.length > 0));
+    await A('push menü', PU({ x: 'k', sc: 0, d: { a: { e: 'x' } } }, { alerts: [] }), (ctx, st, log) => ok('Menü sagt, dass Sabrly selbst schickt', /direkt von Sabrly/.test(log[0] && log[0].message), JSON.stringify(log[0])));
     await A('training tap läuft', LF({ st: at(17, 0), n: 'Push', g: 'x' }, { notification: { title: 'Push läuft seit 1:00 h', userInfo: { sabrly: 'l' } }, alerts: [{ index: 0 }] }), (ctx, st, log) => ok('Tipp auf die Erinnerung: läuft noch', log[0].title === 'Dein Training läuft noch' && log[0].message.includes('Training beenden') && !st.patches.length, JSON.stringify(log[0])));
     await A('training knopf beendet', LF({ st: 0, n: '', g: 'x' }, { query: { a: 'lauf' }, files: gepl, alerts: [{ index: 0 }] }), (ctx, st, log) => ok('Knopf „Schon beendet“ sieht neu nach', log[0].title === 'Training beendet', JSON.stringify(log[0])));
     // kurz nach dem letzten Lauf: nur „lauf“ lesen, neu planen, wenn sich dort etwas getan hat

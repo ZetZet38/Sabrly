@@ -22,7 +22,7 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same){renderIdle();wBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
+    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
@@ -227,7 +227,7 @@ const ACT={
     try{await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
   aguest:()=>{MODE='guest';SYNC='local';setLast('guest');USER=null;resetRev();S=defaultState();LOGS={};loadLocal(LSK_BASE+'guest');UI.auth=null;UI.fromGuest=false;UI.tab='heute';render('enter')},
   alogin:()=>{UI.fromGuest=MODE==='guest';MODE='auth';UI.auth={mode:'signup',email:'',pw:'',err:'',info:'',busy:false};UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0)},
-  alogout:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}flush();auth.signOut().catch(e=>toast(authMsg(e)))},
+  alogout:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}flush();const ab=pnDev().some(([k])=>k===wGer())?Promise.race([pnWeg().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();ab.then(()=>auth.signOut()).catch(e=>toast(authMsg(e)))},
   undo:()=>{const t=$('#toast');const fn=t._undo;t.hidden=true;t._undo=null;if(fn)fn()},
 };
 /* Haptik: Android über vibrate. iPhone: iOS spielt den Tick nur, wenn der Finger direkt einen nativen

@@ -4,11 +4,12 @@ const { chromium } = require('playwright');
 const NACHT = new Date().getHours() >= 23;
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
-  await Promise.all(pages.map(async ([p, to]) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: /web_(ern|wid|kal)/.test(p) ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
+  // web_run wartet viel und rechnet wenig: Die Prüfungen am Bild (rand, zug, start) laufen daneben, sobald die übrigen Seiten fertig sind
+  const seite = async ([p, to]) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: /web_(ern|wid|kal|mit)/.test(p) ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
     await pg.route(/\/(essen|scanner|gebetszeiten)\//, r => { const f = require('path').join(__dirname, '../../..', new URL(r.request().url()).pathname); require('fs').existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
     // echtes Netz sperren (gstatic), damit auch der Weg ohne Konfiguration geprüft wird
     await pg.route(/gstatic|googleapis/, r => r.abort());
@@ -20,7 +21,7 @@ const NACHT = new Date().getHours() >= 23;
     const f = lines.filter(l => l.startsWith('FAIL')); fails += f.length + (errs.length ? 1 : 0);
     console.log([p + ' ' + lines.length + ' tests ' + f.length + ' fail', ...f.map(l => '    ' + l), ...(errs.length ? ['   pageerrors: ' + errs.join(' | ')] : [])].join('\n'));
     await ctx.close();
-  }));
+  }, LANG = pages.filter(([p]) => p === 'web_run.html').map(seite); await Promise.all(pages.filter(([p]) => p !== 'web_run.html').map(seite));
   // iPhone mit Statusleiste (59 pt, dazu 20 pt Abstand wegen des iOS-Schleiers) und Home-Balken: die Kopfzeile darf auf keiner Seite den Inhalt verdecken, auch nicht nach dem Scrollen
   if (!process.argv[2] || 'rand'.includes(process.argv[2])) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);
@@ -109,5 +110,5 @@ const NACHT = new Date().getHours() >= 23;
       if (r.c || !r.h1 || r.v !== 'visible' || r.s !== 'none' || r.a || r.t !== 'none' || r.k !== 1) bad.push(n + ': Rest ' + JSON.stringify(r)); await ctx.close(); }));
     total += 1; fails += bad.length ? 1 : 0; console.log('App-Start 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join(''));
   }
-  console.log('ALL', total, 'FAIL', fails); await b.close();
+  await Promise.all(LANG); console.log('ALL', total, 'FAIL', fails); await b.close();
 })();

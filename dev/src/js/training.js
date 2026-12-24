@@ -499,7 +499,7 @@ for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{if
 /* ---------- Vergessen zu beenden? ----------
    Ab 60 Minuten alle 15 Minuten (Schalter TR().rem): Wer gerade Sätze abhakt, bekommt nur eine kurze Meldung. Ist seit 15 Minuten nichts passiert, fragt ein Fenster,
    auf jeder Seite und auch beim nächsten Öffnen. Beendet wird dann zur Zeit des letzten Satzes (wEnde), nicht zur jetzigen.
-   Auf dem Sperrbildschirm erinnert das Scriptable-Skript: Es liest das Dokument „lauf“ {st Beginn, 0 = keins · n Name · g Gerät}, das wMelden() aktuell hält. */
+   Auf dem Sperrbildschirm kommt die Erinnerung über mitteilungen.js bzw. das Scriptable-Skript: Beide lesen das Dokument „lauf“ {st Beginn, 0 = keins · n Name · g Gerät}, das wMelden() aktuell hält. */
 const WAB=60,WALLE=15,uhrz=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 // wann zuletzt etwas abgehakt wurde (0 = noch nichts)
 const wLetzt=W=>Math.max(W.la||0,...W.it.flatMap(x=>x.k==='ex'?x.sets.filter(s=>s.done&&s.t!=null).map(s=>W.st+s.t*1000):[]));
@@ -517,4 +517,4 @@ let LST=null,lstAb=0; // Stand von „lauf“ auf dem Server, Ruhe nach einem ab
 const wGer=()=>{try{let g=localStorage.getItem('sabrly-ger');if(!g){g=newId();localStorage.setItem('sabrly-ger',g)}return g}catch(e){return ''}};
 function wMelden(){if(!USER||!fs||!cloudReady||NOW()<lstAb)return;const g=wGer(),an=wLaeuft()&&!UI.w.lt&&!!TR()&&TR().rem!==false,L=LST||{st:0,g:''},n=an?{st:UI.w.st,n:UI.w.n,g}:{st:0,n:'',g};
   if(L.st===n.st||(!an&&L.g!==g))return; // ein anderes Gerät trainiert: nicht anfassen
-  LST=n;const u=USER.uid;dataCol().doc('lauf').set(n).catch(()=>{if(USER&&USER.uid===u){LST=L;lstAb=NOW()+60000}})}
+  LST=n;pnBald(200);const u=USER.uid;dataCol().doc('lauf').set(n).catch(()=>{if(USER&&USER.uid===u){LST=L;lstAb=NOW()+60000}})}

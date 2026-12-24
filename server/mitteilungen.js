@@ -1,0 +1,167 @@
+/* Sabrly – Mitteilungen (Cloudflare Worker, kostenloser Tarif)
+
+   Die App rechnet selbst aus, wann welche Mitteilung kommt, verschlüsselt den Text auf dem Handy und legt den Plan hier ab.
+   Hier liegt je Konto nur: Adressen der Geräte (von Apple bzw. dem Browser vergeben), Zeitpunkte und verschlüsselte Texte.
+   Was darin steht, kann der Dienst nicht lesen. Zur richtigen Zeit gibt er es weiter, danach zählt der Eintrag als erledigt.
+
+   Ein Konto = ein „Durable Object“ mit eigenem Speicher und Wecker: Er wacht nur auf, wenn etwas fällig ist.
+   Der Schlüssel, mit dem sich der Dienst bei Apple ausweist (VAPID), entsteht beim ersten Aufruf hier und verlässt diesen Speicher nie.
+
+   GET  /        {k: öffentlicher Schlüssel}
+   POST /plan    {g:{Gerät: Adresse}, s: Kennwort zum Stummschalten, p:[{h: Prüfwert, i: Kennung, t: Zeit in ms, l: Gültigkeit in s, o?: Gruppe, c?:{Gerät: Text}}]}
+                 Texte, die der Dienst schon hat, lässt die App weg. Fehlt ihm einer: 409 {fehlt:[h]}. Sonst {n, k: Zugang zum Stummschalten, tot:[Geräte]}
+   POST /jetzt   {g, p:[ein Eintrag]} sofort senden (Probe), {r:{Gerät: Status}}
+   POST /aus     alles zu diesem Konto löschen
+   POST /still   {k: Zugang, i:[Kennungen], an?: 1 = wieder erlauben}  – für die Claude-Widgets, ohne Anmeldung, kann nur stummschalten
+   /plan, /jetzt und /aus brauchen die Firebase-Anmeldung der App (Authorization: Bearer …). */
+import { DurableObject } from 'cloudflare:workers';
+
+const MIN = 60e3, TAG = 864e5, SPAET = 15 * MIN, ALT = 60 * TAG;
+const MAXG = 8, MAXP = 500, MAXC = 4200, MAXB = 1.5e6;
+// Nur echte Push-Dienste, sonst ließe sich der Dienst für fremde Aufrufe missbrauchen
+const DIENSTE = /^(([a-z0-9-]+\.)*push\.apple\.com|fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
+const TXT = new TextEncoder(), HEX = /^[0-9a-f]{64}$/, KENN = /^[A-Za-z0-9_-]{1,32}$/;
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ausB64 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+class Nein extends Error { constructor(st, m, mehr) { super(m); this.st = st; this.mehr = mehr; } }
+
+/* ---------- Anmeldung: Firebase-Token prüfen (Signatur von Google, gilt eine Stunde) ---------- */
+const GOOGLE = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let GK = { bis: 0, am: 0, k: {} };
+async function googleKey(kid) {
+  const now = Date.now();
+  if ((now > GK.bis || !GK.k[kid]) && now - GK.am > 30e3) {
+    const r = await fetch(GOOGLE); if (!r.ok) throw new Nein(503, 'google');
+    const k = {}; for (const j of (await r.json()).keys || []) k[j.kid] = await crypto.subtle.importKey('jwk', j, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    GK = { bis: now + (+(/max-age=(\d+)/.exec(r.headers.get('cache-control') || '') || [])[1] || 3600) * 1000, am: now, k };
+  }
+  return GK.k[kid];
+}
+async function wer(req, env) {
+  const m = /^Bearer ([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(req.headers.get('Authorization') || ''); if (!m) throw new Nein(401, 'anmeldung');
+  let h, p; try { const f = s => JSON.parse(new TextDecoder().decode(ausB64(s))); h = f(m[1]); p = f(m[2]); } catch (e) { throw new Nein(401, 'anmeldung'); }
+  const jetzt = Date.now() / 1000, key = h.alg === 'RS256' && typeof h.kid === 'string' ? await googleKey(h.kid) : null;
+  if (!key || p.aud !== env.PROJEKT || p.iss !== 'https://securetoken.google.com/' + env.PROJEKT || !(p.exp > jetzt - 60) || !(p.iat < jetzt + 300) || typeof p.sub !== 'string' || !p.sub || p.sub.length > 128) throw new Nein(401, 'anmeldung');
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, ausB64(m[3]), TXT.encode(m[1] + '.' + m[2])))) throw new Nein(401, 'anmeldung');
+  return p.sub;
+}
+
+/* ---------- Eingang ---------- */
+async function lesen(req) {
+  if (+(req.headers.get('content-length') || 0) > MAXB) throw new Nein(413, 'zu groß');
+  const s = await req.text(); if (s.length > MAXB) throw new Nein(413, 'zu groß');
+  try { const j = JSON.parse(s); if (j && typeof j === 'object') return j; } catch (e) {} throw new Nein(400, 'inhalt');
+}
+function geraete(g) {
+  const out = {}, L = Object.entries(g && typeof g === 'object' ? g : {}); if (!L.length || L.length > MAXG) throw new Nein(400, 'geräte');
+  for (const [k, u] of L) { let x; try { x = new URL(u); } catch (e) {} if (!KENN.test(k) || !x || x.protocol !== 'https:' || x.port || !DIENSTE.test(x.hostname) || u.length > 1000) throw new Nein(400, 'geräte'); out[k] = u; }
+  return out;
+}
+function eintrag(x, g) {
+  const c = {}; if (!x || !KENN.test(x.h) || !KENN.test(x.i) || !Number.isFinite(x.t) || (x.o != null && !KENN.test(x.o))) throw new Nein(400, 'plan');
+  if (x.c) for (const k of Object.keys(g)) if (typeof x.c[k] === 'string' && x.c[k].length <= MAXC && /^[\w-]+$/.test(x.c[k])) c[k] = x.c[k];
+  return { h: x.h, i: x.i, t: Math.round(x.t), l: Math.min(TAG / 1000, Math.max(60, Math.round(+x.l) || 3600)), ...(x.o ? { o: x.o } : {}), ...(x.c ? { c } : {}) };
+}
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), her = req.headers.get('Origin'), ok = !her || her === env.HERKUNFT;
+    const H = { 'Cache-Control': 'no-store', Vary: 'Origin', 'X-Content-Type-Options': 'nosniff', ...(her && ok ? { 'Access-Control-Allow-Origin': her } : {}) };
+    const antw = (j, st = 200) => Response.json(j, { status: st, headers: H });
+    try {
+      if (!ok) throw new Nein(403, 'herkunft');
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
+      if (req.method === 'GET' && u.pathname === '/') return antw({ k: await env.SCHLUESSEL.get(env.SCHLUESSEL.idFromName('1')).oeffentlich() });
+      if (req.method !== 'POST') throw new Nein(404, 'gibt es nicht');
+      if (u.pathname === '/still') {
+        const b = await lesen(req), m = /^([0-9a-f]{64})\.([\w-]{16,64})$/.exec(b.k || ''); if (!m || !Array.isArray(b.i) || b.i.length > 100 || !b.i.every(x => KENN.test(x))) throw new Nein(400, 'inhalt');
+        let id; try { id = env.KONTO.idFromString(m[1]); } catch (e) { throw new Nein(403, 'zugang'); }
+        const r = await env.KONTO.get(id).still(m[2], b.i, !!b.an); if (!r) throw new Nein(403, 'zugang'); return antw({ ok: 1 });
+      }
+      if (!['/plan', '/jetzt', '/aus'].includes(u.pathname)) throw new Nein(404, 'gibt es nicht');
+      const id = env.KONTO.idFromName(await wer(req, env)), K = env.KONTO.get(id);
+      if (u.pathname === '/aus') { await K.aus(); return antw({ ok: 1 }); }
+      const b = await lesen(req), g = geraete(b.g); if (!Array.isArray(b.p) || b.p.length > (u.pathname === '/jetzt' ? 1 : MAXP)) throw new Nein(400, 'plan');
+      const p = b.p.map(x => eintrag(x, g));
+      if (u.pathname === '/jetzt') { const r = await K.jetzt(g, p[0]); return r ? antw({ r }) : antw({ err: 'zu oft' }, 429); }
+      if (!/^[\w-]{16,64}$/.test(b.s || '')) throw new Nein(400, 'inhalt');
+      const r = await K.plan(g, b.s, p); if (r.viel) throw new Nein(429, 'zu oft'); return r.fehlt ? antw({ fehlt: r.fehlt }, 409) : antw({ n: r.n, tot: r.tot, k: id.toString() + '.' + b.s });
+    } catch (e) { if (e instanceof Nein) return antw({ err: e.message }, e.st); return antw({ err: 'fehler' }, 500); }
+  },
+};
+
+/* ---------- Ausweis gegenüber Apple und den Browsern (VAPID, RFC 8292) ---------- */
+export class Schluessel extends DurableObject {
+  async #paar() {
+    if (this.P) return this.P;
+    return (this.Q ||= this.ctx.blockConcurrencyWhile(async () => {
+      let j = await this.ctx.storage.get('paar');
+      if (!j) { const p = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+        j = { privat: await crypto.subtle.exportKey('jwk', p.privateKey), offen: b64u(await crypto.subtle.exportKey('raw', p.publicKey)) }; await this.ctx.storage.put('paar', j); }
+      return (this.P = { offen: j.offen, key: await crypto.subtle.importKey('jwk', j.privat, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) });
+    }));
+  }
+  async oeffentlich() { return (await this.#paar()).offen; }
+  // Ausweis für einen Push-Dienst, gilt 12 Stunden und wird bis kurz davor wiederverwendet
+  async ausweis(aud) {
+    this.J ||= {}; const a = this.J[aud], now = Math.floor(Date.now() / 1000); if (a && a.exp - now > 3600) return a;
+    const P = await this.#paar(), exp = now + 43200, f = o => b64u(TXT.encode(JSON.stringify(o)));
+    const s = f({ typ: 'JWT', alg: 'ES256' }) + '.' + f({ aud, exp, sub: this.env.HERKUNFT });
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, P.key, TXT.encode(s));
+    return (this.J[aud] = { exp, h: `vapid t=${s}.${b64u(sig)}, k=${P.offen}` });
+  }
+}
+
+/* ---------- Ein Konto ----------
+   plan  {g:{Gerät: Adresse}, s, am: zuletzt abgelegt, p: Einträge nach Zeit}
+   stand {bis: bis hierhin ist alles erledigt, still:{Kennung:1}, tot:{Gerät: Adresse}, nach:[noch einmal versuchen]} */
+export class Konto extends DurableObject {
+  async #laden() { if (!this.L) { const m = await this.ctx.storage.get(['plan', 'stand']); this.D = m.get('plan') || null; this.T = m.get('stand') || { bis: 0, still: {}, tot: {}, nach: [] }; this.L = 1; } }
+  #stand() { return this.ctx.storage.put('stand', this.T); }
+  async #wecken() {
+    const D = this.D; if (!D) return;
+    const z = [D.am + ALT, ...this.T.nach.map(x => x.t)], n = D.p.find(x => x.t > this.T.bis); if (n) z.push(n.t);
+    await this.ctx.storage.setAlarm(Math.max(Date.now(), Math.min(...z)));
+  }
+  // Bremse gegen Endlosschleifen: höchstens 60 Pläne je Minute
+  #oft(n) { const m = Math.floor(Date.now() / MIN); if (this.Zm !== m) { this.Zm = m; this.Z = 0; } return ++this.Z > n; }
+
+  async plan(g, s, p) {
+    if (this.#oft(60)) return { viel: 1 }; await this.#laden();
+    const now = Date.now(), T = this.T, alt = new Map((this.D ? this.D.p : []).map(x => [x.h, x.c])), G = Object.keys(g), fehlt = [];
+    // Nichts doppelt senden: Was schon dran war, fällt weg. Was gerade eben fällig wurde, während der Plan unterwegs war, kommt noch.
+    p = p.filter(x => x.t > T.bis && x.t > now - 2 * MIN);
+    for (const x of p) { x.c = { ...alt.get(x.h), ...x.c }; for (const k of Object.keys(x.c)) if (!g[k]) delete x.c[k]; if (G.some(k => !x.c[k])) fehlt.push(x.h); }
+    if (fehlt.length) return { fehlt };
+    for (const k of Object.keys(T.tot)) if (g[k] !== T.tot[k]) delete T.tot[k]; // neu angemeldet oder von der App entfernt
+    this.D = { g, s, am: now, p: p.sort((a, b) => a.t - b.t) }; T.still = {}; T.nach = T.nach.filter(x => p.some(y => y.i === x.i));
+    await this.ctx.storage.put('plan', this.D); await this.#stand(); await this.#wecken();
+    return { n: p.length, tot: Object.keys(T.tot) };
+  }
+  async still(s, L, an) {
+    if (this.#oft(60)) return false; await this.#laden(); if (!this.D || this.D.s !== s) return false;
+    for (const i of L) if (an) delete this.T.still[i]; else if (this.D.p.some(x => x.i === i || x.o === i)) this.T.still[i] = 1;
+    await this.#stand(); return true;
+  }
+  async jetzt(g, x) { if (this.#oft(20) || !x || !x.c) return null; const r = {}; await Promise.all(Object.keys(g).map(async k => { r[k] = x.c[k] ? await this.#senden(g[k], x.c[k], x) : 0; })); return r; }
+  async aus() { this.L = 0; this.D = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
+
+  async alarm() {
+    await this.#laden(); const now = Date.now(), D = this.D, T = this.T; if (!D) return;
+    if (now >= D.am + ALT) return this.aus(); // zwei Monate nicht geöffnet: alles vergessen
+    const dran = D.p.filter(x => x.t > T.bis && x.t <= now + 500), nach = T.nach.filter(x => x.t <= now + 500); T.nach = T.nach.filter(x => x.t > now + 500);
+    for (const x of dran) T.bis = Math.max(T.bis, x.t); await this.#stand(); // zuerst merken, dann senden: lieber einmal zu wenig als doppelt
+    const L = []; for (const x of dran) if (now - x.t < SPAET && !T.still[x.i] && !T.still[x.o]) for (const k of Object.keys(D.g)) L.push({ x, k, n: 0 });
+    for (const r of nach) { const x = D.p.find(y => y.i === r.i); if (x && !T.still[x.i] && !T.still[x.o]) L.push({ x, k: r.k, n: r.n }); }
+    await Promise.all(L.map(async ({ x, k, n }) => { if (!D.g[k] || T.tot[k] || !x.c[k]) return; const st = await this.#senden(D.g[k], x.c[k], x);
+      if (st === 404 || st === 410) T.tot[k] = D.g[k]; else if ((st === 0 || st === 429 || st >= 500) && n < 3) T.nach.push({ i: x.i, k, n: n + 1, t: Date.now() + 10e3 * (n + 1) }); }));
+    if (!this.D) return; // inzwischen gelöscht
+    if (L.length) await this.#stand(); await this.#wecken();
+  }
+  async #senden(url, c, x) {
+    try {
+      const a = await this.env.SCHLUESSEL.get(this.env.SCHLUESSEL.idFromName('1')).ausweis(new URL(url).origin);
+      const r = await fetch(url, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10e3), body: ausB64(c), headers: { Authorization: a.h, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(x.l), Urgency: 'high', ...(x.o ? { Topic: x.o } : {}) } });
+      if (r.body) await r.body.cancel(); return r.status;
+    } catch (e) { return 0; }
+  }
+}

@@ -18,14 +18,20 @@ const karte = async () => {
   if (j.refresh_token && j.refresh_token !== z.r) storage.set("zugang", { ...z, r: j.refresh_token });
   storage.set("karte", { id: j.id_token, bis: Date.now() + (Number(j.expires_in) - 120) * 1000 }); return j.id_token;
 };
+// Schickt Sabrly Mitteilungen selbst (Auszug „m“), verstummen die Erinnerungen zu diesem Haken sofort und nicht erst, wenn Sabrly wieder offen war. f: 1 = erledigt, 0 = doch wieder offen
+const ruhe = async L => {
+  const m = storage.get("ruhe", null); if (!m) return;
+  for (const f of [1, 0]) { const i = L.filter(([, x]) => x.f === f).map(([k]) => m.g[k.split("#")[0]]).filter(Boolean); if (i.length) try { await post("Ruhe", m.u + "/still", { k: m.k, i, ...(f ? {} : { an: 1 }) }); } catch { } }
+};
 // Haken warten in „post“, bis sie angekommen sind. Angekommene bleiben noch 5 Minuten, falls load() gerade einen älteren Stand liest.
 const werfen = async card => {
   const all = storage.get("post", {}), neu = Object.entries(all).filter(([, x]) => !x.ok).slice(-60);
   if (neu.length) await post("Haken", FIRE + ":commit", { writes: [{ update: { name: doc(zugang().u, "ein"), fields: { o: { mapValue: { fields: Object.fromEntries(neu.map(([k, x]) => [k, { stringValue: JSON.stringify(x.o) }])) } } } }, updateMask: { fieldPaths: neu.map(([k]) => "o.`" + k.replace(/[\\`]/g, "\\$&") + "`") } }] }, card);
   const now = storage.get("post", {}); for (const [k, x] of neu) if (now[k]?.at === x.at) now[k].ok = 1;
   storage.set("post", Object.fromEntries(Object.entries(now).filter(([, x]) => !x.ok || x.at > Date.now() - 300000)));
+  await ruhe(neu);
 };
-const getrennt = (s, note) => { for (const k of ["zugang", "karte", "post", "kasten"]) storage.remove(k); Object.assign(s, LEER, { note }); };
+const getrennt = (s, note) => { for (const k of ["zugang", "karte", "post", "kasten", "ruhe"]) storage.remove(k); Object.assign(s, LEER, { note }); };
 // load(): erst Wartendes senden, dann Eingang und Auszug lesen. kurz(a) behält, was dieses Widget zeigt. Ohne Netz bleibt der letzte Stand stehen.
 const holen = async (ctx, kurz) => {
   const s = ctx.state; if (!zugang()) { if (s.st === "da") getrennt(s, ""); return; }
@@ -34,15 +40,15 @@ const holen = async (ctx, kurz) => {
   try {
     let L; try { L = await runde(); if (L && !L[1]) throw new Error("HTTP 403 for Auszug: leer"); } catch (e) { if (!/^HTTP 40[13]/.test(e.message)) throw e; storage.remove("karte"); L = await runde(); }   // Karte ungültig oder Auszug weg: frisch anmelden. So fällt auf, wenn Sabrly getrennt hat
     if (!L) return; const [ein, aus] = L;
-    if (aus) s.a = kurz(JSON.parse(aus.j.stringValue));
+    if (aus) { const a = JSON.parse(aus.j.stringValue); s.a = kurz(a); a.m ? storage.set("ruhe", a.m) : storage.remove("ruhe"); }
     const o = {}; for (const [k, v] of Object.entries(ein?.o?.mapValue?.fields ?? {})) try { o[k] = JSON.parse(v.stringValue); } catch { }
     for (const [k, x] of Object.entries(storage.get("post", {}))) o[k] = x.o;
     s.o = o;
   } catch (e) { if (WEG.test(e.message)) getrennt(s, "Verbindung getrennt"); else if (!s.a) throw e; }
 };
-// Ein Haken: sofort zeigen, dann senden. Klappt das nicht, geht er beim nächsten Laden mit.
-const haken = async (ctx, key, o) => {
-  ctx.state.o = { ...ctx.state.o, [key]: o }; storage.set("post", { ...storage.get("post", {}), [key]: { o, at: Date.now() } });
+// Ein Haken: sofort zeigen, dann senden. Klappt das nicht, geht er beim nächsten Laden mit. fertig: Ist damit alles getan (bei Zählern und Teilen erst am Ziel)?
+const haken = async (ctx, key, o, fertig = !!o.v) => {
+  ctx.state.o = { ...ctx.state.o, [key]: o }; storage.set("post", { ...storage.get("post", {}), [key]: { o, at: Date.now(), f: fertig ? 1 : 0 } });
   try { const card = await karte(); if (card) await werfen(card); } catch (e) { if (WEG.test(e.message)) getrennt(ctx.state, "Verbindung getrennt"); }
 };
 const kasten = code => ({ email: "k-" + code.toLowerCase() + "@widget.sabrly.invalid", password: "Sabrly-" + code, returnSecureToken: true });

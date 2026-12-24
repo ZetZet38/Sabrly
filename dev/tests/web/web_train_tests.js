@@ -597,7 +597,7 @@ await step('training verkleinern',async()=>{
   ACT.wstart({dataset:{day:P().id,d:t}});ACT.wstart({dataset:{day:PU().id,d:t}});ok('mini: untouched training gives way',UI.w.day===PU().id);wClear();UI.page=null;UI.stack=[];document.querySelector('.wrap').style.minHeight='';click('#tab-training');
 });
 await step('training vergessen',async()=>{
-  const now0=window.__now,um=m=>{const z=UI.w.st+m*60000,r=Date.now();window.__now=()=>z+(Date.now()-r)},T=()=>$('#toast').hidden?'':$('#toast').textContent,lauf=()=>cloud('lauf');
+  const mittag=pdate(t).getTime()+432e5-Date.now(),now0=()=>mittag+Date.now(),um=m=>{const z=UI.w.st+m*60000,r=Date.now();window.__now=()=>z+(Date.now()-r)},T=()=>$('#toast').hidden?'':$('#toast').textContent,lauf=()=>cloud('lauf');
   const los=async()=>{window.__now=now0;UI.page=null;UI.stack=[];click('#tab-heute');ACT.wstart({dataset:{day:P().id,d:t}});await wait(40)},satz=j=>click(`[data-a="wset"][data-i="0"][data-j="${j}"]`);
   await los();ok('lauf: cloud knows about the running workout',lauf()&&lauf().st===UI.w.st&&lauf().n===UI.w.n&&!!lauf().g&&Object.keys(lauf()).length===3,JSON.stringify(lauf()));
   satz(0);um(58);satz(1);UI.rest=null;$('#toast').hidden=true;await wait(600);ok('forgotten: quiet before 60 minutes',!T()&&!FEN&&UI.w.er==null);
@@ -629,7 +629,7 @@ await step('training vergessen',async()=>{
   w.it.forEach(z=>z.sets&&z.sets.forEach(q=>q.done=false));wClear();localStorage.setItem(lsKey()+':wo',JSON.stringify(w));UI.wTried=null;render();ok('old workout without a set is dropped',!UI.w);
   // ein anderes Gerät trainiert: nicht anfassen
   __store.set('users/u1/data/lauf',{st:NOW()-6e5,n:'Pull',g:'anderes'});__emit({fromCache:false,hasPendingWrites:false});await wait(60);render();await wait(30);ok('another device is training: hands off',lauf().g==='anderes'&&lauf().st>0&&!UI.w);
-  __store.delete('users/u1/data/lauf');LST=null;wClear();window.__now=now0;UI.page=null;UI.stack=[];ACT.tset();ok('switch in the settings',!!q('[data-a="trem"][aria-checked="true"],[data-a="trem"].on'),q('[data-a="trem"]')&&q('[data-a="trem"]').outerHTML);UI.page=null;UI.stack=[];click('#tab-training');
+  __store.delete('users/u1/data/lauf');LST=null;wClear();window.__now=null;UI.page=null;UI.stack=[];ACT.tset();ok('switch in the settings',!!q('[data-a="trem"][aria-checked="true"],[data-a="trem"].on'),q('[data-a="trem"]')&&q('[data-a="trem"]').outerHTML);UI.page=null;UI.stack=[];click('#tab-training');
 });
 await step('ios details',async()=>{
   click('#tab-training');ACT.wstart({dataset:{day:P().id,d:t}});

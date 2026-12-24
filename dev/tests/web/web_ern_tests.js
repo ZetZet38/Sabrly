@@ -61,7 +61,7 @@ await step('zuerst aus',async()=>{
 await step('Ziele',async()=>{
   click('#tab-essen');ok('fragt nach den Zielen, schlägt nichts vor',q('.ezf')&&/Ziele/.test(q('.ezf').textContent)&&!/\d/.test(q('.ezf').textContent)&&!ERN.z);ok('Ton der Seite',document.documentElement.dataset.tone==='safran');
   click('[data-a="eziele"]');ok('alle Felder leer',qa('[data-ez]').length===4&&qa('[data-ez]').every(e=>!e.value));tip('#z-ak','2300');tip('#z-ap','160');tip('#z-ac','230');tip('#z-af','75');ok('Summe der Makros steht dabei',/2\.235/.test(q('#zs-a').textContent),q('#zs-a').textContent);
-  click('[data-a="ezsave"]');await wait(500);ok('gesichert',ERN.z.k===2300&&ERN.z.f===75&&JSON.parse(cloud('ern').z).p===160&&!q('.ezf'));ok('Anzeige mit Ziel',q('.ek').textContent.includes('kcal von 2.300'));
+  click('[data-a="ezsave"]');for(let i=0;i<60&&!(cloud('ern')&&cloud('ern').z);i++)await wait(50);ok('gesichert',ERN.z.k===2300&&ERN.z.f===75&&JSON.parse(cloud('ern').z).p===160&&!q('.ezf'));ok('Anzeige mit Ziel',q('.ek').textContent.includes('kcal von 2.300'));
 });
 await step('neues Produkt über die Nummer',async()=>{
   __off['4006381333931']=SKYR;start();click('.eact .es');await wait(60);ok('Scanner-Seite mit Ersatzwegen',pg()==='escan'&&!!q('#sc-nr')&&!!q('#sc-foto'));

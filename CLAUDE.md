@@ -10,6 +10,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **App:** eine einzige Datei `index.html` (Vanilla JS, keine Bibliotheken), als PWA auf dem iPhone-Home-Bildschirm.
   Live unter https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
 - **Sync:** Firebase Auth + Firestore (`config.js`, `firestore.rules`).
+- **Mitteilungen:** kleiner Dienst bei Cloudflare (`server/mitteilungen.js`), Sabrly schickt sie selbst (Web Push).
 - **Scriptable-Skript:** `widget/sabrly-widget.js` für die iPhone-App *Scriptable* (Mitteilungen, Garmin-Import, ein kleines Status-Widget).
 - **Claude-Widgets:** private Artefakte in Zeynels Claude-Konto, mit Sabrly verbunden: „Sabrly Gebet“, „Sabrly Heute“, „Sabrly Schicht“, „Sabrly Essen“, „Sabrly Spruch“ (siehe unten).
 - **Garmin:** Läufe und Trainings kommen über die Garmin Personal API ins Skript und von dort nach Firestore.
@@ -53,6 +54,8 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `dev/src/js/bewegung.js` | Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ | ja |
 | `dev/src/js/foto.js` | Profilbild: Auswahl, Ausschnitt, Verkleinern, Entfernen | ja |
 | `dev/src/js/widgets.js` | Verbindung zu den Claude-Widgets: Auszug senden, Haken übernehmen, Seite „Widgets“ | ja |
+| `dev/src/js/mitteilungen.js` | Mitteilungen direkt aus Sabrly: Plan, Verschlüsselung, Abgleich, Seite `snotif` | ja |
+| `server/mitteilungen.js`, `wrangler.jsonc` | Dienst bei Cloudflare, der sie verschickt | ja – Merge auf `main` spielt ihn ein |
 | `dev/src/js/kalender-daten.js` | Kalender: Datenmodell, Schichtsysteme `KSYS`, Mustererkennung `kErkenne`, Feiertage, Termine | ja |
 | `dev/src/js/kalender.js` | Kalender: Reiter, Kopfbild, Monat, Kurzwahl, kleine Fenster, Einrichten, Einstellungen | ja |
 | `dev/src/js/essen-daten.js` | Ernährung: Datenmodell, Zusammenführen, Rechnen, Open Food Facts, Suche, CSV | ja |
@@ -82,13 +85,14 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 24.12.2026: Skript 282 Tests, Claude-Widgets 51 und 109, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1387 Tests, App und Claude-Widgets zusammen 29.
-- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`, `zug`). `zug` zieht das laufende Training mit echten Berührungen herunter und wieder hoch.
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 24.12.2026: Skript 286 Tests, Claude-Widgets 51 und 126, Dienst 48, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1462 Tests, App und Claude-Widgets zusammen 29, App und Dienst zusammen 16.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `mit`, `auth`, `nav`, `nocfg`, `rand`, `start`, `zug`). `zug` zieht das laufende Training mit echten Berührungen herunter und wieder hoch.
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken; dazu die kleinen Fenster und dass die Knopfleiste beim Seitenwechsel stillsteht.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_kal_tests.js` = Kalender, `web_tests.js` = Basis-App.
 - **Claude-Widget-Tests:** `dev/tests/web/fbrest.js` baut Firebase-Anmeldung und Firestore-REST nach (Browser und Node). `web_wid_tests.js` = Seite „Widgets“, Auszug, Eingang; `dev/tests/claude-widget/run.mjs` („Gebet“) und `vier.mjs` (die vier anderen, Gemeinsames in `helfer.mjs`) = Widget-Code in einem kleinen Nachbau der Claude-App (`host.mjs`);
   `ganz.mjs` = echte App und echter Widget-Code miteinander. `LIVE=1 PORT=… node dev/tests/claude-widget/ganz.mjs` macht dasselbe gegen das echte Firebase mit Wegwerfkonten und räumt sie wieder weg.
+- **Mitteilungen:** `web_mit_tests.js` + `pushmock.js` (Erlaubnis, Abo und Dienst nachgebaut), `dev/tests/server/run.mjs` = Dienst in Cloudflares Laufzeit (Miniflare), `dev/tests/server/ganz.mjs` = echte App, echter Dienst, echte `sw.js`, dazu der Vergleich mit dem Skript.
 - **Widget-Tests:** `dev/tests/widget/run.js` ist ein strenger Scriptable-Nachbau (unbekannte Eigenschaften werfen Fehler).
   `actions.js` enthält einen Firestore-REST-Emulator; `garmin_tests.js` / `garmin_sync_tests.js` testen Garmin mit Aufzeichnungen
   aus `fixtures/` (erzeugt von `dev/tests/garmin/gen_*.mjs`).
@@ -116,6 +120,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
   `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.
 - `lauf`: `{st,n,g}` = laufendes Training (Beginn in ms oder 0, Name, Kennung des Geräts), schreibt nur `wMelden()`, liest das Skript für die Erinnerung ans Beenden.
+- `push`: Geräte für Mitteilungen direkt aus Sabrly (siehe dort).
 - `notif`: Status vom Skript (`at` zuletzt geplant, `until` letzte geplante Mitteilung, `n`) – die App liest ihn nur (`NST`, Einstellungen → Mitteilungen, Punkt am Avatar).
 - `garmin`: Status vom Skript (`at`, `err`, `n`, `last`) – die App liest ihn nur (Einstellungen → Training).
 - `pic`: `{img}` = Profilbild als JPEG-Data-URL (320×320, < 60 KB), leer = kein Bild. Eigenes Dokument, damit `state` klein bleibt; lokal unter `lsKey()+':pic'`. Nur über `setPic()` setzen (prüft streng, das Bild landet in einer CSS-Regel).
@@ -207,20 +212,34 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Aufgaben: Kopf mit Satz `taskLine` („Noch drei Dinge“) und Bogen `taskBow` (Anteil erledigt), Kacheln `.prio.p-h|n|l` (Filter `UI.prio`), Schnelleingabe `.qbox`, Gruppen nach Datum als `.list`; Kästchen `.check` in der Farbe der Priorität, Datum rechts.
 - Entfernt und nicht wieder einbauen, außer Zeynel fragt danach: Reiter „Mehr“ und „Statistik“, eigene Hinweistexte, einklappbare Einstellungen, alte Scriptable-Widgets samt Parametern, Morgen-/Abend-Box.
 
-### Mitteilungen (Skript, seit v15)
+### Mitteilungen über Scriptable (Skript, seit v15)
 
 - `syncNotifs()` baut mit `buildPlan(now)` den ganzen Plan neu und gleicht ihn mit den geplanten Mitteilungen ab. iOS erlaubt 64 → `NMAX = 62`.
   Vorrang, wenn es eng wird: Woche, laufendes Training, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Termine, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
 - Kennungen: `sabrly-n-<tag>` tägliche Erinnerung (Text aus `nudgeFor`, wird mit der Zahl der Tage dringlicher), `sabrly-h-<habit>-<tag>` Habit-Uhrzeit, `sabrly-t-<id>` Aufgabe mit Uhrzeit, `sabrly-e-<id>-<tag>` Termin,
   `sabrly-p-<tag>-<i>` Adhan (bis 6 Tage), `…-r<k>` Erinnerung alle 15 Min. (nächste 24 h), `sabrly-p-ende` „laufen aus“, `sabrly-week-<montag>`, `sabrly-l-<minuten>` laufendes Training.
-- **Training vergessen** (v18, `trainNotifs`): aus dem Dokument `lauf`, ab 60 Min. alle 15, die nächsten fünf, bis 4 h. Eine Web-App kann sich ohne Server nicht selbst melden, darum muss das Skript während des Trainings einmal laufen (Automation „App“, z. B. WhatsApp).
+- **Training vergessen** (v18, `trainNotifs`): aus dem Dokument `lauf`, ab 60 Min. alle 15, die nächsten fünf, bis 4 h. Ohne den Dienst kann sich eine Web-App nicht selbst melden, darum muss das Skript während des Trainings einmal laufen (Automation „App“, z. B. WhatsApp).
   Nach dem Beenden verschwinden sie erst beim nächsten Lauf, darum der Knopf „Schon beendet“ (`laufCheck`). `sync` innerhalb von 5 Minuten liest nur `lauf` und plant neu, wenn sich dort etwas geändert hat.
 - Aktuell bleibt der Plan nur, wenn das Skript läuft: **eine** Kurzbefehle-Automation „App geöffnet“ mit dem Text `sync` (Anleitung in der App, Seite `snotif`) oder Status-Widget. So läuft es bei Zeynel seit 24.12.2026 (YouTube, WhatsApp); „Verlassen“ am Gym ging nicht, Kurzbefehle nahm dort keine Adresse an.
   Die Scriptable-Aktion heißt neu „Run saved script named Sabrly“ mit „Input Type: Text“; „Beim Ausführen öffnen“ und „Beim Ausführen anzeigen“ müssen aus sein, sonst springt Scriptable auf. Die alte Aktion zeigt Kurzbefehle rot als veraltet an.
   Ohne Lauf gelten die vorausgeplanten bis zu 21 Tage.
-- **Aussehen der Mitteilungen:** iOS bestimmt es, Symbol und Name sind immer die von Scriptable. Frei sind Titel, Unterzeile, Text, Ton, Knöpfe (und `scriptName` = eigenes Bild beim langen Drücken). Echte Sabrly-Mitteilungen gingen nur per Web Push mit eigenem kleinen Server (z. B. Cloudflare), dann aber ohne Knöpfe wie „Gebetet“ (iOS zeigt sie bei Web-Apps nach bisherigen Berichten nicht). Zeynel am 24.12.2026 erklärt, nicht gebaut.
-  Plan, falls er Ja sagt: Sabrly rechnet den Plan selbst (wie `buildPlan`) und legt ihn verschlüsselt ab, ein kleiner Cloudflare-Dienst verschickt jede Minute, was fällig ist. Frei sind dort laut Doku 100.000 Aufrufe und 100.000 Schreibvorgänge am Tag, 5 Zeitpläne je Konto, 10 ms Rechenzeit je Lauf. Das Konto muss Zeynel selbst anlegen.
+- **Aussehen der Mitteilungen:** iOS bestimmt es, Symbol und Name sind immer die von Scriptable. Frei sind Titel, Unterzeile, Text, Ton, Knöpfe.
+- Schickt Sabrly selbst (Dokument `push` mit einem Gerät) und steht dort `sc:0`, plant das Skript nichts mehr und räumt auf (`STUMM`, v19). Garmin läuft weiter.
 - Zeiten immer über die Wanduhr (`atMin`, `nowMin`), sonst liegt an Umstellungstagen alles eine Stunde daneben. Fehler beim Planen stehen in `sabrly-sync.json` (`err`) und im Menü.
+
+### Mitteilungen direkt aus Sabrly (seit 24.12.2026, Kopf von `dev/src/js/mitteilungen.js` und `server/mitteilungen.js`)
+
+- **Idee:** Das Handy rechnet den ganzen Plan (`pnPlan`, gleiche Regeln wie `buildPlan` im Skript, `dev/tests/server/ganz.mjs` vergleicht beide), verschlüsselt jeden Text für jedes Gerät (`pnChiff`, RFC 8291, auf 64 Bytes aufgefüllt) und legt ihn beim Dienst ab.
+  Der Dienst kennt nur Zeitpunkte, Geräteadressen und Prüfwerte (`pnKenn`), nie Inhalte. Ändert man eine Regel für Mitteilungen, **immer in beiden** (App und Skript), solange es Scriptable gibt.
+- **Dienst** (Cloudflare, frei): `wrangler.jsonc` im Wurzelordner, Worker `sabrly`, je Konto ein Durable Object `Konto` mit Wecker (kein Minutentakt), `Schluessel` erzeugt das VAPID-Paar selbst und gibt den privaten Teil nie heraus. Es gibt **kein Geheimnis**, das jemand eintragen müsste.
+  Cloudflare baut bei jedem Merge auf `main` von selbst. Name im Dashboard und `name` in `wrangler.jsonc` müssen gleich bleiben, sonst schlägt der Bau fehl. Frei sind 100.000 Aufrufe je Tag (Reset 0 Uhr UTC), darüber Fehler, keine Kosten.
+- **Wege:** `GET /` öffentlicher Schlüssel · `POST /plan` ganzer Plan, Texte nur für Neues (fehlt einer: 409 `{fehlt}`) · `/jetzt` Probe · `/aus` alles löschen · `/still` stummschalten ohne Anmeldung (für die Claude-Widgets). Anmeldung mit dem Firebase-Token, CORS nur für GitHub Pages, nur bekannte Push-Dienste.
+- **Abgleich** `pnBald()`/`pnSync()`: nach jeder Änderung (außer Essen und Bild), beim Schließen sofort (`pnSync(true)`), alle 30 Min. offen; nur, wenn sich etwas geändert hat. `pnSync` wartet auf den ersten Eingang der Widgets. Lokaler Stand `lsKey()+':mit'`.
+- Dokument `push` = `{x: Kennwort für Kennungen, d:{Gerät: {e,p,a,n,t} | 0}, sc: 0 = Scriptable aus}`. Ein Abo gilt je Gerät; Apple meldet tote Abos (404/410), der Dienst reicht sie als `tot` durch, `pnPruefen` erneuert still.
+- **Ohne `PUSH_URL`** (config.js) verhält sich alles wie vorher (Seite `snotif` mit Anleitung für Scriptable).
+- `sw.js`: `push` zeigt an und ersetzt Älteres zur selben Sache (`data.g`; iOS beachtet `tag` nicht), `notificationclick` merkt das Ziel im Cache `sabrly-link` (iOS verliert manchmal die Adresse), `pnLink()` springt hin. Texte sind zugleich „Declarative Web Push“ (`web_push:8030`), damit sie auch ohne `sw.js` erscheinen.
+- **Grenzen, ehrlich sagen:** keine Knöpfe in der Mitteilung; der Text der täglichen Erinnerung kennt Haken aus Claude-Widgets erst, wenn Sabrly offen war; Haken brauchen kurz Internet.
+- **Claude-Widgets:** Der Auszug trägt `m` = `{u: Adresse, k: Zugang, g:{Eingangs-Kennung: Gruppe}}`; `ruhe()` in `verbindung.js` ruft nach jedem Haken `/still`. `bauen.mjs` trägt den Host aus `PUSH_URL` ein, also nach dem Eintragen „Sabrly Gebet“ und „Sabrly Heute“ neu hochladen.
 
 ### Claude-Widgets mit Verbindung zu Sabrly (seit 23.12.2026, Kopf von `dev/src/js/widgets.js`)
 
@@ -243,7 +262,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Wochentag mit `PROBE_TAG=0–6`, anderer Fall mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
   Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
-- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Das kleine Scriptable-Widget gefällt Zeynel nicht und soll nicht an Freunde gehen (24.12.2026); für ihre Mitteilungen reicht das Skript mit der Automation, ein Widget ist nicht nötig.
+- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Das kleine Scriptable-Widget gefällt Zeynel nicht und soll nicht an Freunde gehen (24.12.2026); für ihre Mitteilungen brauchen sie nur Sabrly selbst (siehe „Mitteilungen direkt aus Sabrly“).
 
 ### Training (`S.training`, siehe Kopf von `dev/src/js/training.js`)
 
@@ -318,13 +337,14 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Seiten breiter als der Schirm nach Übergängen: `html{overflow-x:clip}` (nicht `hidden`). **`body` bekommt kein `overflow`:** neben `clip` auf `html` wird `body` sonst selbst zum Scroll-Behälter, klebende Kopfzeilen
   rutschen um die Statusleiste nach unten und verdecken die erste Zeile (Fehler in den Einstellungen, 22.12.2026).
 - Kleine Kreise (Haken, +, ×) haben per `::before` eine größere Tippfläche.
-- Mitteilungen/Widgets können die Home-Bildschirm-PWA **nicht** öffnen → Inhalte direkt in die Mitteilung schreiben.
+- Mitteilungen von Scriptable und Widgets können die Home-Bildschirm-PWA **nicht** öffnen (eigene Mitteilungen von Sabrly schon) → Inhalte direkt in die Mitteilung schreiben.
 - Scriptable: Widgets haben wenig Zeit/Speicher → Garmin-Import im Widget begrenzt (Zeitbudget, wenige Einheiten).
 
 ## Offene Liste
 
 Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“; sechste Runde: Kurzwahl, kleine Fenster, Einträge im Monat, neues Kopfbild, Wischen, Liste ohne Schwein, Tag endet um 6 Uhr, neue Verläufe, Habits in Pflaume, größerer Spruch; übersichtliche Essenssuche (eine Zeile je Sorte), Liste ohne Wild und alkoholische Getränke; Wasser in App und Widget; (24.12.2026): Training verkleinern, ein Stand je Übung, Erinnerung ans Beenden. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
+- **Mitteilungen direkt aus Sabrly** (gebaut 24.12.2026): Zeynel legt das Cloudflare-Konto an und nennt die Adresse → `PUSH_URL` in `config.js`, Host in der Umgebung freigeben, live prüfen, „Sabrly Gebet“ und „Sabrly Heute“ neu hochladen. Dann Test auf dem iPhone (Probe, Gebet, Training, gesperrt). Kommen sie zuverlässig: Schalter „Zusätzlich über Scriptable“ aus.
 - **Training:** Rückmeldung einholen – klappt das Herunterziehen am echten iPhone, ist die Pause der Brustpresse jetzt überall gleich, kommen die Erinnerungen bei gesperrtem iPhone (Automation mit WhatsApp und YouTube ist eingerichtet)?
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange, passt das Glas Wasser (auch die Taste fürs Kontrollzentrum). Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
 - **Schichtkalender:** Rückmeldung einholen – stimmt die gewählte Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027 (das Foto zeigte nur bis Juni)?

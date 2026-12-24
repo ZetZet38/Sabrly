@@ -1,0 +1,72 @@
+// Tests für server/mitteilungen.js
+import crypto from 'node:crypto'; import { dienst, geraet, token, auf, zu, warte, bis, KONF } from './umgebung.mjs';
+let ok = 0, bad = 0; const T = (n, c, x) => { if (c) { ok++; console.log('PASS ' + n); } else { bad++; console.log('FAIL ' + n + (x !== undefined ? ' – ' + JSON.stringify(x) : '')); } };
+const [S, S2] = await Promise.all([dienst(), dienst()]), A = token('konto-a'), B = token('konto-b'), now = () => Date.now(), sek = 'geheimes-kennwort-a1', h = () => 'h' + crypto.randomBytes(9).toString('base64url');
+const E = (g, t, txt, x = {}) => ({ h: h(), i: x.i || h(), t, l: 900, c: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, zu(v, txt)])), ...x });
+const adr = g => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.e]));
+// läuft nebenher in einem eigenen Dienst, weil der zweite Versuch erst nach 10 Sekunden kommt
+const nochmal = (async () => {
+  let n = 0; S2.status = () => (n++ ? 201 : 503); const g = { iphone: geraet() }; await S2.ruf('/plan', { g: adr(g), s: sek, p: [E(g, now() + 200, 'nochmal')] }, { tok: A }); await bis(() => S2.post.length);
+  T('Fehler bei Apple: ein zweiter Versuch folgt', !!(await bis(() => S2.post.length > 1, 14000)) && auf(g.iphone, S2.post[1].body) === 'nochmal'); await warte(300); T('und nur einer', S2.post.length === 2); await S2.ende(); })();
+try {
+  // Schlüssel und Zugang
+  let r = await S.ruf('/'); const K = r.j && r.j.k; T('öffentlicher Schlüssel, 65 Byte', r.st === 200 && Buffer.from(K || '', 'base64url').length === 65);
+  T('Schlüssel bleibt gleich', (await S.ruf('/')).j.k === K); T('nur für Sabrly freigegeben', r.h.get('access-control-allow-origin') === KONF.vars.HERKUNFT);
+  r = await S.ruf('/', undefined, { her: 'https://fremd.example' }); T('fremde Seite abgelehnt', r.st === 403 && !r.h.get('access-control-allow-origin'));
+  r = await S.ruf('/plan', undefined, { m: 'OPTIONS' }); T('Voranfrage des Browsers', r.st === 204 && /Authorization/.test(r.h.get('access-control-allow-headers')));
+  const g1 = { iphone: geraet() }, P0 = { g: adr(g1), s: sek, p: [] };
+  T('ohne Anmeldung nichts', (await S.ruf('/plan', P0)).st === 401);
+  T('abgelaufene Anmeldung', (await S.ruf('/plan', P0, { tok: token('konto-a', { exp: Math.floor(now() / 1000) - 600 }) })).st === 401);
+  T('Anmeldung eines anderen Projekts', (await S.ruf('/plan', P0, { tok: token('konto-a', { aud: 'anderes' }) })).st === 401);
+  T('Anmeldung ohne Unterschrift', (await S.ruf('/plan', P0, { tok: token('konto-a', {}, { alg: 'none' }) })).st === 401);
+  T('verfälschte Anmeldung', (await S.ruf('/plan', P0, { tok: A.replace(/\.[^.]+\./, '.' + Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(A.split('.')[1], 'base64url')), sub: 'konto-b' })).toString('base64url') + '.') })).st === 401);
+  T('gibt es nicht', (await S.ruf('/x', {}, { tok: A })).st === 404);
+
+  // Eingaben
+  for (const [n, u] of [['fremder Server', 'https://example.com/x'], ['kein https', 'http://web.push.apple.com/x'], ['anderer Port', 'https://web.push.apple.com:8443/x'], ['angehängte Domain', 'https://web.push.apple.com.example.com/x'], ['Zugang in der Adresse', 'https://web.push.apple.com@example.com/x']]) T('Adresse abgelehnt: ' + n, (await S.ruf('/plan', { ...P0, g: { a: u } }, { tok: A })).st === 400);
+  T('kaputter Inhalt', (await S.ruf('/plan', '{', { tok: A, roh: 1 })).st === 400); T('ohne Geräte', (await S.ruf('/plan', { ...P0, g: {} }, { tok: A })).st === 400);
+  T('zu viele Einträge', (await S.ruf('/plan', { ...P0, p: Array.from({ length: 501 }, () => ({ h: h(), i: h(), t: 1, l: 60 })) }, { tok: A })).st === 400);
+  T('zu groß', (await S.ruf('/plan', 'x'.repeat(1.6e6), { tok: A, roh: 1 })).st === 413);
+
+  // Pünktlich senden
+  const t0 = now(), a = E(g1, t0 + 700, 'Asr · 14:12', { o: 'gruppe1' }), b = E(g1, t0 + 1500, 'Asr · noch 2 h', { i: 'stumm-1' }), c = E(g1, t0 + 60000, 'später');
+  r = await S.ruf('/plan', { g: adr(g1), s: sek, p: [c, a, b] }, { tok: A }); T('Plan angenommen', r.st === 200 && r.j.n === 3 && !r.j.tot.length && /^[0-9a-f]{64}\./.test(r.j.k), r); const zugang = r.j.k;
+  await bis(() => S.post.length); const x = S.post[0]; T('pünktlich', x && x.am - a.t >= -500 && x.am - a.t < 1200, x && x.am - a.t); T('richtiges Gerät', x.url === g1.iphone.e);
+  T('Text nur auf dem Gerät lesbar', auf(g1.iphone, x.body) === 'Asr · 14:12' && !x.body.toString('latin1').includes('Asr'));
+  T('Kopfzeilen', x.h['content-encoding'] === 'aes128gcm' && x.h.ttl === '900' && x.h.urgency === 'high' && x.h.topic === 'gruppe1', x.h);
+  const m = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(x.h.authorization), cl = JSON.parse(Buffer.from(m[2], 'base64url')), raw = Buffer.from(m[4], 'base64url');
+  const pk = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: raw.subarray(1, 33).toString('base64url'), y: raw.subarray(33).toString('base64url') }, format: 'jwk' });
+  T('Ausweis stimmt', m[4] === K && crypto.verify('SHA256', Buffer.from(m[1] + '.' + m[2]), { key: pk, dsaEncoding: 'ieee-p1363' }, Buffer.from(m[3], 'base64url')) && cl.aud === 'https://web.push.apple.com' && /^https:/.test(cl.sub) && cl.exp - now() / 1000 < 86400 && cl.exp > now() / 1000, cl);
+
+  // Stummschalten (Claude-Widget)
+  T('Stummschalten mit falschem Kennwort', (await S.ruf('/still', { k: zugang.slice(0, -2) + 'zz', i: ['stumm-1'] }, { her: null })).st === 403);
+  T('Stummschalten ohne Anmeldung', (await S.ruf('/still', { k: zugang, i: ['stumm-1', 'gibt-es-nicht'] }, { her: null })).st === 200);
+  await warte(Math.max(0, b.t - now()) + 500); T('stummgeschaltet: kommt nicht', S.post.length === 1);
+
+  // Neuer Plan: Bekanntes ohne Text, Gestrichenes kommt nicht, Vergangenes nie doppelt
+  const t1 = now(), d = E(g1, t1 + 900, 'neu'), ohne = ({ c, ...e }) => e, weg = E(g1, t1 + 700, 'gestrichen');
+  T('mit zusätzlichem Eintrag', (await S.ruf('/plan', { g: adr(g1), s: sek, p: [c, weg] }, { tok: A })).j.n === 2);
+  r = await S.ruf('/plan', { g: adr(g1), s: sek, p: [a, ohne(c), ohne(d)] }, { tok: A }); T('fehlender Text wird gemeldet', r.st === 409 && r.j.fehlt.length === 1 && r.j.fehlt[0] === d.h, r.j);
+  r = await S.ruf('/plan', { g: adr(g1), s: sek, p: [a, ohne(c), d] }, { tok: A }); T('Bekanntes ohne Text, Gesendetes fällt weg', r.st === 200 && r.j.n === 2, r.j);
+  await bis(() => S.post.length > 1); await warte(400); T('Gestrichenes kommt nicht, nichts doppelt', S.post.length === 2 && auf(g1.iphone, S.post[1].body) === 'neu', S.post.length);
+  // Während der Plan unterwegs war, wurde etwas fällig: kommt sofort, einmal
+  const e = E(g1, now() - 800, 'gerade eben'); await S.ruf('/plan', { g: adr(g1), s: sek, p: [ohne(c), { ...e, t: now() - 50 }] }, { tok: A }); await bis(() => S.post.length > 2); T('gerade eben fällig: kommt sofort', S.post.length === 3 && auf(g1.iphone, S.post[2].body) === 'gerade eben');
+  const f = E(g1, now() - 200000, 'alt'); r = await S.ruf('/plan', { g: adr(g1), s: sek, p: [f] }, { tok: A }); T('längst vorbei: kommt nicht', r.j.n === 0);
+
+  // Zwei Geräte, eins gibt es nicht mehr
+  const g2 = { iphone: geraet(), ipad: geraet() }; S.post.length = 0; S.status = p => p.url === g2.ipad.e ? 410 : 201;
+  await S.ruf('/plan', { g: adr(g2), s: sek, p: [E(g2, now() + 300, 'eins'), E(g2, now() + 1100, 'zwei')] }, { tok: A }); await bis(() => S.post.length >= 3); await warte(300);
+  T('an beide Geräte, danach nur noch ans vorhandene', S.post.length === 3 && S.post.filter(p => p.url === g2.ipad.e).length === 1, S.post.length);
+  r = await S.ruf('/plan', { g: adr(g2), s: sek, p: [] }, { tok: A }); T('App erfährt vom toten Gerät', r.j.tot.join() === 'ipad', r.j); r = await S.ruf('/plan', { g: adr({ iphone: g2.iphone }), s: sek, p: [] }, { tok: A }); T('danach vergessen', !r.j.tot.length);
+  r = await S.ruf('/plan', { g: adr(g2), s: sek, p: [ohne(E(g2, now() + 9e5, 'x'))] }, { tok: A }); T('neues Gerät: Text wird nachgefordert', r.st === 409);
+
+  // Probe, getrennte Konten, Löschen
+  const g3 = { iphone: geraet() }; S.status = () => 201; S.post.length = 0; const g4 = { handy: geraet('fcm.googleapis.com') }; r = await S.ruf('/jetzt', { g: adr(g4), p: [E(g4, 0, 'Probe')] }, { tok: B }); T('Probe kommt sofort an', r.j.r.handy === 201 && auf(g4.handy, S.post[0].body) === 'Probe' && JSON.parse(Buffer.from(S.post[0].h.authorization.split('.')[1], 'base64url')).aud === 'https://fcm.googleapis.com');
+  S.post.length = 0; await S.ruf('/plan', { g: adr(g3), s: sek, p: [E(g3, now() + 900, 'A')] }, { tok: A }); await S.ruf('/plan', { g: adr(g4), s: 'geheimes-kennwort-b1', p: [E(g4, now() + 900, 'B')] }, { tok: B });
+  T('löschen', (await S.ruf('/aus', {}, { tok: B })).st === 200); await bis(() => S.post.length); await warte(700); T('Konten sind getrennt, Gelöschtes kommt nicht', S.post.length === 1 && auf(g3.iphone, S.post[0].body) === 'A');
+  // Großer Plan: drei Geräte, 200 Einträge
+  const g5 = { a: geraet(), b: geraet(), c: geraet() }, viel = Array.from({ length: 200 }, (_, i) => E(g5, now() + 36e5 + i * 9e5, 'x'.repeat(260))), t5 = now(); r = await S.ruf('/plan', { g: adr(g5), s: sek, p: viel }, { tok: token('konto-c') }); T('großer Plan passt', r.st === 200 && r.j.n === 200, [r, JSON.stringify(viel).length]);
+  T('Bremse', (await Promise.all(Array.from({ length: 70 }, () => S.ruf('/plan', { g: adr(g5), s: sek, p: [] }, { tok: token('konto-d') })))).some(q => q.st === 429));
+  T('Google nur selten gefragt', S.google <= 2, S.google); T('keine fremden Aufrufe', !S.fremd.length, S.fremd);
+} catch (e) { T('ohne Absturz', false, String(e && e.stack) + (e && e.cause ? " Ursache: " + e.cause.stack : "")); }
+await nochmal; await S.ende(); console.log(`ALL ${ok + bad} PASS ${ok} FAIL ${bad}`); process.exit(bad ? 1 : 0);

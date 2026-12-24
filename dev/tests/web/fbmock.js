@@ -26,7 +26,7 @@
   const pub=()=>cur?{uid:cur.uid,email:cur.email}:null;
   const fire=()=>cbs.forEach(cb=>cb(pub()));
   const w=ms=>new Promise(r=>setTimeout(r,ms));
-  const AUTH={onAuthStateChanged(cb){cbs.push(cb);setTimeout(()=>cb(pub()),20);return()=>{}},
+  const AUTH={get currentUser(){return cur?{uid:cur.uid,email:cur.email,getIdToken:async neu=>window.__token?window.__token(cur.uid,!!neu):'tok-'+cur.uid}:null},onAuthStateChanged(cb){cbs.push(cb);setTimeout(()=>cb(pub()),20);return()=>{}},
     async signInWithEmailAndPassword(e,p){await w(20);const u=users[e];if(!u||u.pw!==p)throw{code:'auth/invalid-credential'};cur={uid:u.uid,email:e};setTimeout(fire,5)},
     async createUserWithEmailAndPassword(e,p){await w(20);if(users[e])throw{code:'auth/email-already-in-use'};if(p.length<6)throw{code:'auth/weak-password'};users[e]={uid:'u'+(Object.keys(users).length+1),pw:p};cur={uid:users[e].uid,email:e};setTimeout(fire,5)},
     async sendPasswordResetEmail(e){await w(10);window.__reset=e},

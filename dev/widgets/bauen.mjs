@@ -6,7 +6,8 @@ const W = path.dirname(fileURLToPath(import.meta.url)), lies = p => fs.readFileS
 const alle = fs.readdirSync(W).filter(f => f.endsWith('.json') && !f.includes('-')).map(f => f.slice(0, -5));
 for (const n of process.argv.slice(2).length ? process.argv.slice(2) : alle) {
   const code = lies(n + '.js').replace(/\/\* TEIL (\w+) \*\/\n/g, (_, t) => lies(t + '.js')).replace('@WEBKEY@', wert('apiKey')).replace('@PROJEKT@', wert('projectId'));
-  const schreib = (o, c) => { fs.mkdirSync(path.join(W, 'out', o), { recursive: true }); fs.writeFileSync(path.join(W, 'out', o, 'widget.js'), c); fs.writeFileSync(path.join(W, 'out', o, 'widget.json'), JSON.stringify({ ...JSON.parse(lies(n + '.json')), ...(o === n ? { updates: [] } : {}) })); }; // Vor dem Verbinden ändert sich nichts von selbst, darum prüft check.mjs die Zeilen „updates“ nur an der Probe
+  const J = JSON.parse(lies(n + '.json')), DIENST = (/PUSH_URL\s*=\s*"([^"]*)"/.exec(C) || [])[1]; // Wer abhakt, stoppt die Erinnerungen beim Dienst für Mitteilungen (ruhe in verbindung.js)
+  const schreib = (o, c) => { fs.mkdirSync(path.join(W, 'out', o), { recursive: true }); fs.writeFileSync(path.join(W, 'out', o, 'widget.js'), c); fs.writeFileSync(path.join(W, 'out', o, 'widget.json'), JSON.stringify({ ...J, hosts: [...J.hosts, ...(DIENST && /haken\(ctx/.test(c.split('const verbinden')[1]) ? [new URL(DIENST).host] : [])], ...(o === n ? { updates: [] } : {}) })); }; // Vor dem Verbinden ändert sich nichts von selbst, darum prüft check.mjs die Zeilen „updates“ nur an der Probe
   schreib(n, code);
   const probe = await import(fs.existsSync(path.join(W, n + '-probe.mjs')) ? './' + n + '-probe.mjs' : './probe.mjs'), eins = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(n + ': ' + a); return s.replace(a, () => b); };
   const zeit = new Date();
