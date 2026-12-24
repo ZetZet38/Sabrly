@@ -112,7 +112,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(trInput(el,true)||eInput(el,true)||kInput(el,true))return;
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30).trim();touch('state',150);flashSaved('set');return}
   if(el.dataset.qd)return;
-  if(el.dataset.pset){PS()[el.dataset.pset]=el.value;touch('state',150);render();return}
+  if(el.dataset.pset){PS()[el.dataset.pset]=el.dataset.pset==='alle'?+el.value:el.value;touch('state',150);render();return}
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
@@ -122,8 +122,9 @@ document.addEventListener('change',e=>{const el=e.target;
 let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
-let lastDay=null;setInterval(()=>{const t=today();if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
+let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
+  if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);pnBald(1500);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});

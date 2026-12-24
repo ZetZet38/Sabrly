@@ -11,9 +11,10 @@
    POST /plan    {g:{Gerät: Adresse}, s: Kennwort zum Stummschalten, p:[{h: Prüfwert, i: Kennung, t: Zeit in ms, l: Gültigkeit in s, o?: Gruppe, c?:{Gerät: Text}}]}
                  Texte, die der Dienst schon hat, lässt die App weg. Fehlt ihm einer: 409 {fehlt:[h]}. Sonst {n, k: Zugang zum Stummschalten, tot:[Geräte]}
    POST /jetzt   {g, p:[ein Eintrag]} sofort senden (Probe), {r:{Gerät: Status}}
+   POST /pause   {g, p:[ein Eintrag] oder []} Ende der Pause im Training: liegt neben dem Plan, ersetzt die vorige, leer = löschen
    POST /aus     alles zu diesem Konto löschen
    POST /still   {k: Zugang, i:[Kennungen], an?: 1 = wieder erlauben}  – für die Claude-Widgets, ohne Anmeldung, kann nur stummschalten
-   /plan, /jetzt und /aus brauchen die Firebase-Anmeldung der App (Authorization: Bearer …). */
+   /plan, /jetzt, /pause und /aus brauchen die Firebase-Anmeldung der App (Authorization: Bearer …). */
 import { DurableObject } from 'cloudflare:workers';
 
 const MIN = 60e3, TAG = 864e5, SPAET = 15 * MIN, ALT = 60 * TAG;
@@ -77,12 +78,13 @@ export default {
         let id; try { id = env.KONTO.idFromString(m[1]); } catch (e) { throw new Nein(403, 'zugang'); }
         const r = await env.KONTO.get(id).still(m[2], b.i, !!b.an); if (!r) throw new Nein(403, 'zugang'); return antw({ ok: 1 });
       }
-      if (!['/plan', '/jetzt', '/aus'].includes(u.pathname)) throw new Nein(404, 'gibt es nicht');
+      if (!['/plan', '/jetzt', '/pause', '/aus'].includes(u.pathname)) throw new Nein(404, 'gibt es nicht');
       const id = env.KONTO.idFromName(await wer(req, env)), K = env.KONTO.get(id);
       if (u.pathname === '/aus') { await K.aus(); return antw({ ok: 1 }); }
-      const b = await lesen(req), g = geraete(b.g); if (!Array.isArray(b.p) || b.p.length > (u.pathname === '/jetzt' ? 1 : MAXP)) throw new Nein(400, 'plan');
+      const b = await lesen(req), g = geraete(b.g); if (!Array.isArray(b.p) || b.p.length > (u.pathname === '/plan' ? MAXP : 1)) throw new Nein(400, 'plan');
       const p = b.p.map(x => eintrag(x, g));
       if (u.pathname === '/jetzt') { const r = await K.jetzt(g, p[0]); return r ? antw({ r }) : antw({ err: 'zu oft' }, 429); }
+      if (u.pathname === '/pause') { if (!(await K.pause(g, p[0] || null))) throw new Nein(429, 'zu oft'); return antw({ n: p.length }); }
       if (!/^[\w-]{16,64}$/.test(b.s || '')) throw new Nein(400, 'inhalt');
       const r = await K.plan(g, b.s, p); if (r.viel) throw new Nein(429, 'zu oft'); return r.fehlt ? antw({ fehlt: r.fehlt }, 409) : antw({ n: r.n, tot: r.tot, k: id.toString() + '.' + b.s });
     } catch (e) { if (e instanceof Nein) return antw({ err: e.message }, e.st); return antw({ err: 'fehler' }, 500); }
@@ -113,13 +115,14 @@ export class Schluessel extends DurableObject {
 
 /* ---------- Ein Konto ----------
    plan  {g:{Gerät: Adresse}, s, am: zuletzt abgelegt, p: Einträge nach Zeit}
+   pause {g, x: Eintrag} höchstens eine, wird nach dem Senden gelöscht
    stand {bis: bis hierhin ist alles erledigt, still:{Kennung:1}, tot:{Gerät: Adresse}, nach:[noch einmal versuchen]} */
 export class Konto extends DurableObject {
-  async #laden() { if (!this.L) { const m = await this.ctx.storage.get(['plan', 'stand']); this.D = m.get('plan') || null; this.T = m.get('stand') || { bis: 0, still: {}, tot: {}, nach: [] }; this.L = 1; } }
+  async #laden() { if (!this.L) { const m = await this.ctx.storage.get(['plan', 'stand', 'pause']); this.P = m.get('pause') || null; this.D = m.get('plan') || null; this.T = m.get('stand') || { bis: 0, still: {}, tot: {}, nach: [] }; this.L = 1; } }
   #stand() { return this.ctx.storage.put('stand', this.T); }
   async #wecken() {
-    const D = this.D; if (!D) return;
-    const z = [D.am + ALT, ...this.T.nach.map(x => x.t)], n = D.p.find(x => x.t > this.T.bis); if (n) z.push(n.t);
+    const D = this.D, P = this.P, z = P ? [P.x.t] : [], n = D && D.p.find(x => x.t > this.T.bis);
+    if (D) z.push(D.am + ALT, ...this.T.nach.map(x => x.t)); if (n) z.push(n.t); if (!z.length) return;
     await this.ctx.storage.setAlarm(Math.max(Date.now(), Math.min(...z)));
   }
   // Bremse gegen Endlosschleifen: höchstens 60 Pläne je Minute
@@ -143,17 +146,24 @@ export class Konto extends DurableObject {
     await this.#stand(); return true;
   }
   async jetzt(g, x) { if (this.#oft(20) || !x || !x.c) return null; const r = {}; await Promise.all(Object.keys(g).map(async k => { r[k] = x.c[k] ? await this.#senden(g[k], x.c[k], x) : 0; })); return r; }
-  async aus() { this.L = 0; this.D = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
+  async pause(g, x) {
+    if (this.#oft(60)) return false; await this.#laden(); const now = Date.now();
+    this.P = x && x.c && x.t > now - 5e3 && x.t < now + 36e5 ? { g, x } : null; if (this.P) await this.ctx.storage.put('pause', this.P); else await this.ctx.storage.delete('pause');
+    await this.#wecken(); return true;
+  }
+  async aus() { this.L = 0; this.D = this.P = null; await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); }
 
   async alarm() {
-    await this.#laden(); const now = Date.now(), D = this.D, T = this.T; if (!D) return;
+    await this.#laden(); const now = Date.now(), D = this.D, T = this.T, P = this.P;
+    let pause = null; if (P && P.x.t <= now + 500) { this.P = null; await this.ctx.storage.delete('pause'); if (now - P.x.t < 2 * MIN) pause = Promise.all(Object.keys(P.g).map(k => P.x.c[k] && this.#senden(P.g[k], P.x.c[k], P.x))); }
+    if (!D) { await pause; return this.#wecken(); }
     if (now >= D.am + ALT) return this.aus(); // zwei Monate nicht geöffnet: alles vergessen
     const dran = D.p.filter(x => x.t > T.bis && x.t <= now + 500), nach = T.nach.filter(x => x.t <= now + 500); T.nach = T.nach.filter(x => x.t > now + 500);
     for (const x of dran) T.bis = Math.max(T.bis, x.t); await this.#stand(); // zuerst merken, dann senden: lieber einmal zu wenig als doppelt
     const L = []; for (const x of dran) if (now - x.t < SPAET && !T.still[x.i] && !T.still[x.o]) for (const k of Object.keys(D.g)) L.push({ x, k, n: 0 });
     for (const r of nach) { const x = D.p.find(y => y.i === r.i); if (x && !T.still[x.i] && !T.still[x.o]) L.push({ x, k: r.k, n: r.n }); }
-    await Promise.all(L.map(async ({ x, k, n }) => { if (!D.g[k] || T.tot[k] || !x.c[k]) return; const st = await this.#senden(D.g[k], x.c[k], x);
-      if (st === 404 || st === 410) T.tot[k] = D.g[k]; else if ((st === 0 || st === 429 || st >= 500) && n < 3) T.nach.push({ i: x.i, k, n: n + 1, t: Date.now() + 10e3 * (n + 1) }); }));
+    await Promise.all([pause, ...L.map(async ({ x, k, n }) => { if (!D.g[k] || T.tot[k] || !x.c[k]) return; const st = await this.#senden(D.g[k], x.c[k], x);
+      if (st === 404 || st === 410) T.tot[k] = D.g[k]; else if ((st === 0 || st === 429 || st >= 500) && n < 3) T.nach.push({ i: x.i, k, n: n + 1, t: Date.now() + 10e3 * (n + 1) }); })]);
     if (!this.D) return; // inzwischen gelöscht
     if (L.length) await this.#stand(); await this.#wecken();
   }

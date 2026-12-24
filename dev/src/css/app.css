@@ -35,7 +35,7 @@
   --spring:cubic-bezier(.2,.9,.25,1);
   --side:max(16px,env(safe-area-inset-left,0px));
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
-  --luft:min(10px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* der Schleier von iOS läuft bis rund 30 pt unter die Statusleiste aus: Schrift beginnt erst, wo er kaum noch da ist */
+  --luft:min(16px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* der Schleier von iOS läuft bis rund 30 pt unter die Statusleiste aus: Schrift beginnt erst, wo er kaum noch da ist */
   --mh:max(520px,64vh); /* Höhe der stehenden Farbfläche */
   --tabh:58px;--sheet:#FBFCFB;--toast:#1A211E;
   color-scheme:light;
@@ -388,6 +388,7 @@ html[data-theme="dark"] .pcols .pc{background:#185535}
 .mood button.on{opacity:1;transform:scale(1.1);animation:pop .3s var(--spring)}
 .mood button .f{fill:color-mix(in srgb,var(--mc) 22%,transparent);stroke:none}
 .mood button.on .f{fill:var(--mc)}
+.msvg .e{fill:var(--mc)}.msvg .l{stroke:var(--mc)}
 .mood button.on .l{stroke:var(--mk,#fff)}
 .mood button.on .e{fill:var(--mk,#fff)}
 html[data-theme="dark"]{--mk:#0B120E}

@@ -11,7 +11,7 @@
     if(pf==='/'){if(!P.key){const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);P.key=b64(await crypto.subtle.exportKey('raw',kp.publicKey))}return J({k:P.key})}
     if(!/^Bearer tok-/.test(o.headers.Authorization||''))return J({err:'anmeldung'},401);if(P.st)return J({},P.st);
     if(pf==='/plan'){const alt=P.plan?P.plan.c:{},c={},fehlt=[];for(const x of b.p){c[x.h]={...alt[x.h],...x.c};if(Object.keys(b.g).some(k=>!c[x.h][k]))fehlt.push(x.h)}if(fehlt.length)return J({fehlt},409);P.plan={g:b.g,s:b.s,p:b.p,c};return J({n:b.p.length,tot:P.tot.splice(0),k:'f'.repeat(64)+'.'+b.s})}
-    if(pf==='/jetzt'){P.probe=b;return J({r:Object.fromEntries(Object.keys(b.g).map(k=>[k,P.jetzt]))})}if(pf==='/aus'){P.aus++;P.plan=null;return J({ok:1})}return J({},404)};
+    if(pf==='/pause'){if(P.altDienst)return J({err:'gibt es nicht'},404);P.pause=b.p[0]||null;return J({n:b.p.length})}if(pf==='/jetzt'){P.probe=b;return J({r:Object.fromEntries(Object.keys(b.g).map(k=>[k,P.jetzt]))})}if(pf==='/aus'){P.aus++;P.plan=null;return J({ok:1})}return J({},404)};
   // Entschlüsseln wie das Gerät (RFC 8291), unabhängig vom Code der App geschrieben
   const aus=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),C=crypto.subtle,T=new TextEncoder();
   P.lies=async(s,sub=P.sub)=>{const B=aus(s),salt=B.slice(0,16),n=B[20],as=B.slice(21,21+n),ct=B.slice(21+n),j=sub.toJSON().keys,mac=async(k,...d)=>new Uint8Array(await C.sign('HMAC',await C.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']),new Uint8Array(d.flatMap(x=>[...x]))));

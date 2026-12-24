@@ -1,10 +1,16 @@
-/* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ---------- */
+/* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ----------
+   Auf dem iPhone gilt Web Audio als Nebengeräusch: Es mischt sich unter laufende Musik, schweigt aber, wenn das iPhone stumm ist. Als „playback“ klingt es immer, hält dafür fremde Musik an.
+   Das macht Sabrly nur mit dem Schalter „Auch bei stummem iPhone“ (T.laut), erst im Moment des Tons, und schließt danach den AudioContext: Erst dann läuft die Musik weiter.
+   Ein neuer geht nur bei einem Tipp auf, darum ruft jedes Abhaken acUnlock(). Bei gesperrtem iPhone steht Sabrly still, dafür gibt es die Mitteilung (pzMelden). */
 let AC=null,WL=null;
-// Audio muss auf dem iPhone einmal durch einen Tipp freigeschaltet werden (passiert beim Abhaken eines Satzes)
-function acUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
-function beep(force,T){if(!force&&(!TR()||TR().snd===false))return;try{if(!AC)return;if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02;
-  (T||[[0,880],[.24,880],[.48,1320]]).forEach(([dt,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.55,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+.45)})}catch(e){}}
+const acArt=a=>{try{if(navigator.audioSession)navigator.audioSession.type=a}catch(e){}};
+function acUnlock(){acArt('transient');
+  try{if(!AC||AC.state==='closed')AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function beep(force,T){const A=AC,laut=!!(TR()&&TR().laut&&navigator.audioSession),an=Date.now();if((!force&&(!TR()||TR().snd===false))||!A||A.state==='closed')return;
+  const los=()=>{if(Date.now()-an>1500)return;const t0=A.currentTime+(laut?.25:.02); // zu spät freigegeben: lieber still
+    (T||[[0,880],[.24,880],[.48,1320]]).forEach(([dt,f])=>{const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.9,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(A.destination);o.start(t0+dt);o.stop(t0+dt+.45)})};
+  try{if(laut){acArt('playback');AC=null;setTimeout(()=>{try{A.close()}catch(e){}acArt('transient')},1700)}
+    if(A.state==='running')los();else Promise.resolve(A.resume()).then(los).catch(()=>{})}catch(e){}}
 function tflash(){document.body.classList.remove('tflash');void document.body.offsetWidth;document.body.classList.add('tflash');setTimeout(()=>document.body.classList.remove('tflash'),1000)}
 async function wakeOn(){if(!TR()||TR().wake===false||!('wakeLock' in navigator))return;try{if(!WL||WL.released)WL=await navigator.wakeLock.request('screen')}catch(e){}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
@@ -96,6 +102,8 @@ Object.assign(ACT,{
   tsnd:()=>{const T=TR();T.snd=T.snd===false;touch('state',300);if(T.snd){acUnlock();beep(true)}render()},
   twake:()=>{const T=TR();T.wake=T.wake===false;touch('state',300);render()},
   trem:()=>{const T=TR();T.rem=T.rem===false;touch('state',300);wMelden();render()},
+  tlaut:()=>{const T=TR();T.laut=!T.laut;touch('state',300);if(T.laut){acUnlock();setTimeout(()=>beep(true),60)}render()},
+  tpm:()=>{const T=TR();T.pm=!T.pm;touch('state',300);if(T.pm&&!pnHier()&&UI.page&&UI.page.t!=='snotif')go({t:'snotif'});else render()},
   tsndtest:()=>{acUnlock();setTimeout(()=>beep(true),60);tflash()},
   weeknotify:()=>{S.settings.weekNotify=S.settings.weekNotify===false;touch('state',300);render()},
   gahide:el=>gaHide(el.dataset.d,el.dataset.id)});

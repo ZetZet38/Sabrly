@@ -41,7 +41,7 @@ Sobald der Dienst läuft (Adresse `PUSH_URL` in `config.js`), schickt Sabrly sei
 1. Sabrly auf den Home-Bildschirm legen und anmelden (iOS 16.4 oder neuer).
 2. Auf Heute „Mitteilungen einschalten“ antippen, dann „Mitteilungen erlauben“.
 
-Mehr ist nicht nötig, kein Scriptable und keine Automation. Es kommt das Gleiche wie bisher: Gebete, Habits und Aufgaben, Termine, „Woche planen“ und das laufende Training.
+Mehr ist nicht nötig, kein Scriptable und keine Automation. Es kommt das Gleiche wie bisher: Gebete, Habits und Aufgaben, Termine, „Woche planen“ und das laufende Training. Neu dazu, wenn du sie einschaltest: das Ende einer Pause im Training.
 Hakst du etwas in Sabrly ab, sind die übrigen Erinnerungen dafür sofort weg (dein Handy braucht dafür kurz Internet). Ein Tipp öffnet die passende Seite. Knöpfe in der Mitteilung gibt es nicht.
 Nutzt du daneben noch Scriptable, kommt alles doppelt, bis du unter Einstellungen → Mitteilungen „Zusätzlich über Scriptable“ ausschaltest. Garmin läuft dort weiter.
 
@@ -56,7 +56,7 @@ Ohne den Dienst übernimmt das Scriptable-Skript:
 
 - **Habits und Aufgaben:** jeden Tag zur eingestellten Uhrzeit (Standard 20:00), solange etwas offen ist – auch nach dem 3., 10. oder 21. ausgelassenen Tag.
   Dazu Habits und Aufgaben mit eigener Uhrzeit.
-- **Gebete:** zum Beginn, danach alle 15 Minuten, bis abgehakt ist.
+- **Gebete:** zum Beginn, danach alle 15 Minuten (oder in deinem Abstand), bis abgehakt ist.
 - **Termine** aus dem Kalender, wenn du dort eine Erinnerung gewählt hast (die nächsten acht, bis fünf Wochen voraus).
 - **Woche planen:** Sonntag um 18 Uhr, wenn die nächste Woche noch leer ist.
 - **Laufendes Training:** ab 60 Minuten alle 15, falls du das Beenden vergisst. Dafür muss das Skript während des Trainings einmal laufen.
@@ -128,7 +128,7 @@ In Sabrly unter Einstellungen → Gebet einschalten und die Stadt wählen. Je fr
 dann 20, im letzten Drittel der Nacht 10; nachgeholt 10). Gesperrt vor Beginn, Uhrzeit ändern per langem Druck (✎).
 In der Moschee gebetet: lange auf das Gebet drücken → Schalter „In der Moschee“ → Sichern. Das Gebet bekommt eine kleine
 goldene Kuppel; die Statistik zeigt pro Gebet und insgesamt (7/30 Tage), wie oft, der Wochenrückblick ebenfalls. Ein Gebet in der Moschee zählt immer 100 %.
-Adhan-Mitteilungen kommen zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist –
+Adhan-Mitteilungen kommen zu Gebetsbeginn, danach alle 15 Minuten, solange das Gebet nicht abgehakt ist (Abstand von 10 bis 60 Minuten wählbar: Einstellungen → Mitteilungen → „Ans Gebet erinnern“) –
 bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken
 stoppt die Erinnerungen sofort. Laufen sie noch über Scriptable, geht das nur in der Mitteilung selbst, sonst erst beim nächsten Lauf des Skripts (siehe Mitteilungen).
 
@@ -152,7 +152,7 @@ Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter *
   Kaffee, Tee, Saft oder Ayran aus deiner Essensliste zählen von selbst mit. Den Schnitt zeigt die Wochenübersicht. Ausschalten: Einstellungen → Ernährung → Wasser.
 - **Nach Mitternacht** fragt Sabrly, zu welchem Tag das Essen gehört.
 - **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu.
-- **Tag fertig:** Der Tag endet am nächsten Morgen um 6 Uhr von selbst (oder früher mit dem Schalter) und zählt dann für den Wochenschnitt. Fehlt noch etwas, schalte ihn an dem Tag wieder aus. Leere Tage zählen nie.
+- **Tag fertig:** Der Tag endet am nächsten Morgen um 6 Uhr von selbst (oder früher mit dem Schalter) und zählt dann für den Wochenschnitt. Fehlt danach noch etwas, schalte ihn an dem Tag wieder aus, dann bleibt er offen. Leere Tage zählen nie.
 - **Export:** Einstellungen → Ernährung → „Als CSV exportieren“.
 
 Werte: Fertigprodukte von [Open Food Facts](https://de.openfoodfacts.org) (ODbL), alles andere vom Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0,
@@ -187,7 +187,9 @@ Aufwärmsätze zählen nicht für Progression, Bestwerte, Tonnen und Wochensätz
 Fügst du sie einem anderen Tag oder dem laufenden Training hinzu, bringt sie Gewicht, Wiederholungen, Pause, Wiederholungsbereich und Notiz von dort mit.
 Eine geänderte Pause gilt sofort an jedem Tag mit dieser Übung (nur im Supersatz bleibt sie eigen).
 **Training verkleinern:** Zieh das Training oben herunter oder tippe auf den Pfeil. Es läuft als rote Leiste unten weiter, mit Übung, Satz und Pause, während du überall in Sabrly nachsehen kannst.
-Tippen oder hochwischen bringt dich an dieselbe Stelle zurück. Das Pausenende hörst du auf jeder Seite. Verwerfen steht ganz unten im Training, mit „Rückgängig“.
+Tippen oder hochwischen bringt dich an dieselbe Stelle zurück. Verwerfen steht ganz unten im Training, mit „Rückgängig“.
+**Pausenende:** Sabrly spielt einen Ton und leuchtet kurz auf, auf jeder Seite. Ist dein iPhone stumm, bleibt der Ton aus, außer du schaltest „Auch bei stummem iPhone“ ein (laufende Musik setzt dafür kurz aus).
+Mit „Mitteilung am Pausenende“ meldet sich Sabrly auch bei gesperrtem iPhone und nennt den nächsten Satz; dafür müssen die Mitteilungen direkt aus Sabrly an sein. Beides steht unter Einstellungen → Training.
 **Beenden vergessen?** Ab 60 Minuten erinnert dich Sabrly alle 15 Minuten. Hast du länger nichts abgehakt, fragt ein Fenster nach, auch erst beim nächsten Öffnen; die Dauer zählt dann bis zum letzten Satz.
 Bei gesperrtem iPhone erinnern die Mitteilungen (siehe dort). Abschalten: Einstellungen → Training.
 **Notiz pro Übung:** „+ Notiz“ unter der Übung – Schnellauswahl (Pause verlängert, links/rechts ungleich, Technik unsauber) und Freitext.

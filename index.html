@@ -65,7 +65,7 @@
   --spring:cubic-bezier(.2,.9,.25,1);
   --side:max(16px,env(safe-area-inset-left,0px));
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
-  --luft:min(10px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* der Schleier von iOS läuft bis rund 30 pt unter die Statusleiste aus: Schrift beginnt erst, wo er kaum noch da ist */
+  --luft:min(16px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* der Schleier von iOS läuft bis rund 30 pt unter die Statusleiste aus: Schrift beginnt erst, wo er kaum noch da ist */
   --mh:max(520px,64vh); /* Höhe der stehenden Farbfläche */
   --tabh:58px;--sheet:#FBFCFB;--toast:#1A211E;
   color-scheme:light;
@@ -418,6 +418,7 @@ html[data-theme="dark"] .pcols .pc{background:#185535}
 .mood button.on{opacity:1;transform:scale(1.1);animation:pop .3s var(--spring)}
 .mood button .f{fill:color-mix(in srgb,var(--mc) 22%,transparent);stroke:none}
 .mood button.on .f{fill:var(--mc)}
+.msvg .e{fill:var(--mc)}.msvg .l{stroke:var(--mc)}
 .mood button.on .l{stroke:var(--mk,#fff)}
 .mood button.on .e{fill:var(--mk,#fff)}
 html[data-theme="dark"]{--mk:#0B120E}
@@ -1239,10 +1240,6 @@ html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(-
 .kgr.on{background:color-mix(in srgb,var(--accent-t) 15%,transparent)}.kgr.on b::after{content:"✓";margin-left:8px;color:var(--accent-t);font-weight:800}
 .kzyk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kzyk button{min-height:56px;border-radius:14px;background:var(--kf);color:var(--kt);display:flex;flex-direction:column;align-items:center;justify-content:center}.kzyk b{font-family:var(--num);font-size:21px;line-height:1}.kzyk small{font-size:12px;font-weight:600;margin-top:2px}.kzyk button.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--accent-t)}
 .txtbtn:disabled{opacity:.45}
-/* Heute: die Schicht als Strich unter dem Tag */
-.kst{position:relative;display:block;width:22px;height:8px;margin-top:1px}.kst[class*="kc-"]::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:var(--kh)}
-.kst.ku-u::after,.kst.ku-k::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;border:1.5px solid rgba(255,255,255,.75)}
-
 /* Knopfleiste und Kurzwahl */
 html[data-tone="petrol"] .eact .es{background:#1A2729}html[data-tone="petrol"] .eact .es .ic{width:20px;height:20px;color:#5FE3D2}
 body.kkurz .tabbar{display:none}body.kkurz .wrap>.blatt{padding-bottom:calc(150px + var(--sab))}body.kkurz .toast{bottom:calc(136px + var(--sab))}
@@ -1385,7 +1382,7 @@ const ICO={
 // Stimmung 1–5: gezeichnete Gesichter in einer Farbreihe von Rot bis Grün
 const MOODC=['var(--m1)','var(--m2)','var(--m3)','var(--m4)','var(--m5)'];
 const moodIc=v=>{const m=['M15.5 32c2-4.5 5-6.5 8.5-6.5s6.5 2 8.5 6.5','M16 30.5c2-2.5 5-3.5 8-3.5s6 1 8 3.5','M16.5 29h15','M16 27.5c2 2.7 5 3.9 8 3.9s6-1.2 8-3.9','M14.5 26c1.5 5 5.5 7.6 9.5 7.6s8-2.6 9.5-7.6z'][v-1];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true" style="--mc:${MOODC[v-1]}"><circle class="f" cx="24" cy="24" r="20"/><circle class="e" cx="17.5" cy="19.5" r="2.3" style="fill:var(--mc)"/><circle class="e" cx="30.5" cy="19.5" r="2.3" style="fill:var(--mc)"/><path class="l" d="${m}" fill="none" style="stroke:var(--mc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" class="msvg" style="--mc:${MOODC[v-1]}"><circle class="f" cx="24" cy="24" r="20"/><circle class="e" cx="17.5" cy="19.5" r="2.3"/><circle class="e" cx="30.5" cy="19.5" r="2.3"/><path class="l" d="${m}" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1621,7 +1618,7 @@ function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',i
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
      ern         {on: ±Zeit des Schalters, z: Ziele, g: Wasser-Einstellung, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
-     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eFertig)
+     e-JJJJ-MM   {days: {Tag: {ok, e: {id: Eintrag}, w: {id: Glas}}}}         was gegessen und getrunken wurde; ok = ±Zeit, von Hand: positiv = „Tag fertig“, negativ = wieder offen, 0 = endet von selbst (eHand, eFertig)
    In Firestore steht jedes Lebensmittel und jeder Eintrag als kurzer JSON-Text unter seiner Kennung und wird mit merge geschrieben.
    Damit kommt jeder Eintrag genau einmal an, auch wenn er offline entstand oder zwei Geräte gleichzeitig schreiben. Gelöschtes bleibt
    als {x:1} stehen; bei gleicher Kennung gewinnt der spätere Zeitstempel t. Bei Lebensmitteln zählt für die Werte ein eigener Stand tv:
@@ -1845,9 +1842,11 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
-// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war
-const EENDE=6,eVorbei=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return NOW()>=m.getTime()};
-const eFertig=d=>{const x=eDay(d);return !!x&&(x.ok>0||(!x.ok&&eList(d).length>0&&eVorbei(d)))};
+// „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war.
+// Wieder offen bleibt ein Tag nur, wenn man ihn danach öffnet (eHand -1). Vorher heißt an und wieder aus nur „noch nicht“, er endet trotzdem um 6
+const EENDE=6,eEnde=d=>{const m=pdate(addDays(d,1));m.setHours(Math.max(EENDE,S.settings.dayStart||0),0,0,0);return m.getTime()},eVorbei=d=>NOW()>=eEnde(d);
+const eHand=(d,o=eDay(d)?.ok||0)=>{return o>0?1:o<0&&-o>=eEnde(d)?-1:0};
+const eFertig=d=>{const x=eDay(d);return !!x&&(eHand(d)>0||(!eHand(d)&&eList(d).length>0&&eVorbei(d)))};
 // Woche: Schnitt nur aus fertigen Tagen
 function eWoche(ws){const D=[];for(let i=0;i<7;i++){const d=addDays(ws,i),L=eList(d);D.push({d,ok:eFertig(d),L,sum:eSum(L),tr:eTrain(d)})}
   const F=D.filter(x=>x.ok&&x.L.length),avg=A=>{if(!A.length)return null;const T=eSum(A.flatMap(x=>x.L));return {...T,s:T.s.map(x=>x/A.length)}}; // s je Tag; unk und n über alle Einträge
@@ -2045,13 +2044,13 @@ function rose(H,P,T,pc,label){const f=n=>n.toFixed(2),PI=Math.PI,N=H.length,m=N?
     H.forEach((p,j)=>{const k=p>0?Math.max(1,Math.floor(p*m+1e-9)):0;for(let q=0;q<m;q++)add((j*m+q)*360/n,d,'h',q<k&&(m>1||p>=1))})}
   if(T){const g=Math.max(1,T[1]),C=2*PI*68.5,gap=g>1?6:0,seg=C/g-gap;for(let j=0;j<g;j++)s+=`<circle class="t${j<T[0]?' on':''}" r="68.5" stroke-dasharray="${f(seg)} ${f(C)}" transform="rotate(${f(-90+(gap/2)/C*360+j*360/g)})"${j<T[0]?` style="--i:${i++}"`:''}/>`}
   return `<div class="rose${pc>=100?' voll':''}"><svg viewBox="-71 -71 142 142" role="img" aria-label="${label}"><defs><radialGradient id="ro-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="30"><stop offset=".1"/><stop offset="1"/></radialGradient><radialGradient id="ro-h" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="64"><stop offset=".5"/><stop offset="1"/></radialGradient></defs>${s}</svg>${P?'':`<b class="num">${pc}<small>%</small></b>`}</div>`}
-// die Felder gehen auf, sobald die Rose zu sehen ist: beim ersten Mal alle, danach nur, was dazugekommen ist
+// Die Felder gehen auf, sobald die Rose ins Bild kommt, jedes Mal wieder. Bleibt sie im Bild und es kommt etwas dazu, blüht nur das Neue. ROSE = was gerade offen ist.
+// Hinter der schwarzen Leiste zählt sie noch nicht als sichtbar, sonst liefe die Animation ungesehen ab
 let ROSE=null,roseIO=null;
-function roseAnim(){const r=document.querySelector('.rose');if(roseIO){roseIO.disconnect();roseIO=null}if(!r||RM()||!window.IntersectionObserver)return;
-  const day=curSel(),on=[...r.querySelectorAll('.on')],key=e=>e.classList[0]+[...r.querySelectorAll('g,circle')].indexOf(e.closest('g')||e),old=ROSE&&ROSE.day===day?ROSE.k:[],neu=on.filter(e=>!old.includes(key(e)));
-  if(!neu.length){ROSE={day,k:on.map(key)};return}
-  neu.forEach((e,j)=>{e.classList.add('neu');e.style.setProperty('--i',j)});
-  roseIO=new IntersectionObserver(E=>{if(!E.some(x=>x.isIntersecting))return;roseIO.disconnect();roseIO=null;ROSE={day,k:on.map(key)};r.classList.add('auf')},{threshold:.55});roseIO.observe(r)}
+function roseAnim(){const r=document.querySelector('.rose');if(roseIO){roseIO.disconnect();roseIO=null}if(!r)ROSE=null;if(!r||RM()||!window.IntersectionObserver)return;
+  const day=curSel(),on=[...r.querySelectorAll('.on')],key=e=>e.classList[0]+[...r.querySelectorAll('g,circle')].indexOf(e.closest('g')||e),old=ROSE&&ROSE.day===day?ROSE.k:[],alle=on.map(key),zu=L=>{r.classList.remove('auf');on.forEach(e=>e.classList.remove('neu'));L.forEach((e,j)=>{e.classList.add('neu');e.style.setProperty('--i',j)})};
+  let offen=old.length>0;zu(on.filter(e=>!old.includes(key(e))));if(offen)ROSE={day,k:old};
+  roseIO=new IntersectionObserver(E=>{const q=E[E.length-1].intersectionRatio;if(q>=.55){if(!r.classList.contains('auf'))r.classList.add('auf');offen=true;ROSE={day,k:alle}}else if(q<=0&&offen){offen=false;ROSE={day,k:[]};zu(on)}},{threshold:[0,.55],rootMargin:`0px 0px -${Math.round($('.tabbar')?.offsetHeight||0)}px 0px`});roseIO.observe(r)}
 function ringsAnim(anim,delay=0){document.querySelectorAll('[data-rg]').forEach(el=>{const k=el.dataset.rg,p=+el.dataset.p,from=anim==='enter'&&RINGP[k]==null?0:RINGP[k]??0;RINGP[k]=p;if(from===p||!el.animate||RM())return;
     const C=+el.getAttribute('stroke-dasharray');el.animate([{strokeDashoffset:C*(1-from)},{strokeDashoffset:C*(1-p)}],{duration:700,delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function swipeRow(front,actions){return `<div class="swipe" data-swipe><div class="swipe-actions">${actions}</div><div class="swipe-front">${front}</div></div>`}
@@ -2064,7 +2063,7 @@ const curSel=()=>UI.sel||today();
 // Kopf der Heute-Seite: Gruß und Datum, die Woche als Ringe, darunter der Spruch als Überschrift
 function heuteTop(sel){const t=today(),ws=weekStart(sel),f0=sel>t,un=S.settings.userName,warn=notifWarn(),hr=new Date(NOW()).getHours(),gr=hr>=5&&hr<11?'Guten Morgen':hr>=17&&hr<23?'Guten Abend':'Hallo',C=2*Math.PI*18;let h='';
   for(let i=0;i<7;i++){const d=addDays(ws,i),f=d>t,p=f||!hasHabits(d)?0:dayScore(d);
-    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span>${kStrich(d)}</button>`}
+    h+=`<button type="button" class="day${d===t?' today':''}${d===sel?' sel':''}${f?' fut':''}${p>=1?' full':''}" data-a="sel" data-d="${d}" aria-label="${fmtLong(d)}${f?'':', '+Math.round(p*100)+' Prozent'}"${d===sel?' aria-current="date"':''}><span class="dn">${DN[i]}</span><span class="dc"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${p>0?`<circle cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,p))).toFixed(1)}"/>`:''}</svg><b class="dd">${pdate(d).getDate()}</b></span></button>`}
   const nm=sel===t?(un?`${gr}, ${esc(un)}`:gr):sel===addDays(t,-1)?'Gestern':sel===addDays(t,1)?'Morgen':DL[wd(sel)],q=pickQuote(sel);
   return `<header class="top weekbar" data-wswipe><div class="titlebar"><button type="button" class="avatar${PIC?' pic':''}" data-a="settings" aria-label="Einstellungen${warn?', Hinweis zu Mitteilungen':''}">${PIC?'':initial()||ICO.gear}${warn?'<i class="dot"></i>':''}</button>
     <div class="tb-l"><h1>${nm}</h1><span class="sub">${sel===t?fmtMid(sel):`${Math.abs(pdate(sel)-pdate(t))<1.5*864e5?DN[wd(sel)]+', ':''}${pdate(sel).getDate()}. ${MN[pdate(sel).getMonth()]}${sel.slice(0,4)===t.slice(0,4)?'':' '+sel.slice(0,4)}`}${kUnter(sel)?`<br><b class="ksch">${esc(kUnter(sel).replace(/^f/,'F'))}</b>`:''}</span></div><div class="acts">${sel!==t?`<button type="button" class="txtbtn" data-a="sel" data-d="${t}">Heute</button>`:''}${dayRing(f0||!hasHabits(sel)?0:dayScore(sel),f0?null:prayerDay(sel)?.avg??null,f0)}</div></div>
@@ -2375,6 +2374,7 @@ const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='var(--gold)';
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
 const MOSQ='<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7.6 0h.8v1.5h-.8zM8 1.6c0 1.3 4 2.2 4 5.9H4c0-3.7 4-4.6 4-5.9zM3.2 8h9.6v3.4H3.2zM.5 3.4l1-1.9 1 1.9v8H.5zM13.5 3.4l1-1.9 1 1.9v8h-2z"/></svg>';
 const PDEF={on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''};
+const PALLE=[10,15,20,30,45,60],pAlle=()=>{const n=+PS().alle;return PALLE.includes(n)?n:15}; // Abstand der Erinnerungen, bis abgehakt ist. Nicht in PDEF, damit sich „state“ nicht von selbst ändert (gleich im Skript: pEvery)
 function PS(){const p=S.settings.prayer;if(!p||typeof p!=='object'){S.settings.prayer={...PDEF};return S.settings.prayer}
   for(const k of Object.keys(PDEF))if(!(k in p))p[k]=PDEF[k];return p}
 const labelsOf=v=>Array.isArray(v)?v:[];
@@ -2779,7 +2779,7 @@ function normTraining(t){if(!t||typeof t!=='object')return null;
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
-  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false,rem:t.rem!==false}}
+  return {days,ex,weeks,habit:String(t.habit||''),rhabit:String(t.rhabit||''),hr:clampI(t.hr,100,200,150),snd:t.snd!==false,wake:t.wake!==false,rem:t.rem!==false,laut:!!t.laut,pm:!!t.pm}}
 
 /* ---------- Vorlagen ---------- */
 const TB=(e,p,lo,hi,rest,note)=>({k:'ex',e,p,lo,hi,rest,note:note||''});
@@ -3055,7 +3055,7 @@ function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFro
 const WKEY=()=>lsKey()+':wo';
 function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify({...UI.w,rs:UI.rest||null}));else localStorage.removeItem(WKEY())}catch(e){}}
 function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
-function wClear(){UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
+function wClear(){if(UI.w&&!UI.w.edit&&pnHier())pnZu(new Set(['r']));UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit
 const noteRows=t=>Math.max(2,Math.min(7,Math.ceil(String(t||'').length/30)));
 function noteFit(el){if(!el||el.tagName!=='TEXTAREA')return;el.style.height='auto';el.style.height=Math.max(el.scrollHeight+2,64)+'px'}
@@ -3187,7 +3187,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -3213,7 +3213,7 @@ function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=wFrei(W)?(W
     s=(q.w?'Aufwärmsatz':`Satz ${wNo(x,j)+1} von ${x.sets.filter(t=>!t.w).length}`)+(q.r?` · ${kg}${q.r}${D.t==='time'?' s':kg?'':' Wdh.'}`:'')}
   if(R){const left=Math.max(0,(R.end-NOW())/1000);z=msx(Math.ceil(left));l='Pause';p=Math.max(0,1-left/R.total)}
   return {n,s,z,l,p}}
-function wbar(){const el=$('#wbar');if(!el)return;if(!UI.w&&MODE!=='auth'&&TR())wRestore();wMelden();
+function wbar(){const el=$('#wbar');if(!el)return;if(!UI.w&&MODE!=='auth'&&TR())wRestore();wMelden();pzMelden();
   const an=wbAn();document.body.classList.toggle('wlauf',an);if(!an){if(el.innerHTML)el.innerHTML='';return}
   const I=wbInfo();
   if(!el.firstChild)el.innerHTML=`<button type="button" class="wb" data-a="wresume" data-tone="rot"><i></i>${ICO.up}<span class="tx"><b></b><span></span></span><span class="zt"><b class="num"></b><small></small></span></button>`;
@@ -3424,6 +3424,8 @@ function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'
     <label class="srow" for="ts-r"><span class="sx">Nach Laufen${!T.rhabit?`<small>${ar?esc(ar.name):'Kein passender Habit'}</small>`:''}</span><select class="tinput" id="ts-r" data-ts="rhabit">${opt(T.rhabit,T.rhabit?null:ar)}</select></label></div></section>
   <section class="sec"><h2>Im Training</h2><div class="list set flat">
     <div class="srow"><span class="sx">Ton am Pausenende<small><button type="button" class="link" data-a="tsndtest" style="font-size:13px">Testen</button></small></span>${swBtn(T.snd!==false,'tsnd','Ton am Ende der Pause')}</div>
+    ${T.snd!==false&&navigator.audioSession?`<div class="srow"><span class="sx">Auch bei stummem iPhone<small>Musik setzt dafür kurz aus</small></span>${swBtn(T.laut,'tlaut','Ton auch bei stummem iPhone')}</div>`:''}
+    ${pzZeile()}
     <div class="srow"><span class="sx">Bildschirm anlassen<small>Damit Timer und Ton weiterlaufen</small></span>${swBtn(T.wake!==false,'twake','Bildschirm anlassen')}</div>
     <div class="srow"><span class="sx">Ans Beenden erinnern<small>Ab 60 Minuten, dann alle 15</small></span>${swBtn(T.rem!==false,'trem','Ans Beenden erinnern')}</div>
     <div class="srow"><span class="sx">Pulsgrenze locker<small>Für die Pace-Auswertung</small></span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="thr" data-dir="-1" aria-label="Weniger">−</button><b style="font-size:20px;min-width:40px">${T.hr}</b><button type="button" class="cbtn" data-a="thr" data-dir="1" aria-label="Mehr">+</button></div></div></div></section>
@@ -3719,13 +3721,19 @@ document.addEventListener('pointerup',hsEnd);document.addEventListener('pointerc
 ACT.hsort=()=>{UI.hsort=!UI.hsort;render()};
 
 
-/* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ---------- */
+/* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ----------
+   Auf dem iPhone gilt Web Audio als Nebengeräusch: Es mischt sich unter laufende Musik, schweigt aber, wenn das iPhone stumm ist. Als „playback“ klingt es immer, hält dafür fremde Musik an.
+   Das macht Sabrly nur mit dem Schalter „Auch bei stummem iPhone“ (T.laut), erst im Moment des Tons, und schließt danach den AudioContext: Erst dann läuft die Musik weiter.
+   Ein neuer geht nur bei einem Tipp auf, darum ruft jedes Abhaken acUnlock(). Bei gesperrtem iPhone steht Sabrly still, dafür gibt es die Mitteilung (pzMelden). */
 let AC=null,WL=null;
-// Audio muss auf dem iPhone einmal durch einen Tipp freigeschaltet werden (passiert beim Abhaken eines Satzes)
-function acUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='transient'}catch(e){}
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
-function beep(force,T){if(!force&&(!TR()||TR().snd===false))return;try{if(!AC)return;if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02;
-  (T||[[0,880],[.24,880],[.48,1320]]).forEach(([dt,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.55,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+.45)})}catch(e){}}
+const acArt=a=>{try{if(navigator.audioSession)navigator.audioSession.type=a}catch(e){}};
+function acUnlock(){acArt('transient');
+  try{if(!AC||AC.state==='closed')AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+function beep(force,T){const A=AC,laut=!!(TR()&&TR().laut&&navigator.audioSession),an=Date.now();if((!force&&(!TR()||TR().snd===false))||!A||A.state==='closed')return;
+  const los=()=>{if(Date.now()-an>1500)return;const t0=A.currentTime+(laut?.25:.02); // zu spät freigegeben: lieber still
+    (T||[[0,880],[.24,880],[.48,1320]]).forEach(([dt,f])=>{const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.9,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+(dt>.4?.42:.2));o.connect(g);g.connect(A.destination);o.start(t0+dt);o.stop(t0+dt+.45)})};
+  try{if(laut){acArt('playback');AC=null;setTimeout(()=>{try{A.close()}catch(e){}acArt('transient')},1700)}
+    if(A.state==='running')los();else Promise.resolve(A.resume()).then(los).catch(()=>{})}catch(e){}}
 function tflash(){document.body.classList.remove('tflash');void document.body.offsetWidth;document.body.classList.add('tflash');setTimeout(()=>document.body.classList.remove('tflash'),1000)}
 async function wakeOn(){if(!TR()||TR().wake===false||!('wakeLock' in navigator))return;try{if(!WL||WL.released)WL=await navigator.wakeLock.request('screen')}catch(e){}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
@@ -3817,6 +3825,8 @@ Object.assign(ACT,{
   tsnd:()=>{const T=TR();T.snd=T.snd===false;touch('state',300);if(T.snd){acUnlock();beep(true)}render()},
   twake:()=>{const T=TR();T.wake=T.wake===false;touch('state',300);render()},
   trem:()=>{const T=TR();T.rem=T.rem===false;touch('state',300);wMelden();render()},
+  tlaut:()=>{const T=TR();T.laut=!T.laut;touch('state',300);if(T.laut){acUnlock();setTimeout(()=>beep(true),60)}render()},
+  tpm:()=>{const T=TR();T.pm=!T.pm;touch('state',300);if(T.pm&&!pnHier()&&UI.page&&UI.page.t!=='snotif')go({t:'snotif'});else render()},
   tsndtest:()=>{acUnlock();setTimeout(()=>beep(true),60);tflash()},
   weeknotify:()=>{S.settings.weekNotify=S.settings.weekNotify===false;touch('state',300);render()},
   gahide:el=>gaHide(el.dataset.d,el.dataset.id)});
@@ -4065,7 +4075,7 @@ function pnWoche(){const t=today(),ws=weekStart(t),nws=addDays(ws,7),T=TR(),plan
   const R=weekReview(ws),a=[],n=R.days.reduce((s,d)=>s+sessOf(d).length,0),l=R.days.reduce((s,d)=>s+runsOf(d).length,0),schwach=R.weak.slice(0,2).map(o=>o.x.name);
   if(R.hp!=null)a.push(`Habits ${R.hp} %`+(R.hpPrev!=null?` (Vorwoche ${R.hpPrev} %)`:''));if(T)a.push(`Training ${n}`+(l?` · Läufe ${l} · ${String(R.km).replace('.',',')} km`:''));if(R.mood)a.push('Stimmung '+MOODS[Math.round(R.mood)-1]);
   return {id:'week-'+ws,at:pnAt(addDays(ws,6),1080),g:'w',l:'heute',ttl:360,title:'Deine Woche',body:a.join(' · ')+(schwach.length?'\nAusbaufähig: '+schwach.join(', '):R.per.length&&R.good.length===R.per.length?'\nAlle Habits geschafft.':'')+'\nPlane jetzt in Sabrly die nächste Woche.'}}
-function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
+function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
   add(pnWoche());
   const T=TR(),lz=T&&T.rem!==false&&LST&&+LST.st>0?+LST.st:0;
   if(lz)for(let m=WAB;m<=240;m+=WALLE)add({id:'l-'+m,at:lz+m*6e4,g:'l',l:'training',ttl:WALLE,title:`${String(LST.n||'Training').slice(0,60)} läuft seit ${dur(m)}`,body:'Fertig? Dann beende das Training in Sabrly.'});else zu.add('l');
@@ -4081,7 +4091,7 @@ function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),add=o=>{if
   if(P.on&&P.notify&&prayerHabit())for(let n=-1;n<=10;n++){const d=addDays(t,n),pd=prayerDay(d);if(!pd)continue;const z=pd.z,N2=z.M+(z.F2-z.M)/2;
     for(const it of pd.items){const i=it.i,g=`p_${d}_${i}`;if(it.tk){zu.add(g);continue}const nm=pLabel(i),end=i===0?z.S:i===4?N2:it.end,o={g,l:'heute'}; // erinnert wird bei Fajr bis Sonnenaufgang, bei Isha bis Mitternacht
       add({id:`p-${d}-${i}`,at:pnAt(d,it.s),ttl:Math.min(180,end-it.s),title:`${nm} · ${hm(it.s)}`,body:i===0?`Am besten ${hm(z.S-40)}–${hm(z.S-10)} · Sonnenaufgang ${hm(z.S)}`:i===4?`Am besten bis Mitternacht (${hm(N2)})`:`Zeit bis ${hm(it.end)}`,...o});
-      if(n<2)for(let k=1,m=it.s+15;end-m>=5;k++,m+=15){const at=pnAt(d,m);if(at>now+PNH*36e5)break;add({id:`p-${d}-${i}-r${k}`,at,ttl:14,title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}}
+      if(n<2)for(let k=1,m=it.s+alle;end-m>=5;k++,m+=alle){const at=pnAt(d,m);if(at>now+PNH*36e5)break;add({id:`p-${d}-${i}-r${k}`,at,ttl:Math.min(14,alle-1),title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}}
   return {L:L.sort((a,b)=>a.at-b.at).slice(0,450),zu}}
 // Beginnt der Termin am Tag d? kEvAm meldet bei mehrtägigen auch die Folgetage
 const kBeginnt=(e,d)=>kEvAm(e.z?{...e,z:undefined}:e,d);
@@ -4121,6 +4131,20 @@ function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===fal
 // Erledigtes aus der Mitteilungszentrale nehmen (klappt nicht auf jedem iOS)
 async function pnZu(zu){try{const r=pnDarf()==='granted'&&await pnReg();if(r)for(const n of await r.getNotifications())if(n.data&&zu.has(n.data.g))n.close()}catch(e){}}
 
+/* --- Pause im Training vorbei (Schalter TR().pm) ---
+   Eigener kurzer Weg zum Dienst (/pause), damit nicht nach jedem Satz der ganze Plan geht. Dort liegt höchstens eine, nur für dieses Gerät; eine neue Pause ersetzt sie, „Weiter“ löscht sie.
+   pzMelden() läuft mit der Leiste (wbar) zweimal je Sekunde mit und bei jedem Neuzeichnen, geschickt wird nur, was sich geändert hat. */
+let pzWar=null,pzT=0,pzLauf=false,pzAb=0; // {k, at} zuletzt abgelegt
+const pzZeile=()=>pnGeht()&&TR()?`<div class="srow"><span class="sx">Mitteilung am Pausenende<small>${TR().pm&&!pnHier()?'Schalte dafür zuerst Mitteilungen ein':'Auch bei gesperrtem Handy'}</small></span>${swBtn(TR().pm,'tpm','Mitteilung am Ende der Pause')}</div>`:'';
+function pzSoll(){const R=UI.rest,W=UI.w;if(!R||!W||W.edit||!TR()||!TR().pm||!pnHier()||R.end<=NOW()||(wCur(W)<0&&!wFrei(W)))return null;const I=wbInfo(),body=wCur(W)<0?I.s:`${I.n} · ${I.s}`;return {k:R.end+body,at:R.end,body}}
+function pzMelden(ende){if(!USER||!cloudReady){pzWar=null;return}if(!pzWar&&!UI.rest)return;const s=pzSoll();
+  if((s?s.k:'')===(pzWar?pzWar.k:'')){clearTimeout(pzT);pzT=0;return}if(!s&&(pzWar.at<=NOW()+300||!pnHier())){pzWar=null;return} // schon gekommen
+  if(pzLauf||NOW()<pzAb)return;if(!ende){if(!pzT)pzT=setTimeout(()=>{pzT=0;pzSend()},350);return}clearTimeout(pzT);pzT=0;pzSend(true)}
+async function pzSend(ende){const s=pzSoll(),g=wGer(),G=PND&&PND.d&&PND.d[g],uid=USER&&USER.uid;if(pzLauf||!G||!uid||(!s&&!pzWar))return;pzLauf=true;
+  try{const p=[];if(s){const o={title:'Pause vorbei',body:s.body,g:'r',l:'training'};p.push({h:await pnKenn('r'+s.k),i:await pnKenn('ir'),t:s.at,l:180,o:await pnKenn('gr'),c:{[g]:await pnChiff(G,pnText(o))}})}
+    pnZu(new Set(['r']));const r=await pnRuf('/pause',{g:{[g]:G.e},p},ende);if(r.st!==200)throw new Error('HTTP '+r.st);if(USER&&USER.uid===uid)pzWar=s?{k:s.k,at:s.at}:null}
+  catch(e){pzAb=NOW()+(/HTTP 4/.test(e.message)?6e5:4e3)}finally{pzLauf=false;if(document.hidden)pzMelden(true)}}
+
 /* --- Dieses Gerät an- und abmelden --- */
 const pnReg=async()=>{if(!('serviceWorker' in navigator))return null;return await navigator.serviceWorker.getRegistration()||null};
 const pnGeraet=d=>{const n={d,...(PND&&PND.x?{}:{x:pnB64(crypto.getRandomValues(new Uint8Array(24)))})};PND={...PND,...n,d:{...(PND&&PND.d),...d}};return dataCol().doc('push').set(clone(n),{merge:true})};
@@ -4137,7 +4161,7 @@ let pnGep=false;async function pnPruefen(neu){if(!pnKann()||!USER||!PND||!PND.d|
     const G=await pnAbo(neu),A=PND.d[wGer()];if(!USER||USER.uid!==uid)return;if(!A||A.e!==G.e||A.p!==G.p){await pnGeraet({[wGer()]:G});pnBald(200)}}catch(e){pnGep=false}}
 // Dokument „push“ vom Server
 function pnDocStand(d){const n=d&&d.d?d:null;if(JSON.stringify(n)===JSON.stringify(PND))return false;PND=n;if(n){pnPruefen();pnBald()}return true}
-function pnLeeren(ab){PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
+function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
 async function pnProbe(){const D=pnDev().filter(([k])=>k===wGer()),o={title:'Sabrly',body:'Mitteilungen sind an.',g:'probe',l:'heute'},txt=pnText(o),c={};for(const [k,v] of D)c[k]=await pnChiff(v,txt);
   const r=await pnRuf('/jetzt',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),p:[{h:await pnKenn('probe'+NOW()),i:'probe',t:0,l:300,c}]}),st=r.j.r&&r.j.r[wGer()];if(st===404||st===410){await pnGeraet({[wGer()]:0});await pnPruefen(1);return false}return st>=200&&st<300}
 // Tipp auf eine Mitteilung: sw.js legt das Ziel ab, weil iOS es beim Öffnen manchmal verliert
@@ -4162,10 +4186,10 @@ function pSNotif(){const P=PS(),N=NUD(),neu=pnGeht(),age=notifAge(),old=age!=nul
   return `${topbar('Mitteilungen')}
   ${neu?pnKopf():`<div class="nudge" style="--c:${age==null?'var(--faint)':old?'var(--amber)':'var(--ok-t)'}" data-st="${age==null?'neu':old?'alt':'ok'}"><span style="color:${age==null?'var(--muted)':'var(--c)'}">${ICO.bell}</span><span class="tx"><b>${age==null?'Noch nicht eingerichtet':old?`Seit ${Math.round(age/24)} Tagen nicht erneuert`:'Mitteilungen laufen'}</b>${age==null?'Mitteilungen schickt die App Scriptable für Sabrly.':`Zuletzt erneuert ${ago}.${u?` Geplant bis ${fmtShort(iso(u))}.`:''}`}</span></div>`}
   <div class="list set flat">
-    ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann alle 15 Min., bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>`:''}
+    ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>${P.notify?`<label class="srow" for="p-alle"><span class="sx">Ans Gebet erinnern</span><select class="tinput" id="p-alle" data-pset="alle">${PALLE.map(n=>`<option value="${n}"${n===pAlle()?' selected':''}>alle ${n} Min.</option>`).join('')}</select></label>`:''}`:''}
     <div class="srow"><span class="sx">Habits und Aufgaben<small>Täglich, solange etwas offen ist, und zu deinen Uhrzeiten</small></span>${swBtn(N.on,'nudge','Erinnerung an Habits und Aufgaben')}</div>
     ${N.on?`<label class="srow" for="n-at"><span class="sx">Tägliche Erinnerung um</span><input class="tinput" type="time" id="n-at" data-nat="1" value="${hm(N.at)}" style="width:auto"></label>`:''}
-    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>`:''}
+    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>${pzZeile()}`:''}
     <div class="srow"><span class="sx">Woche planen<small>Sonntag um 18 Uhr mit kurzem Rückblick</small></span>${swBtn(S.settings.weekNotify!==false,'weeknotify','Sonntags-Erinnerung')}</div></div>
   ${neu&&NST&&pnKonto()?`<div class="list set flat"><div class="srow"><span class="sx">Zusätzlich über Scriptable<small>${PND.sc===0?'Aus. Scriptable plant beim nächsten Lauf nichts mehr.':'Schalte das aus, sobald die neuen zuverlässig kommen. Bis dahin kommt alles doppelt.'}</small></span>${swBtn(PND.sc!==0,'pnsc','Mitteilungen zusätzlich über Scriptable')}</div></div>`:''}
   ${neu?'':`<section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen im Hintergrund, sobald du zum Beispiel WhatsApp öffnest. So weiß dein iPhone, was du schon abgehakt hast${TR()?' und ob ein Training läuft':''}. Einmal einrichten genügt.</span>
@@ -4357,7 +4381,7 @@ function eZeile(d,x){const k=ePart(x,0);
   return swipeRow(`<button type="button" class="en" data-a="eedit" data-d="${d}" data-id="${esc(x.id)}"><span class="nx2"><b>${esc(x.n)}</b><small>${fMenge(x)}</small></span><span class="num kc">${x.c?'<i>ca.</i> ':''}${fKc(k)}</span></button>`,
     sa('sa-del','edel',`data-d="${d}" data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','eedit',`data-d="${d}" data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 const eNamen=L=>L.map(x=>x.n.split(',')[0]);
-function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eDay(d)?.ok||0;
+function vEssen(){const d=eTag(),t=today(),Z=ERN.z,all=eList(d),y=addDays(d,-1),fertig=eFertig(d),hand=eHand(d);
   let h=`<header class="top"><div class="head"><div><h1>Essen</h1><span class="sub">${eTagName(d)}${Math.abs(pdate(d)-pdate(t))<1.5*864e5?', '+fmtShort(d):''}${eTrain(d)?' · Training':''}</span></div><div class="acts">${d!==t?`<button type="button" class="txtbtn" data-a="etag" data-d="${t}">Heute</button>`:''}<button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,-1)}" aria-label="Tag davor">${ICO.left}</button><button type="button" class="iconbtn" data-a="etag" data-d="${addDays(d,1)}" aria-label="Tag danach">${ICO.right}</button></div></div>${eKopf(d)}</header>`;
   if(!Z)h+=`<div class="card glass stack ezf"><h2>Was sind deine Ziele?</h2><span class="hint">Kalorien, Protein, Kohlenhydrate und Fett am Tag. Sabrly schlägt nichts vor, die Zahlen kommen von dir. Du kannst jedes Feld leer lassen und alles später ändern.</span><div class="btns"><button type="button" class="btn pri" data-a="eziele">Ziele eintragen</button><button type="button" class="btn" data-a="eohne">Ohne Ziele</button></div></div>`;
   h+=`<div class="emeals">${wasserZeile(d)}`;
@@ -4563,7 +4587,7 @@ async function eExport(){const n=`sabrly-ernaehrung-${eKal()}.csv`,b=new Blob([e
 // Backup einspielen: der Stand aus dem Backup gilt, was es dort nicht gibt, ist danach auch hier weg
 function ernImport(b){if(!b||typeof b!=='object'||(!b.p&&!b.l))return;const P=normErn(b.p),L=normLog(b.l),neu=(a,n)=>{const o={};for(const k of Object.keys(a))if(!n[k])o[k]={t:eNow(),x:1};for(const [k,x] of Object.entries(n)){const t=eNow();o[k]=x.tv===undefined?{...x,t}:{...x,t,tv:t}}return o};
   ERN={on:P.on?Math.sign(P.on)*eNow():ERN.on,z:P.z?{...P.z,t:eNow()}:ERN.z,g:P.g?{...P.g,t:eNow()}:ERN.g,p:neu(ERN.p,P.p)};touch('ern');
-  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok?Math.sign(N[d].ok)*eNow():A[d]?.ok?-eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{}),w:neu(A[d]?.w||{},N[d]?.w||{})};ELOG[k]={days};touch(k)}}
+  for(const k of new Set([...Object.keys(ELOG),...Object.keys(L)])){const A=(ELOG[k]||{days:{}}).days,N=(L[k]||{days:{}}).days,days={};for(const d of new Set([...Object.keys(A),...Object.keys(N)]))days[d]={ok:N[d]?.ok||A[d]?.ok?(eHand(d,N[d]?.ok||0)||(eVorbei(d)?1:-1))*eNow():0,e:neu(A[d]?.e||{},N[d]?.e||{}),w:neu(A[d]?.w||{},N[d]?.w||{})};ELOG[k]={days};touch(k)}}
 
 /* --- Mahlzeit: kopieren oder als Rezept sichern --- */
 function eMahlBlatt(d,m){const L=eList(d,m),t=today(),k=eKal();if(!L.length)return;const T=[...new Set([t,addDays(t,1),k])].filter(x=>x!==d).sort();
@@ -4908,8 +4932,7 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?e
     P[k]=v;return true}
   if(el.dataset.kab){P.ab=el.value;return true}return false}
 
-/* --- auf Heute: die Schicht in der Wochenleiste und die Termine des Tages --- */
-const kStrich=d=>{if(!kHat())return '';const z=kBand(kTag(d));return `<i class="kst${z?' '+z.c:''}"></i>`};
+/* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
   return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
@@ -5077,7 +5100,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(trInput(el,true)||eInput(el,true)||kInput(el,true))return;
   if(el.dataset.set){S.settings[el.dataset.set]=el.value.slice(0,30).trim();touch('state',150);flashSaved('set');return}
   if(el.dataset.qd)return;
-  if(el.dataset.pset){PS()[el.dataset.pset]=el.value;touch('state',150);render();return}
+  if(el.dataset.pset){PS()[el.dataset.pset]=el.dataset.pset==='alle'?+el.value:el.value;touch('state',150);render();return}
   if(el.dataset.pt&&UI.page&&UI.page.t==='ptime'){UI.page.v=el.value;const b=$('#pt-prev');if(b)b.textContent=ptPreview();return}
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
@@ -5087,8 +5110,9 @@ document.addEventListener('change',e=>{const el=e.target;
 let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
-let lastDay=null;setInterval(()=>{const t=today();if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
+let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
+  if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);pnBald(1500);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});

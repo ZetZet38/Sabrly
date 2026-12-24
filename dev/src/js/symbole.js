@@ -48,4 +48,4 @@ const ICO={
 // Stimmung 1–5: gezeichnete Gesichter in einer Farbreihe von Rot bis Grün
 const MOODC=['var(--m1)','var(--m2)','var(--m3)','var(--m4)','var(--m5)'];
 const moodIc=v=>{const m=['M15.5 32c2-4.5 5-6.5 8.5-6.5s6.5 2 8.5 6.5','M16 30.5c2-2.5 5-3.5 8-3.5s6 1 8 3.5','M16.5 29h15','M16 27.5c2 2.7 5 3.9 8 3.9s6-1.2 8-3.9','M14.5 26c1.5 5 5.5 7.6 9.5 7.6s8-2.6 9.5-7.6z'][v-1];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true" style="--mc:${MOODC[v-1]}"><circle class="f" cx="24" cy="24" r="20"/><circle class="e" cx="17.5" cy="19.5" r="2.3" style="fill:var(--mc)"/><circle class="e" cx="30.5" cy="19.5" r="2.3" style="fill:var(--mc)"/><path class="l" d="${m}" fill="none" style="stroke:var(--mc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" class="msvg" style="--mc:${MOODC[v-1]}"><circle class="f" cx="24" cy="24" r="20"/><circle class="e" cx="17.5" cy="19.5" r="2.3"/><circle class="e" cx="30.5" cy="19.5" r="2.3"/><path class="l" d="${m}" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
