@@ -65,7 +65,7 @@
   --spring:cubic-bezier(.2,.9,.25,1);
   --side:max(16px,env(safe-area-inset-left,0px));
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
-  --luft:min(20px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* iOS legt über Statusleiste + rund 28 pt einen Schleier: Inhalt beginnt erst darunter */
+  --luft:min(10px,var(--sat));--oben:calc(var(--sat) + var(--luft)); /* der Schleier von iOS läuft bis rund 30 pt unter die Statusleiste aus: Schrift beginnt erst, wo er kaum noch da ist */
   --mh:max(520px,64vh); /* Höhe der stehenden Farbfläche */
   --tabh:58px;--sheet:#FBFCFB;--toast:#1A211E;
   color-scheme:light;
@@ -105,10 +105,14 @@ html[data-theme="dark"],html[data-theme="dark"] [data-tone]{--bar:color-mix(in s
 body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
-/* html trägt oben den Seitenton (Gummiband beim Ziehen), weiter unten den normalen Grund (html.low) */
+/* html trägt immer den Seitenton und body nie einen Grund: iOS färbt seinen Schleier über der Statusleiste mit der Farbe von html, darauf body
+   (WebKit: documentBackgroundColor). Ein heller Grund auf body macht den oberen Rand blass. Den Seitengrund malen .blatt und .grund. */
 html{background:var(--bar);overflow-x:clip;-webkit-text-size-adjust:100%}
-html.low{background:var(--bg)}
-body{background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.4;
+html[data-motion="an"]{transition:background-color 0s .28s} /* erst wechseln, wenn die Farbwelle oben ankommt */
+html:has(>body>:is(#sheet,#fenster)>*){background:color-mix(in srgb,var(--bar) 52%,#060C09);transition:none} /* Fenster offen: abgedunkelt wie die Seite */
+html:has(>body>.feier){background:#14673F;transition-delay:.12s} /* „Alles geschafft“ ist auf jeder Seite grün */
+html[data-theme="dark"]:has(>body>.feier){background:color-mix(in srgb,#167148 72%,#000)}
+body{color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.4;
   padding-left:var(--side);padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0;-webkit-font-smoothing:antialiased}
 body.paged .tabbar,body.authmode .tabbar{display:none}
@@ -117,11 +121,12 @@ body.paged .tabbar,body.authmode .tabbar{display:none}
 
 /* Der farbige Grund steht fest, die Seite schiebt sich als Blatt mit runden Ecken darüber und dockt unter der Statusleiste an.
    .bgfx = Farbfläche hinter allem · .kante = dieselbe Fläche über dem Blatt, ausgeschnitten bis auf Kopfzeile und runde Ecken ·
-   .kappe = Statusleiste. Sie muss ein echtes festes Element mit background-color sein: dann legt iOS dort keinen Schleier über die Seite. */
+   .kappe = Statusleiste, deckend im Seitenton, damit nichts hinter der Uhr durchscheint. */
 .bgfx,.kante,.fg{position:fixed;inset:0 0 auto;pointer-events:none;background:linear-gradient(var(--bar) var(--sat),transparent calc(var(--sat) + 96px)),radial-gradient(var(--l1,85% 46% at 106% 24%),color-mix(in srgb,var(--h3) var(--gl),transparent),transparent 74%),radial-gradient(var(--l2,95% 50% at 80% 52%),color-mix(in srgb,var(--h2) var(--gd),#000),transparent 76%),radial-gradient(var(--l0,90% 60% at -10% 22%),var(--h0),transparent 74%),linear-gradient(var(--gr),var(--gr));background-size:100% var(--mh);background-repeat:no-repeat}
 .bgfx,.kante,.fg{--gl:80%;--gd:100%;--gr:var(--h1)}
 html[data-theme="dark"] :is(.bgfx,.kante,.fg){--gl:70%;--gd:90%;--gr:color-mix(in srgb,var(--h1) 86%,#000)}
 .bgfx{height:var(--mh);z-index:0}
+.grund{position:fixed;inset:var(--mh) 0 -60vh;z-index:0;background:var(--bg);pointer-events:none} /* Gummiband unten: Seitengrund statt Seitenton */
 html.start .bgfx,.fg{height:100vh;height:100lvh;background-color:var(--gr)}
 .kante{--kh:var(--sat);height:calc(var(--kh) + 26px);z-index:14;
   -webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 26px) no-repeat,radial-gradient(circle at 26px 26px,transparent 25.5px,#000 26px) 0 100%/26px 26px no-repeat,radial-gradient(circle at 0 26px,transparent 25.5px,#000 26px) 100% 100%/26px 26px no-repeat;
@@ -1303,6 +1308,7 @@ html[data-motion="aus"] :is(.wrap.enter,.wrap.push,.tovl,.toast,.trest,.wb){anim
 </style>
 </head>
 <body>
+<div class="grund" aria-hidden="true"></div>
 <div class="bgfx" aria-hidden="true"></div>
 <div class="kante" aria-hidden="true"></div>
 <div class="kappe" id="kappe" aria-hidden="true"></div>
@@ -5001,10 +5007,6 @@ function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.
   if(s.dx<-s.w*0.38){openSwipe(s.row);haptic()}else closeSwipe(s.row)}
 document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
-
-// Gummiband: oben zeigt html den Seitenton, weiter unten den Seitengrund
-const onScroll=()=>document.documentElement.classList.toggle('low',window.scrollY>80);
-window.addEventListener('scroll',onScroll,{passive:true});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

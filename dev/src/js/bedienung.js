@@ -43,10 +43,6 @@ function endSwipe(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.
 document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
-// Gummiband: oben zeigt html den Seitenton, weiter unten den Seitengrund
-const onScroll=()=>document.documentElement.classList.toggle('low',window.scrollY>80);
-window.addEventListener('scroll',onScroll,{passive:true});
-
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}

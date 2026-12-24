@@ -35,9 +35,9 @@ const NACHT = new Date().getHours() >= 23;
       for (const t of ['mehr', 'sgebet', 'snotif', 'squote', 'splan', 'skonto', 'sleiste', 'swidget', 'thist', 'tform', 'sessen', 'emeine', 'ein', 'escan', 'esuch', 'emenge', 'efood', 'efrei', 'erez', 'eziele', 'ewoche', 'skal', 'ksys', 'kheute', 'kplan', 'karts']) {
         UI.page = { t, ...X[t] }; UI.stack = []; render(); window.scrollTo(0, 0); await raf();
         const h = document.querySelector('.ptopbar'), a = h.getBoundingClientRect(), n = document.querySelector('.blatt').firstElementChild.getBoundingClientRect();
-        if (Math.round(a.top) !== 79 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
+        if (Math.round(a.top) !== 69 || n.top < a.bottom - 1) out.push(`${t}: Kopf ${Math.round(a.top)}–${Math.round(a.bottom)}, Inhalt ab ${Math.round(n.top)}`);
         document.querySelector('.wrap').style.minHeight = '1600px'; window.scrollTo(0, 300); await raf();
-        if (Math.round(h.getBoundingClientRect().top) !== 79) out.push(`${t}: klebt nach dem Scrollen bei ${Math.round(h.getBoundingClientRect().top)}`);
+        if (Math.round(h.getBoundingClientRect().top) !== 69) out.push(`${t}: klebt nach dem Scrollen bei ${Math.round(h.getBoundingClientRect().top)}`);
         document.querySelector('.wrap').style.minHeight = ''; }
       // kleine Fenster: unter der Statusleiste, ganz auf dem Schirm, nichts ragt heraus
       const ev = { id: 'e-1', n: 'Zahnarzt', d: today(), z: today(), v: '09:30', b: '10:15', w: '60', r: '', c: 'p' };
@@ -48,7 +48,7 @@ const NACHT = new Date().getHours() >= 23;
       // die schwarze Knopfleiste steht vom ersten Bild an an ihrem Platz, auch während die Seite aufsteigt
       for (const t of ['essen', 'kalender']) { UI.tab = t; render('enter'); const e = document.querySelector('.eact'), y = e.getBoundingClientRect().bottom, o = document.querySelector('.tabbar').getBoundingClientRect().top; if (Math.abs(y - o) > 2) out.push(`${t}: Knopfleiste bei ${Math.round(y)} statt ${Math.round(o)}`); await raf(); if (document.querySelector('.eact').getBoundingClientRect().bottom !== y) out.push(t + ': Knopfleiste bewegt sich') }
       return out });
-    // Reiter: Kopf steht, das Blatt gleitet darüber und dockt unter der Statusleiste an; Schrift beginnt erst unter dem Schleier von iOS (Statusleiste + 28 pt)
+    // Reiter: Kopf steht, das Blatt gleitet darüber und dockt unter der Statusleiste an; Schrift beginnt erst, wo der Schleier von iOS ausläuft (er reicht bis Statusleiste + 30 pt)
     bad.push(...await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), R = s => document.querySelector(s).getBoundingClientRect();
       const k = getComputedStyle(document.querySelector('#kappe')); if (k.position !== 'fixed' || R('#kappe').height !== 59 || !/^(rgb|color)\(/.test(k.backgroundColor)) out.push('Statusleiste ohne festen Grund ' + k.backgroundColor);
@@ -57,9 +57,13 @@ const NACHT = new Date().getHours() >= 23;
         UI.page = null; UI.stack = []; UI.tab = t; render(); window.scrollTo(0, 0); await raf();
         if (document.documentElement.scrollWidth > 390 || innerWidth > 390) out.push(`${t}: Seite ist ${Math.max(document.documentElement.scrollWidth, innerWidth)} px breit`);
         const y = document.querySelector('.top h1').getBoundingClientRect().top, b = R('.blatt').top, h = R('.top');
-        if (y < 87) out.push(`${t}: Überschrift bei ${Math.round(y)}`); if (Math.abs(h.bottom - b) > 1) out.push(`${t}: Lücke zwischen Kopf und Blatt`);
+        if (y < 77) out.push(`${t}: Überschrift bei ${Math.round(y)}`); if (Math.abs(h.bottom - b) > 1) out.push(`${t}: Lücke zwischen Kopf und Blatt`);
         if (R('.blatt').bottom < innerHeight - 1) out.push(`${t}: Blatt endet vor dem Rand`);
         document.querySelector('.wrap').style.minHeight = '3000px'; window.scrollTo(0, 120); await raf();
+        // iOS färbt seinen Schleier über der Statusleiste mit html, darauf body: beides muss auch beim Scrollen der Seitenton sein, sonst wird der Rand oben blass
+        await new Promise(r => setTimeout(r, 320)); const G = s => getComputedStyle(document.querySelector(s)).backgroundColor;
+        if (G('body') !== 'rgba(0, 0, 0, 0)' || G('html') !== G('#kappe')) out.push(`${t}: Rand oben ${G('html')} / ${G('body')} statt ${G('#kappe')}`);
+        if (G('.grund') !== getComputedStyle(document.querySelector('.blatt'), '::before').backgroundColor) out.push(`${t}: Grund unten ${G('.grund')}`);
         if (Math.abs(R('.blatt').top - (b - 120)) > 1) out.push(`${t}: Blatt gleitet nicht`); if (R('.top').bottom < R('.blatt').top + 20) out.push(`${t}: Kopf steht nicht`);
         document.querySelector('.wrap').style.minHeight = ''; }
       return out }));
@@ -80,7 +84,7 @@ const NACHT = new Date().getHours() >= 23;
       const soll = async (n, f) => { const s = await st(); if (!f(s)) bad.push(`${m || 'an'}: ${n} ${JSON.stringify(s)}`) };
       await pg.evaluate(() => { S.training = normTraining({ days: tplDays(TPLS[0]) }); touch('state'); UI.tab = 'training'; render(); ACT.wstart({ dataset: { day: S.training.days[0].id } }) }); await pg.waitForTimeout(400);
       await soll('Start', s => s.p === 'work' && s.h);
-      const mid = await wisch(200, 420, 0, 60, 500, 12, () => ({ t: document.querySelector('.blatt').style.transform, k: Math.round(document.querySelector('.ptopbar').getBoundingClientRect().top), y: scrollY })); if (!/translateY\((5\d|60)/.test(mid.t) || mid.k !== 79 || mid.y) bad.push('Blatt folgt dem Finger nicht ' + JSON.stringify(mid)); await soll('kurzes Ziehen springt zurück', s => s.p === 'work' && !s.tr && !s.z);
+      const mid = await wisch(200, 420, 0, 60, 500, 12, () => ({ t: document.querySelector('.blatt').style.transform, k: Math.round(document.querySelector('.ptopbar').getBoundingClientRect().top), y: scrollY })); if (!/translateY\((5\d|60)/.test(mid.t) || mid.k !== 69 || mid.y) bad.push('Blatt folgt dem Finger nicht ' + JSON.stringify(mid)); await soll('kurzes Ziehen springt zurück', s => s.p === 'work' && !s.tr && !s.z);
       await wisch(300, 420, -160, 12); await soll('seitlich passiert nichts', s => s.p === 'work' && !s.tr);
       await wisch(200, 420, 0, 260); await soll('ganz oben herunterziehen verkleinert', s => !s.p && s.w && s.wb && !s.h);
       const l = await pg.evaluate(() => { const r = document.querySelector('.wb').getBoundingClientRect(); return [r.left + 80, r.top + 30, r.top, r.bottom, document.querySelector('.tabbar').getBoundingClientRect().top] }); if (l[3] > l[4] + 1) bad.push('Leiste liegt auf den Reitern ' + l);
