@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheet('');return}if(FEN){fenZu();return}if(UI.page)back()}
+  if(e.key==='Escape'){if($('#sheet')?.innerHTML){sheetZu();return}if(FEN){fenZu();return}if(UI.page)back()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-a]')){e.preventDefault();e.target.click()}
   if(e.key==='Enter'&&e.target.matches('#a-mail')){e.preventDefault();$('#a-pw')?.focus();return}
   if(e.key==='Enter'&&e.target.matches('#a-pw')){e.preventDefault();e.target.blur();ACT.asubmit();return}

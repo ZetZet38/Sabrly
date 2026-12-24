@@ -28,15 +28,24 @@ const EMQ=['emom','every minute on the minute','jede minute','zirkel','takt'];
 function pickHTML(f){const T=TR(),q=pnorm(f.q||'').trim(),mu=f.mu||'';
   const all=[...Object.entries(T.ex).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
   const L=all.filter(({D})=>(!mu||(D.m&&D.m[mu]>=1))&&(!q||pnorm(D.n).includes(q))).sort((a,b)=>(!!b.D.own-!!a.D.own)||a.D.n.localeCompare(b.D.n,'de'));
-  const em=(f.m==='add'||f.m==='wadd')&&(q?EMQ.some(t=>t.includes(q)):!mu);
-  return (em?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'')+pickList(L,em)}
+  const neu=f.m==='add'||f.m==='wadd',em=neu&&(q?EMQ.some(t=>t.includes(q)):!mu),li=h=>`<div class="list" style="--li:16px">${h}</div>`;
+  const emh=em?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'';
+  if(!neu)return li(pickList(L));
+  // beim Hinzufügen: was du zuletzt gemacht hast, steht mit Stand ganz oben
+  const Z=pickStand(),da=new Set(f.m==='wadd'&&UI.w?UI.w.it.filter(x=>x.k==='ex').map(x=>x.e):[]),R=L.filter(x=>Z.has(x.id)&&!da.has(x.id)).sort((a,b)=>Z.get(a.id).i-Z.get(b.id).i);
+  if(q||mu){const S2=new Set(R);return li(emh+pickList([...R,...L.filter(x=>!S2.has(x))],em,Z,da))}
+  if(!R.length)return li(emh+pickList(L,em,null,da));
+  return `${li(emh)}<div class="gh">Zuletzt gemacht</div>${li(pickList(R.slice(0,8),false,Z,da))}<div class="gh">Alle Übungen</div>${li(pickList(L,em,null,da))}`}
+// {Übung → {i Reihenfolge, t „40 kg × 10 · 21. Dez.“}}, jüngste zuerst
+function pickStand(){const M=new Map();for(const {d,s} of allSess('tr'))for(const x of (s.x||[]).slice().reverse())if(x&&x.e&&!M.has(x.e)&&Array.isArray(x.s)&&x.s.length){const D=EXD(x.e),t=topOf(x.s),z=pdate(d),R=D.t==='time'?' s':'';
+  M.set(x.e,{i:M.size,t:`${t.k?`${D.t==='bw'?'+':''}${fk(t.k)} kg × ${t.r}${R}`:`${t.r}${R||' Wdh.'}`} · ${z.getDate()}. ${MS[z.getMonth()]}`})}return M}
 function pPick(){const f=UI.page,mu=f.mu||'';
-  const title={view:'Alle Übungen',add:'Hinzufügen',blkex:'Übung wählen',blkemom:'Übung für EMOM',swap:'Übung tauschen',wadd:'Für heute'}[f.m]||'Übungen';
+  const title={view:'Alle Übungen',add:'Hinzufügen',blkex:'Übung wählen',blkemom:'Übung für EMOM',swap:'Übung tauschen',wadd:!wFrei(UI.w)?'Für heute':UI.w.it.length?'Nächste Übung':'Erste Übung'}[f.m]||'Übungen';
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${title}</h2><button type="button" class="r txtbtn sec2" data-a="cexnew">Eigene</button></div>
   <input class="tinput" id="pk-q" data-pk="q" value="${esc(f.q||'')}" placeholder="${f.m==='add'||f.m==='wadd'?'Suchen, z. B. Rudern oder EMOM':'Suchen, z. B. Rudern'}" aria-label="Übung suchen" autocomplete="off" enterkeyhint="search">
   <div class="tchips">${['',...MUS].map(m=>`<button type="button" class="${mu===m?'on':''}" data-a="pkmu" data-v="${m}">${m||'Alle'}</button>`).join('')}</div>
-  <div class="list" style="--li:16px" id="pk-list">${pickHTML(f)}</div>`}
-function pickList(L,em){return L.length?L.map(({id,D})=>`<button type="button" class="tlrow" data-a="pkset" data-e="${esc(id)}"><span><b>${esc(D.n)}${D.own?' <em class="town">eigene</em>':''}</b><small>${esc([Object.keys(D.m||{}).filter(k=>D.m[k]>=1).join(', '),D.t==='bw'?'Körpergewicht':D.t==='time'?'auf Zeit':'',D.sd?'je Seite':''].filter(Boolean).join(' · '))}</small></span>${ICO.right}</button>`).join(''):em?'':'<span class="hint" style="display:block;padding:16px">Nichts gefunden. Über „Eigene“ legst du die Übung selbst an.</span>'}
+  <div id="pk-list">${pickHTML(f)}</div>`}
+function pickList(L,em,Z,da){return L.length?L.map(({id,D})=>`<button type="button" class="tlrow" data-a="pkset" data-e="${esc(id)}"><span><b>${esc(D.n)}${D.own?' <em class="town">eigene</em>':''}</b><small>${da&&da.has(id)?'<em class="town">schon dabei</em> ':''}${esc(Z&&Z.has(id)?Z.get(id).t:[Object.keys(D.m||{}).filter(k=>D.m[k]>=1).join(', '),D.t==='bw'?'Körpergewicht':D.t==='time'?'auf Zeit':'',D.sd?'je Seite':''].filter(Boolean).join(' · '))}</small></span>${ICO.right}</button>`).join(''):em?'':'<span class="hint" style="display:block;padding:16px">Nichts gefunden. Über „Eigene“ legst du die Übung selbst an.</span>'}
 // neuer EMOM: Vorgabe ist der zuletzt eingerichtete, sonst Klimmzüge und Dips
 function newEmom(){for(const D of (TR().days||[]).slice().reverse())for(const b of D.blocks.slice().reverse())if(b.k==='emom')return normBlock({k:'emom',v:b.v,n:b.n,it:clone(b.it)});
   return normBlock({k:'emom',v:60,n:10,it:[{e:'chinup',r:6,k:0},{e:'dips',r:6,k:0}]})}
@@ -48,13 +57,13 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='blkex'&&P&&P.t==='blk'){const z=e!==P.b.e&&exStand(e,P.b.id);P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
   if(m==='blkemom'&&P&&P.t==='blk'){if(f.i!=null&&P.b.it[f.i]){P.b.it[f.i].e=e;render();return}if(P.b.it.length>=6){toast('Höchstens 6 Übungen pro EMOM.');return}P.b.it.push({e,r:6,k:0});render();return}
   if(m==='swap'&&UI.w){const x=UI.w.it[f.i];if(!x)return;swapTo(x,e,f.perm);render();return}
-  if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();window.scrollTo(0,document.body.scrollHeight);toast(exDaTxt(e,'für heute hinzugefügt'))}}
+  if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast(exDaTxt(e,'für heute hinzugefügt'))}}
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
 // Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
 function swapTo(x,e,perm){const L=lastFor(x.b,e),b=blockOf(UI.w.day,x.b),z=b&&b.e===e?b:exStand(e,x.b);x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
   if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
   x.sets.forEach((s,j)=>{s.done=false;delete s.q;const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;s.k=src?src.k:null;s.r=src?src.r:x.lo});
-  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=x.sets.map(s=>({k:s.k,r:s.r}));x.orig=e;x.sw=false;touch('state')}wPersist();toast(perm?'Im Plan dauerhaft ersetzt':'Für heute getauscht')}
+  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=x.sets.map(s=>({k:s.k,r:s.r}));x.orig=e;x.sw=false;touch('state')}else if(wFrei(UI.w)){x.orig=e;x.sw=false}wPersist();toast(perm&&b?'Im Plan dauerhaft ersetzt':wFrei(UI.w)?'Getauscht':'Für heute getauscht')}
 // eigene Übung anlegen/bearbeiten
 function pCex(){const f=UI.page,d=f.x;
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Übung bearbeiten':'Eigene Übung'}</h2><button type="button" class="r txtbtn pri" data-a="cexsave">Sichern</button></div>

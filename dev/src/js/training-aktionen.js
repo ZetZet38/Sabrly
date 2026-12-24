@@ -2,12 +2,37 @@
 // laufendes Training verwerfen, mit „Rückgängig“
 function wVerwerfen(){const W=UI.w;wClear();UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);toast('Training verworfen',()=>{if(UI.w)return;UI.w=W;wPersist();wakeOn();render()})}
 function sheet(h){const el=$('#sheet');if(!el)return;el.innerHTML=h?`<div class="tovl" data-a="shclose"><div class="tsheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div></div>`:'';if(h)decorateHaptics(el)}
+// läuft schon etwas (Sätze, Aufwärmen, Notiz, selbst ausgesuchte Übungen)? Dann dorthin statt neu zu beginnen
+function wBelegt(day,d){const W=UI.w;if(!W||W.edit||!((W.day===day&&W.d===d)||W.wt.length||(wFrei(W)&&W.it.length)||W.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done)||noteTxt(x.nq,x.nt):emBegun(x))))return false;
+  toast('Es läuft schon ein Training.');wAuf();return true}
+/* Blatt von unten herunterwischen: am Kopf immer, sonst wenn es ganz oben steht oder nichts zu scrollen hat. Die Seite dahinter bleibt stehen. */
+let BLZ=null; // {o Schleier, s Blatt, x,y, dy, L letzte Punkte, an wird gezogen, frei Finger gehört dem Scrollen}
+function sheetZu(y,v){const o=$('#sheet>.tovl'),s=o&&o.firstElementChild;if(!s||o.dataset.zu)return;if(RM()||!s.animate){sheet('');return}
+  o.dataset.zu=1;const h=s.offsetHeight,ms=Math.round(Math.max(140,Math.min(240,(h-(y||0))/Math.max(1.8,v||0)*.7)));
+  s.animate([{transform:`translateY(${y||0}px)`},{transform:`translateY(${h+20}px)`}],{duration:ms,easing:y?'cubic-bezier(.3,.6,.6,1)':'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});
+  o.animate([{backgroundColor:getComputedStyle(o).backgroundColor},{backgroundColor:'rgba(6,12,9,0)'}],{duration:ms,fill:'forwards'});setTimeout(()=>{if(o.isConnected)sheet('')},ms)}
+{const el=$('#sheet');
+el.addEventListener('touchstart',e=>{BLZ=null;const o=e.target.closest('.tovl'),s=o&&o.firstElementChild,t=e.touches[0];if(!s||o.dataset.zu||e.touches.length>1)return;
+  const in_=s.contains(e.target),lang=s.scrollHeight>s.clientHeight+1;
+  BLZ={o,s,x:t.clientX,y:t.clientY,dy:0,L:[],an:false,lang,in_,frei:!!e.target.closest('textarea,select,input:not([type=checkbox])'),kopf:t.clientY-s.getBoundingClientRect().top<72}},{passive:true});
+el.addEventListener('touchmove',e=>{const B=BLZ;if(!B||B.frei)return;const t=e.touches[0],dx=t.clientX-B.x,dy=t.clientY-B.y,halt=()=>{if(e.cancelable)e.preventDefault()};
+  if(!B.in_){halt();return}
+  if(!B.an){if(Math.abs(dx)>Math.max(4,Math.abs(dy))){B.frei=true;return}
+    if(B.lang&&(dy<0||!(B.kopf||B.s.scrollTop<=0))){B.frei=true;return}
+    halt();if(dy<4)return;B.an=true;B.y+=4;B.s.style.animation='none';B.s.style.willChange='transform'}
+  halt();B.dy=Math.max(0,t.clientY-B.y);B.L.push([e.timeStamp,t.clientY]);if(B.L.length>6)B.L.shift();
+  B.s.style.transform=`translateY(${B.dy.toFixed(1)}px)`;B.o.style.background=`rgba(6,12,9,${(.5*Math.max(0,1-B.dy/B.s.offsetHeight)).toFixed(3)})`},{passive:false});
+const los=e=>{const B=BLZ;BLZ=null;if(!B||!B.an)return;swallowUntil=Date.now()+350;
+  const L=B.L,a=L[0],z=L[L.length-1],v=L.length>1?(z[1]-a[1])/Math.max(8,z[0]-a[0]):0,y=B.dy;
+  if(e.type!=='touchcancel'&&(y>Math.min(120,B.s.offsetHeight*.35)||(y>24&&v>.4))&&v>-.2){haptic();sheetZu(y,v);return}
+  B.s.style.transform=B.s.style.willChange=B.o.style.background='';if(!RM()&&B.s.animate)B.s.animate([{transform:`translateY(${y}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.9,.25,1)'})};
+el.addEventListener('touchend',los);el.addEventListener('touchcancel',los)}
 
 /* ---------- Training: Aktionen ---------- */
 Object.assign(PAGES,{work:pWork,wdone:pWDone,wsum:pWSum,exl:pExl,exd:pExd,pick:pPick,cex:pCex,days:pDays,dayed:pDayEd,blk:pBlk,plan:pPlan,tset:pTSet,run:pRun,runs:pRuns,thist:pTHist});
 const curW=el=>UI.w&&UI.w.it[+el.dataset.i];
 Object.assign(ACT,{
-  shclose:(el,e)=>{if(!e||e.target===el)sheet('')},
+  shclose:(el,e)=>{if(!e||e.target===el)sheetZu()},
   tsetup:el=>{const tp=TPLS.find(x=>x.id===el.dataset.v);if(!tp)return;const old=S.training;S.training=normTraining({...(old||{}),days:tplDays(tp),weeks:old?old.weeks:{}});touch('state');UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);
     toast(tp.days.length?`${tp.n} übernommen – alles ist änderbar`:'Leg jetzt deine Tage an',old?()=>{S.training=old;touch('state');render()}:null);if(!tp.days.length)go({t:'days'})},
   tresetup:el=>{if(!el.classList.contains('arm')){el.classList.add('arm','danger');el.textContent='Ersetzt deine Tage. Nochmal tippen';return}
@@ -34,9 +59,10 @@ Object.assign(ACT,{
       ${T.days.length?'':'<span class="hint">Leg zuerst unter „Trainingstage“ deine Tage an.</span>'}`)},
   paddk:el=>{const w=wkEnsure(UI.page.ws),i=el.dataset.i,a=(w.d[i]||[]).slice();if(a.length>=4){toast('Höchstens 4 Einheiten pro Tag.');return}a.push(el.dataset.k);w.d[i]=a;touch('state',600);sheet('');render()},
   // ein Training, in dem noch nichts passiert ist, weicht einem anderen
-  wstart:el=>{const W=UI.w;if(W&&!W.edit&&((W.day===el.dataset.day&&W.d===(el.dataset.d||today()))||W.wt.length||W.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done)||noteTxt(x.nq,x.nt):emBegun(x)))){toast('Es läuft schon ein Training.');wAuf();return}wStart(el.dataset.day,el.dataset.d||today())},
-  wfree:el=>{const d=el.dataset.d||today(),T=TR();if(!T.days.length){go({t:'days'});return}
-    sheet(`<h3>Welches Training?</h3>${T.days.map(D=>`<button type="button" class="opt" data-a="wfree2" data-day="${esc(D.id)}" data-d="${d}"><span class="tdot" style="--c:${TCOL[D.col]}"></span><span class="tx"><b>${esc(D.name)}</b><small>${D.blocks.length} Übungen · ca. ${dayMin(D)} min</small></span></button>`).join('')}`)},
+  wstart:el=>{const d=el.dataset.d||today();if(!wBelegt(el.dataset.day,d))wStart(el.dataset.day,d)},
+  wfrei:el=>{const d=el.dataset.d||today();sheet('');if(!wBelegt('',d))wStartFrei(d)},
+  wfree:el=>{const d=el.dataset.d||today(),T=TR();if(wBelegt(null,d))return;
+    sheet(`<h3>Welches Training?</h3><button type="button" class="opt" data-a="wfrei" data-d="${d}"><span class="tdot frei"></span><span class="tx"><b>Freies Training</b><small>Eine Übung nach der anderen aussuchen</small></span></button>${T.days.map(D=>`<button type="button" class="opt" data-a="wfree2" data-day="${esc(D.id)}" data-d="${d}"><span class="tdot" style="--c:${TCOL[D.col]}"></span><span class="tx"><b>${esc(D.name)}</b><small>${D.blocks.length} Übungen · ca. ${dayMin(D)} min</small></span></button>`).join('')}`)},
   wfree2:el=>{sheet('');ACT.wstart(el)},
   wresume:()=>{wRestore();if(UI.w){acUnlock();wakeOn();wAuf()}},
   wmin:()=>wAb(0),
@@ -86,7 +112,7 @@ Object.assign(ACT,{
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
       ${r||C.length?'<span class="hint">Supersatz: abwechselnd je ein Satz, die Pause startet erst, wenn beide Übungen dran waren.</span>':''}
-      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':'Übung für heute entfernen'}</button>`)},
+      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':wFrei(W)?'Übung entfernen':'Übung für heute entfernen'}</button>`)},
   ssperm:el=>{UI.ssPerm=!UI.ssPerm;el.classList.toggle('on',UI.ssPerm);el.setAttribute('aria-checked',UI.ssPerm)},
   wsson:el=>{const W=UI.w,i=+el.dataset.i,j=+el.dataset.j;if(!W||!W.it[i]||!W.it[j])return;const a=Math.min(i,j),b=Math.max(i,j),id='ss-'+newId();
     const [y]=W.it.splice(b,1);W.it.splice(a+1,0,y);W.it[a].ss=id;W.it[a+1].ss=id;ssClean(W.it);UI.wno=null;
@@ -96,11 +122,11 @@ Object.assign(ACT,{
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
   wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const old=clone(W.it),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
     toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it=old;W.fs=fs;wPersist();render()})},
-  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
+  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${id}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
       <button type="button" class="opt" data-a="swapsearch" data-i="${i}"><span class="tx"><b>Andere Übung suchen …</b></span>${ICO.right}</button>
-      <div class="row between"><span>Dauerhaft im Plan ersetzen</span><button type="button" class="switch" id="swperm" data-a="swperm" role="switch" aria-checked="false" aria-label="Dauerhaft ersetzen"></button></div>
+      ${inPlan?`<div class="row between"><span>Dauerhaft im Plan ersetzen</span><button type="button" class="switch" id="swperm" data-a="swperm" role="switch" aria-checked="false" aria-label="Dauerhaft ersetzen"></button></div>`:''}
       ${x.sw?`<button type="button" class="btn" data-a="swapto" data-i="${i}" data-e="${esc(x.orig)}">Zurück zu ${esc(D.n)}</button>`:''}`)},
   swperm:el=>{UI.swapPerm=!UI.swapPerm;el.classList.toggle('on',UI.swapPerm);el.setAttribute('aria-checked',UI.swapPerm)},
   swapto:el=>{const x=curW(el);if(!x)return;swapTo(x,el.dataset.e,UI.swapPerm);sheet('');render()},
@@ -149,7 +175,7 @@ Object.assign(ACT,{
     if(D){const o=D.blocks.find(x=>x.id===b.id),z=b.k==='ex'?(o&&o.e===b.e?o:exStand(b.e,b.id)):null;if(z&&z.rest!==b.rest&&!ssRun(D.blocks,D.blocks.indexOf(o))&&exPause(b.e,b.rest,D.id))pt=exPauseTxt(b.e,b.rest);
       if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b}touch('state')}
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}
-    if(f.wnew&&UI.w){UI.w.it.push({k:'emom',b:'w-'+newId(),v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note});wPersist();back();window.scrollTo(0,document.body.scrollHeight);toast('EMOM für heute hinzugefügt');return}
+    if(f.wnew&&UI.w){UI.w.it.push({k:'emom',b:'w-'+newId(),v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note});wPersist();back();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast('EMOM für heute hinzugefügt');return}
     back();toast(pt||(D&&f.i==null?'EMOM hinzugefügt':'Gesichert'))},
   blkdel:()=>{const f=UI.page,D=TDAY(f.day);if(!D||f.i==null)return;const [b]=D.blocks.splice(f.i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{D.blocks.splice(Math.min(f.i,D.blocks.length),0,b);touch('state');render()})},
   thr:el=>{const T=TR();T.hr=Math.max(100,Math.min(200,T.hr+ +el.dataset.dir));touch('state',600);render()},

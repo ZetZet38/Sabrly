@@ -88,6 +88,20 @@ const NACHT = new Date().getHours() >= 23;
       await wisch(200, 700, 0, -420, 300); await soll('nach unten scrollen', s => s.p === 'work' && s.y > 200); const y = (await st()).y;
       await wisch(200, 420, 0, 120, 300); await soll('weiter unten scrollt es', s => s.p === 'work' && s.y < y && !s.tr); const y2 = (await st()).y;
       if (y2 > 0) { await wisch(195, 105, 0, 300); await soll('am Kopf geht es immer', s => !s.p && s.wb); await pg.touchscreen.tap(120, l[1]); await pg.waitForTimeout(520); await soll('zurück an dieselbe Stelle', s => s.p === 'work' && Math.abs(s.y - y2) < 3) } else bad.push('zu weit gescrollt');
+      // Auswahlblatt von unten: überall herunterwischen, langes Blatt scrollt erst; die Seite dahinter steht still
+      const bl = () => pg.evaluate(() => { const s = document.querySelector('#sheet .tsheet'), r = s && s.getBoundingClientRect(); return { da: !!s, top: r ? Math.round(r.top) : 0, y: Math.round(scrollY), st: s ? Math.round(s.scrollTop) : 0, tr: s ? s.style.transform : '', t: UI.page && UI.page.t, w: UI.w && UI.w.day } }), blatt = async (n, f) => { const s = await bl(); if (!f(s)) bad.push(`${m || 'an'}: Blatt ${n} ${JSON.stringify(s)}`); return s };
+      await pg.evaluate(() => { wClear(); UI.stack = []; UI.page = null; UI.tab = 'training'; render(); scrollTo(0, 60); ACT.wfree({ dataset: { d: today() } }) }); await pg.waitForTimeout(400); let b0 = await blatt('offen', s => s.da && s.y === 60);
+      await wisch(200, b0.top + 30, 0, 50, 500); await blatt('kurz gezogen bleibt', s => s.da && s.top === b0.top && !s.tr && s.y === 60);
+      const mb = await wisch(200, b0.top + 130, 0, 70, 400, 10, () => { const s = document.querySelector('#sheet .tsheet'); return [s.style.transform, Math.round(s.getBoundingClientRect().top)] }); if (Math.abs(mb[1] - b0.top - 66) > 3) bad.push('Blatt folgt dem Finger nicht ' + mb);
+      await blatt('auf einer Zeile gezogen löst nichts aus', s => s.da && !s.w && !s.t);
+      await wisch(200, b0.top - 80, 0, 200); await blatt('daneben gezogen: Seite steht', s => s.da && s.y === 60);
+      await wisch(200, b0.top + 130, 0, 230); await blatt('auf einer Zeile heruntergewischt', s => !s.da && s.y === 60 && !s.w);
+      await pg.evaluate(() => ACT.wfree({ dataset: { d: today() } })); await pg.waitForTimeout(700); await wisch(200, b0.top + 14, 0, 72, 30, 3); await blatt('kurzer Schwung reicht', s => !s.da);
+      await pg.evaluate(() => { sheet('<h3>Lang</h3>' + '<button type="button" class="opt">Zeile</button>'.repeat(30)) }); await pg.waitForTimeout(400); b0 = await bl();
+      await wisch(200, 700, 0, -300, 300); const b1 = await blatt('langes Blatt scrollt', s => s.da && s.st > 150 && s.y === 60); await wisch(200, 500, 0, 120, 300); await blatt('weiter unten scrollt es zurück', s => s.da && s.st < b1.st && !s.tr);
+      await wisch(200, b0.top + 20, 0, 260); await blatt('am Kopf geht es immer', s => !s.da);
+      await pg.evaluate(() => ACT.wfree({ dataset: { d: today() } })); await pg.waitForTimeout(700); const zb = await pg.evaluate(() => { const r = document.querySelector('[data-a="wfrei"]').getBoundingClientRect(); return [r.left + 90, r.top + 30] }); await pg.touchscreen.tap(...zb); await pg.waitForTimeout(500); await blatt('Tipp wählt weiterhin', s => !s.da && s.t === 'pick' && s.w === '');
+      await pg.evaluate(() => { wClear(); ACT.wstart({ dataset: { day: S.training.days[0].id } }); wAb(0) }); await pg.waitForTimeout(600);
       // auf Unterseiten: Leiste ganz unten, Knopfleiste darüber, nichts verdeckt
       await pg.evaluate(() => { UI.stack = []; UI.page = null; render() }); await pg.waitForTimeout(500);
       const u = await pg.evaluate(() => { const out = [], R = s => document.querySelector(s).getBoundingClientRect(); ERN.on = 1; const E = { d: today(), m: 'f' };
