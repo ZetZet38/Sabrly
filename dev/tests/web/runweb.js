@@ -67,6 +67,36 @@ const NACHT = new Date().getHours() >= 23;
     await pg.evaluate(() => { localStorage.setItem('sabrly-theme', 'light'); setTheme(); }); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== 'light') bad.push('Hell von Hand greift nicht');
     total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();
   }
+  // Trainingsblatt mit dem Finger: ganz oben oder am Kopf herunterziehen verkleinert, sonst wird gescrollt; Leiste hochwischen führt zurück
+  if (!process.argv[2] || 'zug'.includes(process.argv[2])) {
+    const bad = []; await Promise.all(['', 'aus'].map(async m => {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg); pg.on('pageerror', e => bad.push(e.message));
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } }); await pg.addInitScript(m => { if (m) localStorage.setItem('sabrly-motion', m) }, m);
+      await pg.route(/gstatic|googleapis/, r => r.abort()); await pg.goto(base + 'web_shot.html'); await pg.waitForSelector('#view h1'); await pg.waitForTimeout(900);
+      const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      const wisch = async (x, y, dx, dy, ms = 220, n = 12, mitte) => { await T('touchStart', x, y); for (let i = 1; i <= n; i++) { await T('touchMove', x + dx * i / n, y + dy * i / n); await pg.waitForTimeout(ms / n) } const r = mitte ? await pg.evaluate(mitte) : null; await T('touchEnd'); await pg.waitForTimeout(520); return r };
+      const st = () => pg.evaluate(() => ({ p: UI.page && UI.page.t, w: !!UI.w, y: Math.round(scrollY), wb: !!document.querySelector('.wb'), z: ZUG, tr: document.querySelector('.blatt').style.transform, h: zugHoert }));
+      const soll = async (n, f) => { const s = await st(); if (!f(s)) bad.push(`${m || 'an'}: ${n} ${JSON.stringify(s)}`) };
+      await pg.evaluate(() => { S.training = normTraining({ days: tplDays(TPLS[0]) }); touch('state'); UI.tab = 'training'; render(); ACT.wstart({ dataset: { day: S.training.days[0].id } }) }); await pg.waitForTimeout(400);
+      await soll('Start', s => s.p === 'work' && s.h);
+      const mid = await wisch(200, 420, 0, 60, 500, 12, () => ({ t: document.querySelector('.blatt').style.transform, k: Math.round(document.querySelector('.ptopbar').getBoundingClientRect().top), y: scrollY })); if (!/translateY\((5\d|60)/.test(mid.t) || mid.k !== 79 || mid.y) bad.push('Blatt folgt dem Finger nicht ' + JSON.stringify(mid)); await soll('kurzes Ziehen springt zurück', s => s.p === 'work' && !s.tr && !s.z);
+      await wisch(300, 420, -160, 12); await soll('seitlich passiert nichts', s => s.p === 'work' && !s.tr);
+      await wisch(200, 420, 0, 260); await soll('ganz oben herunterziehen verkleinert', s => !s.p && s.w && s.wb && !s.h);
+      const l = await pg.evaluate(() => { const r = document.querySelector('.wb').getBoundingClientRect(); return [r.left + 80, r.top + 30, r.top, r.bottom, document.querySelector('.tabbar').getBoundingClientRect().top] }); if (l[3] > l[4] + 1) bad.push('Leiste liegt auf den Reitern ' + l);
+      await wisch(l[0], l[1], 0, -90); await soll('Leiste hochwischen öffnet', s => s.p === 'work' && !s.wb);
+      await wisch(200, 700, 0, -420, 300); await soll('nach unten scrollen', s => s.p === 'work' && s.y > 200); const y = (await st()).y;
+      await wisch(200, 420, 0, 120, 300); await soll('weiter unten scrollt es', s => s.p === 'work' && s.y < y && !s.tr); const y2 = (await st()).y;
+      if (y2 > 0) { await wisch(195, 105, 0, 300); await soll('am Kopf geht es immer', s => !s.p && s.wb); await pg.touchscreen.tap(120, l[1]); await pg.waitForTimeout(520); await soll('zurück an dieselbe Stelle', s => s.p === 'work' && Math.abs(s.y - y2) < 3) } else bad.push('zu weit gescrollt');
+      // auf Unterseiten: Leiste ganz unten, Knopfleiste darüber, nichts verdeckt
+      await pg.evaluate(() => { UI.stack = []; UI.page = null; render() }); await pg.waitForTimeout(500);
+      const u = await pg.evaluate(() => { const out = [], R = s => document.querySelector(s).getBoundingClientRect(); ERN.on = 1; const E = { d: today(), m: 'f' };
+        for (const [t, x] of [['exl', {}], ['exd', { e: 'dips' }], ['thist', { f: '' }], ['mehr', {}], ['efrei', eFreiP(E)], ['efood', eForm({}, E)]]) { UI.stack = []; UI.page = { t, ...x }; render(); const w = R('.wb'), b = R('#wbar'), f = document.querySelector('.eact.fuss');
+          if (b.bottom < innerHeight - 1 || w.bottom > innerHeight - 20) out.push(`${t}: Leiste ${Math.round(w.top)}–${Math.round(w.bottom)}`); if (f && Math.abs(f.getBoundingClientRect().bottom - b.top) > 2) out.push(`${t}: Knopfleiste bei ${Math.round(f.getBoundingClientRect().bottom)}, Leiste ab ${Math.round(b.top)}`);
+          scrollTo(0, 1e6); const L = [...document.querySelectorAll('.blatt>*')].pop().getBoundingClientRect(); if (L.bottom > (f ? f.getBoundingClientRect().top : b.top) - 6) out.push(`${t}: Ende verdeckt, ${Math.round(L.bottom)}`) }
+        UI.page = null; for (const t of ['essen', 'heute']) { UI.tab = t; render(); const e = document.querySelector('.eact'), b = R('#wbar'); if (e && Math.abs(e.getBoundingClientRect().bottom - b.top) > 2) out.push(t + ': Knopfleiste und Leiste') } return out }); bad.push(...u);
+      await ctx.close(); }));
+    total += 1; fails += bad.length ? 1 : 0; console.log('Training ziehen 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join(''));
+  }
   // App-Start: Farbe füllt den Schirm, dann steigt das Blatt auf; danach bleibt nichts übrig. Bei „Bewegung reduzieren“ sofort da, außer der Schalter in Sabrly steht auf an.
   if (!process.argv[2] || 'start'.includes(process.argv[2])) {
     const bad = []; await Promise.all([['no-preference', '', true], ['reduce', '', false], ['reduce', 'an', true], ['no-preference', 'aus', false]].map(async ([rm, v, an]) => {

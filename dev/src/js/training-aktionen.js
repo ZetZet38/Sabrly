@@ -1,4 +1,6 @@
 /* ---------- Bottom-Sheet ---------- */
+// laufendes Training verwerfen, mit „Rückgängig“
+function wVerwerfen(){const W=UI.w;wClear();UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);toast('Training verworfen',()=>{if(UI.w)return;UI.w=W;wPersist();wakeOn();render()})}
 function sheet(h){const el=$('#sheet');if(!el)return;el.innerHTML=h?`<div class="tovl" data-a="shclose"><div class="tsheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div></div>`:'';if(h)decorateHaptics(el)}
 
 /* ---------- Training: Aktionen ---------- */
@@ -31,11 +33,16 @@ Object.assign(ACT,{
       ${Object.entries(RUNK).map(([k,v])=>`<button type="button" class="opt" data-a="paddk" data-i="${i}" data-k="${k}"><span class="tdot" style="--c:${TCOL[v.col]}"></span><span class="tx"><b>${v.n}</b><small>${k==='@I'?'z. B. 4 × 4 min oder 3 × 8 min':'Puls unter '+T.hr}</small></span></button>`).join('')}
       ${T.days.length?'':'<span class="hint">Leg zuerst unter „Trainingstage“ deine Tage an.</span>'}`)},
   paddk:el=>{const w=wkEnsure(UI.page.ws),i=el.dataset.i,a=(w.d[i]||[]).slice();if(a.length>=4){toast('Höchstens 4 Einheiten pro Tag.');return}a.push(el.dataset.k);w.d[i]=a;touch('state',600);sheet('');render()},
-  wstart:el=>{if(UI.w&&!UI.w.edit){toast('Es läuft schon ein Training.');go({t:'work'});return}wStart(el.dataset.day,el.dataset.d||today())},
+  // ein Training, in dem noch nichts passiert ist, weicht einem anderen
+  wstart:el=>{const W=UI.w;if(W&&!W.edit&&((W.day===el.dataset.day&&W.d===(el.dataset.d||today()))||W.wt.length||W.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done)||noteTxt(x.nq,x.nt):emBegun(x)))){toast('Es läuft schon ein Training.');wAuf();return}wStart(el.dataset.day,el.dataset.d||today())},
   wfree:el=>{const d=el.dataset.d||today(),T=TR();if(!T.days.length){go({t:'days'});return}
     sheet(`<h3>Welches Training?</h3>${T.days.map(D=>`<button type="button" class="opt" data-a="wfree2" data-day="${esc(D.id)}" data-d="${d}"><span class="tdot" style="--c:${TCOL[D.col]}"></span><span class="tx"><b>${esc(D.name)}</b><small>${D.blocks.length} Übungen · ca. ${dayMin(D)} min</small></span></button>`).join('')}`)},
   wfree2:el=>{sheet('');ACT.wstart(el)},
-  wresume:()=>{wRestore();if(UI.w){acUnlock();wakeOn();go({t:'work'})}},
+  wresume:()=>{wRestore();if(UI.w){acUnlock();wakeOn();wAuf()}},
+  wmin:()=>wAb(0),
+  wbis:()=>{const W=UI.w;if(!W)return;if(W.bj)delete W.bj;else W.bj=1;wPersist();render()},
+  wlend:()=>{const s=UI.page&&UI.page.t==='wdone';fenZu(true);if(s)wSave();else ACT.wfinish()},
+  wlweg:()=>{fenZu(true);wVerwerfen()},
   wview:el=>go({t:'wsum',d:el.dataset.d,id:el.dataset.id}),
   wedit:el=>{if(UI.w&&!UI.w.edit){toast('Beende zuerst das laufende Training.');return}wEdit(el.dataset.d,el.dataset.id)},
   wdel:el=>{const d=el.dataset.d,id=el.dataset.id,e=dayGet(d);if(!e||!Array.isArray(e.tr))return;
@@ -44,13 +51,13 @@ Object.assign(ACT,{
     if(UI.page&&UI.page.t==='work'){UI.page=null;UI.stack=[];render('enter')}else render();
     toast('Training gelöscht',()=>{const e2=dayEnsure(d);if(!Array.isArray(e2.tr))e2.tr=[];e2.tr.splice(Math.min(i,e2.tr.length),0,s);touch(mkey(d));render()})},
   wcancel:el=>{if(UI.w&&UI.w.edit){wClear();back();return}
-    if(UI.w&&UI.w.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done):x.ok.some(Boolean))&&!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Verwerfen?';el.style.background='var(--crit)';el.style.color='#fff';return}
-    wClear();UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);toast('Training verworfen')},
+    if(UI.w&&UI.w.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done):x.ok.some(Boolean))&&!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich verwerfen?';return}
+    wVerwerfen()},
   wfinish:()=>{if(!UI.w)return;if(!UI.w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))){toast('Hake mindestens einen Satz ab.');return}UI.rest=null;restbar();if(UI.w.feel==null||UI.w.feelAuto){const f=feelFromRir(UI.w);if(f!=null){UI.w.feel=f;UI.w.feelAuto=true}else if(UI.w.feelAuto){UI.w.feel=null;UI.w.feelAuto=false}}wPersist();go({t:'wdone'})},
   wfeel:el=>{UI.w.feel=UI.w.feel===+el.dataset.v?null:+el.dataset.v;UI.w.feelAuto=false;wPersist();render()},
   wrir:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s||!s.done)return;const v=+el.dataset.v;s.q=s.q===v?null:v;wPersist();render()},
   wsave:()=>{wSave()},
-  wset:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;s.done=!s.done;if(s.done&&!UI.w.edit&&!UI.w.lt)s.t=Math.max(0,Math.round((NOW()-UI.w.st)/1000));if(s.done&&!s.w){if(s.q==null){const j=+el.dataset.j,pv=x.sets.slice(0,j).reverse().find(t=>t.done&&t.q!=null),ls=x.last&&!x.sw?(x.last[wNo(x,j)]||x.last[x.last.length-1]):null,q0=pv?pv.q:ls&&ls.q!=null?ls.q:null;if(q0!=null)s.q=q0}}else{delete s.q;if(!s.done)delete s.t}wFs(UI.w);if(s.done&&!UI.w.edit){acUnlock();wakeOn()}
+  wset:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;s.done=!s.done;if(s.done&&!UI.w.edit&&!UI.w.lt){s.t=Math.max(0,Math.round((NOW()-UI.w.st)/1000));delete UI.w.bj}if(s.done&&!s.w){if(s.q==null){const j=+el.dataset.j,pv=x.sets.slice(0,j).reverse().find(t=>t.done&&t.q!=null),ls=x.last&&!x.sw?(x.last[wNo(x,j)]||x.last[x.last.length-1]):null,q0=pv?pv.q:ls&&ls.q!=null?ls.q:null;if(q0!=null)s.q=q0}}else{delete s.q;if(!s.done)delete s.t}wFs(UI.w);if(s.done&&!UI.w.edit){acUnlock();wakeOn()}
     const rs=s.done&&!UI.w.edit?wRestAfter(UI.w,+el.dataset.i,s):0;if(rs>0)UI.rest={end:NOW()+rs*1000,total:rs};else if(!s.done||ssRun(UI.w.it,+el.dataset.i))UI.rest=null;wPersist();render()},
   wwarm:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;
     if(s.w){delete s.w}else{s.w=1;delete s.q;if(!(UI.w.wt||(UI.w.wt=[])).includes('sets'))UI.w.wt.push('sets')}wFs(UI.w);wPersist();render()},
@@ -61,12 +68,12 @@ Object.assign(ACT,{
   wnq:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k,q=x.nq||(x.nq=[]),j=q.indexOf(k);if(j>=0)q.splice(j,1);else q.push(k);q.sort((a,b)=>a-b);wPersist();render()},
   waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();render()},
   wdelset:el=>{const x=curW(el);if(!x||x.sets.length<2)return;x.sets.pop();sheet('');wPersist();render()},
-  restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}restbar()},
-  restm:()=>{if(UI.rest)UI.rest.end-=10000;restbar()},
-  restskip:()=>{UI.rest=null;restbar()},
+  restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}wPersist();restbar()},
+  restm:()=>{if(UI.rest)UI.rest.end-=10000;wPersist();restbar()},
+  restskip:()=>{UI.rest=null;wPersist();restbar()},
   wemgo:el=>{const x=curW(el);if(!x)return;if(x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}else{x.end=NOW()+(x.left??x.v)*1000;x.left=null;x.run=true}wFs(UI.w);wPersist();render()},
   wemreset:el=>{const x=curW(el);if(!x)return;x.r=0;x.ok=Array(x.n).fill(false);x.run=false;x.left=null;wFs(UI.w);wPersist();render()},
-  wemdot:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k;x.ok[k]=!x.ok[k];if(x.ok[k]&&k>=x.r&&!x.run)x.r=Math.min(x.n,k+1);wFs(UI.w);wPersist();render()},
+  wemdot:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k;x.ok[k]=!x.ok[k];if(x.ok[k]&&!UI.w.edit){UI.w.la=NOW();delete UI.w.bj}if(x.ok[k]&&k>=x.r&&!x.run)x.r=Math.min(x.n,k+1);wFs(UI.w);wPersist();render()},
   wemset:el=>{const i=+el.dataset.i,x=UI.w.it[i],b=blockOf(UI.w.day,x.b);go({t:'blk',day:b?UI.w.day:null,i:b?TDAY(UI.w.day).blocks.indexOf(b):null,wi:i,b:clone(b||{k:'emom',id:x.b,v:x.v,n:x.n,it:x.its,note:x.note})})},
   waddex:()=>go({t:'pick',m:'wadd',q:'',mu:''}),
   // ⋯ auf einer Übung: Supersatz verbinden/trennen, Übung entfernen
@@ -122,8 +129,8 @@ Object.assign(ACT,{
       ${TPLS.flatMap(t=>t.days.map((d,j)=>`<button type="button" class="opt" data-a="daynew2" data-v="${t.id}:${j}"><span class="tdot" style="--c:${TCOL[d.col]}"></span><span class="tx"><b>${esc(d.name)}</b><small>aus ${esc(t.n)} · ${d.blocks.length} Übungen</small></span>${ICO.right}</button>`)).join('')}`)},
   daynew2:el=>{sheet('');const [tid,j]=String(el.dataset.v).split(':'),tp=TPLS.find(x=>x.id===tid),T=TR(),cols=Object.keys(TCOL);
     const D=tp?tplDays({days:[tp.days[+j]]})[0]:{id:'d-'+newId(),name:'Neuer Tag',sub:'',col:cols[T.days.length%cols.length],blocks:[]};
-    T.days.push(normTraining({days:[D]}).days[0]);touch('state');go({t:'dayed',id:T.days[T.days.length-1].id})},
-  dayed:el=>go({t:'dayed',id:el.dataset.id}),
+    const N=normTraining({days:[D]}).days[0];N.blocks.forEach((b,i)=>{const z=b.k==='ex'&&!ssRun(N.blocks,i)?exStand(b.e):null;if(z&&z.ref)b.rest=z.rest});T.days.push(N);touch('state');go({t:'dayed',id:T.days[T.days.length-1].id})},
+  dayed:el=>{const D=TDAY(el.dataset.id);if(D)exFrisch(D);go({t:'dayed',id:el.dataset.id})},
   daycol:el=>{const D=TDAY(UI.page.id);if(!D)return;D.col=el.dataset.v;touch('state');render()},
   daydel:el=>{const T=TR(),i=T.days.findIndex(x=>x.id===UI.page.id);if(i<0)return;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
@@ -138,11 +145,12 @@ Object.assign(ACT,{
   bksets:el=>{const b=UI.page.b,n=Math.max(1,Math.min(12,b.p.length+ +el.dataset.dir));while(b.p.length<n)b.p.push({...b.p[b.p.length-1]});b.p.length=n;render()},
   bidel:el=>{UI.page.b.it.splice(+el.dataset.i,1);render()},
   bkper:el=>{const f=UI.page;f.per=el.dataset.v==='1';if(!f.per){const k=f.b.p[0]?f.b.p[0].k:null,r=f.b.p[0]?f.b.p[0].r:f.b.lo;f.b.p.forEach(x=>{x.k=k;x.r=r})}render()},
-  blksave:()=>{const f=UI.page,D=TDAY(f.day);let b=normBlock(f.b);
-    if(D){if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b}touch('state')}
+  blksave:()=>{const f=UI.page,D=TDAY(f.day);let b=normBlock(f.b),pt='';
+    if(D){const o=D.blocks.find(x=>x.id===b.id),z=b.k==='ex'?(o&&o.e===b.e?o:exStand(b.e,b.id)):null;if(z&&z.rest!==b.rest&&!ssRun(D.blocks,D.blocks.indexOf(o))&&exPause(b.e,b.rest,D.id))pt=exPauseTxt(b.e,b.rest);
+      if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b}touch('state')}
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}
     if(f.wnew&&UI.w){UI.w.it.push({k:'emom',b:'w-'+newId(),v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note});wPersist();back();window.scrollTo(0,document.body.scrollHeight);toast('EMOM für heute hinzugefügt');return}
-    back();toast(D&&f.i==null?'EMOM hinzugefügt':'Gesichert')},
+    back();toast(pt||(D&&f.i==null?'EMOM hinzugefügt':'Gesichert'))},
   blkdel:()=>{const f=UI.page,D=TDAY(f.day);if(!D||f.i==null)return;const [b]=D.blocks.splice(f.i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{D.blocks.splice(Math.min(f.i,D.blocks.length),0,b);touch('state');render()})},
   thr:el=>{const T=TR();T.hr=Math.max(100,Math.min(200,T.hr+ +el.dataset.dir));touch('state',600);render()},
   runnew:el=>go({t:'run',od:null,r:runDraft(el.dataset.d||today(),el.dataset.k)}),

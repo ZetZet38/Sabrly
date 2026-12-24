@@ -82,8 +82,8 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 - Playwright + Chromium sind in Claude-Code-Cloud-Umgebungen vorinstalliert (über `NODE_PATH`) – **nicht** neu installieren.
   Nur wenn `node -e "require('playwright')"` fehlschlägt: `cd dev && npm i -D playwright && npx playwright install chromium`.
-- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 23.12.2026: Skript 272 Tests, Claude-Widgets 51 und 109, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1315 Tests, App und Claude-Widgets zusammen 29.
-- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`).
+- `test.sh` führt alles gleichzeitig aus (~60 s, nichts anderes nebenher laufen lassen). Stand 24.12.2026: Skript 282 Tests, Claude-Widgets 51 und 109, Garmin-Logik (Erkennung, Tempo, FIT/ZIP 98), Web-App 1376 Tests, App und Claude-Widgets zusammen 29.
+- Einzelne Web-Seite: Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js train` (Filter `run`, `train`, `ern`, `wid`, `kal`, `auth`, `nav`, `nocfg`, `rand`, `start`, `zug`). `zug` zieht das laufende Training mit echten Berührungen herunter und wieder hoch.
   `rand` prüft jede Unterseite mit echter iPhone-Statusleiste (59 pt): Die Kopfzeile darf den Inhalt nicht verdecken; dazu die kleinen Fenster und dass die Knopfleiste beim Seitenwechsel stillsteht.
 - **Web-Tests:** `dev/tests/web/build_harness.py` baut Testseiten aus `index.html` + `fbmock.js` (Firestore-Nachbau, lehnt wie
   das echte Firestore **Arrays in Arrays** und `undefined` ab). `web_train_tests.js` = Training/Garmin, `web_ern_tests.js` = Ernährung (Open Food Facts nachgebaut, Kamera über `captureStream`, Zeitzone Berlin), `web_kal_tests.js` = Kalender, `web_tests.js` = Basis-App.
@@ -115,6 +115,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - Gebet je Tag (Monatsdokument): `pt` (Minute des Abhakens), `pe` (Uhrzeit von Hand geändert, ✎), `pm` (in der Moschee, `{Index:true}`),
   `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.
+- `lauf`: `{st,n,g}` = laufendes Training (Beginn in ms oder 0, Name, Kennung des Geräts), schreibt nur `wMelden()`, liest das Skript für die Erinnerung ans Beenden.
 - `notif`: Status vom Skript (`at` zuletzt geplant, `until` letzte geplante Mitteilung, `n`) – die App liest ihn nur (`NST`, Einstellungen → Mitteilungen, Punkt am Avatar).
 - `garmin`: Status vom Skript (`at`, `err`, `n`, `last`) – die App liest ihn nur (Einstellungen → Training).
 - `pic`: `{img}` = Profilbild als JPEG-Data-URL (320×320, < 60 KB), leer = kein Bild. Eigenes Dokument, damit `state` klein bleibt; lokal unter `lsKey()+':pic'`. Nur über `setPic()` setzen (prüft streng, das Bild landet in einer CSS-Regel).
@@ -209,9 +210,11 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 ### Mitteilungen (Skript, seit v15)
 
 - `syncNotifs()` baut mit `buildPlan(now)` den ganzen Plan neu und gleicht ihn mit den geplanten Mitteilungen ab. iOS erlaubt 64 → `NMAX = 62`.
-  Vorrang, wenn es eng wird: Woche, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Termine, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
+  Vorrang, wenn es eng wird: Woche, laufendes Training, tägliche Erinnerung (`NDAYS` = 0–6, 9, 14, 21 Tage voraus), Uhrzeiten, Termine, Adhan der nächsten 3 Tage, letzte Erinnerung je Gebet, übrige Erinnerungen, spätere Adhan.
 - Kennungen: `sabrly-n-<tag>` tägliche Erinnerung (Text aus `nudgeFor`, wird mit der Zahl der Tage dringlicher), `sabrly-h-<habit>-<tag>` Habit-Uhrzeit, `sabrly-t-<id>` Aufgabe mit Uhrzeit, `sabrly-e-<id>-<tag>` Termin,
-  `sabrly-p-<tag>-<i>` Adhan (bis 6 Tage), `…-r<k>` Erinnerung alle 15 Min. (nächste 24 h), `sabrly-p-ende` „laufen aus“, `sabrly-week-<montag>`.
+  `sabrly-p-<tag>-<i>` Adhan (bis 6 Tage), `…-r<k>` Erinnerung alle 15 Min. (nächste 24 h), `sabrly-p-ende` „laufen aus“, `sabrly-week-<montag>`, `sabrly-l-<minuten>` laufendes Training.
+- **Training vergessen** (v18, `trainNotifs`): aus dem Dokument `lauf`, ab 60 Min. alle 15, die nächsten fünf, bis 4 h. Eine Web-App kann sich ohne Server nicht selbst melden, darum muss das Skript während des Trainings einmal laufen (Automation „Verlassen“ am Gym oder „App“).
+  Nach dem Beenden verschwinden sie erst beim nächsten Lauf, darum der Knopf „Schon beendet“ (`laufCheck`). `sync` innerhalb von 5 Minuten liest nur `lauf` und plant neu, wenn sich dort etwas geändert hat.
 - Aktuell bleibt der Plan nur, wenn das Skript läuft: Kurzbefehle-Automation mit Parameter `sync` (Anleitung in der App, Seite `snotif`) oder Status-Widget. Ohne Lauf gelten die vorausgeplanten bis zu 21 Tage.
 - Zeiten immer über die Wanduhr (`atMin`, `nowMin`), sonst liegt an Umstellungstagen alles eine Stunde daneben. Fehler beim Planen stehen in `sabrly-sync.json` (`err`) und im Menü.
 
@@ -236,7 +239,7 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Ändern:** `bash dev/widgets/pruefen.sh <name>` (braucht den Skill `iphone-widget-builder`) baut und prüft zwei Fassungen: `out/<name>` (kommt ins Artefakt, startet unverbunden) und `out/<name>-probe` (schon verbunden, Beispieltag, nur zum Ansehen; andere Tageszeit mit `PROBE_ZONE=Asia/Dubai`, anderer Wochentag mit `PROBE_TAG=0–6`, anderer Fall mit `PROBE_FALL=fertig|leer|viel`). Bilder ohne Rundenzählung: `check.mjs <Ordner> --pictures --no-rounds`.
   Danach `check.mjs out/<name> --page` und als neue Version **desselben** Artefakts hochladen (`preview.json`, `widget.js`, `widget.json`). Gewollt sind in der Probe die weichen Zeilen `reach(small)`/`reach(large)` (Gebet, Heute) und `medium shows what small shows` (Spruch).
   Neuer Host oder Connector im Widget setzt dessen `state` zurück; `storage` (Verbindung) bleibt, und das Widget findet beim nächsten Laden von selbst zurück.
-- Mit Freunden: Sie sehen die Seite „Widgets“ auch, brauchen aber das Widget selbst (Zeynel müsste es teilen).
+- Mit Freunden: Claude-Widgets lassen sich **nicht teilen** (Claude-Hilfe, Stand 23.12.2026), der Link öffnet sich nur bei Zeynel. Freunde bräuchten ein eigenes Widget und Claude Pro, Max oder Ultra. Für sie bleibt das kleine Scriptable-Widget: Es hält zugleich die Mitteilungen aktuell.
 
 ### Training (`S.training`, siehe Kopf von `dev/src/js/training.js`)
 
@@ -261,6 +264,12 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 - **Zusammenfassung** (`pWSum`, Seite `wsum`, Aktion `wview`): Antippen eines gespeicherten Trainings; „Bearbeiten“ → `wedit` (Swipe „Ändern“ geht direkt dorthin).
   `wFromSess(d,s,edit)` baut den Arbeitszustand aus einer gespeicherten Einheit (für Bearbeiten und Zusammenfassung). Bestwerte dort nur gegen frühere Einheiten (`histFor(e,b,bef)`).
   Nach „Sichern“ im Bearbeiten kehrt man in die Zusammenfassung zurück, wenn man von dort kam.
+- **Stand einer Übung** (seit 24.12.2026): eine Übung hat überall denselben Stand. `exStand(e)` = Gewicht und Wdh. vom letzten Mal, Pause/Bereich/Satzzahl/Notiz aus dem zuletzt benutzten Baustein, sonst aus der Einheit (`x.pa`, `x.lo`, `x.hi`).
+  `exNeu(e)` baut damit neue Bausteine (überall statt fester Vorgaben benutzen), `exFrisch(D)` füllt unberührte. **Die Pause gehört zur Übung:** `exPause(e,v,tag)` überträgt eine Änderung auf alle Tage; Supersätze bleiben außen vor. Alte, bewusst verschiedene Pausen werden nicht von selbst angeglichen.
+- **Training verkleinern** (seit 24.12.2026, Ende von `training.js`): `wAb()` = Blatt gleitet herunter, `wAuf()` = zurück an dieselbe Stelle (`UI.wy`; `UI.uy` = Stelle der Seite darunter). Leiste `#wbar` (`wbar()`, `wbAn()` sagt, wo sie steht), `body.wlauf` erhöht `--tabh`.
+  Ziehen = `ZUG`; die Berührungs-Lauscher (nicht passiv) hängen nur auf der Trainingsseite (`zugHoeren`), sonst ruckelt das Scrollen. `renderIdle` wartet, solange gezogen wird. Die Pause überlebt einen Neustart (`rs` in `:wo`). „Verwerfen“ steht nur ganz unten.
+- **Beenden vergessen** (`wErinnern`, Schalter `T.rem`): ab 60 Min. alle 15 (`W.er` = zuletzt gemeldet). Wer trainiert, bekommt eine Meldung; nach 15 Min. ohne Haken kommt das Fenster `wlang`. `wLetzt(W)` = letzter Haken (`W.la` oder `t`), `wEnde(W)` = so lange zählt die Zeit, `W.bj` = „Bis jetzt zählen“.
+  Ein vergessenes Training mit Sätzen bleibt 14 Tage erhalten (`wRestore`), vorher ging es nach einem Tag verloren.
 - **Letzte Trainings** (`#tlast`, immer ganz unten in `vTraining`): Krafttrainings (`sessRow`), Läufe (`runRow(d,r)`) und reine Garmin-Einheiten gemischt nach Datum, max. 5; ab der sechsten Knopf „Ganzer Verlauf“ → Seite `thist` (`pTHist`,
   `histAll()`, nach Monaten gruppiert, Filter Alle/Kraft/Laufen in `UI.page.f`). `runRow` nutzt auch „Letzte Läufe“ (`pRuns`).
 - **Supersatz:** `ss` (Kennung) auf Baustein, Trainingsmodus-Eintrag und gespeichertem `x[]` – gilt nur für **direkt aufeinanderfolgende** Einträge mit gleichem `ss`
@@ -309,8 +318,9 @@ bash dev/test.sh               # alle Tests – Ziel: „ALLES GRÜN“
 
 ## Offene Liste
 
-Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“; sechste Runde: Kurzwahl, kleine Fenster, Einträge im Monat, neues Kopfbild, Wischen, Liste ohne Schwein, Tag endet um 6 Uhr, neue Verläufe, Habits in Pflaume, größerer Spruch; übersichtliche Essenssuche (eine Zeile je Sorte), Liste ohne Wild und alkoholische Getränke; Wasser in App und Widget. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
+Mit Zeynel besprochen am 11.11.2026, Reihenfolge = Vorschlag (oben zuerst). Gebaut und aus der Liste gestrichen (11.11.2026): „Zeiten automatisch“, „Zusammenfassung wieder ansehen“, „Notiz pro Übung“, „Aufwärmen“; (13.11.2026): „Supersätze“, Übung im Training entfernen, größeres Notizfeld; (15.11.2026): Pausen ohne geschätzte Satzdauer; (29.11.2026): Gebets-Erinnerung alle 15 Min.; (22.12.2026): Überarbeitung der ganzen App, EMOM überall hinzufügen, Erinnerungen über den 3. Tag hinaus, Claude-Widget; zweite bis vierte Runde nach seiner Rückmeldung (hell/dunkel, Verläufe je Seite, Verlauf aller Trainings, stehende Farbe, Fensterrose, Profilbild); (23.12.2026): Schichtkalender mit Mustererkennung, Termine, Umbau „Sabrly Schicht“; sechste Runde: Kurzwahl, kleine Fenster, Einträge im Monat, neues Kopfbild, Wischen, Liste ohne Schwein, Tag endet um 6 Uhr, neue Verläufe, Habits in Pflaume, größerer Spruch; übersichtliche Essenssuche (eine Zeile je Sorte), Liste ohne Wild und alkoholische Getränke; Wasser in App und Widget; (24.12.2026): Training verkleinern, ein Stand je Übung, Erinnerung ans Beenden. Später möglich: Garmin-Puls je Übung aus der Kraft-Aufzeichnung über die Satz-Zeitstempel `t`.
 
+- **Training:** Rückmeldung einholen – klappt das Herunterziehen am echten iPhone, ist die Pause der Brustpresse jetzt überall gleich, kommen die Erinnerungen bei gesperrtem iPhone (Automation „Verlassen“ am Gym eingerichtet)? Ob Kurzbefehle als Auslöser „App“ auch Sabrly selbst anbietet, ist nicht geklärt.
 - Ernährung: Rückmeldung von Zeynel einholen – **Scanner am echten iPhone mit 5 Produkten**, Ziele eingetragen, stimmen die Portionen der türkischen Gerichte, gefällt das Orange, passt das Glas Wasser (auch die Taste fürs Kontrollzentrum). Freiwillig: Formular „API usage“ bei Open Food Facts ausfüllen (muss Zeynel selbst machen). Foto-Erkennung höchstens später.
 - **Schichtkalender:** Rückmeldung einholen – stimmt die gewählte Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027 (das Foto zeigte nur bis Juni)?
 - **Claude-Widgets:** Rückmeldung zu Schriftgrößen und zu den neuen Sperrbildschirm-Fassungen holen. „Sabrly Schicht“ hat Zeynel am 23.12.2026 umgebaut haben wollen (zeigte vorher Gebet, Training und Offenes). Das alte Widget „Gebetszeiten“ ist gelöscht.

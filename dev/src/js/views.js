@@ -1,7 +1,7 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||HS||scLive()){pendingRender=true;return}render()}
+function renderIdle(){if(editing()||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
@@ -20,14 +20,14 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
-  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');return}
+  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
   if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
   const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
   const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
@@ -305,8 +305,9 @@ function parsePlan(text){const days={};let cur=null;
 const PAGES={habit:pHabit,hform:pHForm,tform:pTForm,ptime:pPTime,pcity:pCity};
 
 /* ---------- navigation ---------- */
-function go(page){if(UI.page)UI.stack.push(UI.page);UI.page=page;render('push');window.scrollTo(0,0)}
-function back(){UI.page=UI.stack.pop()||null;render('enter');window.scrollTo(0,0)}
+// Der Trainingsmodus und die Seite, von der man kam, behalten ihre Stelle (UI.wy, UI.uy), alle anderen beginnen oben
+function go(page){const y=window.scrollY;if(UI.page){if(UI.page.t==='work')UI.wy=y;UI.stack.push(UI.page)}if(page.t==='work')UI.uy=y;UI.page=page;render('push');window.scrollTo(0,page.t==='work'&&UI.wy||0)}
+function back(){const ab=!!UI.page&&UI.page.t==='work';if(ab)UI.wy=window.scrollY;UI.page=UI.stack.pop()||null;render('enter');window.scrollTo(0,(UI.page&&UI.page.t==='work'?UI.wy:ab?UI.uy:0)||0)}
 function home(){UI.page=null;UI.stack=[];render('enter')}
 function openDay(d){UI.tab='heute';UI.page=null;UI.stack=[];UI.sel=d===today()?null:d;render('enter');window.scrollTo(0,0)}
 

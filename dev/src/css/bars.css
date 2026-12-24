@@ -13,7 +13,30 @@ body.paged .blatt:has(>#tabsl){padding-bottom:calc(var(--tabh) + 40px + var(--sa
 .toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 18px + var(--sab));color:#fff;width:max-content;max-width:calc(100% - 32px);padding:13px 18px;border-radius:999px;background:var(--toast);font-size:14.5px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.32);display:flex;align-items:center;gap:16px;animation:enter .25s var(--spring)}
 body.paged .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .toast .undo{color:#6FE0A5;font-weight:650;flex:none}
+/* Laufendes Training, während man woanders ist: rote Leiste im schwarzen Sockel, über den Reitern oder auf Unterseiten ganz unten (wbar in training.js) */
+#wbar{display:none}
+body.wlauf{--tabh:123px;--wbu:max(10px,calc(var(--sab) - 8px))}
+body.wlauf #wbar{display:block;position:fixed;z-index:21;left:0;right:0;bottom:calc(57px + var(--sab));padding:10px max(12px,calc((100vw - 536px)/2)) 2px;background:#050706}
+body.wlauf.paged #wbar{bottom:0;padding-bottom:var(--wbu)}
+#wbar::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:26px;pointer-events:none;
+  background:radial-gradient(circle at 26px 0,transparent 25.5px,#050706 26px) left/26px 26px no-repeat,radial-gradient(circle at 0 0,transparent 25.5px,#050706 26px) right/26px 26px no-repeat}
+body.wlauf .tabbar{min-height:calc(58px + var(--sab))}body.wlauf .tabbar::before,body.wlauf:has(.eact) #wbar::before{display:none}
+.wb{position:relative;display:flex;align-items:center;gap:11px;width:100%;height:54px;padding:0 16px 0 13px;border-radius:18px;overflow:hidden;color:#fff;text-align:left;touch-action:none;
+  background:linear-gradient(100deg,var(--h0),var(--h1) 48%,var(--h2) 108%);animation:wbein .42s var(--spring)}
+@keyframes wbein{from{transform:translateY(80px)}to{transform:none}}
+.wb>i{position:absolute;inset:0;transform-origin:100% 50%;background:rgba(10,0,6,.42);transition:transform .5s linear}
+.wb>.ic{position:relative;width:21px;height:21px;flex:none}
+.wb .tx{position:relative;flex:1;min-width:0}.wb .tx b,.wb .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb .tx b{font-size:16px;font-weight:700;letter-spacing:-.012em;line-height:1.2}.wb .tx span{font-size:13px;line-height:1.3;color:rgba(255,255,255,.88)}
+.wb .zt{position:relative;flex:none;text-align:right}.wb .zt b{display:block;font-size:25px;font-weight:600;line-height:1}.wb .zt small{display:block;font-size:12px;font-weight:550;line-height:1.2;color:rgba(255,255,255,.92)}
+body.wlauf.paged .blatt{padding-bottom:calc(96px + var(--wbu))}body.wlauf.paged .toast{bottom:calc(78px + var(--wbu))}
+body.wlauf.paged .wrap>.eact.fuss{bottom:calc(63px + var(--wbu));padding-bottom:4px}
+body.wlauf.paged .wrap:has(>.eact)>.blatt{padding-bottom:calc(168px + var(--wbu))}body.wlauf.paged:has(.eact) .toast{bottom:calc(146px + var(--wbu))}
+/* Trainingsblatt herunterziehen */
+.wrap>.ptopbar.zieh{touch-action:none}
+.blatt>.wgriff{position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgb(var(--ink)/.2)}
+.wrap>.wzug{position:fixed;z-index:0;left:0;right:0;top:calc(var(--oben) + 70px);text-align:center;color:#fff;font-size:15px;font-weight:600;opacity:0;pointer-events:none}
 /* Animationen aus: Schalter in den Einstellungen oder „Bewegung reduzieren“ auf dem Handy, siehe setMotion in shell.html */
 html[data-motion="aus"] *{animation:none!important;transition:none!important}
-html[data-motion="aus"] :is(.wrap.enter,.wrap.push,.tovl,.toast,.trest){animation:rmfade .2s ease-out!important}
+html[data-motion="aus"] :is(.wrap.enter,.wrap.push,.tovl,.toast,.trest,.wb){animation:rmfade .2s ease-out!important}
 @keyframes rmfade{from{opacity:0}to{opacity:1}}

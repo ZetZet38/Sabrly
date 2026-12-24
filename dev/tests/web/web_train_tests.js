@@ -127,7 +127,7 @@ await step('history + edit',async()=>{
   ok('edited',sessOf(t).length===1&&sessOf(t)[0].x[0].s[0].r===9);ok('save returns to summary',UI.page.t==='wsum');click('.ptopbar [data-a="back"]');
   const id=sessOf(t)[0].id;q(`.swipe-actions [data-a="wdel"]`).click();await wait(50);ok('deleted',sessOf(t).length===0);
   click('[data-a="undo"]');ok('undo',sessOf(t).length===1&&sessOf(t)[0].id===id);
-  click('.thero [data-a="wview"]');ok('hero opens summary',UI.page.t==='wsum');click('.ptopbar [data-a="wedit"]');click('.ptopbar [data-a="wcancel"]');ok('cancel edit returns to summary',!UI.w&&UI.page.t==='wsum');
+  click('.thero [data-a="wview"]');ok('hero opens summary',UI.page.t==='wsum');click('.ptopbar [data-a="wedit"]');click('[data-a="wcancel"]');ok('cancel edit returns to summary',!UI.w&&UI.page.t==='wsum');
   click('.ptopbar [data-a="back"]');ok('back to training',!UI.page);
   // Läufe stehen mit in „Letzte Trainings“, neueste zuerst
   const yd=addDays(t,-1),ey=dayEnsure(yd);ey.run=[{id:'r-lt1',t:'easy',dur:1800,km:5,hr:140}];touch(mkey(yd));render();
@@ -148,7 +148,7 @@ await step('second workout uses history',async()=>{
   ok('last shown',qa('.tlast')[0].textContent.includes('Letztes Mal')&&qa('.tlast')[0].textContent.includes('27,5 · 30 · 22,5 kg'),qa('.tlast')[0].textContent);
   ok('prefill from last',q('[data-ws="k"][data-i="0"][data-j="1"]').value==='30');
   ok('suggestion for the next weight or reps',/kg|Wdh/.test(q('.tsug').textContent)&&!!q('.tsug svg'),q('.tsug').textContent);
-  click('.ptopbar [data-a="wcancel"]');ok('cancel without sets',!UI.w);
+  click('[data-a="wcancel"]');ok('cancel without sets',!UI.w);
 });
 await step('rir per set',async()=>{
   // Progression mit RIR (reine Logik): dips = bw, 2,5-kg-Schritte bei Maschinen
@@ -195,7 +195,7 @@ await step('rir per set',async()=>{
   // nächstes Mal: Letzter Wert vorbelegt, Bearbeiten zeigt RIR
   ACT.wstart({dataset:{day:PU().id,d:d0}});click('[data-a="wset"][data-i="0"][data-j="0"]');
   ok('preselect from last session',UI.w.it[0].sets[0].q===4&&q('.trir button.on').textContent==='4+');
-  click('.ptopbar [data-a="wcancel"]');click('.ptopbar [data-a="wcancel"]');
+  click('[data-a="wcancel"]');click('[data-a="wcancel"]');
   ACT.wedit({dataset:{d:d0,id:sv.id}});ok('edit shows rir rows',qa('.trir').length===sv.x[0].s.length&&UI.w.it[0].sets[0].q===4);
   click(qa('.trir [data-a="wrir"][data-v="0"]')[0]);click('.ptopbar [data-a="wsave"]');await wait(400);
   ok('edit changes rir',sessOf(d0).find(x=>x.id===sv.id).x[0].s[0].q===0);
@@ -292,14 +292,14 @@ await step('notiz + aufwärmen',async()=>{
   click('.ptopbar [data-a="back"]');
   window.__now=()=>base+30*60000;
   ACT.wstart({dataset:{day:PU().id,d:d0}});ok('note from last time shown',q('#view').textContent.includes('Notiz letztes Mal: links/rechts ungleich · Griff nass'));
-  click('.ptopbar [data-a="wcancel"]');
+  click('[data-a="wcancel"]');
   ACT.wedit({dataset:{d:d0,id:sv.id}});
   ok('edit restores warm/notes',UI.w.it[0].sets[0].w===1&&UI.w.it[0].sets[0].done&&UI.w.it[0].nt==='Griff nass'&&UI.w.wm===8&&UI.w.wt.join()==='sets,rad'&&q('#wwu').textContent==='8 min'&&qa('.tnl').length===1);
   ok('edit: working numbering',q('[data-a="wwarm"][data-i="0"][data-j="1"]').textContent==='1');
   click('.ptopbar [data-a="wsave"]');await wait(500);
   const s2=sessOf(d0).find(x=>x.id===sv.id);
   ok('edit keeps everything',s2.wu.m===8&&s2.x[0].ws.length===1&&s2.x[0].s.length===2&&s2.x[0].n==='Griff nass'&&s2.x[0].nq.join()==='1',JSON.stringify(s2.x[0]));
-  ACT.wedit({dataset:{d:d0,id:sv.id}});click('[data-a="wwarm"][data-i="0"][data-j="0"]');ok('warm → working',!UI.w.it[0].sets[0].w);click('.ptopbar [data-a="wcancel"]');
+  ACT.wedit({dataset:{d:d0,id:sv.id}});click('[data-a="wwarm"][data-i="0"][data-j="0"]');ok('warm → working',!UI.w.it[0].sets[0].w);click('[data-a="wcancel"]');
   window.__now=null;const e0=dayEnsure(d0);e0.tr=e0.tr.filter(z=>z.id!==sv.id);touch(mkey(d0));UI.page=null;UI.stack=[];render();
   ACT.wstart({dataset:{day:PU().id,d:d0}});click('[data-a="wset"][data-i="0"][data-j="0"]');click('.ptopbar [data-a="wfinish"]');click('.ptopbar [data-a="wsave"]');await wait(500);
   const s3=sessOf(d0).find(x=>x.day===PU().id);
@@ -349,14 +349,14 @@ await step('supersatz + entfernen + notizfeld',async()=>{
   ok('ss: cloud ok',!JSON.stringify(cloud(mk)).includes('undefined')&&cloud(mk).days[d0].tr.some(z=>z.id===sv.id&&z.x[3].ss));
   const TX=sessText(d0,sv);ok('ss: claude text',TX.includes(`Supersatz (abwechselnd, Pause erst nach der Runde): ${SW} + ${CA}`)&&TX.includes(`    ${SW}: `),TX);
   ACT.wview({dataset:{d:d0,id:sv.id}});ok('ss: summary marks pair',qa('.tssm').length===2&&q('.tssm').textContent.includes('Supersatz mit '+CA));
-  click('.ptopbar [data-a="wedit"]');ok('ss: edit keeps pair',qa('.tss').length===1&&UI.w.it[3].ss===sv.x[3].ss);click('.ptopbar [data-a="wcancel"]');
+  click('.ptopbar [data-a="wedit"]');ok('ss: edit keeps pair',qa('.tss').length===1&&UI.w.it[3].ss===sv.x[3].ss);click('[data-a="wcancel"]');
   UI.page=null;UI.stack=[];render();
   // nächstes Training: Supersatz kommt aus dem Plan
   window.__now=()=>base+3600e3;ACT.wstart({dataset:{day:P().id,d:d0}});
   ok('ss: next workout linked from plan',qa('.tss').length===1&&UI.w.it[3].ss===UI.w.it[4].ss);
   click('[data-a="wmore"][data-i="3"]');click('#sheet [data-a="ssperm"]');click('#sheet [data-a="wssoff"]');
   ok('ss: unlink today + plan',!q('.tss')&&!UI.w.it[3].ss&&!P().blocks[3].ss&&!P().blocks[4].ss);
-  click('.ptopbar [data-a="wcancel"]');if(UI.w)click('.ptopbar [data-a="wcancel"]');
+  click('[data-a="wcancel"]');if(UI.w)click('[data-a="wcancel"]');
   // Trainingstag: Verbinder
   go({t:'dayed',id:P().id});const nEx=P().blocks.filter(b=>b.k==='ex').length;
   ok('day: link buttons between exercises',qa('[data-a="blkss"]').length===nEx-1&&!q('.tlink.on'));
@@ -495,24 +495,135 @@ await step('settings + statistik tab',async()=>{
 await step('restore running workout',async()=>{
   click('#tab-training');ACT.wstart({dataset:{day:PU().id,d:t}});click('[data-a="wset"][data-i="0"][data-j="0"]');
   const saved=localStorage.getItem(lsKey()+':wo');UI.w=null;UI.wTried=null;UI.page=null;UI.stack=[];render();
-  ok('banner after restore',!!q('.trun')&&UI.w&&UI.w.day===PU().id&&!!saved);
-  click('.trun');ok('resumed with set done',UI.page.t==='work'&&UI.w.it[0].sets[0].done);
-  click('.ptopbar [data-a="wcancel"]');ok('arm first',UI.w&&q('.ptopbar [data-a="wcancel"]').classList.contains('arm'));
-  click('.ptopbar [data-a="wcancel"]');ok('discarded',!UI.w&&!localStorage.getItem(lsKey()+':wo'));
+  ok('bar after restore',!!q('#wbar .wb')&&UI.w&&UI.w.day===PU().id&&!!saved);
+  click('#wbar .wb');ok('resumed with set done',UI.page.t==='work'&&UI.w.it[0].sets[0].done);
+  click('[data-a="wcancel"]');ok('arm first',UI.w&&q('[data-a="wcancel"]').classList.contains('arm'));
+  click('[data-a="wcancel"]');ok('discarded',!UI.w&&!localStorage.getItem(lsKey()+':wo'));
+});
+// Stand einer Übung: egal an welchem Tag sie dazukommt, es gilt das letzte Mal
+await step('stand der übung',async()=>{
+  const keep=clone(S.training),d1=addDays(t,-40),k1=mkey(d1),bp=()=>P().blocks.find(b=>b.e==='brustpresse'),cp=()=>C().blocks.find(b=>b.e==='brustpresse');
+  UI.page=null;UI.stack=[];click('#tab-training');for(const d of Object.values(LOGS))for(const x of Object.values(d.days||{}))if(Array.isArray(x.tr))for(const q of x.tr)q.x=(q.x||[]).filter(z=>!['brustpresse','bank','goblet'].includes(z.e));
+  if(!bp())P().blocks.push(normBlock({k:'ex',e:'brustpresse',p:TP(3,105,10),lo:8,hi:12,rest:90}));Object.assign(bp(),{rest:150,lo:6,hi:9,note:'Sitz auf 4'});delete bp().ss;
+  const e1=dayEnsure(d1);e1.tr=[{id:'st-1',day:P().id,n:'Push',st:pdate(d1).getTime(),en:pdate(d1).getTime()+3e6,feel:1,x:[{b:bp().id,e:'brustpresse',s:[{k:110,r:9},{k:110,r:8},{k:107.5,r:8}],nq:[],n:'Griff eng'}]}];
+  // neuer Trainingstag
+  S.training.days.push({id:'d-neu',name:'Neu',sub:'',col:'b',blocks:[]});const N=()=>TDAY('d-neu');
+  go({t:'dayed',id:'d-neu'});click('[data-a="tpick"][data-m="add"]');pickApply('brustpresse');const b=N().blocks[0];
+  ok('stand: added to a day with weight, pause, range and note',b.rest===150&&b.lo===6&&b.hi===9&&b.note==='Sitz auf 4'&&b.p.map(x=>x.k+'×'+x.r).join()==='110×9,110×8,107.5×8',JSON.stringify(b));
+  ok('stand: says from when',$('#toast').textContent.includes('Stand vom '+pdate(d1).getDate()+'.'),$('#toast').textContent);
+  // Übung ohne Verlauf: wie bisher
+  click('[data-a="tpick"][data-m="add"]');pickApply('goblet');ok('stand: unknown exercise keeps defaults',exRoh(N().blocks[1])&&N().blocks[1].rest===90&&!$('#toast').textContent.includes('Stand'),JSON.stringify(N().blocks[1]));
+  // früher angelegter Baustein mit Vorgaben zieht nach, ein eingestellter bleibt
+  N().blocks=[normBlock({k:'ex',id:'b-roh',e:'brustpresse',p:TP(3,null,10),lo:8,hi:12,rest:90}),normBlock({k:'ex',id:'b-fest',e:'bank',p:TP(4,60,5),lo:5,hi:5,rest:180})];
+  UI.page=null;UI.stack=[];ACT.wstart({dataset:{day:'d-neu',d:t}});
+  ok('stand: untouched block follows when the training starts',UI.w.it[0].rest===150&&UI.w.it[0].lo===6&&UI.w.it[0].sets[0].k===110&&TDAY('d-neu').blocks[0].rest===150,JSON.stringify(UI.w.it[0]));
+  ok('stand: configured block stays',UI.w.it[1].rest===180&&UI.w.it[1].sets.length===4&&cp().rest===90);wClear();UI.page=null;UI.stack=[];
+  // im laufenden Training hinzugefügt
+  ACT.wstart({dataset:{day:PU().id,d:t}});click('[data-a="waddex"]');pickApply('brustpresse');const x=UI.w.it[UI.w.it.length-1];
+  ok('stand: added while training',x.e==='brustpresse'&&x.rest===150&&x.lo===6&&x.hi===9&&x.sets.map(s=>s.k+'×'+s.r+s.done).join()==='110×9false,110×8false,107.5×8false'&&x.ln==='Griff eng'&&x.lf===1&&x.note==='Sitz auf 4'&&x.b.startsWith('w-'),JSON.stringify(x));
+  const kart=qa('.texc').at(-1);ok('stand: card shows last time and suggestion',kart.textContent.includes('Letztes Mal: 110 · 110 · 107,5 kg × 9 · 8 · 8')&&!!kart.querySelector('.tsug svg'),kart.textContent.slice(0,200));
+  // Pause geändert: gilt an jedem Tag, im Supersatz nicht
+  const i=UI.w.it.length-1;C().blocks.push(normBlock({k:'ex',id:'b-s1',e:'brustpresse',p:TP(2,50,10),lo:8,hi:12,rest:30,ss:'q'}),normBlock({k:'ex',id:'b-s2',e:'curls',p:TP(2,50,10),lo:8,hi:12,rest:45,ss:'q'}));
+  typeIn(`.tw-in[data-tw="rest"][data-i="${i}"]`,'02:10');await wait(30);
+  ok('stand: pause changed on every day',x.rest===130&&bp().rest===130&&cp().rest===130&&N().blocks[0].rest===130&&blockOf(C().id,'b-s1').rest===30,[x.rest,bp().rest,cp().rest,N().blocks[0].rest,blockOf(C().id,'b-s1').rest].join());
+  ok('stand: tells that it applies everywhere',$('#toast').textContent==='Brustpresse: 2:10 Pause gilt jetzt an jedem Tag',$('#toast').textContent);
+  // getauscht: Pause und Bereich der neuen Übung, der Baustein der alten bleibt unberührt
+  const o=clone(PU().blocks[1]);swapTo(UI.w.it[1],'brustpresse',false);const y=UI.w.it[1];ok('stand: swapped exercise brings its own pause',y.rest===130&&y.lo===6&&y.sets[0].k===110&&y.sw,JSON.stringify(y));
+  render();typeIn('.tw-in[data-tw="rest"][data-i="1"]','02:20');await wait(20);ok('stand: pause of a swapped exercise never lands on the old one',PU().blocks[1].rest===o.rest&&bp().rest===140,PU().blocks[1].rest+' '+bp().rest);
+  swapTo(y,o.e,false);ok('stand: swapped back = block again',y.rest===o.rest&&y.lo===o.lo&&y.hi===o.hi&&!y.sw,JSON.stringify(y));
+  // nur für heute gemacht: Pause und Bereich merkt sich die Einheit
+  UI.w.it=[];render();click('[data-a="waddex"]');TDAY('d-neu').blocks=[];pickApply('bank');const z=UI.w.it[0];z.rest=200;z.lo=3;z.hi=5;z.sets.forEach((s,j)=>{s.k=80;s.r=5-j});render();
+  for(const c of qa('[data-a="wset"]'))q(`[data-a="wset"][data-i="0"][data-j="${c.dataset.j}"]`).click();
+  const sv=wSave();ok('stand: session remembers pause and range',sv.x[0].pa===200&&sv.x[0].lo===3&&sv.x[0].hi===5&&!JSON.stringify(sv).includes('undefined'),JSON.stringify(sv.x[0]));
+  const n=exNeu('bank');ok('stand: next time from that session',n.rest===200&&n.lo===3&&n.hi===5&&n.p.map(s=>s.k+'×'+s.r).join()==='80×5,80×4,80×3',JSON.stringify(n));
+  ok('stand: summary shows the pause of that day',wFromSess(t,sv).it[0].rest===200&&wFromSess(t,sv).it[0].hi===5);
+  // Baustein: Übung wechseln, Pause ändern
+  go({t:'dayed',id:C().id});const ci=C().blocks.findIndex(b=>b.id==='b-s2'),cb=C().blocks.findIndex(b=>b.k==='ex'&&!b.ss);ACT.blked({dataset:{i:cb}});click('[data-a="tpick"][data-m="blkex"]');pickApply('bank');
+  ok('stand: block editor takes it over',UI.page.t==='blk'&&UI.page.b.rest===200&&UI.page.b.hi===5&&UI.page.b.p[0].k===80,JSON.stringify(UI.page.b));click('[data-a="back"]');
+  UI.page=null;UI.stack=[];go({t:'dayed',id:P().id});ACT.blked({dataset:{i:P().blocks.indexOf(bp())}});UI.page.b.rest=175;click('[data-a="blksave"]');ok('stand: pause from the plan reaches the other days',bp().rest===175&&C().blocks.filter(b=>b.e==='brustpresse'&&!b.ss).every(b=>b.rest===175)&&$('#toast').textContent.includes('2:55 Pause gilt jetzt an jedem Tag'),$('#toast').textContent);
+  const e2=dayGet(t);e2.tr=(e2.tr||[]).filter(s=>s.id!==sv.id);if(!e2.tr.length)delete e2.tr;delete e1.tr;S.training=normTraining(keep);touch('state');touch(mk);touch(k1);UI.page=null;UI.stack=[];click('#tab-training');
+});
+// Training verkleinern: überall hin, ohne dass es endet
+await step('training verkleinern',async()=>{
+  UI.page=null;UI.stack=[];click('#tab-training');document.querySelector('.wrap').style.minHeight='3000px';window.scrollTo(0,220);ACT.wstart({dataset:{day:P().id,d:t}});
+  ok('mini: no way to discard in the header',!q('.ptopbar [data-a="wcancel"]')&&!!q('.ptopbar [data-a="wmin"]')&&!!q('.blatt>.btn.danger[data-a="wcancel"]')&&!q('#wbar .wb'));
+  click('[data-a="wset"][data-i="0"][data-j="0"]');const it=JSON.stringify(UI.w.it);window.scrollTo(0,300);await wait(30);
+  click('[data-a="wmin"]');click('[data-a="wmin"]');await wait(420);
+  ok('mini: back on the page before, training goes on',!UI.page&&UI.tab==='training'&&JSON.stringify(UI.w.it)===it&&!!localStorage.getItem(lsKey()+':wo')&&ZUG===null,JSON.stringify(UI.page));
+  const wb=()=>q('#wbar .wb');ok('mini: bar shows exercise, set and pause',wb()&&wb().querySelector('.tx b').textContent===EXD(UI.w.it[0].e).n&&/^Satz 2 von 3 · .* × \d+$/.test(wb().querySelector('.tx span').textContent)&&wb().querySelector('small').textContent==='Pause'&&/^\d:\d\d$/.test(wb().querySelector('.num').textContent),wb()&&wb().textContent);
+  ok('mini: bar sits on the tab bar',Math.abs(q('#wbar').getBoundingClientRect().bottom-q('.tabbar').getBoundingClientRect().top)<=2,q('#wbar').getBoundingClientRect().bottom+' '+q('.tabbar').getBoundingClientRect().top);
+  for(const n of tabOrder()){click('#tab-'+n);if(!wb()){ok('mini: bar on '+n,false)}}
+  for(const p of [{t:'thist',f:''},{t:'exl'},{t:'days'},{t:'dayed',id:P().id},{t:'runs'},{t:'mehr'}]){UI.page=null;UI.stack=[];go(p);if(!wb()||q('.blatt').getBoundingClientRect().bottom<innerHeight-1)ok('mini: bar on '+p.t,false)}
+  ok('mini: bar on every tab and page',!!wb());
+  UI.page=null;UI.stack=[];go({t:'exl'});go({t:'exd',e:'brustpresse'});click('#wbar .wb');await wait(30);
+  ok('mini: tap returns to the same place',UI.page.t==='work'&&Math.abs(scrollY-300)<3&&!wb()&&JSON.stringify(UI.w.it)===it,UI.page.t+' '+scrollY);
+  await wait(450);click('[data-a="wmin"]');await wait(420);ok('mini: leads back to the page being compared',UI.page&&UI.page.t==='exd'&&UI.stack.length===1&&UI.stack[0].t==='exl',JSON.stringify([UI.page,UI.stack]));
+  // aus dem Training heraus geöffnet: Leiste führt zurück, ohne Seiten zu stapeln
+  click('#wbar .wb');await wait(20);const n0=UI.stack.length;go({t:'exd',e:'dips'});ok('mini: pause visible on history opened from the training',!!wb());click('#wbar .wb');await wait(20);ok('mini: no pile of pages',UI.page.t==='work'&&UI.stack.length===n0,UI.stack.length+' '+n0);
+  click('[data-a="waddex"]');ok('mini: hidden while choosing an exercise',UI.page.t==='pick'&&!wb());click('[data-a="back"]');ok('mini: back keeps the place',UI.page.t==='work'&&Math.abs(scrollY-300)<3,scrollY);
+  // Pausenende woanders
+  click('[data-a="wmin"]');await wait(420);document.body.classList.remove('tflash');UI.rest={end:Date.now()-5,total:90};await wait(600);
+  ok('mini: end of the pause is heard elsewhere',!UI.rest&&document.body.classList.contains('tflash')&&$('#toast').textContent.startsWith('Pause vorbei – weiter mit '),$('#toast').textContent);
+  ok('mini: then shows how long you train',wb().querySelector('small').textContent==='Dauer');
+  // Neustart der App: Training und Pause sind noch da
+  UI.rest={end:Date.now()+60000,total:90};wPersist();UI.w=null;UI.rest=null;UI.wTried=null;UI.page=null;UI.stack=[];UI.tab='heute';render();ok('mini: survives a restart with its pause',!!wb()&&!!UI.w&&!UI.w.rs&&UI.rest&&UI.rest.total===90);
+  // Vergleichen ja, altes Training ändern nein
+  const alt=allSess('tr')[0];if(alt){ACT.wview({dataset:{d:alt.d,id:alt.s.id}});ok('mini: summaries open',UI.page.t==='wsum'&&!!wb());const w=UI.w;click('.ptopbar [data-a="wedit"]');ok('mini: running workout is safe from editing',UI.w===w&&UI.page.t==='wsum')}
+  ACT.wstart({dataset:{day:PU().id,d:t}});ok('mini: a second start leads to the running one',UI.page.t==='work'&&UI.w.day===P().id);
+  // Verwerfen: zweimal tippen, mit Rückgängig
+  click('[data-a="wcancel"]');ok('mini: discard asks',!!UI.w&&q('[data-a="wcancel"]').textContent==='Wirklich verwerfen?');const W=UI.w;click('[data-a="wcancel"]');ok('mini: bar gone after discarding',!UI.w&&!wb()&&!document.body.classList.contains('wlauf'));
+  click('#toast [data-a="undo"]');ok('mini: discarding can be undone',UI.w===W&&!!wb()&&!!localStorage.getItem(lsKey()+':wo'));wClear();
+  // noch nichts gemacht: ein anderes Training darf es ablösen
+  ACT.wstart({dataset:{day:P().id,d:t}});ACT.wstart({dataset:{day:PU().id,d:t}});ok('mini: untouched training gives way',UI.w.day===PU().id);wClear();UI.page=null;UI.stack=[];document.querySelector('.wrap').style.minHeight='';click('#tab-training');
+});
+await step('training vergessen',async()=>{
+  const now0=window.__now,um=m=>{const z=UI.w.st+m*60000,r=Date.now();window.__now=()=>z+(Date.now()-r)},T=()=>$('#toast').hidden?'':$('#toast').textContent,lauf=()=>cloud('lauf');
+  const los=async()=>{window.__now=now0;UI.page=null;UI.stack=[];click('#tab-heute');ACT.wstart({dataset:{day:P().id,d:t}});await wait(40)},satz=j=>click(`[data-a="wset"][data-i="0"][data-j="${j}"]`);
+  await los();ok('lauf: cloud knows about the running workout',lauf()&&lauf().st===UI.w.st&&lauf().n===UI.w.n&&!!lauf().g&&Object.keys(lauf()).length===3,JSON.stringify(lauf()));
+  satz(0);um(58);satz(1);UI.rest=null;$('#toast').hidden=true;await wait(600);ok('forgotten: quiet before 60 minutes',!T()&&!FEN&&UI.w.er==null);
+  um(60.1);await wait(600);ok('forgotten: short note at 60 while training',T()==='Dein Training läuft seit 60 Min.'&&!FEN&&UI.w.er===0,T());
+  $('#toast').hidden=true;await wait(600);ok('forgotten: only once',!T());
+  um(76);satz(2);UI.rest=null;await wait(600);ok('forgotten: again after 15 minutes',T()==='Dein Training läuft seit 76 Min.',T());
+  // nichts passiert: Fenster, auch auf einer anderen Seite
+  click('[data-a="wmin"]');await wait(420);um(92);await wait(600);const F=()=>q('#fenster .fen');
+  ok('forgotten: asks when nothing happened for 15 minutes',F()&&F().dataset.tone==='rot'&&F().textContent.includes('läuft seit 92 Min. Dein letzter Satz war um '+uhrz(UI.w.st+76*60000)),F()&&F().textContent);
+  click('#fenster .btn:not(.pri)');await wait(250);ok('forgotten: go on',!FEN&&!!UI.w&&UI.w.er===2);await wait(600);ok('forgotten: rests until the next quarter',!FEN);
+  um(135);await wait(600);ok('forgotten: hours from 100 minutes on',F()&&F().textContent.includes('läuft seit 2:15 h. Dein'),F()&&F().textContent);
+  click('#fenster .btn.pri');await wait(60);ok('forgotten: end counts up to the last set',UI.page&&UI.page.t==='wdone'&&!FEN&&q('.kpi b').textContent==='76'&&q('.wbis').textContent.includes('bis zum letzten Satz um '+uhrz(UI.w.st+76*60000)),q('.kpis').textContent);
+  click('[data-a="wbis"]');ok('forgotten: can count until now',q('.kpi b').textContent==='135'&&q('.wbis').textContent.startsWith('Gezählt bis jetzt'),q('.kpis').textContent);click('[data-a="wbis"]');
+  um(151);await wait(600);ok('forgotten: also asks when only saving is left',F()&&q('#fenster .btn.pri').textContent==='Training speichern',F()&&F().textContent);
+  const st0=UI.w.st;click('#fenster .btn.pri');await wait(60);const x=sessOf(t).find(z=>z.st===st0);ok('forgotten: saved with the real length',x&&x.en-x.st===76*60000&&!UI.w&&lauf().st===0,JSON.stringify([x&&(x.en-x.st)/60000,lauf()]));
+  if(x){const e=dayGet(t);e.tr=e.tr.filter(z=>z!==x);touch(mkey(t))}
+  // gleich nach dem letzten Satz: Zeit bis jetzt, keine Frage
+  await los();satz(0);UI.rest=null;um(9);UI.rest=null;ACT.wfinish();ok('finish soon after the last set: until now',!q('.wbis')&&q('.kpi b').textContent==='9',q('.kpis').textContent);back();
+  // ohne Satz gestartet und vergessen
+  wClear();await los();um(61);await wait(600);ok('forgotten without a set: offers to discard',F()&&F().textContent.includes('noch keinen Satz abgehakt')&&q('#fenster .btn.pri').textContent==='Training verwerfen');
+  click('#fenster .btn.pri');await wait(40);ok('forgotten: discarded, with undo, cloud knows',!UI.w&&!FEN&&T().startsWith('Training verworfen')&&lauf().st===0);
+  click('#toast [data-a="undo"]');await wait(40);ok('undo tells the cloud again',!!UI.w&&lauf().st===UI.w.st);
+  // Schalter aus
+  UI.w.er=null;ACT.trem();um(80);await wait(600);ok('switch off: no reminder, nothing in the cloud',!FEN&&UI.w.er==null&&lauf().st===0&&S.training.rem===false&&normTraining(clone(S.training)).rem===false&&normTraining({days:[]}).rem===true);
+  ACT.trem();fenZu(true);UI.w.er=99;
+  // erst Tage später wieder geöffnet: Sätze sind noch da
+  ACT.wresume();satz(0);const w=clone(UI.w);w.d=addDays(t,-3);w.st=NOW()-3*864e5;w.er=null;w.it[0].sets[0].t=1800;w.la=0;wClear();await wait(20);window.__now=now0;localStorage.setItem(lsKey()+':wo',JSON.stringify(w));UI.wTried=null;UI.page=null;UI.stack=[];click('#tab-heute');await wait(700);
+  ok('forgotten for days: nothing is lost',!!UI.w&&F()&&F().textContent.includes('vom '+fmtShort(w.d)+' läuft noch')&&wMins(UI.w)===30,F()&&F().textContent);fenZu(true);
+  w.it.forEach(z=>z.sets&&z.sets.forEach(q=>q.done=false));wClear();localStorage.setItem(lsKey()+':wo',JSON.stringify(w));UI.wTried=null;render();ok('old workout without a set is dropped',!UI.w);
+  // ein anderes Gerät trainiert: nicht anfassen
+  __store.set('users/u1/data/lauf',{st:NOW()-6e5,n:'Pull',g:'anderes'});__emit({fromCache:false,hasPendingWrites:false});await wait(60);render();await wait(30);ok('another device is training: hands off',lauf().g==='anderes'&&lauf().st>0&&!UI.w);
+  __store.delete('users/u1/data/lauf');LST=null;wClear();window.__now=now0;UI.page=null;UI.stack=[];ACT.tset();ok('switch in the settings',!!q('[data-a="trem"][aria-checked="true"],[data-a="trem"].on'),q('[data-a="trem"]')&&q('[data-a="trem"]').outerHTML);UI.page=null;UI.stack=[];click('#tab-training');
 });
 await step('ios details',async()=>{
   click('#tab-training');ACT.wstart({dataset:{day:P().id,d:t}});
   const cs=el=>parseFloat(getComputedStyle(el).fontSize);await wait(450);
   ok('all inputs >=16px in workout',qa('#view input').every(i=>cs(i)>=16),qa('#view input').filter(i=>cs(i)<16).map(i=>i.className+i.dataset.ws).join());
   ok('no horizontal scroll',document.documentElement.scrollWidth<=innerWidth,document.documentElement.scrollWidth+' '+qa('#view *').filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,4).map(e=>e.tagName+'.'+e.className+':'+Math.round(e.getBoundingClientRect().right)).join(', '));
-  click('.ptopbar [data-a="wcancel"]');
+  click('[data-a="wcancel"]');
   for(const p of ['runs','exl','days','tset']){ACT['t'+(p==='runs'?'runs':p==='exl'?'exl':p==='days'?'days':'set')]();await wait(450);ok('no overflow '+p,document.documentElement.scrollWidth<=innerWidth&&qa('#view input').every(i=>cs(i)>=16),qa('body *').filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,4).map(e=>e.tagName+'.'+e.className+':'+Math.round(e.getBoundingClientRect().right)).join(', '));click('[data-a="back"]')}
 });
 click('#tab-aufgaben');await wait(300);ok('short page still scrollable (bounce)',document.documentElement.scrollHeight>innerHeight,document.documentElement.scrollHeight+' '+innerHeight);
 await step('rest signal + settings',async()=>{
   click('#tab-training');ACT.wstart({dataset:{day:P().id,d:t}});click('[data-a="wset"][data-i="0"][data-j="0"]');
   ok('rest running',!!UI.rest);UI.rest.end=Date.now()-10;restbar();ok('flash at rest end',document.body.classList.contains('tflash')&&!UI.rest);
-  click('.ptopbar [data-a="wcancel"]');click('.ptopbar [data-a="wcancel"]');
+  click('[data-a="wcancel"]');click('[data-a="wcancel"]');
   ACT.tset();ok('sound + wake switches',!!q('[data-a="tsnd"].on')&&!!q('[data-a="twake"].on'));click('[data-a="tsnd"]');ok('sound off',S.training.snd===false&&!q('[data-a="tsnd"].on'));click('[data-a="tsnd"]');ok('sound on',S.training.snd===true);
   click('[data-a="tsndtest"]');click('[data-a="back"]');
 });

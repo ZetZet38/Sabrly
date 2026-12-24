@@ -354,7 +354,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     // Kurzbefehl „sync“: still, plant alles, höchstens alle 5 Minuten
     { const notifs = []; let fl = null;
       await S2('sync', { sp: 'sync', notifs, now: at(19, 45), store: makeStore((s, l) => clean(s, l, 3)) }, ({ ctx, log, out, err }) => { fl = [...ctx.files]; ok('sync runs silently and plans', !err && !log.length && out[0] === 'Mitteilungen aktualisiert.' && !!N(notifs, T) && !!N(notifs, ad(21)), (err && err.message) + JSON.stringify(out)); });
-      await S2('sync again', { sp: 'Sync', now: at(19, 48), files: fl }, ({ ctx, out, st }) => ok('sync within 5 minutes does nothing', out[0] === 'Schon aktuell.' && !ctx.reqLog.length, JSON.stringify(ctx.reqLog)));
+      await S2('sync again', { sp: 'Sync', now: at(19, 48), files: fl }, ({ ctx, out, st }) => ok('sync within 5 minutes only looks for a running training', out[0] === 'Schon aktuell.' && ctx.reqLog.every(u => /\/data\/lauf|securetoken/.test(JSON.stringify(u))), JSON.stringify(ctx.reqLog)));
       await S2('sync logged out', { sp: 'sync', keychain: [] }, ({ err, log }) => ok('sync logged out → clear error, no window', err && /Nicht angemeldet/.test(err.message) && !log.length)); }
     // Termine aus dem Kalender (Dokument „kal“)
     const TT = (name, e, check, o = {}) => { const st = makeStore((s, l) => { clean(s, l, 0); s.settings.nudge = { on: false, at: 1200 }; }); st.docs.set('kal', { fields: tv({ on: o.aus ? 0 : 1, l: '', a: {}, o: [], p: [], d: {}, e }).mapValue.fields, updateTime: 'k' }); return NN(name, { store: st, now: o.now || at(7, 0) }, (ns, s, ctx) => check(ns.filter(n => n.id.startsWith('sabrly-e-')).sort((a, b) => a.at - b.at), ctx)); };
@@ -367,6 +367,23 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     await TT('kalender aus', { 'e-1': { n: 'Zahnarzt', d: ad(1), v: '09:30', w: 60 } }, ns => ok('Kalender aus: keine Termine', !ns.length), { aus: 1 });
     await TT('kaputte termine', { 'e-1': { n: 'x', d: 'morgen', w: 60 }, 'e-2': { n: 'y', d: ad(1), v: '9', w: 'bald' }, 'e-3': { n: '', d: ad(1), w: 0 }, 'e-4': { n: 'gut', d: ad(1), v: 'früh', w: 0 } }, ns => ok('Unsinn stört nicht', ns.length === 1 && ns[0].title === 'gut' && ns[0].at === at(8, 0, 1), JSON.stringify(ns)));
     await A('termin tap', { now: at(9, 0), notification: { title: 'Zahnarzt', body: 'Heute um 09:30 Uhr.', userInfo: { sabrly: 'e' } }, alerts: [{ index: 0 }], store: makeStore((s, l) => clean(s, l, 0)) }, (ctx, st, log) => ok('Tipp auf den Termin zeigt ihn', log[0].title === 'Zahnarzt' && log[0].message === 'Heute um 09:30 Uhr.', JSON.stringify(log[0])));
+    // vergessenes Training (Dokument „lauf“): ab 60 Minuten alle 15, höchstens fünf voraus
+    const LF = (lauf, o = {}) => { const st = makeStore((s, l) => { clean(s, l, 0); s.settings.nudge = { on: false, at: 1200 }; }); if (lauf) st.docs.set('lauf', { fields: tv(lauf).mapValue.fields, updateTime: 'l' }); return Object.assign({ store: st, now: at(18, 10) }, o); };
+    const TL = ns => ns.filter(n => n.id.startsWith('sabrly-l-')).sort((a, b) => a.at - b.at);
+    await NN('training läuft', LF({ st: at(18, 0), n: 'Push', g: 'x' }), ns => { const L = TL(ns);
+      ok('Training: ab 60 Minuten alle 15, fünf voraus', L.map(n => n.at).join() === [[19, 0], [19, 15], [19, 30], [19, 45], [20, 0]].map(x => at(...x)).join(), JSON.stringify(L));
+      ok('Training: Text und Knopf', L[1] && L[1].title === 'Push läuft seit 1:15 h' && L[1].body === 'Fertig? Dann beende das Training in Sabrly.' && L[1].actions[0].join('|') === 'Schon beendet|' + RUN + '?a=lauf', JSON.stringify(L[1])); });
+    await NN('training läuft lange', LF({ st: at(15, 0), n: 'Push', g: 'x' }), ns => ok('Training: nach vier Stunden ist Schluss', TL(ns).map(n => n.at).join() === [[18, 15], [18, 30], [18, 45], [19, 0]].map(x => at(...x)).join(), JSON.stringify(TL(ns))));
+    await NN('training alt', LF({ st: at(9, 0), n: 'Push', g: 'x' }), ns => ok('Training: ein altes erinnert nicht mehr', !TL(ns).length));
+    await NN('training kaputt', LF({ st: 'bald', n: 5 }), ns => ok('Training: Unsinn stört nicht', !TL(ns).length));
+    const gepl = [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-l-60', at: at(18, 0), d: T, title: 'a', body: 'b' }, { id: 'sabrly-l-75', at: at(18, 15), d: T, title: 'a', body: 'b' }])]];
+    await NN('training beendet', LF({ st: 0, n: '', g: 'x' }, { files: gepl }), (ns, st, ctx, rm, dr) => ok('Training beendet: geplante und gezeigte Erinnerungen weg', !TL(ns).length && rm.includes('sabrly-l-75') && dr.includes('sabrly-l-60'), JSON.stringify([rm, dr])));
+    await A('training tap läuft', LF({ st: at(17, 0), n: 'Push', g: 'x' }, { notification: { title: 'Push läuft seit 1:00 h', userInfo: { sabrly: 'l' } }, alerts: [{ index: 0 }] }), (ctx, st, log) => ok('Tipp auf die Erinnerung: läuft noch', log[0].title === 'Dein Training läuft noch' && log[0].message.includes('Training beenden') && !st.patches.length, JSON.stringify(log[0])));
+    await A('training knopf beendet', LF({ st: 0, n: '', g: 'x' }, { query: { a: 'lauf' }, files: gepl, alerts: [{ index: 0 }] }), (ctx, st, log) => ok('Knopf „Schon beendet“ sieht neu nach', log[0].title === 'Training beendet', JSON.stringify(log[0])));
+    // kurz nach dem letzten Lauf: nur „lauf“ lesen, neu planen, wenn sich dort etwas getan hat
+    { const stand = l => [['/docs/sabrly-sync.json', JSON.stringify({ at: at(18, 8), lauf: l })]], ns = [];
+      await S2('sync training neu', LF({ st: at(18, 9), n: 'Push', g: 'x' }, { sp: 'sync', files: stand(0), notifs: ns }), ({ out }) => ok('sync: neues Training wird gleich geplant', out[0] === 'Mitteilungen aktualisiert.' && TL(ns).length === 5, JSON.stringify(out)));
+      await S2('sync training gleich', LF({ st: at(18, 0), n: 'Push', g: 'x' }, { sp: 'sync', files: stand(at(18, 0)) }), ({ ctx, out }) => ok('sync: nichts Neues, nur ein Dokument gelesen', out[0] === 'Schon aktuell.' && ctx.reqLog.filter(u => /documents/.test(JSON.stringify(u))).length <= 1, JSON.stringify(ctx.reqLog))); }
     { const rm = []; await A('logout clears notifications', { removed: rm, files: [['/docs/sabrly-notif.json', JSON.stringify([{ id: 'sabrly-n-x', at: at(23, 0), d: T, title: 'a', body: 'b' }])]], alerts: [{ index: 2 }, { index: 0 }] }, ctx => ok('logout removes planned notifications', rm.includes('sabrly-n-x') && !ctx.keychain.has('sabrly.refresh'), JSON.stringify(rm))); }
   }
 

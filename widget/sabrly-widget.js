@@ -1,5 +1,5 @@
-// SABRLY_WIDGET v17
-// Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen), Garmin-Import, Abhaken per Kurzbefehl.
+// SABRLY_WIDGET v18
+// Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen, laufendes Training), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „Tageszeit“ mit „Run Script“, Parameter: sync (Anleitung in Sabrly → Einstellungen → Mitteilungen)
 //   · oder das kleine Sabrly-Widget irgendwo ablegen, iOS aktualisiert es von selbst.
@@ -20,7 +20,7 @@ const MS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
 /* ---------- Rechenlogik (gleich wie in der App) ---------- */
-let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {}, TERMINE = [];
+let S = { habits: [], todos: [], quotes: [], settings: { dayStart: 0 } }, LOGS = {}, TERMINE = [], LAUF = null;
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const pdate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -139,12 +139,12 @@ async function loadRemote() {
     if (j.error) { if (j.error.code === 401 || j.error.status === 'UNAUTHENTICATED') { Keychain.remove(K.id); } throw new Error(j.error.status === 'PERMISSION_DENIED' || j.error.code === 401 ? 'LOGIN' : (j.error.message || 'Fehler')); }
     docs = docs.concat(j.documents || []); pt = j.nextPageToken || ''; if (!pt) break;
   }
-  let state = null, wid = null, kal = null; const logs = {};
+  let state = null, wid = null, kal = null, lauf = null; const logs = {};
   for (const d of docs) {
     const id = String(d.name || '').split('/').pop(), obj = fv({ mapValue: { fields: d.fields || {} } });
-    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id === 'kal') kal = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
+    if (id === 'state') state = obj; else if (id === 'wid') wid = obj; else if (id === 'kal') kal = obj; else if (id === 'lauf') lauf = obj; else if (id.startsWith('m-')) logs[id] = obj && obj.days ? obj : { days: {} };
   }
-  const out = { state, logs, kal, at: Date.now() };
+  const out = { state, logs, kal, lauf, at: Date.now() };
   if (state && wid && wid.u && wid.e && wid.p) { try { await widgetHaken(out, await widgetEingang(wid)); } catch (e) {} }
   return out;
 }
@@ -430,7 +430,7 @@ const dropPrayerNotifs = (d, i) => dropNotifs(o => o.d === d && o.i === i);
 
 /* ---------- Mitteilungen: ein gemeinsamer Plan ----------
    iOS hält je App höchstens 64 geplante Mitteilungen. Das Skript plant bei jedem Lauf alles neu und so weit voraus,
-   dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, offene Habits, Uhrzeiten, Termine,
+   dass auch ohne neuen Lauf wochenlang etwas kommt. Reihenfolge, wenn es eng wird: Woche, laufendes Training, offene Habits, Uhrzeiten, Termine,
    Adhan der nächsten 3 Tage, 15-Minuten-Erinnerungen der nächsten 24 h, dann der Adhan bis 6 Tage voraus. */
 const NMAX = 62, HR = 3600e3, NDAYS = [0, 1, 2, 3, 4, 5, 6, 9, 14, 21];
 const dShort = d => { const x = pdate(d); return x.getDate() + '. ' + MN[x.getMonth()]; };
@@ -488,10 +488,26 @@ function terminNotifs() {
   }
   return L;
 }
+/* Vergessenes Training (Dokument „lauf“, schreibt nur Sabrly: {st Beginn oder 0, n Name}): ab 60 Minuten alle 15. Höchstens die nächsten 5, denn nach dem Beenden
+   verschwinden sie erst beim nächsten Lauf. Nach 4 Stunden ist Schluss. */
+const LAB = 60, LALLE = 15, LMAX = 240;
+const laeuft = l => (l && Number(l.st) > 0 ? { st: Number(l.st), n: String(l.n || 'Training').slice(0, 60) } : null);
+function trainNotifs(now) {
+  const L = []; if (!LAUF || LAUF.st > now + 60000) return L;
+  for (let m = LAB; m <= LMAX && L.length < 5; m += LALLE) { const at = LAUF.st + m * 60000; if (at <= now + 30000) continue;
+    L.push({ id: 'sabrly-l-' + m, at, d: iso(new Date(at)), th: 'sabrly-training', title: LAUF.n + ' läuft seit ' + durM(m), body: 'Fertig? Dann beende das Training in Sabrly.', info: { sabrly: 'l' }, act: ['Schon beendet', run({ a: 'lauf' })] }); }
+  return L;
+}
+// Tipp auf die Erinnerung: neu nachsehen. Ist das Training beendet, verschwinden alle übrigen
+async function laufCheck() {
+  try { await loadAll(); } catch (e) { return info('Keine Verbindung', 'Versuch es gleich noch einmal.'); }
+  return LAUF ? info('Dein Training läuft noch', 'Öffne Sabrly und tippe auf „Training beenden“.') : info('Training beendet', 'Es kommt keine Erinnerung mehr.');
+}
 function buildPlan(now) {
   const t = today(), P = PS(), N = S.settings.nudge, fut = at => at > now + 30000, plan = [], adhan = [], rep = [], done = new Set();
   const add = (L, o) => { if (fut(o.at)) L.push(o); };
   const W = weekNotif(); if (W) add(plan, W);
+  if (LAUF) plan.push(...trainNotifs(now)); else for (let m = LAB; m <= LMAX; m += LALLE) done.add('sabrly-l-' + m);
   if (N.on) {
     for (const n of NDAYS) {
       const d = addDays(t, n), x = nudgeFor(d), id = 'sabrly-n-' + d;
@@ -566,7 +582,7 @@ async function syncNotifs() {
 const syncPath = () => { const fm = FileManager.local(); return fm.joinPath(fm.documentsDirectory(), 'sabrly-sync.json'); };
 function syncState() { const fm = FileManager.local(), p = syncPath(); try { if (fm.fileExists(p)) return JSON.parse(fm.readString(p)) || {}; } catch (e) {} return {}; }
 async function notifStatus(now, until, n) {
-  const L = syncState(); L.at = now; L.until = until; L.err = '';
+  const L = syncState(); L.at = now; L.until = until; L.err = ''; L.lauf = LAUF ? LAUF.st : 0;
   if (!L.wrote || now - L.wrote >= 3 * HR) {
     try { await patchFields('notif', [[['at'], tval(new Date(now).toISOString())], [['until'], tval(until ? new Date(until).toISOString() : '')], [['n'], tval(n)]]); L.wrote = now; } catch (e) {}
   }
@@ -652,7 +668,7 @@ async function getWidget(fam) {
     data = readCache(); stale = true;
     if (!data) return messageWidget(fam, 'Keine Verbindung', 'Das Widget lädt deine Daten, sobald du online bist.');
   }
-  S = normalizeState(data.state); LOGS = data.logs || {}; TERMINE = termineVon(data.kal);
+  S = normalizeState(data.state); LOGS = data.logs || {}; TERMINE = termineVon(data.kal); LAUF = laeuft(data.lauf);
   await ensureTimes(); if (!stale) { await syncNotifs(); await garminAuto(); }
   return build(fam, data, stale);
 }
@@ -684,7 +700,7 @@ async function showResult(r) {
   }
   if (r.undo) { try { await loadAll(); } catch (e) {} } // Mitteilungen an den neuen Stand anpassen
 }
-async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; TERMINE = termineVon(d.kal); await syncNotifs(); return d; }
+async function loadAll() { const d = await loadRemote(); if (!d.state) throw new Error('NODATA'); saveCache(d); S = normalizeState(d.state); LOGS = d.logs || {}; TERMINE = termineVon(d.kal); LAUF = laeuft(d.lauf); await syncNotifs(); return d; }
 const openToday = t => active(t).filter(h => !isDone(h, t) && !(h.freq === 'weekly' && weekCount(h, weekStart(t), t) >= h.target));
 function habitLabel(h, t) {
   if (prayerHabit() === h) { const tg = prayerTarget(); if (tg && !tg.done) return h.emoji + '  ' + h.name + ' · ' + pLabel(tg.i) + (tg.lock ? ' ab ' + hmM(tg.s) : tg.yest ? ' (gestern)' : '') + '  (' + hv(h, t) + '/5)'; }
@@ -747,7 +763,11 @@ async function shortcutRun(text) {
   if (!kget(K.refresh)) throw new Error('Nicht angemeldet. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.');
   // „sync“: still im Hintergrund alles auffrischen (Kurzbefehle-Automation), höchstens alle 5 Minuten
   if (/^(sync|aktualisieren)$/i.test(text)) {
-    if (Date.now() - (syncState().at || 0) < 5 * 60000) { Script.setShortcutOutput('Schon aktuell.'); return; }
+    // dazwischen nur nachsehen, ob gerade ein Training begonnen oder geendet hat (ein Dokument)
+    if (Date.now() - (syncState().at || 0) < 5 * 60000) {
+      let neu = false; try { const L = laeuft(asObj(await getDoc('lauf'))); neu = (L ? L.st : 0) !== (syncState().lauf || 0); } catch (e) {}
+      if (!neu) { Script.setShortcutOutput('Schon aktuell.'); return; }
+    }
     try { await loadAll(); } catch (e) { throw new Error(String(e.message) === 'LOGIN' ? 'Anmeldung abgelaufen. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.' : errText(e)); }
     if (syncState().err) throw new Error('Mitteilungen konnten nicht geplant werden.\n(' + syncState().err + ')');
     await garminAuto(); Script.setShortcutOutput('Mitteilungen aktualisiert.'); return;
@@ -784,6 +804,7 @@ async function prayerFromNotif(d, i) {
   }));
 }
 async function handleLink(P) {
+  if (P.a === 'lauf') return laufCheck();
   if (P.a === 'ptick' && P.d && P.i != null) return prayerFromNotif(String(P.d), +P.i);
   if (P.a === 'tick' && P.d && P.d !== today()) return pickToday(); // Mitteilung von einem früheren Tag
   if (P.a === 'tick' && P.h) return showResult(await act(() => actTick(P.h)));
@@ -1452,6 +1473,7 @@ async function main() {
     return;
   }
   if (ui && ui.sabrly === 'e') { await info(String(N.title || 'Termin'), String(N.body || '')); return; }
+  if (ui && ui.sabrly === 'l') return laufCheck();
   if (ui && ui.sabrly === 't') return pickTodo();
   if (ui && (ui.sabrly === 'n' || ui.sabrly === 'h')) return pickToday();
   const P = (args && args.queryParameters) || {};

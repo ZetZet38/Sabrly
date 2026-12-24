@@ -76,10 +76,12 @@ function pSNotif(){const P=PS(),N=NUD(),age=notifAge(),old=age!=null&&age>48,u=N
     ${P.on?`<div class="srow"><span class="sx">Gebete<small>Zum Beginn, dann alle 15 Min., bis du abhakst</small></span>${swBtn(P.notify,'pnotify','Gebets-Mitteilungen')}</div>`:''}
     <div class="srow"><span class="sx">Habits und Aufgaben<small>Täglich, solange etwas offen ist, und zu deinen Uhrzeiten</small></span>${swBtn(N.on,'nudge','Erinnerung an Habits und Aufgaben')}</div>
     ${N.on?`<label class="srow" for="n-at"><span class="sx">Tägliche Erinnerung um</span><input class="tinput" type="time" id="n-at" data-nat="1" value="${hm(N.at)}" style="width:auto"></label>`:''}
+    ${TR()?`<div class="srow"><span class="sx">Laufendes Training<small>Ab 60 Minuten alle 15, falls du das Beenden vergisst</small></span>${swBtn(TR().rem!==false,'trem','Ans Beenden des Trainings erinnern')}</div>`:''}
     <div class="srow"><span class="sx">Woche planen<small>Sonntag um 18 Uhr mit kurzem Rückblick</small></span>${swBtn(S.settings.weekNotify!==false,'weeknotify','Sonntags-Erinnerung')}</div></div>
   <section class="sec"><h2>So bleiben sie zuverlässig</h2><div class="card glass stack" style="gap:12px"><span class="hint">Eine Automation erneuert die Mitteilungen jeden Tag im Hintergrund. Einmal einrichten, danach nie wieder daran denken.</span>
     <ol class="steps"><li>App „Kurzbefehle“ öffnen, unten „Automation“, dann „+“.</li><li>„Tageszeit“ wählen, ${auto} Uhr, täglich, „Sofort ausführen“.</li><li>„Neue leere Automation“, Aktion „Run Script“ von Scriptable hinzufügen.</li><li>Als Skript „Sabrly“ wählen, „Run In App“ ausschalten, bei „Parameter“ den Text <code>sync</code> eintragen.</li></ol>
-    ${P.on&&P.notify?'<span class="hint">Tipp für die Gebete: Leg eine zweite Automation an, die bei „App“ startet, zum Beispiel wenn du WhatsApp öffnest. So verschwinden Erinnerungen bald, nachdem du in Sabrly abgehakt hast.</span>':''}</div></section>`}
+    ${P.on&&P.notify?'<span class="hint">Tipp für die Gebete: Leg eine zweite Automation an, die bei „App“ startet, zum Beispiel wenn du WhatsApp öffnest. So verschwinden Erinnerungen bald, nachdem du in Sabrly abgehakt hast.</span>':''}
+    ${TR()&&TR().rem!==false?'<span class="hint">Fürs Training: Leg dieselbe Automation noch einmal an, mit „Verlassen“ und der Adresse deines Gyms. Läuft das Training dann noch, erinnert dich dein iPhone auch gesperrt. In Sabrly selbst kommt die Erinnerung immer.</span>':''}</div></section>`}
 Object.assign(PAGES,{mehr:pMehr,sgebet:pSGebet,snotif:pSNotif,squote:pSQuote,splan:pSPlan,skonto:pSKonto,sleiste:pSLeiste});
 Object.assign(ACT,{
   settings:()=>go({t:'mehr'}),

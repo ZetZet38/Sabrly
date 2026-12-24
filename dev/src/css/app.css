@@ -674,7 +674,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;backgro
 /* App-Start: Rose zeichnet sich auf der Farbe, Inhalt und Leiste warten */
 #start{display:none}
 html.start #start{display:grid;place-items:center;position:fixed;inset:0;z-index:70}
-html.zu :is(.wrap,.tabbar){visibility:hidden}
+html.zu :is(.wrap,.tabbar,#wbar){visibility:hidden}
 .rl{display:block;width:152px;height:152px;overflow:visible}
 .rl path{--f:#fff;fill:rgba(255,255,255,.24);stroke:var(--f);stroke-width:1.5;stroke-linejoin:round;stroke-dasharray:1}
 .rl .p{--f:#FFD566;fill:var(--f)}
