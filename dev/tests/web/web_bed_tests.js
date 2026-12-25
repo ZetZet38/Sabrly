@@ -72,6 +72,19 @@ await step('Eingabe im Training und sofort weggewischt',async()=>{S.training=nor
   const f=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};f('[data-ws="k"]','42,5');f('[data-ws="r"]','11');ok('noch nicht gesichert, das kommt gleich',da().it[0].sets[0].k!==42.5);weg(true);const w=da().it[0].sets[0];ok('beim Wegwischen ist alles gesichert',w.k===42.5&&+w.r===11,[w.k,w.r]);weg(false);
   f('[data-ws="r"]','12');dispatchEvent(new Event('pagehide'));ok('auch beim Schließen',+da().it[0].sets[0].r===12,da().it[0].sets[0].r);wClear();dispatchEvent(new Event('pagehide'));ok('beendetes Training kommt nicht wieder',!da());seite('heute')});
 
+// Eine neue Fassung kommt auch an, wenn Sabrly tagelang im Speicher liegt
+await step('Neue Fassung im Hintergrund',async()=>{seite('heute');sheet('');$('#toast')._undo=null;for(let i=0;i<60&&(pendingKeys().length||outstanding);i++)await wait(50);const F=window.fetch,N=window.__now,L=neuStart,meta=q('meta[name="fassung"]')?.content||'',weg=f=>{Object.defineProperty(document,'hidden',{get:()=>f,configurable:true});document.dispatchEvent(new Event('visibilitychange'))};
+  let off=0,stand=meta,fragen=0,neu=0;const jetzt=NOW();window.__now=()=>jetzt+off;window.fetch=async(u,o)=>{if(u!=='./')return F(u,o);fragen++;if(stand==='netz')throw new TypeError('Failed to fetch');return new Response('<!DOCTYPE html><meta charset="utf-8">\n<meta name="fassung" content="'+stand+'">')};neuStart=()=>{neu++};
+  const pause=async min=>{weg(true);off+=min*6e4;weg(false);await wait(60)};
+  try{ok('die Seite kennt ihre Fassung',/^[0-9a-f]{10}$/.test(meta),meta);await pause(30);ok('nach einer halben Stunde wird nicht nachgesehen',fragen===0,fragen);await pause(40);ok('nach einer Stunde schon, aber nur einmal',fragen===1&&neu===0,fragen);await pause(20);ok('nichts Neues: bleibt, wie es ist',fragen===1&&neu===0,[fragen,neu]);
+    stand='netz';await pause(70);await pause(15);ok('ohne Netz passiert nichts',fragen===2&&neu===0,[fragen,neu]);stand='0123456789';await pause(70);ok('neue Fassung bemerkt, lädt nicht mitten hinein',fragen===3&&neu===0,[fragen,neu]);await pause(3);ok('nur kurz weg: bleibt',neu===0,neu);
+    for(const [was,an,ab] of [['laufendes Training',()=>{UI.w={it:[]}},()=>{UI.w=null}],['offene Unterseite',()=>{UI.page={t:'mehr'}},()=>{UI.page=null}],['offenes Blatt',()=>sheet('<p>x</p>'),()=>sheet('')],['Getipptes',()=>{q('#f-quick').value='Milch'},()=>{q('#f-quick').value=''}],['ungesichertes',()=>{rev.state=(rev.state||0)+1;hadErr=true},()=>{saved.state=rev.state}]]){an();wegSeit=NOW();off+=15*6e4;const x=neuLaden();ab();ok('wartet: '+was,x===false&&neu===0,neu)}
+    await pause(15);ok('beim nächsten Zurückkommen ist sie da',neu===1,neu)}finally{window.fetch=F;window.__now=N;neuStart=L;if(typeof neuDa!=='undefined')neuDa=false;delete document.hidden;render()}});
+
+await step('Kleine Knöpfe gut zu treffen',async()=>{S.training=normTraining({days:[{id:'d1',name:'Push',blocks:[{k:'ex',id:'b1',e:'dips',p:[{k:0,r:9},{k:0,r:9}],lo:8,hi:12,rest:60}]}]});seite('training');wStart('d1',T);
+  const trifft=(s,dy,dx=0)=>{const e=q(s);if(!e)return s+' fehlt';e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),z=document.elementFromPoint(r.left+r.width/2+dx,r.top+r.height/2+dy);return e.contains(z)||e===z};
+  for(const s of ['[data-a="waddset"]','.tsrow .no'])ok('auch 18 px daneben: '+s,trifft(s,-18)===true&&trifft(s,18)===true,[trifft(s,-18),trifft(s,18)]);wClear();seite('heute')});
+
 ok('no JS errors',__errors.length===0,__errors.slice(0,3));
 const el=document.createElement('pre');el.id='results';el.textContent=R.join('\n');document.body.appendChild(el);
 })();

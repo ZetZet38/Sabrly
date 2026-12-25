@@ -135,7 +135,13 @@ function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
 let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();wJetzt();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink()}});
+/* Neue Fassung, während Sabrly im Speicher liegt: beim Zurückkommen höchstens einmal je Stunde nachsehen, dabei landet sie schon auf dem Handy.
+   Neu geladen wird erst beim nächsten Zurückkommen nach mindestens zehn Minuten, und nur, wenn nichts offen ist. */
+const FASSUNG=$('meta[name="fassung"]')?.content;let neuDa=0,neuT=NOW(),wegSeit=0; // neuDa: 1 = liegt bereit, 2 = lädt gerade
+async function neuSehen(){if(!FASSUNG||neuDa||NOW()-neuT<36e5)return;neuT=NOW();try{const r=await fetch('./'),m=r.ok&&/<meta name="fassung" content="(\w+)"/.exec(await r.text());if(m&&m[1]!==FASSUNG)neuDa=1}catch(e){}}
+const ruht=()=>!UI.w&&!UI.page&&!UI.kk&&!editing()&&!$('#sheet').innerHTML&&!$('#toast')._undo&&MODE!=='auth'&&!(USER&&(pendingKeys().length||outstanding))&&![...document.querySelectorAll(LOSE)].some(getippt);
+function neuLaden(){if(neuDa!==1||NOW()-wegSeit<6e5||!ruht())return false;neuDa=2;neuStart();return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegSeit=NOW();wegTag=today();wJetzt();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{if(neuLaden())return;wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink();neuSehen()}});
 window.addEventListener('pagehide',()=>{wJetzt();saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500,0);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});

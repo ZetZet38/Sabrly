@@ -211,12 +211,14 @@ function edbFood(id){const x=EDB&&EDB.byId[id];if(!x)return null;const {it,z}=x;
 const eAny=id=>eFood(id)||edbFood(id);
 /* Suche: alle Wörter müssen vorkommen, je Sorte höchstens eine Zeile. Steht das Gesuchte nur im Namen einer Fassung („brötchen sesam“), kommt die Sorte mit dieser Fassung (z).
    Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Wortende („Roggenbrötchen“) vor Suchwort vor Wortteil */
-function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/[,()]/g,'').replace(/\//g,' ')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
+const eN=s=>' '+s.replace(/[,()]/g,'').replace(/\//g,' ')+' ',eY=s=>' '+(s||'').replace(/,/g,' ')+' '; // so stehen Namen und Suchwörter zum Vergleich da
+function eRang(q,ws,name,syn){let r=0;const N=eN(name),Y=eY(syn);
   for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(w.length>2&&(w==='eis'?/[^r]eis /.test(N):N.includes(w+' ')))r+=.9;else if(Y.includes(' '+w+' '))r+=1;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
   return name===q?r-3:N.startsWith(' '+q+' ')?r-1:r}
-// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen)
+// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen). Gesucht wird nur, wenn beide Teile überhaupt irgendwo vorkommen.
 function eSuche(q,max=80){const n=enorm(q),da=R=>R.own.length||R.db.length;let R=eSuche1(n,max);if(da(R)||n.length<4)return R;if(/[aou]e/.test(n)){R=eSuche1(n.replace(/([aou])e/g,'$1'),max);if(da(R))return R}
-  if(EDB&&!n.includes(' '))for(let i=4;i<=n.length-4;i++){const T=eSuche1(n.slice(0,i)+' '+n.slice(i),max);if(da(T))return T}return R}
+  if(EDB&&!n.includes(' ')){const L=EDB.T||(EDB.T=EDB.L.map(it=>eN(it.q)+eY(it.y)+it.zs.map(x=>x.q?eN(x.q):'').join('')).join('|')),E=eFoods().map(f=>eN(enorm(f.n))+eY(enorm(f.br+' '+f.id.slice(1)))).join('|'),gibt=w=>L.includes(w)||E.includes(w);
+    for(let i=4;i<=n.length-4;i++){const a=n.slice(0,i),b=n.slice(i);if(!gibt(a)||!gibt(b))continue;const T=eSuche1(a+' '+b,max);if(da(T))return T}}return R}
 // Wie oft in den letzten sechs Wochen eingetragen: Kennung → Anzahl
 function eOft(){const Z={};for(let i=0;i<42;i++)for(const x of eList(addDays(today(),-i)))if(x.r)Z[x.r]=(Z[x.r]||0)+1;return Z}
 function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set(),oft=eOft();

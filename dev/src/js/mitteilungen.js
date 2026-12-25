@@ -5,8 +5,8 @@
      Dokument „push“  {x: geheimer Schlüssel für die Kennungen, d:{Gerät:{e Adresse, p, a Schlüssel des Geräts, n Name, t} | 0 = abgemeldet}, sc: 0 = Scriptable plant nichts mehr}
      lokal :mit       {h:{Prüfwert: Zeit}, z: zuletzt abgelegt, bis, n, k: Zugang zum Stummschalten, g:{Eingangs-Kennung: Gruppe}, am: Stand beim Dienst, st: 1 = seitdem stummgeschaltet}
    Ohne PUSH_URL bleibt alles beim Weg über Scriptable. */
-let PND=null,PNL=null,pnT=0,pnRun=null,pnNoch=false,pnVers=0,pnXK=null,pnErr='',pnNr=1,pnOk=0; // pnNr zählt Änderungen, pnOk: so weit kennt sie der Dienst. Gleich = seitdem ist nur Zeit vergangen
-const PNTIPP='sabrly-mit-tipp',PNH=36,PNTAGE=[0,1,2,3,4,5,6,9,14,21]; // Erinnerungen ans Gebet für die nächsten 36 Stunden, tägliche Erinnerung bis 21 Tage voraus
+let PND=null,PNL=null,pnT=0,pnRun=null,pnNoch=false,pnVers=0,pnXK=null,pnErr='',pnNr=1,pnOk=0,pnAb=0,pnTakt=4e3; // pnNr zählt Änderungen, pnOk: so weit kennt sie der Dienst. Gleich = seitdem ist nur Zeit vergangen. pnAb: letzter Plan abgeschickt, pnTakt: frühestens so lange danach der nächste
+const PNTIPP='sabrly-mit-tipp',PNTAGE=[0,1,2,3,4,5,6,9,14,21]; // tägliche Erinnerung bis 21 Tage voraus
 const pnUrl=()=>String(window.PUSH_URL||'').replace(/\/+$/,'');
 const pnGeht=()=>!!(pnUrl()&&window.crypto&&crypto.subtle&&typeof fetch==='function');
 const pnKann=()=>pnGeht()&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -63,9 +63,9 @@ function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle
   if(KAL.on)for(const [id,e] of Object.entries(KAL.e||{})){if(!e.n||!Number.isFinite(e.w)||e.w<0)continue;for(let n=0;n<=35;n++){const d=addDays(t,n);if(!kBeginnt(e,d))continue;
     const v=pnUhr(e.v),m=(v===null?480:v)-e.w,k=Math.floor(m/1440),tag=k===0?'Heute':k===-1?'Morgen':'Am '+pnDat(d);add({id:`e-${id}-${d}`,at:pnAt(addDays(d,k),m-k*1440),g:`e-${id}-${d}`,l:'kalender',ttl:Math.max(60,e.w),title:String(e.n),body:v===null?tag+'.':e.w?`${tag} um ${e.v} Uhr.`:`Jetzt, ${e.v} Uhr.`})}}
   if(P.on&&P.notify&&prayerHabit())for(let n=-1;n<=10;n++){const d=addDays(t,n),pd=prayerDay(d);if(!pd)continue;const z=pd.z,N2=z.M+(z.F2-z.M)/2;
-    for(const it of pd.items){const i=it.i,g=`p_${d}_${i}`;if(it.tk){zu.add(g);continue}const nm=pLabel(i),end=i===0?z.S:i===4?N2:it.end,o={g,l:'heute'}; // erinnert wird bei Fajr bis Sonnenaufgang, bei Isha bis Mitternacht
+    for(const it of pd.items){const i=it.i,g=`p_${d}_${i}`;if(it.tk){zu.add(g);continue}const nm=pLabel(i),end=i===0?z.S:i===4?N2:it.end,o={g,l:'heute'}; // erinnert wird heute und morgen, bei Fajr bis Sonnenaufgang, bei Isha bis Mitternacht
       add({id:`p-${d}-${i}`,at:pnAt(d,it.s),ttl:Math.min(180,end-it.s),title:`${nm} · ${hm(it.s)}`,body:i===0?`Am besten ${hm(z.S-40)}–${hm(z.S-10)} · Sonnenaufgang ${hm(z.S)}`:i===4?`Am besten bis Mitternacht (${hm(N2)})`:`Zeit bis ${hm(it.end)}`,...o});
-      if(n<2)for(let k=1,m=it.s+alle;end-m>=5;k++,m+=alle){const at=pnAt(d,m);if(at>now+PNH*36e5)break;add({id:`p-${d}-${i}-r${k}`,at,ttl:Math.min(14,alle-1),title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}}
+      if(n<2)for(let k=1,m=it.s+alle;end-m>=5;k++,m+=alle)add({id:`p-${d}-${i}-r${k}`,at:pnAt(d,m),ttl:Math.min(14,alle-1),title:`${nm} · noch ${dur(end-m)}`,body:`Noch nicht abgehakt · ${i===0?'Sonnenaufgang ':i===4?'Mitternacht ':'Zeit bis '}${hm(end)}`,...o})}}
   return {L:L.sort((a,b)=>a.at-b.at).slice(0,450),zu}}
 // Beginnt der Termin am Tag d? kEvAm meldet bei mehrtägigen auch die Folgetage
 const kBeginnt=(e,d)=>kEvAm(e.z?{...e,z:undefined}:e,d);
@@ -86,7 +86,8 @@ async function pnRuf(pfad,b,ende){const u=auth&&auth.currentUser;if(!u)throw new
   for(let i=0;;i++){const tok=await u.getIdToken(i>0),s=JSON.stringify(b),r=await fetch(pnUrl()+pfad,{method:'POST',keepalive:(!!ende||document.hidden)&&s.length<6e4,signal:AbortSignal.timeout?.(2e4),headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:s});let j=null;try{j=await r.json()}catch(e){}
     if(r.status===401&&!i)continue;return {st:r.status,j:j||{}}}}
 // neu=0: Es hat sich nichts geändert, nur Zeit ist vergangen (aufgewacht, zweiter Versuch)
-function pnBald(ms=700,neu=1){if(!pnGeht())return;if(neu)pnNr++;clearTimeout(pnT);pnT=setTimeout(()=>{pnT=0;pnSync()},ms)}
+// Eine einzelne Änderung geht sofort, eine Serie gebündelt (pnTakt)
+function pnBald(ms=700,neu=1){if(!pnGeht())return;if(neu)pnNr++;clearTimeout(pnT);pnT=setTimeout(()=>{pnT=0;pnSync()},Math.max(ms,Math.min(pnTakt,pnAb+pnTakt-Date.now())))}
 // App geht zu: Erledigtes sofort stummschalten. Klein und ohne Anmeldung, das kommt auch durch, wenn der ganze Plan es nicht mehr schafft
 function pnStill(){const L=pnL(),i=pnGeht()&&USER&&L.k&&L.g?[...new Set([...pnPlan(NOW()).zu].map(g=>L.g[g]).filter(Boolean))].slice(0,100):[];if(!i.length)return;L.st=1;pnLok(PNL=L);
   fetch(pnUrl()+'/still',{method:'POST',keepalive:true,body:JSON.stringify({k:L.k,i,a:1})}).catch(()=>{})}
@@ -100,7 +101,7 @@ function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===fal
     pnZu(zu);const da=new Set(B.map(x=>x.h));if(B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
     let mit=new Set(B.filter(x=>!alt[x.h]).map(x=>x.h));const s=await pnKenn('still');
     for(let n=0;n<3;n++){const p=[];for(const x of B){const e={h:x.h,i:x.i,t:x.t,l:x.l,o:x.g};if(mit.has(x.h)){const txt=pnText(x.o);x.c||(x.c=Object.fromEntries(await Promise.all(D.map(async([k,v])=>[k,await pnChiff(v,txt)]))));e.c=x.c}p.push(e)}
-      if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
+      if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;pnAb=Date.now();const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
       if(r.st===409&&r.j.fehlt){mit=new Set([...mit,...r.j.fehlt]);continue}if(r.st!==200)throw new Error('HTTP '+r.st);if(r.j.alt)return true; // ein anderes Gerät hat inzwischen geplant, hier ist nichts Neues
       const war=JSON.stringify([pnL().k,pnL().g]);PNL={h:Object.fromEntries(B.map(x=>[x.h,x.t])),z:now,bis:B.length?B[B.length-1].t:0,n:B.length,k:r.j.k,g,am:r.j.am};pnOk=nr;pnLok(PNL);pnErr='';pnVers=0;if(war!==JSON.stringify([PNL.k,PNL.g]))wBald(300);
       const tot=[...(r.j.tot||[]),...(r.j.fremd||[])].filter(k=>D.some(([q])=>q===k));if(tot.length)await pnGeraet(Object.fromEntries(tot.map(k=>[k,0])));if((r.j.tot||[]).includes(wGer()))pnPruefen(1);return true}
@@ -139,11 +140,11 @@ let pnGep=false;async function pnPruefen(neu){if(!pnKann()||!USER||!PND||!PND.d|
     const G=await pnAbo(neu),A=PND.d[wGer()];if(!USER||USER.uid!==uid)return;if(!A||A.e!==G.e||A.p!==G.p){await pnGeraet({[wGer()]:G});pnBald(200)}}catch(e){pnGep=false}}
 // Dokument „push“ vom Server
 function pnDocStand(d){const n=d&&d.d?d:null;if(JSON.stringify(n)===JSON.stringify(PND))return false;PND=n;if(n){pnPruefen();pnBald()}return true}
-function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=pnOk=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
+function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=pnOk=pnAb=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
 async function pnProbe(){const D=pnDev().filter(([k])=>k===wGer()),o={title:'Sabrly',body:'Mitteilungen sind an.',g:'probe',l:'heute'},txt=pnText(o),c={};for(const [k,v] of D)c[k]=await pnChiff(v,txt);
   const r=await pnRuf('/jetzt',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),p:[{h:await pnKenn('probe'+NOW()),i:'probe',t:0,l:300,c}]}),st=r.j.r&&r.j.r[wGer()];if(st===404||st===410){await pnGeraet({[wGer()]:0});await pnPruefen(1);return false}return st>=200&&st<300}
 // Tipp auf eine Mitteilung: sw.js legt das Ziel ab, weil iOS es beim Öffnen manchmal verliert
-async function pnLink(){try{const c=await caches.open('sabrly-link'),r=await c.match('link');if(!r)return;const j=await r.json();await c.delete('link');if(Date.now()-j.t<12e4&&/^[a-z]{1,20}$/.test(j.l||'')){LINK=j.l;runLink()}}catch(e){}}
+async function pnLink(){if(neuDa===2)return;try{const c=await caches.open('sabrly-link'),r=await c.match('link');if(!r)return;const j=await r.json();await c.delete('link');if(Date.now()-j.t<12e4&&/^[a-z]{1,20}$/.test(j.l||'')){LINK=j.l;runLink()}}catch(e){}}
 
 /* --- Seite „Mitteilungen“ --- */
 const pnTippWeg=v=>{try{if(v)localStorage.setItem(PNTIPP,'1');return localStorage.getItem(PNTIPP)}catch(e){return 1}};

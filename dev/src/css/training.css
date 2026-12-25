@@ -59,6 +59,7 @@
 .texh .nm{flex:1;min-width:0;font-size:18px;font-weight:700;letter-spacing:-.018em;line-height:1.2;text-align:left}
 .texh .nm small{font-size:12.5px;font-weight:600;color:var(--muted)}
 .tib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--muted);flex:none}
+.tib{position:relative}.tib::before{content:'';position:absolute;inset:-5px -3px}
 .tib .ic{width:18px;height:18px}
 .tib.big{width:40px;height:40px}
 .tlast{font-size:13.5px;color:var(--muted)}
@@ -116,7 +117,6 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tlrow>.ic{width:16px;height:16px;color:var(--faint)}
 .tlrow .si{flex:none;flex-direction:row}
 #pk-list{display:flex;flex-direction:column;gap:11px}#pk-list .list+.gh{margin-top:13px}.tlrow small .town{margin:0 2px 0 0}
-.tlsec{border-bottom:1px solid var(--line)}
 .town{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--accent-t) 15%,transparent);color:var(--accent-t);margin-left:4px}
 .tchips,.tchips2{display:flex;flex-wrap:wrap;gap:7px}
 .tchips button{padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;background:var(--fill);color:var(--muted)}
@@ -143,7 +143,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tmini{display:inline-flex;align-items:baseline;gap:4px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px;min-width:0}
 .tmini input{width:54px;min-width:0;background:transparent;border:0;outline:none;font-family:var(--num);font-size:19px;color:var(--fg);padding:8px 0}
 .tmini span{font-size:11.5px;color:var(--muted);white-space:nowrap}
-@media (max-width:350px){.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
+@media (max-width:374px){.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
 .tmini.wide{display:flex}.tmini.wide input{flex:1;width:auto;font-family:var(--ui);font-size:16px}
 .tsel{width:auto;min-width:88px;min-height:42px;padding:8px 12px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
@@ -247,7 +247,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tnl{display:flex;align-items:flex-start;gap:9px;text-align:left;font-size:14px;color:var(--fg);background:var(--fill);border-radius:13px;padding:10px 12px}
 .tnl .ic{width:16px;height:16px;margin-top:2px;color:var(--muted)}
 .tsrow{grid-template-columns:28px 1fr 1fr 44px}
-.tsrow .no{min-height:36px;border-radius:9px;touch-action:manipulation}
+.tsrow .no{min-height:36px;border-radius:9px;touch-action:manipulation;position:relative}.tsrow .no::before{content:'';position:absolute;inset:-6px -6px -6px -12px}
 .tsrow.warm .no{background:color-mix(in srgb,var(--blue) var(--tint),transparent);color:var(--blue);font-weight:700}
 .tsrow.warm.done label{background:color-mix(in srgb,var(--blue) 11%,var(--card))}
 .tsrow.warm.done .ck{--fk:var(--blue);background:var(--blue);border-color:var(--blue)}
@@ -261,7 +261,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tnxt em.tssm{color:var(--accent-t);font-style:normal}
 /* Trainingstag: Verbinder zwischen zwei Übungen */
 .tlinkw{display:flex;justify-content:center;margin:-6px 0;position:relative;z-index:1}
-.tlink{display:inline-flex;align-items:center;gap:5px;height:28px;min-width:40px;justify-content:center;padding:0 12px;border-radius:14px;font-size:13px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line)}
+.tlink{display:inline-flex;align-items:center;gap:5px;height:28px;min-width:40px;justify-content:center;padding:0 12px;border-radius:14px;font-size:13px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);position:relative}.tlink::before{content:'';position:absolute;inset:-6px -10px}
 .tlink.on{color:#fff;background:var(--accent)}
 /* Seiten im Training */
 /* Zahlen der Woche auf dem roten Kopf: hoch, schmal, weiß */
@@ -281,7 +281,6 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .trow>.ic{width:16px;height:16px;color:var(--faint)}
 .prs{display:flex;gap:13px;align-items:flex-start;border-radius:var(--r-lg);padding:15px 16px;background:color-mix(in srgb,var(--gold-f) calc(var(--tint) + 4%),var(--card))}
 .prs>.ic{color:var(--gold);margin-top:1px}.prs b{display:block;font-size:16px;color:var(--gold);margin-bottom:2px}.prs span{display:block;font-size:14.5px;line-height:1.45}
-.icw{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:3px}
 .emopt .si{background:color-mix(in srgb,var(--c-o) var(--tint),transparent);color:var(--c-o)}
 .copy .ic,.btn>.ic{display:inline-block;vertical-align:-4px;width:18px;height:18px;margin-right:8px}
 .tlh small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
