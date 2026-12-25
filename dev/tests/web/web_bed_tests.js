@@ -17,6 +17,11 @@ await step('doppelt getippt',async()=>{S.todos=[normTodo({id:'t-a',title:'Miete'
   ok('„Wirklich löschen?“ braucht einen zweiten bewussten Tipp',runsOf(T).length===1);await wait(420);if(q('[data-a="rundel"]'))tipp('[data-a="rundel"]');ok('danach gelöscht',!runsOf(T).length);
   const h=S.habits.find(x=>x.freq==='daily'&&!x.labels.length);await wait(420);h.target=3;seite('heute');const z=()=>hv(h,T);const v=z();tipp(`[data-a="inc"][data-h="${h.id}"]`);tipp(`[data-a="inc"][data-h="${h.id}"]`);ok('derselbe Knopf zweimal zählt zweimal',z()===v+2,[v,z()]);h.target=1});
 
+await step('zügig abhaken',async()=>{const I=['a','b','c','d'],m=document.documentElement.dataset.motion;delete document.documentElement.dataset.motion;S.todos=I.map(i=>normTodo({id:'t-'+i,title:'Aufgabe '+i,due:T}));seite('aufgaben');await wait(60);
+  // getippt wird dort, wo die Aufgabe beim Hinsehen stand
+  const P=I.map(i=>{const r=q(`.check[data-id="t-${i}"]`).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}),tip=n=>document.elementFromPoint(...P[n])?.closest('[data-a]')?.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:P[n][0],clientY:P[n][1]})),st=()=>S.todos.map(x=>+x.done).join('');
+  tip(0);await wait(400);tip(1);await wait(600);tip(2);ok('trifft jedes Mal die richtige Aufgabe',st()==='1110',st());await wait(500);ok('nichts rutscht dazwischen weg',!!q('.check[data-id="t-a"]'));await wait(900);ok('dann klappen alle zusammen ein',!q('.check[data-id="t-a"]')&&!q('.check[data-id="t-c"]')&&!!q('.check[data-id="t-d"]'));
+  if(m)document.documentElement.dataset.motion=m;S.todos=[];render()});
 await step('Blatt bleibt beim Abgleich offen',async()=>{seite('training');wStart('d1',T);click('[data-a="wmore"]');renderIdle();ok('⋯ bleibt offen',!!q('#sheet .tsheet'));sheetZu();await wait(420);ok('danach wird nachgezeichnet',!q('#sheet .tsheet')&&!pendingRender);
   const i=UI.w.it.findIndex(x=>x.k==='emom');click(`[data-a="wemgo"][data-i="${i}"]`);click('[data-a="wmore"]');UI.w.it[i].end=NOW()-1;await wait(700);ok('auch wenn eine EMOM-Runde endet',UI.w.it[i].r===1&&!!q('#sheet .tsheet'),UI.w.it[i].r);sheet('');wClear()});
 
