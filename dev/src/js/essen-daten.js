@@ -64,7 +64,11 @@ function ernBody(k){if(k!=='ern'&&!ELOG[k])return null;const n=eText(k,k==='ern'
   return voll(b)?b:null}
 function ernSenden(k){const b=ernBody(k);if(b){eSrv[k]=eText(k,k==='ern'?ERN:ELOG[k]);eFlug[k]=(eFlug[k]||0)+1}return b}
 function ernDa(k,b){if(b)eFlug[k]--;if(!eFlug[k]&&!localPending(k)&&eOffen.delete(k))ernSaveLocal()} // alles bestätigt
-function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now()} // abgelehnt: beim nächsten Mal alles schicken
+function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now();eLuecke.add(k);ernNach()} // abgelehnt: beim nächsten Mal alles schicken
+// Dokumente, denen auf dem Server etwas fehlt: sofort nachreichen, nach einem abgelehnten Schreibversuch erst eine Minute später
+const eLuecke=new Set();let eLueckeT=0;
+function ernNach(){clearTimeout(eLueckeT);if(!eLuecke.size)return;const ms=eStop+6e4-Date.now();if(ms>0){eLueckeT=setTimeout(ernNach,ms+50);return}
+  for(const k of eLuecke)if(!localPending(k))rev[k]=(rev[k]||0)+1;eLuecke.clear();if(cloudReady)flushBald()}
 // zusammenführen: je Kennung gewinnt der spätere Stand; fehlt dem Server etwas, wird es nachgereicht
 function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of Object.keys(rem))eClock=Math.max(eClock,rem[id].t);for(const [id,x] of Object.entries(loc)){const y=out[id],n=!y?x:wahl?wahl(x,y):x.t>y.t?x:y;if(n!==y){out[id]=n;push=true}}return [out,push]}
 // zwei Stände eines Lebensmittels: Werte vom späteren tv, Favorit und letzte Menge vom späteren t
@@ -75,19 +79,19 @@ function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
     for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
-  if(push&&!pend&&Date.now()-eStop>6e4)rev[k]=(rev[k]||0)+1;
+  if(push&&!pend){eLuecke.add(k);ernNach()}
   const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
 const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.
-const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch, danach eine Minute nicht von selbst nachreichen
+const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch
 function ernSaveLocal(){const ks=Object.keys(ELOG).sort(),D=[...eOffen],pack=n=>JSON.stringify({ERN,D,ELOG:Object.fromEntries(ks.filter((k,i)=>!n||i>=ks.length-n||eOffen.has(k)).map(k=>[k,ELOG[k]]))});
   if(!ernKeys().length){try{localStorage.removeItem(lsKey()+':ern')}catch(e){}return}
   for(const n of USER?[4,1]:[0]){try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){}}
   if(!ernSaveLocal.w){ernSaveLocal.w=1;toast(USER?'Der Speicher auf diesem Gerät ist voll. Dein Konto hat trotzdem alles.':'Der Speicher auf diesem Gerät ist voll. Mit einem Konto ist wieder Platz.')}}
 function ernLoadLocal(key){ernLeeren();try{const r=JSON.parse(localStorage.getItem((key||lsKey())+':ern')||'null');if(r){ERN=normErn(r.ERN);ELOG=normLog(r.ELOG);
   if(USER)for(const k of Array.isArray(r.D)?r.D:[])if(k==='ern'||ELOG[k]){eOffen.add(k);rev[k]=(rev[k]||0)+1}}}catch(e){}}
-function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eSrv={};eFlug={}}
+function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eLuecke.clear();clearTimeout(eLueckeT);eSrv={};eFlug={}}
 // Bevor Ernährung zum ersten Mal angeht, legt Sabrly eine Kopie aller bisherigen Daten ab (users/{uid}/backup, wird nie überschrieben)
 // Auf einem neuen Gerät liegt vor dem ersten Abgleich noch nichts Echtes: dann erst danach sichern (Merker :ernsich, siehe store.js)
 const eSichOffen=()=>{try{return localStorage.getItem(lsKey()+':ernsich')==='1'}catch(e){return false}},eSichMerk=an=>{try{if(an)localStorage.setItem(lsKey()+':ernsich','1');else localStorage.removeItem(lsKey()+':ernsich')}catch(e){}};let eSichLauf=false;

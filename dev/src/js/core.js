@@ -36,10 +36,11 @@ function defaultState(){const t=iso(new Date());return{v:3,
     {id:'h-beten',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:ALLDAYS.slice(),time:'',created:t,archived:false},
     {id:'h-lesen',name:'1 Seite lesen',emoji:'📚',freq:'daily',target:1,labels:[],days:ALLDAYS.slice(),time:'',created:t,archived:false}],
   todos:[],quotes:[],plan:{text:'',days:{}},training:null,settings:{dayStart:0,v2:true,userName:'',trackerName:'',nudge:{on:true,at:1200},sit:{on:true,txt:{}},prayer:{on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''}}}}
-function normHabit(h){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
-  return{id:h.id||'h-'+newId(),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
+const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
+function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
+  return{id:h.id||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
     labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),archived:!!h.archived}}
-function normTodo(x){x=x||{};return{id:x.id||'t-'+newId(),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+function normTodo(x,i){x=x||{};return{id:x.id||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
     plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
@@ -50,7 +51,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
-  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map(q=>({id:q.id||'q-'+newId(),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
+  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:q.id||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
 // kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
 const SIT_DEF={missed1:{def:''},missed2:{def:''},morning:{def:''},evening:{def:''},done:{def:'Alhamdulillah.'},best:{def:''}};

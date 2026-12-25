@@ -15,16 +15,16 @@ const TR=()=>S.training;
 const EXD=id=>(TR()&&TR().ex&&TR().ex[id])||LIB[id]||{n:'Übung',t:'kg',m:{},i:2.5,tp:[],er:'',al:[]};
 const TDAY=id=>(TR()&&TR().days.find(x=>x.id===id))||null;
 const ICTR=ICO.gym;
-function normBlock(b){b=b&&typeof b==='object'?b:{};
+function normBlock(b,i){b=b&&typeof b==='object'?b:{};
   if(b.k==='emom'){const it=(Array.isArray(b.it)?b.it:[]).filter(x=>x&&x.e).slice(0,6).map(x=>({e:String(x.e),r:clampI(x.r,1,200,6),k:pnum(x.k)||0}));
-    return {k:'emom',id:String(b.id||'b-'+newId()),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
+    return {k:'emom',id:String(b.id||ohneId('b-',i)),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
   const p=(Array.isArray(b.p)?b.p:[]).filter(x=>x&&typeof x==='object').slice(0,12).map(x=>({k:x.k==null||x.k===''?null:pnum(x.k),r:clampI(x.r,0,999,8)}));
   const lo=clampI(b.lo,1,999,8);
-  return {k:'ex',id:String(b.id||'b-'+newId()),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
+  return {k:'ex',id:String(b.id||ohneId('b-',i)),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
 function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k of MUS)if(+v.m[k]>0)m[k]=Math.min(1,+v.m[k]);if(+v.m.Arme>0&&!m.Bizeps&&!m.Trizeps){m.Bizeps=m.Trizeps=Math.min(1,+v.m.Arme)}}
   return {n:String(v.n||'Übung').slice(0,40),t:['kg','bw','time'].includes(v.t)?v.t:'kg',sd:v.sd?1:0,du:v.du?1:0,m,i:pnum(v.i)||2.5,tp:(Array.isArray(v.tp)?v.tp:[]).map(String).filter(Boolean).slice(0,6),er:String(v.er||'').slice(0,200),vid:String(v.vid||'').slice(0,300),al:(Array.isArray(v.al)?v.al:[]).map(String).slice(0,6),own:1,id}}
 function normTraining(t){if(!t||typeof t!=='object')return null;
-  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map(d=>({id:String(d.id||'d-'+newId()),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
+  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
   const weeks={},old=addDays(weekStart(iso(new Date())),-7*20);
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;

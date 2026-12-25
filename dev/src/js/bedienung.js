@@ -124,10 +124,10 @@ function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
 let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
   if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);pnBald(1500);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
-window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});
+window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */
 let LINK=null;

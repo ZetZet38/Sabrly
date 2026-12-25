@@ -3,7 +3,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src=open('../../../index.html',encoding='utf-8').read()
 mock=open('fbmock.js').read()
 def strip(s):
-    s=re.sub(r'<script src="https://www\.gstatic\.com/[^"]+"></script>\s*','',s)
+    s=re.sub(r'<script defer src="https://www\.gstatic\.com/[^"]+"></script>\s*','',s)
     return s.replace('<script src="config.js"></script>','')
 def inject(s,pre,tests):
     i=s.rfind('<script>');s=s[:i]+'<script>'+pre+mock+'</script>\n'+s[i:]

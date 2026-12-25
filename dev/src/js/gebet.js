@@ -215,20 +215,24 @@ const ACT={
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
+    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib deine E-Mail-Adresse ein.';render();return}if(!f.pw){f.err='Gib dein Passwort ein.';render();return}
     f.busy=true;render();
-    try{if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
+    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
     catch(e){ADOPT=false;if(UI.auth){UI.auth.busy=false;UI.auth.err=authMsg(e)}if(MODE==='auth')render()}},
   areset:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib oben deine E-Mail-Adresse ein, dann schicke ich dir den Link.';render();return}
-    try{await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
+    try{if(!auth)throw {code:'auth/network-request-failed'};await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
   aguest:()=>{MODE='guest';SYNC='local';setLast('guest');USER=null;resetRev();S=defaultState();LOGS={};loadLocal(LSK_BASE+'guest');UI.auth=null;UI.fromGuest=false;UI.tab='heute';render('enter')},
   alogin:()=>{UI.fromGuest=MODE==='guest';MODE='auth';UI.auth={mode:'signup',email:'',pw:'',err:'',info:'',busy:false};UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0)},
-  alogout:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}flush();const ab=pnDev().some(([k])=>k===wGer())?Promise.race([pnWeg().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();ab.then(()=>auth.signOut()).catch(e=>toast(authMsg(e)))},
+  alogout:async el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}
+    if(!auth){toast('Dafür brauchst du kurz Internet.');return}el.disabled=true;el.textContent='Einen Moment …';
+    const alles=await allesOben(5000);if(pnDev().some(([k])=>k===wGer()))await Promise.race([pnWeg().catch(()=>{}),sleep(3000)]);
+    if(!alles)UI.auth={mode:'login',email:USER?USER.email:'',pw:'',err:'',info:'Ein Teil deiner letzten Einträge ist noch nicht in deinem Konto. Er bleibt auf diesem Gerät und kommt dazu, sobald du dich hier wieder anmeldest.',busy:false};
+    try{await auth.signOut()}catch(e){UI.auth=null;toast(authMsg(e));render()}},
   undo:()=>{const t=$('#toast');const fn=t._undo;t.hidden=true;t._undo=null;if(fn)fn()},
 };
 /* Haptik: Android über vibrate. iPhone: iOS spielt den Tick nur, wenn der Finger direkt einen nativen

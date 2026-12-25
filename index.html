@@ -1327,9 +1327,9 @@ function roseLin(){var s='',i=0,k,p=function(c,d,a){s+='<path class="'+c+'" path
 document.getElementById('start').innerHTML=roseLin();
 </script>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
 /* ---------- Symbole: eine Strichstärke, eine Handschrift ---------- */
@@ -1421,10 +1421,11 @@ function defaultState(){const t=iso(new Date());return{v:3,
     {id:'h-beten',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:ALLDAYS.slice(),time:'',created:t,archived:false},
     {id:'h-lesen',name:'1 Seite lesen',emoji:'📚',freq:'daily',target:1,labels:[],days:ALLDAYS.slice(),time:'',created:t,archived:false}],
   todos:[],quotes:[],plan:{text:'',days:{}},training:null,settings:{dayStart:0,v2:true,userName:'',trackerName:'',nudge:{on:true,at:1200},sit:{on:true,txt:{}},prayer:{on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''}}}}
-function normHabit(h){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
-  return{id:h.id||'h-'+newId(),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
+const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
+function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
+  return{id:h.id||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
     labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),archived:!!h.archived}}
-function normTodo(x){x=x||{};return{id:x.id||'t-'+newId(),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+function normTodo(x,i){x=x||{};return{id:x.id||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
     plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
@@ -1435,7 +1436,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
-  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map(q=>({id:q.id||'q-'+newId(),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
+  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:q.id||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
 // kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
 const SIT_DEF={missed1:{def:''},missed2:{def:''},morning:{def:''},evening:{def:''},done:{def:'Alhamdulillah.'},best:{def:''}};
@@ -1470,129 +1471,142 @@ const hasHabits=d=>active(d).length>0;
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
   for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
 
-/* ---------- storage + login (Firebase) ----------
-   Local copy per account in localStorage; Firestore keeps it in sync across devices.
-   Every local change bumps rev[key]. A key is only replaced from the server when nothing local is waiting. */
+/* ---------- Speicher und Anmeldung (Firebase) ----------
+   Lokal liegt je Konto eine Kopie im localStorage, Firestore hält sie auf allen Geräten gleich. Jede Änderung zählt rev[Dokument] hoch,
+   saved[Dokument] zieht erst nach, wenn der Server sie bestätigt hat. Wie beides zusammenkommt, steht in abgleich.js. */
 const LSK_BASE='sabrly-v1:',LAST_KEY='sabrly-last';
 let auth=null,fs=null,USER=null,MODE='guest',ADOPT=false,unsub=null;
 let SYNC='local',cloudReady=false,flushT=null,outstanding=0,hadErr=false;
 const rev={},saved={};
-const pendingKeys=()=>Object.keys(rev).filter(k=>rev[k]!==saved[k]);
-const localPending=k=>rev[k]!==undefined&&rev[k]!==saved[k];
+const localPending=k=>rev[k]!==undefined&&rev[k]!==saved[k],pendingKeys=()=>Object.keys(rev).filter(localPending);
 const lsKey=()=>LSK_BASE+(USER?USER.uid:'guest');
 const getLast=()=>{try{return localStorage.getItem(LAST_KEY)}catch(e){return null}};
 const setLast=v=>{try{if(v)localStorage.setItem(LAST_KEY,v);else localStorage.removeItem(LAST_KEY)}catch(e){}};
-function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS}))}catch(e){}}
+/* Hauptkopie {S, LOGS, o:1}; o heißt: geschrieben von einer Fassung, die offene Änderungen einzeln merkt (offenLaden). Wird der Platz knapp, bleiben mit Konto nur die letzten Monate
+   auf dem Gerät: Ältere hat der Server, sie kommen beim Öffnen zurück. Offenes ist nie dabei, was wegfällt. */
+let lsT=0,lsEng=0,lsWarn=false,lokalDa=false,altStand=false; // lokalDa: auf diesem Gerät liegt ein Stand von state · altStand: geschrieben von einer Fassung ohne o:1
+function saveLocal(eng){clearTimeout(lsT);lsT=0;if(USER&&!lokalDa)return true;const ks=Object.keys(LOGS).sort(),N=USER?[1e4,6,2]:[1e4];if(eng&&USER)lsEng=Math.max(lsEng,1);
+  for(;;){const n=N[Math.min(lsEng,N.length-1)];
+    try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS:n>=ks.length?LOGS:Object.fromEntries(ks.filter((k,i)=>i>=ks.length-n||localPending(k)).map(k=>[k,LOGS[k]])),o:1}));break}
+    catch(e){if(lsEng>=N.length-1){lsVoll();return false}lsEng++}}
+  for(const k of [...OFFEN])if(!localPending(k))offenWeg(k);return true}
+function lsVoll(){if(lsWarn)return;lsWarn=true;toast(USER?'Der Speicher auf diesem Gerät ist voll. Mit Internet sichert Sabrly alles in deinem Konto.':'Der Speicher auf diesem Gerät ist voll. Mit einem Konto ist wieder Platz.')}
+// Nach dem Abhaken reicht zuerst der kurze Eintrag für das eine Dokument, die ganze Kopie folgt etwas später oder beim Schließen
+function sichernBald(){if(document.hidden){saveLocal();return}clearTimeout(lsT);lsT=setTimeout(()=>saveLocal(),2000)}
 // Profilbild (siehe foto.js): eigenes Dokument und eigener lokaler Eintrag, angezeigt über eine Stilregel, damit es beim Neuzeichnen nicht flackert
 let PIC='';
-function setPic(u,keep){PIC=typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';let st=document.getElementById('picst');if(!st){st=document.createElement('style');st.id='picst';document.head.append(st)}
+function setPic(u,keep){PIC=picOk(u);let st=document.getElementById('picst');if(!st){st=document.createElement('style');st.id='picst';document.head.append(st)}
   st.textContent=PIC?`.avatar.pic{background-image:url(${PIC})}`:'';if(!keep)try{if(PIC)localStorage.setItem(lsKey()+':pic',PIC);else localStorage.removeItem(lsKey()+':pic')}catch(e){}}
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
-function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);try{const r=JSON.parse(localStorage.getItem(key||lsKey())||'null');if(r&&r.S){S=normalize(r.S);LOGS=r.LOGS&&typeof r.LOGS==='object'?r.LOGS:{};return true}}catch(e){}return false}
-function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false}
-function touch(k,delay=450){rev[k]=(rev[k]||0)+1;if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}else if(k==='kal')kalLokal();else saveLocal();if(!USER)return;wBald();if(!isE(k)&&k!=='pic')pnBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
+function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);let r=null;try{r=JSON.parse(localStorage.getItem(key||lsKey())||'null')}catch(e){}
+  const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS=istO(r.LOGS)?r.LOGS:{}}
+  if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
+function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
+function touch(k,delay=450){if(!isE(k)&&!dSyn(k))return;rev[k]=(rev[k]||0)+1;
+  if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}
+  else{if(k==='kal')kalLokal();if(USER&&offenMerken(k))sichernBald();else if(USER||k!=='kal')saveLocal()}
+  if(!USER)return;wBald();if(!isE(k)&&k!=='pic')pnBald();clearTimeout(flushT);flushT=setTimeout(flush,delay)}
 const dataCol=()=>fs.collection('users').doc(USER.uid).collection('data');
-function flush(){
-  if(!USER||!fs||!cloudReady)return;
-  const ks=pendingKeys();if(!ks.length)return;
-  hadErr=false;setSync(navigator.onLine===false?'offline':'saving');
-  const uid=USER.uid;
-  for(const k of ks){const r=rev[k],E=isE(k),body=k==='state'?S:k==='pic'?{img:PIC}:k==='kal'?KAL:E?ernSenden(k):LOGS[k];saved[k]=r;if(!body){if(E)ernDa(k);continue}
-    outstanding++;
-    // Firestore queues the write offline and sends it as soon as there is a connection
-    // Ernährung wird zusammengeführt (merge): So überschreibt kein Gerät die Einträge eines anderen
-    const ref=dataCol().doc(k);(E?ref.set(clone(body),{merge:true}):ref.set(clone(body))).then(()=>{outstanding--;if(E&&USER&&USER.uid===uid)ernDa(k,1);if(USER&&USER.uid===uid&&!outstanding&&!hadErr&&!pendingKeys().length)setSync('cloud')})
-      .catch(e=>{outstanding--;if(USER&&USER.uid===uid){if(E)ernNein(k);fail(e)}})}}
-function fail(e){hadErr=true;setSync('err');const c=e&&e.code;
+const flushBald=(ms=450)=>{if(!flushT)flushT=setTimeout(flush,ms)};
+function flush(){clearTimeout(flushT);flushT=null;if(!USER||!fs)return;
+  const ks=pendingKeys(),E=cloudReady?ks.filter(k=>isE(k)&&(eSrv[k]||!HP.has(k))):[],D=gesehen?ks.filter(k=>dSyn(k)&&!LAUF[k]&&!HP.has(k)):[];if(!E.length&&!D.length)return;
+  hadErr=false;setSync(navigator.onLine===false?'offline':'saving');const sitz=SITZ;
+  // Ernährung wird zusammengeführt (merge): So überschreibt kein Gerät die Einträge eines anderen. Ohne Netz wartet sie in Firestores Warteschlange.
+  for(const k of E){const body=ernSenden(k);saved[k]=rev[k];if(!body){ernDa(k);continue}outstanding++;
+    dataCol().doc(k).set(clone(body),{merge:true}).then(()=>{if(sitz!==SITZ)return;outstanding--;ernDa(k,1);dFertig()}).catch(e=>{if(sitz!==SITZ)return;outstanding--;ernNein(k);fail(e)})}
+  for(const k of D)dSenden(k); // alles andere: abgleich.js
+  dFertig()}
+function fail(e,still){hadErr=true;setSync('err');const c=e&&e.code;if(still)return;
   toast(c==='resource-exhausted'?'Tageslimit des kostenlosen Speichers erreicht. Lokal ist alles gesichert.':c==='permission-denied'?'Keine Berechtigung. Melde dich bitte neu an.':'Speichern hat nicht geklappt. Deine Einträge sind auf diesem Gerät gesichert.')}
 function setSync(s){SYNC=s;const el=document.getElementById('syncline');if(el)el.outerHTML=syncHTML()}
 function syncHTML(){const m={cloud:['ok','Synchronisiert · auf all deinen Geräten'],saving:['busy','Speichert …'],loading:['busy','Lädt deine Daten …'],
   slow:['busy','Server antwortet noch nicht. Einträge sind lokal gesichert.'],offline:['busy','Offline · wird synchronisiert, sobald du online bist'],
   err:['err','Speichern fehlgeschlagen. Lokal gesichert.'],local:['','Ohne Konto · nur auf diesem Gerät gespeichert']}[SYNC]||['',''];
   return `<span class="sync ${m[0]}" id="syncline"><i></i>${m[1]}</span>`}
-function applyDoc(k,raw){const data=clone(raw);if(!data)return false;
+function applyDoc(k,raw){if(dSyn(k))return dKommt(k,raw);const data=clone(raw);if(!data)return false;
   if(k==='garmin'){if(JSON.stringify(data)===JSON.stringify(GST))return false;GST=data;return true}
   if(k==='notif'){if(JSON.stringify(data)===JSON.stringify(NST))return false;NST=data;return true}
   if(k==='lauf'){const neu=!LST||LST.st!==data.st;LST=data;if(neu)pnBald();return false}
   if(k==='push')return pnDocStand(data);
-  if(k==='pic'){if((data.img||'')===PIC)return false;setPic(data.img);return true}
-  if(k==='state'){const n=normalize(data);if(JSON.stringify(n)===JSON.stringify(S))return false;S=n;return true}
   if(k==='wid')return wDocStand(data);
-  if(k==='kal'){const n=normKal(data);if(JSON.stringify(n)===JSON.stringify(normKal(KAL)))return false;KAL=n;kalLokal();return true}
   if(isE(k))return ernApply(k,data);
-  if(k.startsWith('m-')){const n=data.days?data:{days:{}};if(JSON.stringify(n)===JSON.stringify(LOGS[k]))return false;LOGS[k]=n;return true}
   return false}
-function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=false;clearTimeout(flushT);GST=null;NST=null;LST=null;lstAb=0;wLeeren();pnLeeren()}
-function startCloud(){
-  stopCloud();SYNC='loading';let first=true;const uid=USER.uid;
+function stopCloud(){if(unsub){try{unsub()}catch(e){}}unsub=null;cloudReady=gesehen=false;HP=new Set();clearTimeout(flushT);flushT=null;clearTimeout(hoerT);hoerN=0;GST=null;NST=null;LST=null;lstAb=0;wLeeren();pnLeeren()}
+let hoerT=0,hoerN=0;
+function startCloud(){stopCloud();SYNC='loading';horchen()}
+// Zuhören, was der Server hat. Bricht das ab (Tageslimit, Anmeldung abgelaufen), versucht es Sabrly nach einer Weile wieder.
+function horchen(){clearTimeout(hoerT);if(unsub){try{unsub()}catch(e){}unsub=null}
+  let first=true,war=true;const uid=USER.uid; // war: letzter Stand kam aus Firestores Zwischenspeicher
   const timer=setTimeout(()=>{if(SYNC==='loading')setSync(navigator.onLine===false?'offline':'slow')},10000);
-  unsub=dataCol().onSnapshot({includeMetadataChanges:true},snap=>{
+  const meins=unsub=dataCol().onSnapshot({includeMetadataChanges:true},snap=>{
     try{
-      if(!USER||USER.uid!==uid)return;
-      if(snap.metadata.hasPendingWrites)return; // echo of our own write
-      if(first&&snap.metadata.fromCache){
-        for(const doc of snap.docs){if(isE(doc.id)||!localPending(doc.id))applyDoc(doc.id,doc.data())}
-        renderIdle();return}
-      if(first){first=false;clearTimeout(timer);
-        const cloudKeys=new Set();
-        for(const doc of snap.docs){const k=doc.id,data=clone(doc.data());cloudKeys.add(k);
-          if(k==='state'){if(!localPending('state')||!ADOPTED){S=normalize(data);saved.state=rev.state}}
-          else if(k==='garmin')GST=data;
-          else if(k==='notif')NST=data;
-          else if(k==='lauf')LST=data;
-          else if(k==='wid')wDocStand(data);
-          else if(k==='push')pnDocStand(data);
-          else if(k==='pic'){if(!localPending('pic'))setPic(data.img)}
-          else if(k==='kal'){if(!localPending('kal'))applyDoc(k,data)}
-          else if(isE(k))ernApply(k,data);
-          else if(k.startsWith('m-')){const local=LOGS[k],merged={days:{...((data&&data.days)||{})}};
-            if(localPending(k)&&local?.days)for(const[d,e]of Object.entries(local.days))merged.days[d]={...(merged.days[d]||{}),...clone(e)};
-            LOGS[k]=merged}}
-        if(!cloudKeys.has('wid'))wDocStand(null);if(!cloudKeys.has('push'))pnDocStand(null);
-        if(!cloudKeys.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))rev.state=(rev.state||0)+1;
-        for(const k of Object.keys(LOGS))if(!cloudKeys.has(k))rev[k]=(rev[k]||0)+1;
-        for(const k of ernKeys())if(!cloudKeys.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
-        if(kDa()&&!cloudKeys.has('kal'))rev.kal=(rev.kal||0)+1;
-        if(PIC&&!cloudKeys.has('pic'))rev.pic=(rev.pic||0)+1;
-        ADOPTED=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);pnBald(900);wAltKasten();return}
-      let changed=!snap.metadata.fromCache&&!snap.docs.some(d=>d.id==='wid')&&wDocStand(null);
-      for(const doc of snap.docs){const k=doc.id;if(localPending(k)&&!isE(k))continue;if(applyDoc(k,doc.data()))changed=true}
-      if(changed){saveLocal();renderIdle();pnBald()}if(pendingKeys().some(isE)){clearTimeout(flushT);flushT=setTimeout(flush,450)}
+      if(!USER||USER.uid!==uid||(unsub&&unsub!==meins))return;
+      const cache=snap.metadata.fromCache,wartet=d=>!!(d.metadata&&d.metadata.hasPendingWrites); // wartet: eigenes Schreiben, noch ohne Antwort
+      HP=new Set(snap.docs.filter(wartet).map(d=>d.id));gesehen=true;
+      if(first&&cache){ // Zwischenspeicher: füllt nur, was auf diesem Gerät fehlt
+        let neu=false;for(const doc of snap.docs){const k=doc.id,da=dSyn(k)&&dHat(k);if(da?!altStand:!dSyn(k)&&wartet(doc))continue;if((da?dAlt:applyDoc)(k,doc.data()))neu=true;if(k==='state')lokalDa=true}
+        altStand=false;if(neu)renderIdle();if(pendingKeys().length)flushBald();return}
+      if(first){first=altStand=false;lokalDa=true;WEG={};clearTimeout(timer);hoerN=0;const da=new Set(snap.docs.map(d=>d.id));
+        for(const doc of snap.docs)if(!wartet(doc))applyDoc(doc.id,doc.data());
+        if(!da.has('wid'))wDocStand(null);if(!da.has('push'))pnDocStand(null);
+        if(!da.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))dNeu('state');
+        for(const k of Object.keys(LOGS))if(!da.has(k)&&dSyn(k))dNeu(k);
+        for(const k of ernKeys())if(!da.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
+        if(kDa()&&!da.has('kal'))dNeu('kal');if(PIC&&!da.has('pic'))dNeu('pic');
+        war=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);pnBald(900);wAltKasten();return}
+      // danach nur noch, was sich geändert hat. Nach einer Lücke im Netz einmal alles: Dann meldet Firestore es nicht einzeln.
+      let changed=!cache&&!snap.docs.some(d=>d.id==='wid')&&!HP.has('wid')&&wDocStand(null);
+      const L=war||cache||!snap.docChanges?snap.docs:snap.docChanges({includeMetadataChanges:true}).filter(c=>c.type!=='removed').map(c=>c.doc);war=cache;
+      for(const doc of L){const k=doc.id;if(wartet(doc)||(cache&&dSyn(k)))continue;if(applyDoc(k,doc.data()))changed=true}
+      if(changed){sichernBald();renderIdle();pnBald()}if(!cache)ernNach();
+      if(pendingKeys().length){if(Date.now()>=dRuhe)flushBald()}else if(!cache&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud');
     }catch(err){console.error(err)}
-  },err=>{clearTimeout(timer);setSync('err');cloudReady=false});
+  },()=>{clearTimeout(timer);if(!USER||USER.uid!==uid||(unsub&&unsub!==meins))return;unsub=null;cloudReady=false;setSync('err');hoerT=setTimeout(horchen,[3e4,12e4,6e5][Math.min(hoerN++,2)])});
 }
-let ADOPTED=false;
+const dHat=k=>k==='state'?lokalDa:OFFEN.has(k)||!!(k==='kal'?kDa():k==='pic'?PIC:LOGS[k]); // liegt schon auf diesem Gerät
 function enterAccount(u){
+  const gleiches=!!USER&&USER.uid===u.uid; // schon beim Öffnen gezeigt: nichts neu laden, sonst ginge verloren, was seitdem getippt wurde
   const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG,KAL}:null;ADOPT=false;
-  stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';resetRev();
-  S=defaultState();LOGS={};loadLocal();
-  if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};rev.state=1;for(const k of Object.keys(LOGS))rev[k]=1;ADOPTED=true;
-    if(guest.PIC){setPic(guest.PIC);rev.pic=1}
-    KAL=guest.KAL;if(kDa()){rev.kal=1;kalLokal()}
-    ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
-    try{for(const x of ['',':pic',':ern',':kal'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){};saveLocal()}
+  stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';
+  if(gleiches){startCloud();renderIdle();return}
+  resetRev();S=defaultState();LOGS={};loadLocal();
+  if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};lokalDa=true;if(guest.PIC)setPic(guest.PIC);KAL=guest.KAL;if(kDa())kalLokal();ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
+    for(const k of ['state',...Object.keys(LOGS).filter(dSyn),...(guest.PIC?['pic']:[]),...(kDa()?['kal']:[])]){dNeu(k);offenMerken(k)}
+    const weg=()=>{try{for(const x of ['',':pic',':ern',':kal'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){}};if(saveLocal())weg();else{weg();saveLocal()}} // erst sichern, dann beim Gast löschen
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
-function leaveAccount(){const old=USER;stopCloud();pnLeeren(1);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);
-  if(old){try{for(const x of ['',':pic',':ern',':kal',':ernsich',':wid',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}setLast(null);SYNC='local'}
-async function boot(){
-  const hasFb=!!(window.firebase&&window.FIREBASE_CONFIG);
-  const last=getLast();
-  if(!hasFb){MODE='guest';SYNC='local';loadLocal(LSK_BASE+'guest');render(true);return}
-  try{firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth();fs=firebase.firestore();
-    try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}catch(e){console.error(e);MODE='guest';loadLocal(LSK_BASE+'guest');render(true);return}
-  // show the last state right away, the login check follows a moment later
-  if(last==='guest'){MODE='guest';SYNC='local';loadLocal(LSK_BASE+'guest')}
-  else if(last){MODE='cloud';USER={uid:last,email:''};loadLocal();SYNC='loading'}
+// Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat. Das kommt dazu, sobald man sich wieder anmeldet.
+function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
+  clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
+/* Start: sofort zeigen, was auf dem Gerät liegt. Die Firebase-Skripte (defer), die Anmeldung und das Netz kommen danach und dürfen dauern. */
+const fbDa=()=>!!(window.FIREBASE_CONFIG&&window.firebase&&firebase.auth&&firebase.firestore);
+async function boot(){const last=getLast();
+  if(last&&last!=='guest'){MODE='cloud';USER={uid:last,email:''};loadLocal();SYNC='loading'}
+  else if(last==='guest'||!window.FIREBASE_CONFIG){MODE='guest';SYNC='local';loadLocal(LSK_BASE+'guest')}
   else MODE='auth';
-  render(true);
+  render(true);if(!USER&&!window.FIREBASE_CONFIG)return;
+  if(!fbDa()&&document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
+  fbNach()}
+// Fehlen die Skripte (kein Netz und nicht im Speicher), arbeitet Sabrly mit dem weiter, was auf dem Gerät liegt, und lädt sie nach, sobald es geht
+let fbLauf=false;
+async function fbNach(){if(fbLauf||auth)return;if(fbDa()){fbStart();return}fbLauf=true;if(USER)setSync('offline');
+  const fehlt=x=>/app-compat/.test(x)?!window.firebase:/auth-compat/.test(x)?!window.firebase.auth:/firestore-compat/.test(x)?!window.firebase.firestore:!window.FIREBASE_CONFIG;
+  try{for(const x of [...document.querySelectorAll('script[src*="/firebasejs/"],script[src="config.js"]')].map(s=>s.getAttribute('src')))if(fehlt(x))await new Promise((ok,nein)=>{const s=document.createElement('script');s.src=x;s.onload=ok;s.onerror=()=>{s.remove();nein()};document.head.append(s)})}catch(e){}
+  fbLauf=false;if(fbDa())fbStart();else setTimeout(fbNach,3e4)}
+function fbStart(){
+  try{if(!(firebase.apps&&firebase.apps.length))firebase.initializeApp(window.FIREBASE_CONFIG);const a=firebase.auth(),f=firebase.firestore();
+    try{f.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){} // alles Weitere reiht Firestore von selbst dahinter ein
+    auth=a;fs=f}
+  catch(e){console.error(e);if(USER)setSync('offline');setTimeout(fbNach,3e4);return}
   auth.onAuthStateChanged(u=>{
     try{
       if(u){if(USER&&USER.uid===u.uid&&unsub){USER.email=u.email||'';return}enterAccount(u);return}
       if(USER)leaveAccount();
       if(MODE!=='guest'){UI.w=UI.rest=UI.wTried=null;MODE='auth';UI.page=null;UI.stack=[];render('enter')}
     }catch(e){console.error(e)}
-  });
-}
+  })}
+// wieder Netz oder wieder geöffnet: Offenes sofort nachreichen
+function wiederDa(){if(!auth){fbNach();return}if(!USER)return;dRuhe=0;dVers=0;if(fs&&!unsub&&auth.currentUser)horchen();if(pendingKeys().length)flush()}
 const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/user-not-found':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.',
   'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/invalid-login-credentials':'E-Mail oder Passwort stimmt nicht.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
   'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und probier es dann nochmal.',
@@ -1615,6 +1629,106 @@ function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',i
     <span class="hint">Dann bleiben deine Daten nur auf diesem Gerät. Du kannst später ein Konto erstellen und sie mitnehmen.</span>
   </div>`}
 
+/* ---------- Abgleich mit dem Konto: drei Stände je Dokument ----------
+   Für state, m-JJJJ-MM, kal und pic kennt Sabrly drei Stände:
+     lokal   was auf diesem Gerät gilt (S, LOGS, KAL, PIC). Beim Start zählt immer der, nie der Zwischenspeicher von Firestore: Der füllt nur Lücken.
+     SRV     der letzte Stand, den der Server kennt, als JSON-Text
+     offen   solange der Server etwas noch nicht hat, liegt im localStorage ein eigener Eintrag „<Konto>:o:<Dokument>“ = {b: SRV, l: lokal}. Er entsteht mit jeder Änderung
+             sofort, übersteht Neustart und Abmelden und verschwindet erst, wenn der Server alles bestätigt hat und es in der Hauptkopie steht (saveLocal).
+   Treffen lokal und Server aufeinander, führt m3() beide mit SRV als gemeinsamem Vorfahren zusammen: Es zählt, wer was geändert hat. Nur wenn beide dasselbe Feld geändert haben, gewinnt dieses Gerät.
+   Geschrieben wird nur mit Netz und in einer Transaktion (lesen, zusammenführen, schreiben). So überschreibt kein Gerät, was ein anderes inzwischen gesichert hat, und in der
+   Warteschlange von Firestore liegt nie ein ganzes altes Dokument. Ernährung (ern, e-…) führt je Eintrag zusammen: siehe essen-daten.js. */
+const dSyn=k=>k==='state'||k==='kal'||k==='pic'||/^m-\d{4}-\d\d$/.test(k);
+const istO=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const picOk=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
+// gleicher Inhalt, egal in welcher Reihenfolge die Felder stehen; undefined zählt wie nicht da
+function gleich(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>gleich(x,b[i]));
+  const K=Object.keys(a).filter(k=>a[k]!==undefined);return K.length===Object.keys(b).filter(k=>b[k]!==undefined).length&&K.every(k=>gleich(a[k],b[k]))}
+
+/* --- Zusammenführen: b = gemeinsamer Vorfahr, l = dieses Gerät, s = Server --- */
+// Listen aus Objekten mit eigener Kennung (Habits, Aufgaben, Notizen, Einheiten, Kurzwahl …) werden je Kennung zusammengeführt
+const m3Id=x=>x.id??x.i??x.ab,m3Mit=L=>L.every(x=>istO(x)&&m3Id(x)!=null&&m3Id(x)!=='')&&new Set(L.map(m3Id)).size===L.length;
+// w: was an dieser Stelle steht, als Wegweiser hinein ('*' = jeder Schlüssel). 'h' = Werte der Habits (Zähler oder Liste erledigter Teile), 'p' = Uhrzeiten der Gebete,
+// 'g' = gelöschte Garmin-Einheiten, 'u' = unteilbar
+const M3W=k=>k==='state'?{plan:'u'}:k[0]==='m'?{days:{'*':{h:'h',pt:'p',pe:'p',pm:'p',gdel:'g'}}}:'';
+function m3(b,l,s,w=''){
+  if(gleich(l,s))return l;if(gleich(b,l))return s;if(gleich(b,s))return l; // höchstens eine Seite hat etwas geändert
+  const L=Array.isArray(l),R=Array.isArray(s);
+  if((w==='h'||w==='g')&&(L||R)&&(L||l===undefined)&&(R||s===undefined)){const B=Array.isArray(b)?b:[],l1=l||[],s1=s||[];return [...new Set([...s1,...l1])].filter(x=>!B.includes(x)||(l1.includes(x)&&s1.includes(x))).sort((p,q)=>p-q||0)} // Haken einzeln
+  if(w==='p'&&istO(b)&&(istO(l)||istO(s))){l=l||{};s=s||{}}
+  if(l===undefined)return s;if(s===undefined||w==='u')return l; // geändert schlägt gelöscht
+  if(istO(l)&&istO(s)){const o={},B=istO(b)?b:{};for(const k of new Set([...Object.keys(s),...Object.keys(l)])){const v=m3(B[k],l[k],s[k],istO(w)?w[k]||w['*']||'':w);if(v!==undefined)o[k]=v}return o}
+  if(L&&R&&l.length+s.length&&m3Mit(l)&&m3Mit(s))return m3Liste(Array.isArray(b)&&m3Mit(b)?b:[],l,s);
+  if(w==='h'&&typeof l==='number'&&typeof s==='number')return Math.max(l,s); // beide haben weitergezählt
+  return l}
+function m3Liste(b,l,s){const M=X=>new Map(X.map(x=>[m3Id(x),x])),B=M(b),L=M(l),R=M(s),out=new Map();
+  for(const id of new Set([...L.keys(),...R.keys()])){const v=m3(B.get(id),L.get(id),R.get(id));if(v!==undefined)out.set(id,v)}
+  // Reihenfolge: die dieses Geräts, wenn hier umsortiert wurde, sonst die vom Server. Was nur der andere hat, kommt hinter seinen Vorgänger, ganz ohne Nachbarn ans Ende.
+  const folge=X=>X.map(m3Id).filter(id=>B.has(id)&&L.has(id)&&R.has(id)).join('\n'),[v,z]=folge(l)!==folge(b)?[l,s]:[s,l],r=v.map(m3Id).filter(id=>out.has(id)),da=new Set(r);
+  z.map(m3Id).forEach((id,i,Z)=>{if(!out.has(id)||da.has(id))return;let j=i-1;while(j>=0&&!da.has(Z[j]))j--;const n=j<0?Z.slice(i+1).find(x=>da.has(x)):undefined;
+    r.splice(j>=0?r.indexOf(Z[j])+1:n===undefined?r.length:r.indexOf(n),0,id);da.add(id)});
+  return r.map(id=>out.get(id))}
+
+/* --- die drei Stände --- */
+let SRV={},GES={},WEG={},LAUF={},HP=new Set(),gesehen=false; // GES: zuletzt vom Server gemeldet · WEG: Stände, deren Meldung wir schon überholt haben, zuletzt unser eigener · LAUF: gerade unterwegs · HP: noch in Firestores eigener Warteschlange
+const OFFEN=new Set(),OKEY=k=>lsKey()+':o:'+k;
+const dJetzt=k=>k==='state'?S:k==='kal'?KAL:k==='pic'?{img:PIC}:LOGS[k];
+const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:istO(x.days)?x.days:{}}};
+function dSetzen(k,x){if(k==='state')S=x;else if(k==='kal'){KAL=x;kalLokal()}else if(k==='pic')setPic(x.img);else LOGS[k]=x}
+const dBasis=k=>SRV[k]?JSON.parse(SRV[k]):undefined;
+const dMerken=k=>{SRV[k]=JSON.stringify(dJetzt(k))}; // gilt als abgeglichen
+const dMisch=(k,b,l,s)=>{const z=m3(b,l,s,M3W(k));return dNorm(k,z===undefined?l:z)};
+// Offene Änderung festhalten. false = kein Platz mehr auf dem Gerät.
+function offenMerken(k){if(!dJetzt(k))return false;const j=`{"b":${SRV[k]||'null'},"l":${JSON.stringify(dJetzt(k))}}`;
+  for(let n=0;n<2;n++)try{localStorage.setItem(OKEY(k),j);OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
+  return false}
+function offenWeg(k){OFFEN.delete(k);try{localStorage.removeItem(OKEY(k))}catch(e){}}
+// Beim Start: Was noch offen ist, gilt vor dem übrigen Speicher. gilt = false: Dazwischen lief eine Fassung von Sabrly, die diese Einträge nicht kennt; dann kommt nur dazu, was ihr fehlt.
+function offenLaden(gilt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
+  for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
+    const l=dNorm(k,r.l),b=r.b?dNorm(k,r.b):undefined,da=dJetzt(k);OFFEN.add(k);if(!gilt&&da){const n=dMisch(k,b,dNorm(k,da),l);if(gleich(n,dNorm(k,da)))offenWeg(k);else{dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k)}continue}
+    dSetzen(k,l);if(b)SRV[k]=JSON.stringify(b);else delete SRV[k];if(!b||!gleich(b,l))rev[k]=(rev[k]||0)+1}}
+/* Zweiter Tab mit demselben Konto: Beide teilen sich die Einträge. Was der andere geändert hat, gilt hier gleich mit, sonst überschriebe ohne Netz einer den anderen. */
+addEventListener('storage',e=>{const p=OKEY(''),k=(e.key||'').slice(p.length);if(!USER||!lokalDa||!e.newValue||!e.key.startsWith(p)||!dSyn(k))return;let r=null;try{r=JSON.parse(e.newValue)}catch(x){}if(!r||!istO(r.l))return;
+  const l=dNorm(k,dJetzt(k)),n=dMisch(k,r.b?dNorm(k,r.b):undefined,l,dNorm(k,r.l));if(gleich(n,l))return;dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k);renderIdle();flushBald()});
+
+/* --- Empfangen: Stand vom Server übernehmen. true = auf diesem Gerät hat sich etwas geändert --- */
+function dKommt(k,raw){const s=dNorm(k,raw),W=WEG[k]||[],i=W.findIndex(x=>gleich(x,s));GES[k]=JSON.stringify(s);
+  if(i>=0&&i<W.length-1&&Date.now()<W.bis){W.splice(0,i+1);return false} // unterwegs überholt: Inzwischen haben wir Neueres geschrieben
+  delete WEG[k];const war=localPending(k),l=dNorm(k,dJetzt(k)),n=war?dMisch(k,dBasis(k),l,s):s,neu=!gleich(n,l);
+  SRV[k]=GES[k];if(neu||!dJetzt(k))dSetzen(k,n);if(war){if(gleich(n,s))saved[k]=rev[k];offenMerken(k)}return neu}
+// Dokument, das der Server noch gar nicht hat
+const dNeu=k=>{delete SRV[k];if(!localPending(k))rev[k]=(rev[k]||0)+1};
+/* Einmal nach dem Update auf diese Fassung: Früher merkte sich Sabrly nicht, was ohne Netz dazukam. Steht auf dem Gerät mehr als im Zwischenspeicher von Firestore, wird es nachgereicht.
+   Nur Zugewinn: Was hier fehlt, gilt nie als gelöscht. */
+function dAlt(k,raw){const c=dNorm(k,raw),l=dNorm(k,dJetzt(k)),b=dBasis(k)||l,n=dMisch(k,b,l,dMisch(k,undefined,b,c)),neu=!gleich(n,l);SRV[k]=JSON.stringify(c);if(neu)dSetzen(k,n);if(!gleich(n,c)){rev[k]=(rev[k]||0)+1;offenMerken(k)}return neu}
+
+/* --- Senden --- */
+let dVers=0,dRuhe=0,dT=0,SITZ={}; // Fehlversuche in Folge, Pause bis, Wecker für den nächsten; SITZ wechselt mit dem Konto
+const dFrist=(p,ms)=>{let t;return Promise.race([p,new Promise((a,b)=>{t=setTimeout(()=>b({code:'deadline-exceeded'}),ms)})]).finally(()=>clearTimeout(t))};
+async function dSenden(k){const sitz=SITZ,lauf=LAUF,r=rev[k],lok=dNorm(k,dJetzt(k)),bas=dBasis(k);
+  if(!dJetzt(k)){saved[k]=r;return}
+  const ref=dataCol().doc(k),raus={code:'cancelled'};let alt,neu,gilt=true;lauf[k]=1;outstanding++;
+  try{const u=auth&&auth.currentUser;if(u&&u.getIdToken)await dFrist(u.getIdToken(),15e3); // abgelaufene Anmeldung ohne Netz: In einer Transaktion bliebe das SDK sonst für immer hängen
+    if(sitz!==SITZ)return;
+    await dFrist(fs.runTransaction(async t=>{if(!gilt)throw raus;const d=await t.get(ref);if(!gilt)throw raus; // nach der Frist darf ein hängender Versuch nichts mehr schreiben
+      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);neu=dMisch(k,bas,lok,alt);if(!roh||!gleich(roh,neu))t.set(ref,clone(neu))}),45e3);
+    if(sitz!==SITZ)return;
+    const W=WEG[k]||(WEG[k]=[]),ges=GES[k]&&JSON.parse(GES[k]);if(alt&&!gleich(alt,ges)&&!W.some(x=>gleich(x,alt)))W.push(alt);if(!gleich(neu,ges))W.push(neu);W.bis=Date.now()+1e4;if(!W.length)delete WEG[k];
+    // was inzwischen dazukam, bleibt obenauf
+    const jetzt=dNorm(k,dJetzt(k)),zu=gleich(jetzt,lok)?neu:dMisch(k,lok,jetzt,neu),da=!gleich(jetzt,zu);SRV[k]=JSON.stringify(neu);
+    if(da)dSetzen(k,zu);if(gleich(zu,neu))saved[k]=rev[k];offenMerken(k); // b = l heißt: bestätigt, aber noch nicht in der Hauptkopie
+    dVers=0;dRuhe=0;sichernBald();if(da){renderIdle();pnBald();wBald()}}
+  catch(e){if(sitz===SITZ)dNein(e)}
+  finally{gilt=false;lauf[k]=0;if(sitz===SITZ){outstanding--;if(localPending(k)&&!dRuhe)flushBald();dFertig()}}}
+// Nicht angekommen: bleibt offen und wird immer seltener von selbst neu versucht. Netz, Öffnen und jede neue Änderung versuchen es sofort.
+function dNein(e){const c=String(e&&e.code||''),off=navigator.onLine===false,netz=off||/unavailable|deadline|aborted|cancelled|internal|unknown|network|precondition/.test(c);
+  if(!c)console.error(e);if(netz)setSync(off?'offline':'slow');else fail(e,dVers>0);
+  const ms=(netz?[5e3,15e3,6e4,3e5]:[6e4,3e5,9e5])[Math.min(dVers++,netz?3:2)];dRuhe=Date.now()+ms;clearTimeout(dT);dT=setTimeout(()=>{dRuhe=0;flush()},ms)}
+const dFertig=()=>{if(!outstanding&&!hadErr&&!dRuhe&&!pendingKeys().length)setSync(cloudReady?'cloud':'loading')};
+// Alles ins Konto bringen, höchstens ms lang. true = nichts mehr offen
+async function allesOben(ms){const bis=Date.now()+ms,offen=()=>outstanding>0||pendingKeys().length>0||eOffen.size>0;if(offen())flush();while(offen()&&Date.now()<bis&&navigator.onLine!==false)await sleep(80);return !offen()}
 /* ---------- Ernährung: Daten und Rechnen ----------
    Eigene Dokumente, damit Habits, Aufgaben und Training unberührt bleiben:
      ern         {on: ±Zeit des Schalters, z: Ziele, g: Wasser-Einstellung, p: {id: Lebensmittel}}         eigene, gemerkte und korrigierte Lebensmittel, Rezepte, Favoriten
@@ -1681,7 +1795,11 @@ function ernBody(k){if(k!=='ern'&&!ELOG[k])return null;const n=eText(k,k==='ern'
   return voll(b)?b:null}
 function ernSenden(k){const b=ernBody(k);if(b){eSrv[k]=eText(k,k==='ern'?ERN:ELOG[k]);eFlug[k]=(eFlug[k]||0)+1}return b}
 function ernDa(k,b){if(b)eFlug[k]--;if(!eFlug[k]&&!localPending(k)&&eOffen.delete(k))ernSaveLocal()} // alles bestätigt
-function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now()} // abgelehnt: beim nächsten Mal alles schicken
+function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now();eLuecke.add(k);ernNach()} // abgelehnt: beim nächsten Mal alles schicken
+// Dokumente, denen auf dem Server etwas fehlt: sofort nachreichen, nach einem abgelehnten Schreibversuch erst eine Minute später
+const eLuecke=new Set();let eLueckeT=0;
+function ernNach(){clearTimeout(eLueckeT);if(!eLuecke.size)return;const ms=eStop+6e4-Date.now();if(ms>0){eLueckeT=setTimeout(ernNach,ms+50);return}
+  for(const k of eLuecke)if(!localPending(k))rev[k]=(rev[k]||0)+1;eLuecke.clear();if(cloudReady)flushBald()}
 // zusammenführen: je Kennung gewinnt der spätere Stand; fehlt dem Server etwas, wird es nachgereicht
 function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of Object.keys(rem))eClock=Math.max(eClock,rem[id].t);for(const [id,x] of Object.entries(loc)){const y=out[id],n=!y?x:wahl?wahl(x,y):x.t>y.t?x:y;if(n!==y){out[id]=n;push=true}}return [out,push]}
 // zwei Stände eines Lebensmittels: Werte vom späteren tv, Favorit und letzte Menge vom späteren t
@@ -1692,19 +1810,19 @@ function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
     for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
-  if(push&&!pend&&Date.now()-eStop>6e4)rev[k]=(rev[k]||0)+1;
+  if(push&&!pend){eLuecke.add(k);ernNach()}
   const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
 const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.
-const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch, danach eine Minute nicht von selbst nachreichen
+const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch
 function ernSaveLocal(){const ks=Object.keys(ELOG).sort(),D=[...eOffen],pack=n=>JSON.stringify({ERN,D,ELOG:Object.fromEntries(ks.filter((k,i)=>!n||i>=ks.length-n||eOffen.has(k)).map(k=>[k,ELOG[k]]))});
   if(!ernKeys().length){try{localStorage.removeItem(lsKey()+':ern')}catch(e){}return}
   for(const n of USER?[4,1]:[0]){try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){}}
   if(!ernSaveLocal.w){ernSaveLocal.w=1;toast(USER?'Der Speicher auf diesem Gerät ist voll. Dein Konto hat trotzdem alles.':'Der Speicher auf diesem Gerät ist voll. Mit einem Konto ist wieder Platz.')}}
 function ernLoadLocal(key){ernLeeren();try{const r=JSON.parse(localStorage.getItem((key||lsKey())+':ern')||'null');if(r){ERN=normErn(r.ERN);ELOG=normLog(r.ELOG);
   if(USER)for(const k of Array.isArray(r.D)?r.D:[])if(k==='ern'||ELOG[k]){eOffen.add(k);rev[k]=(rev[k]||0)+1}}}catch(e){}}
-function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eSrv={};eFlug={}}
+function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eLuecke.clear();clearTimeout(eLueckeT);eSrv={};eFlug={}}
 // Bevor Ernährung zum ersten Mal angeht, legt Sabrly eine Kopie aller bisherigen Daten ab (users/{uid}/backup, wird nie überschrieben)
 // Auf einem neuen Gerät liegt vor dem ersten Abgleich noch nichts Echtes: dann erst danach sichern (Merker :ernsich, siehe store.js)
 const eSichOffen=()=>{try{return localStorage.getItem(lsKey()+':ernsich')==='1'}catch(e){return false}},eSichMerk=an=>{try{if(an)localStorage.setItem(lsKey()+':ernsich','1');else localStorage.removeItem(lsKey()+':ernsich')}catch(e){}};let eSichLauf=false;
@@ -2586,20 +2704,24 @@ const ACT={
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
+    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib deine E-Mail-Adresse ein.';render();return}if(!f.pw){f.err='Gib dein Passwort ein.';render();return}
     f.busy=true;render();
-    try{if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
+    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
     catch(e){ADOPT=false;if(UI.auth){UI.auth.busy=false;UI.auth.err=authMsg(e)}if(MODE==='auth')render()}},
   areset:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib oben deine E-Mail-Adresse ein, dann schicke ich dir den Link.';render();return}
-    try{await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
+    try{if(!auth)throw {code:'auth/network-request-failed'};await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
   aguest:()=>{MODE='guest';SYNC='local';setLast('guest');USER=null;resetRev();S=defaultState();LOGS={};loadLocal(LSK_BASE+'guest');UI.auth=null;UI.fromGuest=false;UI.tab='heute';render('enter')},
   alogin:()=>{UI.fromGuest=MODE==='guest';MODE='auth';UI.auth={mode:'signup',email:'',pw:'',err:'',info:'',busy:false};UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0)},
-  alogout:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}flush();const ab=pnDev().some(([k])=>k===wGer())?Promise.race([pnWeg().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();ab.then(()=>auth.signOut()).catch(e=>toast(authMsg(e)))},
+  alogout:async el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}
+    if(!auth){toast('Dafür brauchst du kurz Internet.');return}el.disabled=true;el.textContent='Einen Moment …';
+    const alles=await allesOben(5000);if(pnDev().some(([k])=>k===wGer()))await Promise.race([pnWeg().catch(()=>{}),sleep(3000)]);
+    if(!alles)UI.auth={mode:'login',email:USER?USER.email:'',pw:'',err:'',info:'Ein Teil deiner letzten Einträge ist noch nicht in deinem Konto. Er bleibt auf diesem Gerät und kommt dazu, sobald du dich hier wieder anmeldest.',busy:false};
+    try{await auth.signOut()}catch(e){UI.auth=null;toast(authMsg(e));render()}},
   undo:()=>{const t=$('#toast');const fn=t._undo;t.hidden=true;t._undo=null;if(fn)fn()},
 };
 /* Haptik: Android über vibrate. iPhone: iOS spielt den Tick nur, wenn der Finger direkt einen nativen
@@ -2764,16 +2886,16 @@ const TR=()=>S.training;
 const EXD=id=>(TR()&&TR().ex&&TR().ex[id])||LIB[id]||{n:'Übung',t:'kg',m:{},i:2.5,tp:[],er:'',al:[]};
 const TDAY=id=>(TR()&&TR().days.find(x=>x.id===id))||null;
 const ICTR=ICO.gym;
-function normBlock(b){b=b&&typeof b==='object'?b:{};
+function normBlock(b,i){b=b&&typeof b==='object'?b:{};
   if(b.k==='emom'){const it=(Array.isArray(b.it)?b.it:[]).filter(x=>x&&x.e).slice(0,6).map(x=>({e:String(x.e),r:clampI(x.r,1,200,6),k:pnum(x.k)||0}));
-    return {k:'emom',id:String(b.id||'b-'+newId()),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
+    return {k:'emom',id:String(b.id||ohneId('b-',i)),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
   const p=(Array.isArray(b.p)?b.p:[]).filter(x=>x&&typeof x==='object').slice(0,12).map(x=>({k:x.k==null||x.k===''?null:pnum(x.k),r:clampI(x.r,0,999,8)}));
   const lo=clampI(b.lo,1,999,8);
-  return {k:'ex',id:String(b.id||'b-'+newId()),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
+  return {k:'ex',id:String(b.id||ohneId('b-',i)),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
 function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k of MUS)if(+v.m[k]>0)m[k]=Math.min(1,+v.m[k]);if(+v.m.Arme>0&&!m.Bizeps&&!m.Trizeps){m.Bizeps=m.Trizeps=Math.min(1,+v.m.Arme)}}
   return {n:String(v.n||'Übung').slice(0,40),t:['kg','bw','time'].includes(v.t)?v.t:'kg',sd:v.sd?1:0,du:v.du?1:0,m,i:pnum(v.i)||2.5,tp:(Array.isArray(v.tp)?v.tp:[]).map(String).filter(Boolean).slice(0,6),er:String(v.er||'').slice(0,200),vid:String(v.vid||'').slice(0,300),al:(Array.isArray(v.al)?v.al:[]).map(String).slice(0,6),own:1,id}}
 function normTraining(t){if(!t||typeof t!=='object')return null;
-  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map(d=>({id:String(d.id||'d-'+newId()),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
+  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
   const weeks={},old=addDays(weekStart(iso(new Date())),-7*20);
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
@@ -5112,10 +5234,10 @@ function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
 let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
   if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);pnBald(1500);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
-window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});
+window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */
 let LINK=null;
