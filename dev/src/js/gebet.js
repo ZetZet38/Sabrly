@@ -51,7 +51,7 @@ function prayerDay(d){const P=PS();if(!P.on||!P.since||d<P.since)return null;con
 // Kopf der Gebetskarte: was jetzt zählt {n: Name, s: Zusatz, l: Beschriftung rechts, v: Restzeit}
 function prayerHead(d){const pd=prayerDay(d);if(!pd)return null;const nm=nowMin(d),z=pd.z,cur=pd.items.find(it=>it.st==='now');
   if(cur){const i=cur.i,n=pLabel(i),left=(to,s)=>({n,s,l:'noch',v:dur(to-nm),now:1});
-    if(i===0){const B1=z.S-40,B2=z.S-10;return nm<B1?{n,s:`Sonnenaufgang ${hm(z.S)}`,l:'beste Zeit ab',v:hm(B1),now:1}:nm<B2?left(B2,'Jetzt ist die beste Zeit'):left(z.S,`Sonnenaufgang ${hm(z.S)}`)}
+    if(i===0){const B1=z.S-40,B2=z.S-10,auf=(innerWidth<388?'Bis ':'Sonnenaufgang ')+hm(z.S);return nm<B1?{n,s:auf,l:'beste Zeit ab',v:hm(B1),now:1}:nm<B2?left(B2,'Jetzt ist die beste Zeit'):left(z.S,auf)} // auf schmalen iPhones fehlt für das lange Wort der Platz
     if(i===4){const N=z.M+(z.F2-z.M)/2,T=z.M+2*(z.F2-z.M)/3;return nm<N?left(N,`Am besten bis ${hm(N)}`):nm<T?left(T,`Noch bis ${hm(T)}`):{n,s:'Letztes Drittel der Nacht',l:'Fajr',v:hm(z.F2),now:1}}
     return left(cur.end,`Bis ${hm(cur.end)}`)}
   const nx=pd.items.find(it=>it.st==='wait');if(nx)return {n:pLabel(nx.i),s:`Beginnt um ${hm(nx.s)}`,l:'in',v:dur(nx.s-nm)};
