@@ -87,8 +87,8 @@ const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[
 const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch
 function ernSaveLocal(){const ks=Object.keys(ELOG).sort(),D=[...eOffen],pack=n=>JSON.stringify({ERN,D,ELOG:Object.fromEntries(ks.filter((k,i)=>!n||i>=ks.length-n||eOffen.has(k)).map(k=>[k,ELOG[k]]))});
   if(!ernKeys().length){try{localStorage.removeItem(lsKey()+':ern')}catch(e){}return}
-  for(const n of USER?[4,1]:[0]){try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){}}
-  if(!ernSaveLocal.w){ernSaveLocal.w=1;toast(USER?'Der Speicher auf diesem Gerät ist voll. Dein Konto hat trotzdem alles.':'Der Speicher auf diesem Gerät ist voll. Mit einem Konto ist wieder Platz.')}}
+  for(const n of USER?[4,1,1]:[0])try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){if(n===1)saveLocal(true)} // voll: auch alte Monate vom Gerät nehmen
+  lsVoll()}
 function ernLoadLocal(key){ernLeeren();try{const r=JSON.parse(localStorage.getItem((key||lsKey())+':ern')||'null');if(r){ERN=normErn(r.ERN);ELOG=normLog(r.ELOG);
   if(USER)for(const k of Array.isArray(r.D)?r.D:[])if(k==='ern'||ELOG[k]){eOffen.add(k);rev[k]=(rev[k]||0)+1}}}catch(e){}}
 function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eLuecke.clear();clearTimeout(eLueckeT);eSrv={};eFlug={}}
