@@ -35,15 +35,18 @@ function defaultState(){const t=iso(new Date());return{v:3,
     {id:'h-beten',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:ALLDAYS.slice(),time:'',created:t,archived:false},
     {id:'h-lesen',name:'1 Seite lesen',emoji:'📚',freq:'daily',target:1,labels:[],days:ALLDAYS.slice(),time:'',created:t,archived:false}],
   todos:[],quotes:[],plan:{text:'',days:{}},training:null,settings:{dayStart:0,v2:true,userName:'',trackerName:'',nudge:{on:true,at:1200},sit:{on:true,txt:{}},prayer:{on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''}}}}
+const nurText=v=>typeof v==='string'?v:'';
 const kennung=v=>typeof v==='string'||typeof v==='number'?String(v):'';
 const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
 function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
   return{id:kennung(h.id)||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
-    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
-function normTodo(x,i){x=x||{};return{id:kennung(x.id)||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:nurText(h.created)||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
+function normTodo(x,i){x=x||{};return{id:kennung(x.id)||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:nurText(x.due)||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+// Tagesplan: {0–6: [{t: Uhrzeit, x: Text}]}
+function planRein(D){const o={};if(D&&typeof D==='object')for(const [k,L] of Object.entries(D))if(Array.isArray(L)){const M=L.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>x.t==null||typeof x.t==='string'?x:{...x,t:''});if(M.length)o[k]=M}return o}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
-    plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
+    plan:{text:String(s.plan?.text||''),days:planRein(s.plan?.days)},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
   if(!s.settings||!s.settings.v2){out.settings.dayStart=0;out.settings.v2=true}
   const tb=out.settings.tabs;if(Array.isArray(tb))out.settings.tabs=tb.filter((t,i)=>typeof t==='string'&&/^[a-z]{1,20}$/.test(t)&&tb.indexOf(t)===i);else delete out.settings.tabs;
   out.settings.dayStart=Math.max(0,Math.min(6,+out.settings.dayStart||0));

@@ -6,7 +6,7 @@
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
   Habit: `created` = zählt ab diesem Tag. Wer davor abhakt, zieht `created` vor, `c0` merkt sich dann das echte Datum (`cAb`).
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),
-  `gdel` (gelöschte Garmin-IDs). Monatsdokumente werden nur grob geprüft (`tagRein`: Tage sind Objekte, Listen enthalten nur Objekte).
+  `gdel` (gelöschte Garmin-IDs). Monatsdokumente prüft `tagRein`: Tage sind Objekte, Listen enthalten nur Objekte, auch in Übungen, Sätzen, Läufen und Intervallen (`einheitRein`). Neue Listen dort aufnehmen.
 - Gebet je Tag (Monatsdokument): `pt` (Minute des Abhakens), `pe` (Uhrzeit von Hand geändert, ✎), `pm` (in der Moschee, `{Index:true}`),
   `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.

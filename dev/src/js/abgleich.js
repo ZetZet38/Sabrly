@@ -46,7 +46,14 @@ let SRV={},GES={},WEG={},LAUF={},UNT={},HP=new Set(),gesehen=false; // GES: zule
 const OFFEN=new Set(),OKEY=k=>lsKey()+':o:'+k;
 const dJetzt=k=>k==='state'?S:k==='kal'?KAL:k==='pic'?{img:PIC}:LOGS[k];
 // Tage, wie die Ansicht sie braucht: nur echte Daten als Schlüssel, in Listen nur Einträge. Kaputtes, z. B. aus einem von Hand bearbeiteten Backup, darf Sabrly nie aufhalten.
-function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])&&!e[f].every(istO))e[f]=e[f].filter(istO);o[d]=e}return o}
+// Felder von x, die Listen aus Einträgen sind: Was kein Eintrag ist, fällt weg. Heiles bleibt genau, wie es ist.
+const listRein=(x,F)=>{for(const f of F){const L=x[f];if(L!==undefined&&!(Array.isArray(L)&&L.every(istO)))x[f]=Array.isArray(L)?L.filter(istO):[]}};
+// Dasselbe in Einheiten: Übungen mit Sätzen (tr), Läufe mit Intervallen und Werten der Uhr (run). Die Ansichten gehen diese Listen Eintrag für Eintrag durch
+function einheitRein(f,x){
+  if(f==='tr'){listRein(x,['x']);if(!x.x)return;if(x.x.some(y=>y.em&&!istO(y.em)))x.x=x.x.filter(y=>!y.em||istO(y.em));
+    for(const y of x.x){listRein(y,['s','ws']);const E=y.em;if(!E)continue;for(const k of ['it','ok'])if(!Array.isArray(E[k]))E[k]=[];listRein(E,['it']);if(!(E.n>=0&&E.n<=60))E.n=E.ok.length}}
+  else{const g=istO(x.g)?x.g:{};listRein(g,['km','seg','lap']);for(const [o,k] of [[x,'iv'],[g,'ivx']])if(o[k]&&!istO(o[k]))delete o[k];else if(o[k]){o[k].r??=[];listRein(o[k],['r'])}}}
+function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])){if(!e[f].every(istO))e[f]=e[f].filter(istO);if(f==='tr'||f==='run')for(const x of e[f])einheitRein(f,x)}o[d]=e}return o}
 const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:tagRein(x.days)}};
 function dSetzen(k,x){if(k==='state')S=x;else if(k==='kal'){KAL=x;kalLokal()}else if(k==='pic')setPic(x.img);else LOGS[k]=x}
 const dBasis=k=>SRV[k]?JSON.parse(SRV[k]):undefined;
