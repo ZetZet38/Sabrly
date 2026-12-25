@@ -457,7 +457,8 @@ function openOn(d) {
 const dueTodos = d => S.todos.filter(x => !x.done && x.due && x.due <= d);
 const listTxt = L => L.slice(0, 3).join(', ') + (L.length > 3 ? ' und ' + (L.length - 3) + ' weitere' : '');
 function nudgeFor(d) {
-  const L = openOn(d), T = dueTodos(d), t = today(), stale = d >= addDays(t, 2);
+  const eig = x => x.due === d && /^\d\d:\d\d$/.test(x.time) && +x.time.slice(0, 2) * 60 + +x.time.slice(3) === S.settings.nudge.at; // meldet sich zur selben Minute selbst
+  const L = openOn(d), T = dueTodos(d).filter(x => !eig(x)), t = today(), stale = d >= addDays(t, 2);
   if (!L.length && !T.length) return null;
   const o = L[0], more = L.slice(1).map(m => m.h.name + (m.n >= 2 ? ' (' + m.n + (m.h.days.length < 7 ? '×' : ' Tage') + ')' : ''));
   let title, a = [];
@@ -525,7 +526,8 @@ function buildPlan(now) {
     for (let n = 0; n <= 2; n++) { const d = addDays(t, n), px = prayerX();
       for (const h of S.habits) { const id = 'sabrly-h-' + h.id + '-' + d; if (h.archived || h === px || !/^\d\d:\d\d$/.test(h.time) || h.created > d || !scheduled(h, d)) continue;
         if ((n === 0 && isDone(h, d)) || (h.freq === 'weekly' && weekCount(h, weekStart(d), d) >= h.target)) { done.add(id); continue; }
-        const mi = +h.time.slice(0, 2) * 60 + +h.time.slice(3); if (mi === N.at) continue;
+        const mi = +h.time.slice(0, 2) * 60 + +h.time.slice(3); if (mi === N.at && (h.freq === 'daily' || h.target - weekCount(h, weekStart(d), d) > 6 - wd(d))) continue; // steht schon in der täglichen
+       
         const m = h.freq === 'daily' ? missedRun(h, d) : { n: 0 };
         add(tm, { id, at: atMin(d, frueh(mi)), d, th: 'sabrly-habits', title: h.name, body: m.n >= 2 && m.last ? 'Zuletzt am ' + dShort(m.last) + '. Heute wieder?' : h.freq === 'weekly' ? weekCount(h, weekStart(d), d) + ' von ' + h.target + ' diese Woche.' : 'Jetzt ist deine Zeit dafür.', info: { sabrly: 'h', h: h.id, d }, act: ['Erledigt', run({ a: 'tick', h: h.id, d })] }); } }
     for (const x of S.todos) { const id = 'sabrly-t-' + x.id; if (x.done) { done.add(id); continue; } if (!x.due || !/^\d\d:\d\d$/.test(x.time) || x.due > addDays(t, 14)) continue;

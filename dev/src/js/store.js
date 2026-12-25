@@ -133,7 +133,7 @@ function fbStart(){
     }catch(e){console.error(e)}
   })}
 // wieder Netz oder wieder geöffnet: Offenes sofort nachreichen
-function wiederDa(){if(!auth){fbNach();return}if(!USER)return;dRuhe=0;dVers=0;if(fs&&!unsub&&auth.currentUser)horchen();if(pendingKeys().length)flush()}
+function wiederDa(){ptNeu();if(!auth){fbNach();return}if(!USER)return;dRuhe=0;dVers=0;if(fs&&!unsub&&auth.currentUser)horchen();if(pendingKeys().length)flush()}
 const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/user-not-found':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.',
   'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/invalid-login-credentials':'E-Mail oder Passwort stimmt nicht.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
   'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und probier es dann nochmal.',

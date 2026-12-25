@@ -1609,7 +1609,7 @@ function fbStart(){
     }catch(e){console.error(e)}
   })}
 // wieder Netz oder wieder geöffnet: Offenes sofort nachreichen
-function wiederDa(){if(!auth){fbNach();return}if(!USER)return;dRuhe=0;dVers=0;if(fs&&!unsub&&auth.currentUser)horchen();if(pendingKeys().length)flush()}
+function wiederDa(){ptNeu();if(!auth){fbNach();return}if(!USER)return;dRuhe=0;dVers=0;if(fs&&!unsub&&auth.currentUser)horchen();if(pendingKeys().length)flush()}
 const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth/user-not-found':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.',
   'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/invalid-login-credentials':'E-Mail oder Passwort stimmt nicht.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich an.',
   'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und probier es dann nochmal.',
@@ -2527,7 +2527,8 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
+    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
+let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
@@ -4179,9 +4180,9 @@ Object.assign(ACT,{
    (window.PUSH_URL, Code in server/mitteilungen.js). Der kennt nur Zeitpunkte und undurchsichtige Kennungen und schickt zur richtigen Zeit weiter.
    Ändert sich etwas (Haken, Training beendet, neue Aufgabe), ersetzt pnSync() den Plan. Damit ist jede überflüssige Erinnerung sofort weg.
      Dokument „push“  {x: geheimer Schlüssel für die Kennungen, d:{Gerät:{e Adresse, p, a Schlüssel des Geräts, n Name, t} | 0 = abgemeldet}, sc: 0 = Scriptable plant nichts mehr}
-     lokal :mit       {h:{Prüfwert: Zeit}, z: zuletzt abgelegt, bis, n, k: Zugang zum Stummschalten für die Claude-Widgets, g:{Eingangs-Kennung: Gruppe}}
+     lokal :mit       {h:{Prüfwert: Zeit}, z: zuletzt abgelegt, bis, n, k: Zugang zum Stummschalten, g:{Eingangs-Kennung: Gruppe}, am: Stand beim Dienst, st: 1 = seitdem stummgeschaltet}
    Ohne PUSH_URL bleibt alles beim Weg über Scriptable. */
-let PND=null,PNL=null,pnT=0,pnRun=null,pnNoch=false,pnVers=0,pnXK=null,pnErr='';
+let PND=null,PNL=null,pnT=0,pnRun=null,pnNoch=false,pnVers=0,pnXK=null,pnErr='',pnNr=1,pnOk=0; // pnNr zählt Änderungen, pnOk: so weit kennt sie der Dienst. Gleich = seitdem ist nur Zeit vergangen
 const PNTIPP='sabrly-mit-tipp',PNH=36,PNTAGE=[0,1,2,3,4,5,6,9,14,21]; // Erinnerungen ans Gebet für die nächsten 36 Stunden, tägliche Erinnerung bis 21 Tage voraus
 const pnUrl=()=>String(window.PUSH_URL||'').replace(/\/+$/,'');
 const pnGeht=()=>!!(pnUrl()&&window.crypto&&crypto.subtle&&typeof fetch==='function');
@@ -4189,7 +4190,7 @@ const pnKann=()=>pnGeht()&&'serviceWorker' in navigator&&'PushManager' in window
 const pnIos=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const pnHome=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const pnDarf=()=>'Notification' in window?Notification.permission:'default';
-const pnDev=()=>Object.entries((PND&&PND.d)||{}).filter(([k,v])=>/^[\w-]{1,32}$/.test(k)&&v&&v.e&&v.p&&v.a);
+const pnDev=()=>{const L=Object.entries((PND&&PND.d)||{}).filter(([k,v])=>/^[\w-]{1,32}$/.test(k)&&v&&v.e&&v.p&&v.a);return L.length>8?L.sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,8):L}; // mehr nimmt der Dienst nicht: die zuletzt angemeldeten
 const pnKonto=()=>pnGeht()&&!!USER&&pnDev().length>0;                                  // irgendein Gerät bekommt Mitteilungen
 const pnHier=()=>pnKonto()&&pnDev().some(([k])=>k===wGer())&&pnDarf()==='granted';     // dieses hier
 const pnLok=v=>{try{if(v===undefined){const j=JSON.parse(localStorage.getItem(lsKey()+':mit')||'null');return j&&j.h?j:{h:{}}}if(v)localStorage.setItem(lsKey()+':mit',JSON.stringify(v));else localStorage.removeItem(lsKey()+':mit')}catch(e){}return {h:{}}};
@@ -4208,7 +4209,7 @@ function pnOffen(d){const t=today(),px=PS().on?prayerHabit():null,out=[];
     if(h.freq==='daily'){if(!scheduled(h,d))continue;const m=missedRun(h,d);out.push({h,n:m.n,last:m.last,w:m.n})}
     else{const c=weekCount(h,weekStart(d),d),need=h.target-c;if(need>6-wd(d))out.push({h,c,need,wk:1,n:0,w:1.2})}}
   return out.sort((a,b)=>b.w-a.w)}
-function pnTaeglich(d){const L=pnOffen(d),T=S.todos.filter(x=>!x.done&&x.due&&x.due<=d),t=today();if(!L.length&&!T.length)return null;
+function pnTaeglich(d){const L=pnOffen(d),T=S.todos.filter(x=>!x.done&&x.due&&x.due<=d&&!(x.due===d&&pnUhr(x.time)===NUD().at)),t=today();if(!L.length&&!T.length)return null;
   const o=L[0],more=L.slice(1).map(m=>m.h.name+(m.n>=2?` (${m.n}${m.h.days.length<7?'×':' Tage'})`:'')),a=[];let title;
   if(!o){title=T.length===1?'Eine Aufgabe ist noch offen':`${T.length} Aufgaben sind noch offen`;a.push(pnListe(T.map(x=>x.title))+'.')}
   else{if(o.wk){title=`${o.h.name}: ${o.c} von ${o.h.target} diese Woche`;a.push(`Noch ${o.need}× bis Sonntag.`)}
@@ -4232,7 +4233,8 @@ function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle
     for(const n of PNTAGE){const d=addDays(t,n),x=pnTaeglich(d);if(x)add({id:'n-'+d,at:pnAt(d,frueh(N.at)),g:'n',l:'heute',ttl:240,...x});else if(!n)zu.add('n')}
     const px=P.on?prayerHabit():null;
     for(let n=0;n<=2;n++){const d=addDays(t,n);for(const h of S.habits){const mi=pnUhr(h.time);if(h.archived||h===px||mi===null||h.created>d||!scheduled(h,d))continue;const g=`h_${d}_${h.id}`,wk=h.freq==='weekly',c=wk?weekCount(h,weekStart(d),d):0;
-      if((n===0&&isDone(h,d))||(wk&&c>=h.target)){zu.add(g);continue}if(mi===N.at)continue;const m=wk?{n:0}:missedRun(h,d);
+      if((n===0&&isDone(h,d))||(wk&&c>=h.target)){zu.add(g);continue}if(mi===N.at&&(!wk||h.target-c>6-wd(d)))continue; // steht schon in der täglichen
+      const m=wk?{n:0}:missedRun(h,d);
       add({id:`h-${h.id}-${d}`,at:pnAt(d,frueh(mi)),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
     for(const x of S.todos){const mi=pnUhr(x.time),g='t_'+x.id;if(x.done){if(mi!==null)zu.add(g);continue}if(!x.due||mi===null||x.due>addDays(t,30))continue;add({id:'t-'+x.id,at:pnAt(x.due,mi),g,l:'aufgaben',ttl:240,title:x.title,body:`Aufgabe für ${x.time} Uhr.`})}}
   if(KAL.on)for(const [id,e] of Object.entries(KAL.e||{})){if(!e.n||!Number.isFinite(e.w)||e.w<0)continue;for(let n=0;n<=35;n++){const d=addDays(t,n);if(!kBeginnt(e,d))continue;
@@ -4258,25 +4260,29 @@ async function pnKenn(s){const x=PND.x;if(!pnXK||pnXK.x!==x)pnXK={x,k:await cryp
 const pnText=o=>JSON.stringify({web_push:8030,mutable:true,notification:{title:o.title,body:o.body,navigate:new URL('./',location.href).href.split('#')[0]+'#'+o.l,lang:'de',silent:false,data:{g:o.g}}});
 
 async function pnRuf(pfad,b,ende){const u=auth&&auth.currentUser;if(!u)throw new Error('anmeldung');
-  for(let i=0;;i++){const tok=await u.getIdToken(i>0),s=JSON.stringify(b),r=await fetch(pnUrl()+pfad,{method:'POST',keepalive:!!ende&&s.length<6e4,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:s});let j=null;try{j=await r.json()}catch(e){}
+  for(let i=0;;i++){const tok=await u.getIdToken(i>0),s=JSON.stringify(b),r=await fetch(pnUrl()+pfad,{method:'POST',keepalive:(!!ende||document.hidden)&&s.length<6e4,signal:AbortSignal.timeout?.(2e4),headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:s});let j=null;try{j=await r.json()}catch(e){}
     if(r.status===401&&!i)continue;return {st:r.status,j:j||{}}}}
-function pnBald(ms=700){if(!pnGeht())return;clearTimeout(pnT);pnT=setTimeout(()=>{pnT=0;pnSync()},ms)}
+// neu=0: Es hat sich nichts geändert, nur Zeit ist vergangen (aufgewacht, zweiter Versuch)
+function pnBald(ms=700,neu=1){if(!pnGeht())return;if(neu)pnNr++;clearTimeout(pnT);pnT=setTimeout(()=>{pnT=0;pnSync()},ms)}
+// App geht zu: Erledigtes sofort stummschalten. Klein und ohne Anmeldung, das kommt auch durch, wenn der ganze Plan es nicht mehr schafft
+function pnStill(){const L=pnL(),i=pnGeht()&&USER&&L.k&&L.g?[...new Set([...pnPlan(NOW()).zu].map(g=>L.g[g]).filter(Boolean))].slice(0,100):[];if(!i.length)return;L.st=1;pnLok(PNL=L);
+  fetch(pnUrl()+'/still',{method:'POST',keepalive:true,body:JSON.stringify({k:L.k,i,a:1})}).catch(()=>{})}
 // Abgleich: neuen Plan ablegen, falls sich etwas geändert hat. Texte gehen nur mit, wenn der Dienst sie noch nicht hat.
 function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===false||(PS().on&&wFehlt()))return Promise.resolve(false);if(pnRun){pnNoch=true;return pnRun}
   const uid=USER.uid;return pnRun=(async()=>{try{
-    if(WID&&!wEin)await Promise.race([wSync(),new Promise(r=>setTimeout(r,5000))]); // erst die Haken aus dem Claude-Widget übernehmen, sonst kämen Erinnerungen dafür wieder dazu
-    const now=NOW(),{L,zu}=pnPlan(now),D=pnDev(),alt=pnL().h,ger=D.map(([k,v])=>k+v.p).join('|'),B=[],g={};
+    if(WID&&!wEin&&!ende)await Promise.race([wRun||wSync(),new Promise(r=>setTimeout(r,5000))]); // erst die Haken aus dem Claude-Widget übernehmen, sonst kämen Erinnerungen dafür wieder dazu
+    const ohne=WID&&!wEin?{w:1}:{},nr=pnNr,now=NOW(),{L,zu}=pnPlan(now),D=pnDev(),alt=pnL().h,ger=D.map(([k,v])=>k+v.p).join('|'),B=[],g={};
     for(const o of L){const h=await pnKenn(['h',o.id,o.at,o.ttl,o.title,o.body,o.l,ger].join('\n'));if(o.at<=now&&!alt[h])continue; // schon vorbei zählt nur, wenn es bereits geplant war
       const gr=await pnKenn('g'+o.g);if(/^[pht]_/.test(o.g))g[o.g]=gr;B.push({o,h,i:await pnKenn('i'+o.id),t:o.at,l:Math.round(o.ttl*60),g:gr})}
-    pnZu(zu);const da=new Set(B.map(x=>x.h));if(B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5)return true;
+    pnZu(zu);const da=new Set(B.map(x=>x.h));if(B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
     let mit=new Set(B.filter(x=>!alt[x.h]).map(x=>x.h));const s=await pnKenn('still');
     for(let n=0;n<3;n++){const p=[];for(const x of B){const e={h:x.h,i:x.i,t:x.t,l:x.l,o:x.g};if(mit.has(x.h)){const txt=pnText(x.o);x.c||(x.c=Object.fromEntries(await Promise.all(D.map(async([k,v])=>[k,await pnChiff(v,txt)]))));e.c=x.c}p.push(e)}
-      if(!USER||USER.uid!==uid)return false;const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p},ende);if(!USER||USER.uid!==uid)return false;
-      if(r.st===409&&r.j.fehlt){mit=new Set([...mit,...r.j.fehlt]);continue}if(r.st!==200)throw new Error('HTTP '+r.st);
-      const war=JSON.stringify([pnL().k,pnL().g]);PNL={h:Object.fromEntries(B.map(x=>[x.h,x.t])),z:now,bis:B.length?B[B.length-1].t:0,n:B.length,k:r.j.k,g};pnLok(PNL);pnErr='';pnVers=0;if(war!==JSON.stringify([PNL.k,PNL.g]))wBald(300);
-      const tot=(r.j.tot||[]).filter(k=>D.some(([q])=>q===k));if(tot.length)await pnGeraet(Object.fromEntries(tot.map(k=>[k,0])));if(tot.includes(wGer()))pnPruefen(1);return true}
+      if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
+      if(r.st===409&&r.j.fehlt){mit=new Set([...mit,...r.j.fehlt]);continue}if(r.st!==200)throw new Error('HTTP '+r.st);if(r.j.alt)return true; // ein anderes Gerät hat inzwischen geplant, hier ist nichts Neues
+      const war=JSON.stringify([pnL().k,pnL().g]);PNL={h:Object.fromEntries(B.map(x=>[x.h,x.t])),z:now,bis:B.length?B[B.length-1].t:0,n:B.length,k:r.j.k,g,am:r.j.am};pnOk=nr;pnLok(PNL);pnErr='';pnVers=0;if(war!==JSON.stringify([PNL.k,PNL.g]))wBald(300);
+      const tot=[...(r.j.tot||[]),...(r.j.fremd||[])].filter(k=>D.some(([q])=>q===k));if(tot.length)await pnGeraet(Object.fromEntries(tot.map(k=>[k,0])));if((r.j.tot||[]).includes(wGer()))pnPruefen(1);return true}
     throw new Error('plan')
-  }catch(e){pnErr=String(e&&e.message||e);if(++pnVers<=4)pnBald([5e3,3e4,12e4,6e5][pnVers-1]);return false}finally{pnRun=null;if(pnNoch){pnNoch=false;pnBald(300)}}})()}
+  }catch(e){pnErr=String(e&&e.message||e);if(++pnVers<=4)pnBald([5e3,3e4,12e4,6e5][pnVers-1],0);return false}finally{pnRun=null;if(pnNoch){pnNoch=false;if(document.hidden)pnSync(true);else pnBald(300,0)}}})()}
 // Erledigtes aus der Mitteilungszentrale nehmen (klappt nicht auf jedem iOS)
 async function pnZu(zu){try{const r=pnDarf()==='granted'&&await pnReg();if(r)for(const n of await r.getNotifications())if(n.data&&zu.has(n.data.g))n.close()}catch(e){}}
 
@@ -4301,7 +4307,7 @@ async function pnAbo(neu){const r=await fetch(pnUrl()+'/'),k=(await r.json()).k,
   let s=await reg.pushManager.getSubscription();if(s&&(neu||(s.options&&s.options.applicationServerKey&&pnB64(s.options.applicationServerKey)!==k))){await s.unsubscribe();s=null}
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pnAus(k)});const j=s.toJSON();return {e:j.endpoint,p:j.keys.p256dh,a:j.keys.auth,n:pnName(),t:NOW()}}
 const pnName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)||(pnIos()&&!/iPhone/.test(u))?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC':'Gerät'};
-async function pnEin(){const p=await Notification.requestPermission();if(p!=='granted')return false;if(!cloudReady)throw new Error('sync');const G=await pnAbo();await pnGeraet({[wGer()]:G});await pnSync();return true}
+async function pnEin(){const p=await Notification.requestPermission();if(p!=='granted')return false;if(!cloudReady)throw new Error('sync');const G=await pnAbo();await pnGeraet({[wGer()]:G});await pnSync();if(!pnHier())throw new Error('fremd');return true}
 async function pnWeg(){const g=wGer(),reg=await pnReg().catch(()=>null);try{const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
   if(!PND||!PND.d||!PND.d[g])return;const letzte=pnDev().every(([k])=>k===g);if(letzte)PND.sc=1;const w=pnGeraet({[g]:0});if(letzte)dataCol().doc('push').set({sc:1},{merge:true}).catch(()=>{});await w;PNL=null;pnLok(null);if(letzte)await pnRuf('/aus',{});else await pnSync()}
 // Beim Öffnen: Hat iOS das Abo erneuert oder die Erlaubnis entzogen? Dann still nachziehen.
@@ -4310,7 +4316,7 @@ let pnGep=false;async function pnPruefen(neu){if(!pnKann()||!USER||!PND||!PND.d|
     const G=await pnAbo(neu),A=PND.d[wGer()];if(!USER||USER.uid!==uid)return;if(!A||A.e!==G.e||A.p!==G.p){await pnGeraet({[wGer()]:G});pnBald(200)}}catch(e){pnGep=false}}
 // Dokument „push“ vom Server
 function pnDocStand(d){const n=d&&d.d?d:null;if(JSON.stringify(n)===JSON.stringify(PND))return false;PND=n;if(n){pnPruefen();pnBald()}return true}
-function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
+function pnLeeren(ab){pzWar=null;pzAb=0;PND=null;PNL=null;pnXK=null;pnGep=false;pnErr='';pnVers=pnOk=0;clearTimeout(pnT);pnT=0;if(ab&&pnKann())pnReg().then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
 async function pnProbe(){const D=pnDev().filter(([k])=>k===wGer()),o={title:'Sabrly',body:'Mitteilungen sind an.',g:'probe',l:'heute'},txt=pnText(o),c={};for(const [k,v] of D)c[k]=await pnChiff(v,txt);
   const r=await pnRuf('/jetzt',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),p:[{h:await pnKenn('probe'+NOW()),i:'probe',t:0,l:300,c}]}),st=r.j.r&&r.j.r[wGer()];if(st===404||st===410){await pnGeraet({[wGer()]:0});await pnPruefen(1);return false}return st>=200&&st<300}
 // Tipp auf eine Mitteilung: sw.js legt das Ziel ab, weil iOS es beim Öffnen manchmal verliert
@@ -4346,7 +4352,7 @@ function pSNotif(){const P=PS(),N=NUD(),neu=pnGeht(),age=notifAge(),old=age!=nul
     <span class="hint">In älteren Versionen heißen die Felder „Parameter“ und „Run In App“.</span>
     ${TR()&&TR().rem!==false?'<span class="hint">Fürs Training: Öffne währenddessen einmal eine dieser Apps, dann erinnert dich dein iPhone auch gesperrt. In Sabrly selbst kommt die Erinnerung immer.</span>':''}</div></section>`}`}
 Object.assign(PAGES,{snotif:pSNotif});
-const pnTu=async(f,fehler)=>{const P=UI.page;if(!P||P.busy)return;P.busy=1;P.err='';render();try{await f(P)}catch(e){console.warn(e);P.err=navigator.onLine===false?'Keine Internetverbindung.':fehler}P.busy=0;if(UI.page===P)render()};
+const pnTu=async(f,fehler)=>{const P=UI.page;if(!P||P.busy)return;P.busy=1;P.err='';render();try{await f(P)}catch(e){console.warn(e);P.err=navigator.onLine===false?'Keine Internetverbindung.':e.message==='fremd'?'Mit diesem Browser geht das leider nicht.':fehler}P.busy=0;if(UI.page===P)render()};
 Object.assign(ACT,{
   pnein:()=>pnTu(async()=>{if(await pnEin()){pnTippWeg(1);await pnProbe()}},'Das hat nicht geklappt. Probier es gleich nochmal.'),
   pnprobe:()=>pnTu(async P=>{if(!await pnProbe())P.err='Die Probe kam nicht durch. Probier es gleich nochmal.';else toast('Probe ist unterwegs')},'Die Probe kam nicht durch. Probier es gleich nochmal.'),
@@ -4355,7 +4361,7 @@ Object.assign(ACT,{
   pntippweg:()=>{pnTippWeg(1);render()}});
 HAPTIC.add('pnsc');
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.sabrly==='link')pnLink()});
-setInterval(()=>{if(!document.hidden)pnBald()},18e5);
+setInterval(()=>{if(!document.hidden)pnBald(700,0)},18e5);
 /* ---------- Profilbild: Foto wählen, rund zuschneiden, klein speichern ----------
    PIC (in store.js) ist ein fertiges JPEG als data:-Adresse, 320×320, etwa 15–30 KB. Es liegt in einem eigenen Dokument
    (Firestore `pic`, lokal `…:pic`), damit nicht bei jedem Haken das Bild mitgeschrieben wird. */
@@ -5275,9 +5281,9 @@ function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
 let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500,0);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */

@@ -136,9 +136,9 @@ function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
 let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500,0);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */

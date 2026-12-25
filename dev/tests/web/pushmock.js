@@ -9,6 +9,7 @@
   // Der Dienst: merkt sich Texte nach Prüfwert, fragt Fehlendes nach
   const echt=window.fetch;window.fetch=async(u,o)=>{u=String(u);if(!u.startsWith('https://dienst.test'))return echt(u,o);if(P.weg)throw new TypeError('Failed to fetch');const pf=u.slice(19)||'/',b=o&&o.body?JSON.parse(o.body):null,J=(j,st=200)=>new Response(JSON.stringify(j),{status:st});P.ruf.push({pf,b,auth:o&&o.headers&&o.headers.Authorization,ka:!!(o&&o.keepalive),n:o&&o.body?o.body.length:0});
     if(pf==='/'){if(!P.key){const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);P.key=b64(await crypto.subtle.exportKey('raw',kp.publicKey))}return J({k:P.key})}
+    if(pf==='/still'){P.stumm=[...(P.stumm||[]),...b.i];return J({ok:1})}
     if(!/^Bearer tok-/.test(o.headers.Authorization||''))return J({err:'anmeldung'},401);if(P.st)return J({},P.st);
     if(pf==='/plan'){const alt=P.plan?P.plan.c:{},c={},fehlt=[];for(const x of b.p){c[x.h]={...alt[x.h],...x.c};if(Object.keys(b.g).some(k=>!c[x.h][k]))fehlt.push(x.h)}if(fehlt.length)return J({fehlt},409);P.plan={g:b.g,s:b.s,p:b.p,c};return J({n:b.p.length,tot:P.tot.splice(0),k:'f'.repeat(64)+'.'+b.s})}
     if(pf==='/pause'){if(P.altDienst)return J({err:'gibt es nicht'},404);P.pause=b.p[0]||null;return J({n:b.p.length})}if(pf==='/jetzt'){P.probe=b;return J({r:Object.fromEntries(Object.keys(b.g).map(k=>[k,P.jetzt]))})}if(pf==='/aus'){P.aus++;P.plan=null;return J({ok:1})}return J({},404)};
