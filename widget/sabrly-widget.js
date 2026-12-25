@@ -55,7 +55,7 @@ function normalizeState(s) {
     days: Array.isArray(h.days) && h.days.length ? h.days.map(Number) : [0, 1, 2, 3, 4, 5, 6],
     time: h.time || '', created: h.created || '2000-01-01', archived: !!h.archived
   }));
-  const todos = (Array.isArray(s.todos) ? s.todos : []).map(x => ({ id: String(x.id || ''), title: String(x.title || ''), prio: ['h', 'n', 'l'].includes(x.prio) ? x.prio : 'n', due: x.due || null, time: x.time || '', done: !!x.done }));
+  const todos = (Array.isArray(s.todos) ? s.todos : []).map(x => ({ id: String(x.id || ''), title: String(x.title || ''), prio: ['h', 'n', 'l'].includes(x.prio) ? x.prio : 'n', due: x.due || null, time: x.time || '', done: !!x.done, created: x.created || null }));
   return {
     habits, todos, quotes: Array.isArray(s.quotes) ? s.quotes : [],
     settings: { dayStart: Math.max(0, Math.min(6, +((s.settings || {}).dayStart) || 0)), userName: String((s.settings || {}).userName || ''),
@@ -531,7 +531,8 @@ function buildPlan(now) {
         const m = h.freq === 'daily' ? missedRun(h, d) : { n: 0 };
         add(tm, { id, at: atMin(d, frueh(mi)), d, th: 'sabrly-habits', title: h.name, body: m.n >= 2 && m.last ? 'Zuletzt am ' + dShort(m.last) + '. Heute wieder?' : h.freq === 'weekly' ? weekCount(h, weekStart(d), d) + ' von ' + h.target + ' diese Woche.' : 'Jetzt ist deine Zeit dafür.', info: { sabrly: 'h', h: h.id, d }, act: ['Erledigt', run({ a: 'tick', h: h.id, d })] }); } }
     for (const x of S.todos) { const id = 'sabrly-t-' + x.id; if (x.done) { done.add(id); continue; } if (!x.due || !/^\d\d:\d\d$/.test(x.time) || x.due > addDays(t, 14)) continue;
-      add(tm, { id, at: atMin(x.due, +x.time.slice(0, 2) * 60 + +x.time.slice(3)), d: x.due, th: 'sabrly-aufgaben', title: x.title, body: 'Aufgabe für ' + x.time + ' Uhr.', info: { sabrly: 't', t: x.id }, act: ['Erledigt', run({ a: 'todo', t: x.id })] }); }
+      const mi = +x.time.slice(0, 2) * 60 + +x.time.slice(3); // für heute eingetragen, vor dem Tagesbeginn: die Nacht danach
+      add(tm, { id, at: atMin(x.due, x.created === x.due ? frueh(mi) : mi), d: x.due, th: 'sabrly-aufgaben', title: x.title, body: 'Aufgabe für ' + x.time + ' Uhr.', info: { sabrly: 't', t: x.id }, act: ['Erledigt', run({ a: 'todo', t: x.id })] }); }
     plan.push(...tm.sort((a, b) => a.at - b.at).slice(0, 10));
   }
   const ev = []; for (const o of terminNotifs()) add(ev, o); plan.push(...ev.sort((a, b) => a.at - b.at).slice(0, 8));

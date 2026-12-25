@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="f465d57038">
+<meta name="fassung" content="98188048a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4273,7 +4273,7 @@ function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle
       if((n===0&&isDone(h,d))||(wk&&c>=h.target)){zu.add(g);continue}if(mi===N.at&&(!wk||h.target-c>6-wd(d)))continue; // steht schon in der täglichen
       const m=wk?{n:0}:missedRun(h,d);
       add({id:`h-${h.id}-${d}`,at:pnAt(d,frueh(mi)),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
-    for(const x of S.todos){const mi=pnUhr(x.time),g='t_'+x.id;if(x.done){if(mi!==null)zu.add(g);continue}if(!x.due||mi===null||x.due>addDays(t,30))continue;add({id:'t-'+x.id,at:pnAt(x.due,mi),g,l:'aufgaben',ttl:240,title:x.title,body:`Aufgabe für ${x.time} Uhr.`})}}
+    for(const x of S.todos){const mi=pnUhr(x.time),g='t_'+x.id;if(x.done){if(mi!==null)zu.add(g);continue}if(!x.due||mi===null||x.due>addDays(t,30))continue;add({id:'t-'+x.id,at:pnAt(x.due,x.created===x.due?frueh(mi):mi),g,l:'aufgaben',ttl:240,title:x.title,body:`Aufgabe für ${x.time} Uhr.`})}}
   if(KAL.on)for(const [id,e] of Object.entries(KAL.e||{})){if(!e.n||!Number.isFinite(e.w)||e.w<0)continue;for(let n=0;n<=35;n++){const d=addDays(t,n);if(!kBeginnt(e,d))continue;
     const v=pnUhr(e.v),m=(v===null?480:v)-e.w,k=Math.floor(m/1440),tag=k===0?'Heute':k===-1?'Morgen':'Am '+pnDat(d);add({id:`e-${id}-${d}`,at:pnAt(addDays(d,k),m-k*1440),g:`e-${id}-${d}`,l:'kalender',ttl:Math.max(60,e.w),title:String(e.n),body:v===null?tag+'.':e.w?`${tag} um ${e.v} Uhr.`:`Jetzt, ${e.v} Uhr.`})}}
   if(P.on&&P.notify&&prayerHabit())for(let n=-1;n<=10;n++){const d=addDays(t,n),pd=prayerDay(d);if(!pd)continue;const z=pd.z,N2=z.M+(z.F2-z.M)/2;
