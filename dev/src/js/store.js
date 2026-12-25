@@ -105,7 +105,7 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wam',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
     lokalDa=false;for(const k of rest)if(dSyn(k))offenMerken(k)} // jetzt ist Platz: Offenes ganz aufschreiben, die Hauptkopie gibt es nicht mehr
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.

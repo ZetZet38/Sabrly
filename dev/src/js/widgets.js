@@ -58,7 +58,9 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
 const wSpaeter=k=>{const m=/^[phg]_(\d{4}-\d\d-\d\d)_/.exec(k),t=m&&k[0]==='p'?kalTag():today();return !!m&&m[1]>t&&m[1]<=addDays(kalTag(),1)}; // gilt hier noch nicht (Tagesbeginn, andere Zeitzone): im Eingang lassen
 // Aufgabe oder Habit, die es hier (noch) nicht gibt
 const wFremd=k=>{const m=/^(?:t_|h_\d{4}-\d\d-\d\d_)([^#]+)/.exec(k);return !!m&&!(k[0]==='t'?S.todos.some(x=>x.id===m[1]):H(m[1]))};
-function wNimm(o){const t=today(),alt=addDays(t,-400),keys=new Set(),tage=(x,bis=t)=>x>=alt&&x<=bis;let st=false;
+// So weit zurück zählt der Eingang: 62 Tage vor dem Tag, an dem dieses Gerät ihn zuletzt ganz gelesen hat (:wam). Noch nie gelesen: 400 Tage
+const wEinAb=()=>{const t=today(),z=wLok(':wam');return kDat(z)?addDays(z<t?z:t,-62):addDays(t,-400)};
+function wNimm(o){const t=today(),alt=wEinAb(),keys=new Set(),tage=(x,bis=t)=>kDat(x)&&x>=alt&&x<=bis;let st=false;
   for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
     if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d,kalTag())||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d),ab=z?pWin(z,i,P.buf)[0]:0,um=a.m<ab&&a.m>=ab-60?ab:a.m; // Stadt gewechselt, seit das Widget seine Zeiten bekam: gilt ab Beginn
       if(a.v){if(on.includes(i)||um<ab)continue;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};const neu=[...on,i].sort((p,q)=>p-q);e.h[x.id]=neu;prayerSync(d,on,neu,um)}
@@ -91,7 +93,7 @@ function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||w
       const j=wAuszug(),W=[],ueber=!!was[1]&&j===wStand()&&aus?.fields?.j?.stringValue!==j;if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
       if(da.length&&fest)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
       if(W.length)try{await wCommit(T.id,W,ende)}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e;continue} // inzwischen kam ein neuer Haken: noch einmal lesen
-      wStand(ueber?'':j);if(ueber)wBald(4e3);if(fest)wSchon({});wFehl=0;return true}
+      wStand(ueber?'':j);if(ueber)wBald(4e3);if(fest){wSchon({});if(!fremd)wLok(':wam',today())}wFehl=0;return true}
     return false}catch(e){WT=null;if(++wFehl<=4)wBald([5e3,3e4,12e4,6e5][wFehl-1]);return false}finally{wRun=null;if(wNoch){wNoch=false;wBald(400)}}})()}
 
 /* --- Verbinden und Trennen --- */
@@ -112,7 +114,7 @@ async function wAltKasten(){const p=wPend();if(!p||wKasten||!wKonf())return;try{
 async function wTrennen(){if(!WID)return;while(wRun)await wRun;await wSync(); // was noch im Eingang liegt, kommt vorher an
   let frei;wRun=new Promise(r=>frei=r); // solange kein Abgleich: Er legte sonst einen neuen Auszug an, den niemand mehr löscht
   try{try{const T=await wTok();await wCommit(T.id,[{delete:wDoc(T.uid,'auszug')},{delete:wDoc(T.uid,'ein')}]);await wAuth('delete',{idToken:T.id})}catch(e){if(!wWeg(e))throw e}
-    await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');wSchon({});clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
+    await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;if(war||!n){wStand('');wSchon({})}} // beim Öffnen (war leer) gilt noch, was zuletzt gesendet und übernommen wurde
   if(n)wBald(600);return true}
