@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="55e08d14da">
+<meta name="fassung" content="accb22582e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4202,7 +4202,7 @@ function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||w
 /* --- Verbinden und Trennen --- */
 async function wVerbinden(roh){const code=wCode(roh),bad=m=>{const e=new Error(m);e.txt=1;throw e};if(code.length<8)bad('Der Code hat 8 Zeichen.');if(!wKonf()||!cloudReady)bad('Sabrly ist gerade nicht mit deinem Konto verbunden. Probier es gleich nochmal.');
   let k;try{k=await wAuth('signInWithPassword',{email:'k-'+code.toLowerCase()+WDOM,password:WPRE(code),returnSecureToken:true})}catch(e){if(wWeg(e))bad('Diesen Code gibt es nicht. Schau noch einmal aufs Widget.');throw e}
-  if(WID)try{WT=null;await wTok()}catch(e){if(!wWeg(e))throw e;WID=null} // Hilfskonto gibt es nicht mehr: neu anlegen
+  if(WID)try{WT=null;await wTok()}catch(e){if(!wWeg(e))throw e;await wNeuZ();WID=null} // Hilfskonto gibt es nicht mehr: neu anlegen
   if(!WID){const e='w-'+wRnd(20)+WDOM,p=wRnd(40),j=await wAuth('signUp',{email:e,password:p,returnSecureToken:true}),d={u:j.localId,e,p,t:Date.now()};await dataCol().doc('wid').set(d);WID=d;wStand('');wSchon({})}
   wStand('');await wSync();const T=await wTok();
   await wCommit(k.idToken,[{update:{name:wDoc(k.localId,'brief'),fields:{r:{stringValue:T.ref},u:{stringValue:T.uid}}}}]);
@@ -4214,11 +4214,13 @@ let wWT=0;function wWarte(){clearTimeout(wWT);if(!wKasten)return;wWT=setTimeout(
 async function wRaus(K){try{await wCommit(K.tok,[{delete:wDoc(K.uid,'brief')}]);await wAuth('delete',{idToken:K.tok});wPendSet(null)}catch(e){}}
 // liegen gebliebener Briefkasten vom letzten Mal (App beendet, bevor das Widget ihn geleert hat)
 async function wAltKasten(){const p=wPend();if(!p||wKasten||!wKonf())return;try{const k=await wAuth('signInWithPassword',{email:'k-'+wCode(p.code).toLowerCase()+WDOM,password:WPRE(wCode(p.code)),returnSecureToken:true});wKasten={code:wCode(p.code),tok:k.idToken,uid:k.localId,bis:p.bis||0};if(wKasten.bis<Date.now()){const K=wKasten;wKasten=null;await wRaus(K)}else wWarte()}catch(e){if(wWeg(e))wPendSet(null)}}
+// Neuer Zugang zum Stummschalten (w im Dokument „push“, siehe mitteilungen.js). Steigt immer, auch wenn die Uhr einmal vorging
+async function wNeuZ(){if(!PND||!PND.x)return;const w=Math.max(Date.now(),(PND.w||0)+1);await dataCol().doc('push').set({w},{merge:true});if(PND){PND={...PND,w};pnBald(0)}}
 async function wTrennen(){if(!WID)return;while(wRun)await wRun;await wSync(); // was noch im Eingang liegt, kommt vorher an
   let frei;wRun=new Promise(r=>frei=r); // solange kein Abgleich: Er legte sonst einen neuen Auszug an, den niemand mehr löscht
   try{try{const T=await wTok();await wCommit(T.id,[{delete:wDoc(T.uid,'auszug')},{delete:wDoc(T.uid,'ein')}]);await wAuth('delete',{idToken:T.id})}catch(e){if(!wWeg(e))throw e}
-    const w=PND&&PND.x?Date.now():0;await Promise.all([dataCol().doc('wid').delete(),w&&dataCol().doc('push').set({w},{merge:true})]);if(w&&PND){PND={...PND,w};pnBald(0)} // w: neuer Zugang zum Stummschalten
-    WID=null;WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
+    await wNeuZ();await dataCol().doc('wid').delete();WID=null; // „wid“ zuletzt: Scheitert etwas, holt der nächste Versuch alles nach
+    WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;if(war||!n){wStand('');wSchon({})}} // beim Öffnen (war leer) gilt noch, was zuletzt gesendet und übernommen wurde
   if(n)wBald(600);return true}
@@ -4341,12 +4343,12 @@ function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===fal
     const ohne=WID&&!wEin?{w:1}:{},nr=pnNr,now=NOW(),{L,zu}=pnPlan(now),D=pnDev(),alt=pnL().h,ger=D.map(([k,v])=>k+v.p).join('|'),B=[],g={};
     for(const o of L){const h=await pnKenn(['h',o.id,o.at,o.ttl,o.title,o.body,o.l,ger].join('\n'));if(o.at<=now&&!alt[h])continue; // schon vorbei zählt nur, wenn es bereits geplant war
       const gr=await pnKenn('g'+o.g);if(/^[pht]_/.test(o.g))g[o.g]=gr;B.push({o,h,i:await pnKenn('i'+o.id),t:o.at,l:Math.round(o.ttl*60),g:gr})}
-    pnZu(zu);const s=await pnKenn('still'+(PND?.w||'')),neuK=!!pnL().k&&!pnL().k.endsWith('.'+s),da=new Set(B.map(x=>x.h));if(!neuK&&B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
+    pnZu(zu);const s=await pnKenn('still'+(PND?.w||'')),neuK=!!pnL().k&&(pnL().s||pnL().k.split('.').pop())!==s,da=new Set(B.map(x=>x.h));if(!neuK&&B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
     let mit=new Set(B.filter(x=>!alt[x.h]).map(x=>x.h));
     for(let n=0;n<3;n++){const p=[];for(const x of B){const e={h:x.h,i:x.i,t:x.t,l:x.l,o:x.g};if(mit.has(x.h)){const txt=pnText(x.o);x.c||(x.c=Object.fromEntries(await Promise.all(D.map(async([k,v])=>[k,await pnChiff(v,txt)]))));e.c=x.c}p.push(e)}
-      if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;pnAb=Date.now();const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
+      if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;pnAb=Date.now();const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,sn:PND?.w||0,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
       if(r.st===409&&r.j.fehlt){mit=new Set([...mit,...r.j.fehlt]);continue}if(r.st!==200)throw new Error('HTTP '+r.st);if(r.j.alt)return true; // ein anderes Gerät hat inzwischen geplant, hier ist nichts Neues
-      const war=JSON.stringify([pnL().k,pnL().g]);PNL={h:Object.fromEntries(B.map(x=>[x.h,x.t])),z:now,bis:B.length?B[B.length-1].t:0,n:B.length,k:r.j.k,g,am:r.j.am};pnOk=nr;pnLok(PNL);pnErr='';pnVers=0;if(war!==JSON.stringify([PNL.k,PNL.g]))wBald(300);
+      const war=JSON.stringify([pnL().k,pnL().g]);PNL={h:Object.fromEntries(B.map(x=>[x.h,x.t])),z:now,bis:B.length?B[B.length-1].t:0,n:B.length,k:r.j.k,s,g,am:r.j.am};pnOk=nr;pnLok(PNL);pnErr='';pnVers=0;if(war!==JSON.stringify([PNL.k,PNL.g]))wBald(300);
       const tot=[...(r.j.tot||[]),...(r.j.fremd||[])].filter(k=>D.some(([q])=>q===k));if(tot.length)await pnGeraet(Object.fromEntries(tot.map(k=>[k,0])));if((r.j.tot||[]).includes(wGer()))pnPruefen(1);return true}
     throw new Error('plan')
   }catch(e){pnErr=String(e&&e.message||e);if(++pnVers<=4)pnBald([5e3,3e4,12e4,6e5][pnVers-1],0);return false}finally{pnRun=null;if(pnNoch){pnNoch=false;if(document.hidden)pnSync(true);else pnBald(300,0)}}})()}

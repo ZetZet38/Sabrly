@@ -42,7 +42,7 @@
   const plus=p=>pend.set(p,(pend.get(p)||0)+1),minus=p=>{const n=pend.get(p)-1;if(n)pend.set(p,n);else pend.delete(p)};
   function docRef(path){return{path,async delete(){if(window.__denyWrites)throw{code:nein()};if(FEST)return reihe(path,null,false,true);__writes.push(path);store.delete(path);emit({fromCache:false,hasPendingWrites:true});await warte(25);emit({fromCache:false,hasPendingWrites:false})},
     collection(sub){return colRef(path+'/'+sub)},async get(){await warte(10);if(window.__denyReads||!netz)throw{code:'unavailable'};const d=store.get(path);return{exists:!!d,data:()=>d&&cp(d)}},async set(data,opts){
-    if(window.__denyWrites&&!FEST)throw{code:nein()};pruef(data,path);const m=!!(opts&&opts.merge);if(FEST)return reihe(path,cp(data),m);
+    if(window.__denyWrites&&!FEST)throw{code:nein()};if(window.__denyEinmal&&path.endsWith('/'+window.__denyEinmal)){window.__denyEinmal='';throw{code:'resource-exhausted'}}pruef(data,path);const m=!!(opts&&opts.merge);if(FEST)return reihe(path,cp(data),m);
     __writes.push(path);plus(path);wende(store,{p:path,d:data,m});emit({fromCache:false,hasPendingWrites:true});
     await warte(25);setTimeout(()=>{minus(path);emit({fromCache:false,hasPendingWrites:pend.size>0})},15)}}}
   // Transaktion: liest immer den Server, schreibt nur, wenn sich dort inzwischen nichts geändert hat, sonst noch einmal; geht am Zwischenspeicher vorbei

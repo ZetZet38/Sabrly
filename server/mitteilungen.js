@@ -90,8 +90,8 @@ export default {
       if (u.pathname === '/jetzt') { const r = await K.jetzt(g, p[0]); return r ? antw({ r }) : antw({ err: 'zu oft' }, 429); }
       if (u.pathname === '/pause') { if (!(await K.pause(g, p[0] || null))) throw new Nein(429, 'zu oft'); return antw({ n: p.length }); }
       if (!/^[\w-]{16,64}$/.test(b.s || '')) throw new Nein(400, 'inhalt');
-      const r = await K.plan(g, b.s, p, { w: !!b.w, v: b.v, neu: !!b.neu }); if (r.viel) throw new Nein(429, 'zu oft'); if (r.alt) return antw({ alt: 1 });
-      return r.fehlt ? antw({ fehlt: r.fehlt }, 409) : antw({ n: r.n, tot: r.tot, ...(fremd.length ? { fremd } : {}), am: r.am, k: id.toString() + '.' + b.s });
+      const r = await K.plan(g, b.s, p, { w: !!b.w, v: b.v, neu: !!b.neu, sn: b.sn > 0 ? +b.sn : 0 }); if (r.viel) throw new Nein(429, 'zu oft'); if (r.alt) return antw({ alt: 1 });
+      return r.fehlt ? antw({ fehlt: r.fehlt }, 409) : antw({ n: r.n, tot: r.tot, ...(fremd.length ? { fremd } : {}), am: r.am, k: id.toString() + '.' + r.s });
     } catch (e) { if (e instanceof Nein) return antw({ err: e.message }, e.st); return antw({ err: 'fehler' }, 500); }
   },
 };
@@ -134,7 +134,8 @@ export class Konto extends DurableObject {
   #oft(weg, n) { const m = Math.floor(Date.now() / MIN); if (this.Zm !== m) { this.Zm = m; this.Z = {}; } return (this.Z[weg] = (this.Z[weg] || 0) + 1) > n; }
 
   // w: Die App konnte den Eingang der Claude-Widgets nicht lesen. v, neu: letzter Plan, den dieses Gerät kennt, und ob sich dort seitdem etwas geändert hat (alte Apps schicken beides nicht)
-  async plan(g, s, p, { w, v, neu } = {}) {
+  // sn: seit wann der Zugang s gilt. Ein Gerät mit einem älteren (oder eine alte App ohne sn) ändert ihn nicht und bekommt den gültigen zurück
+  async plan(g, s, p, { w, v, neu, sn = 0 } = {}) {
     if (this.#oft('plan', 60)) return { viel: 1 }; await this.#laden();
     const now = Date.now(), T = this.T, alt = new Map((this.D ? this.D.p : []).map(x => [x.h, x.c])), G = Object.keys(g), fehlt = [];
     // Dieses Gerät ist nur aufgewacht, inzwischen hat ein anderes geplant: Dessen Stand ist der neuere und bleibt.
@@ -146,9 +147,10 @@ export class Konto extends DurableObject {
     for (const x of p) { x.c = { ...alt.get(x.h), ...x.c }; for (const k of Object.keys(x.c)) if (!g[k]) delete x.c[k]; if (G.some(k => !x.c[k])) fehlt.push(x.h); }
     if (fehlt.length) return { fehlt };
     for (const k of Object.keys(T.tot)) if (g[k] !== T.tot[k]) delete T.tot[k]; // neu angemeldet oder von der App entfernt
-    this.D = { g, s, am: now, p: p.sort((a, b) => a.t - b.t) }; T.still = w ? Object.fromEntries(Object.entries(T.still).filter(([i, a]) => a === 1 && p.some(x => x.i === i || x.o === i))) : {}; T.nach = T.nach.filter(x => p.some(y => y.i === x.i));
+    if (this.D && sn < (this.D.sn || 0)) { s = this.D.s; sn = this.D.sn; }
+    this.D = { g, s, sn, am: now, p: p.sort((a, b) => a.t - b.t) }; T.still = w ? Object.fromEntries(Object.entries(T.still).filter(([i, a]) => a === 1 && p.some(x => x.i === i || x.o === i))) : {}; T.nach = T.nach.filter(x => p.some(y => y.i === x.i));
     await this.ctx.storage.put('plan', this.D); await this.#stand(); await this.#wecken();
-    return { n: p.length, tot: Object.keys(T.tot), am: now };
+    return { n: p.length, tot: Object.keys(T.tot), am: now, s };
   }
   async still(s, L, an, a) {
     if (this.#oft('still', 60)) return false; await this.#laden(); if (!this.D || this.D.s !== s) return false;

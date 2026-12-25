@@ -100,7 +100,7 @@ function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||w
 /* --- Verbinden und Trennen --- */
 async function wVerbinden(roh){const code=wCode(roh),bad=m=>{const e=new Error(m);e.txt=1;throw e};if(code.length<8)bad('Der Code hat 8 Zeichen.');if(!wKonf()||!cloudReady)bad('Sabrly ist gerade nicht mit deinem Konto verbunden. Probier es gleich nochmal.');
   let k;try{k=await wAuth('signInWithPassword',{email:'k-'+code.toLowerCase()+WDOM,password:WPRE(code),returnSecureToken:true})}catch(e){if(wWeg(e))bad('Diesen Code gibt es nicht. Schau noch einmal aufs Widget.');throw e}
-  if(WID)try{WT=null;await wTok()}catch(e){if(!wWeg(e))throw e;WID=null} // Hilfskonto gibt es nicht mehr: neu anlegen
+  if(WID)try{WT=null;await wTok()}catch(e){if(!wWeg(e))throw e;await wNeuZ();WID=null} // Hilfskonto gibt es nicht mehr: neu anlegen
   if(!WID){const e='w-'+wRnd(20)+WDOM,p=wRnd(40),j=await wAuth('signUp',{email:e,password:p,returnSecureToken:true}),d={u:j.localId,e,p,t:Date.now()};await dataCol().doc('wid').set(d);WID=d;wStand('');wSchon({})}
   wStand('');await wSync();const T=await wTok();
   await wCommit(k.idToken,[{update:{name:wDoc(k.localId,'brief'),fields:{r:{stringValue:T.ref},u:{stringValue:T.uid}}}}]);
@@ -112,11 +112,13 @@ let wWT=0;function wWarte(){clearTimeout(wWT);if(!wKasten)return;wWT=setTimeout(
 async function wRaus(K){try{await wCommit(K.tok,[{delete:wDoc(K.uid,'brief')}]);await wAuth('delete',{idToken:K.tok});wPendSet(null)}catch(e){}}
 // liegen gebliebener Briefkasten vom letzten Mal (App beendet, bevor das Widget ihn geleert hat)
 async function wAltKasten(){const p=wPend();if(!p||wKasten||!wKonf())return;try{const k=await wAuth('signInWithPassword',{email:'k-'+wCode(p.code).toLowerCase()+WDOM,password:WPRE(wCode(p.code)),returnSecureToken:true});wKasten={code:wCode(p.code),tok:k.idToken,uid:k.localId,bis:p.bis||0};if(wKasten.bis<Date.now()){const K=wKasten;wKasten=null;await wRaus(K)}else wWarte()}catch(e){if(wWeg(e))wPendSet(null)}}
+// Neuer Zugang zum Stummschalten (w im Dokument „push“, siehe mitteilungen.js). Steigt immer, auch wenn die Uhr einmal vorging
+async function wNeuZ(){if(!PND||!PND.x)return;const w=Math.max(Date.now(),(PND.w||0)+1);await dataCol().doc('push').set({w},{merge:true});if(PND){PND={...PND,w};pnBald(0)}}
 async function wTrennen(){if(!WID)return;while(wRun)await wRun;await wSync(); // was noch im Eingang liegt, kommt vorher an
   let frei;wRun=new Promise(r=>frei=r); // solange kein Abgleich: Er legte sonst einen neuen Auszug an, den niemand mehr löscht
   try{try{const T=await wTok();await wCommit(T.id,[{delete:wDoc(T.uid,'auszug')},{delete:wDoc(T.uid,'ein')}]);await wAuth('delete',{idToken:T.id})}catch(e){if(!wWeg(e))throw e}
-    const w=PND&&PND.x?Date.now():0;await Promise.all([dataCol().doc('wid').delete(),w&&dataCol().doc('push').set({w},{merge:true})]);if(w&&PND){PND={...PND,w};pnBald(0)} // w: neuer Zugang zum Stummschalten
-    WID=null;WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
+    await wNeuZ();await dataCol().doc('wid').delete();WID=null; // „wid“ zuletzt: Scheitert etwas, holt der nächste Versuch alles nach
+    WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;if(war||!n){wStand('');wSchon({})}} // beim Öffnen (war leer) gilt noch, was zuletzt gesendet und übernommen wurde
   if(n)wBald(600);return true}
