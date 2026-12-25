@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="e4a2df0234">
+<meta name="fassung" content="5a866bcab3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2608,9 +2608,11 @@ function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kal
       return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${esc(pd.x.id)}" data-d="${dt}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
     ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
     ${nf&&!nf.tk?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${nf.n}" data-i="0">${ICO.check}${esc(pLabel(0))} abhaken</button>`:''}</div>`}
+// Gebete zählen nach Kalendertag: Vor dem Tagesbeginn ist das laufende Fajr schon „Heute“
+const gTitel=d=>d===kalTag()?'Heute':dayTitle(d);
 // abgehaktes Gebet antippen: nur ansehen. Entfernen geht bewusst über das Blatt und lässt sich samt Uhrzeit zurückholen.
 function prayerSheet(d,i){const pd=prayerDay(d),it=pd&&pd.items[i];if(!it||!it.tk)return;const L=pLabel(i),A=`data-d="${d}" data-i="${i}"`;
-  sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[dayTitle(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
+  sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[gTitel(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
     <div class="pshv"><b class="num">${it.sc}<small>%</small></b><span>${it.pm?'In der Moschee zählt immer voll':'pünktlich'}</span></div>
     <button type="button" class="opt" data-a="ptedit" ${A}><span class="tx"><b>Uhrzeit oder Moschee ändern</b></span>${ICO.right}</button>
     <button type="button" class="btn danger" data-a="premove" ${A}>Haken entfernen</button>`)}
@@ -2798,7 +2800,7 @@ function pPTime(){const f=UI.page,d=f.d,i=f.i,pd=prayerDay(d),L=pLabel(i);
   const z=pd.z,P=PS(),it=pd.items[i],[s,e]=pWin(z,i,P.buf);
   const win=i===0?`${hm(z.F)} – ${hm(z.S)}, am besten ${hm(z.S-40)} – ${hm(z.S-10)}`:i===4?`${hm(z.I)} – ${hm(z.F2)}, bis Mitternacht (${hm(z.M+(z.F2-z.M)/2)}) am besten`:i===2?`${hm(s)} – ${hm(e)}, danach bis Maghrib nur noch 10 %`:`${hm(s)} – ${hm(e)}`;
   return top+`<div class="card glass stack" style="gap:12px">
-    <span class="label">${esc(dayTitle(d))} · ${fmtMid(d)}</span>
+    <span class="label">${esc(gTitel(d))} · ${fmtMid(d)}</span>
     <span class="hint">Zeitfenster: ${win}</span>
     <div class="pmrow"><span>${MOSQ} In der Moschee</span><button type="button" class="switch${f.pm?' on':''}" id="pt-mosq" data-a="ptmosq" role="switch" aria-checked="${!!f.pm}" aria-label="In der Moschee gebetet"></button></div>
     <div class="fgroup"><label class="label" for="pt-time">Wann hast du gebetet?</label><input class="tinput" type="time" id="pt-time" data-pt="1" value="${esc(f.v)}"></div>
