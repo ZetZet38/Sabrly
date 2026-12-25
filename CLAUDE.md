@@ -77,7 +77,7 @@ python3 dev/build.py           # baut index.html
 bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 ```
 
-- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 25.12.2026: Skript 328 Tests, Claude-Widgets 54 und 180, Dienst 63, Garmin-Aufzeichnungen 98, Web-App 1918, App mit Claude-Widgets 29, App mit Dienst 18.
+- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 25.12.2026: Skript 328 Tests, Claude-Widgets 54 und 180, Dienst 66, Garmin-Aufzeichnungen 98, Web-App 1957, App mit Claude-Widgets 29, App mit Dienst 18.
 - Playwright und Chromium sind in den Cloud-Umgebungen vorinstalliert, **nicht** neu installieren.
 - **Einzelne Teile:** nach `python3 dev/tests/web/build_harness.py` einen Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js <Filter>`:
   `run` Basis · `train` · `ern` · `kal` · `wid` Seite „Widgets“ · `mit` Mitteilungen · `bed` Bedienung · `auth` Anmeldung, Kontowechsel · `nav` · `nocfg` ohne `config.js` · `netz` ohne Netz, zwei Geräte, voller Speicher (`NETZ=<Text>` wählt aus) · `worker` Service Worker (`SW=<Text>`) ·
