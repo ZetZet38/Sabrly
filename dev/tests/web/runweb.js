@@ -74,6 +74,8 @@ const NACHT = new Date().getHours() >= 23;
   }
   // ohne Netz, schwaches Netz, zwei Geräte, Speicher voll: nichts geht verloren
   if (!process.argv[2] || 'netz'.includes(process.argv[2])) { const r = await require('./netz.js')(b, base); total += r.zahl; fails += r.bad.length; console.log(`Netz und zwei Geräte ${r.zahl} tests ${r.bad.length} fail` + r.bad.map(x => '\n    FAIL ' + x).join('')); }
+  // Start über den Service Worker: ohne Netz, schwaches Netz, neue Version
+  if (!process.argv[2] || 'worker'.includes(process.argv[2])) { const r = await require('./worker.js')(b); total += r.zahl; fails += r.bad.length; console.log(`Service Worker ${r.zahl} tests ${r.bad.length} fail` + r.bad.map(x => '\n    FAIL ' + x).join('')); }
   // Trainingsblatt mit dem Finger: ganz oben oder am Kopf herunterziehen verkleinert, sonst wird gescrollt; Leiste hochwischen führt zurück
   if (!process.argv[2] || 'zug'.includes(process.argv[2])) {
     const bad = []; await Promise.all(['', 'aus'].map(async m => {
