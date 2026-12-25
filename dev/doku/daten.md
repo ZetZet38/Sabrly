@@ -34,7 +34,7 @@
 - Abmelden (`leaveAccount`, `spurWeg`): Vom Gerät verschwindet alles außer Offenem und einem laufenden Training dieses Kontos; der Zwischenspeicher der Datenbank braucht dafür einen Neustart (`neuStart`), der Hinweis dazu überlebt ihn in sessionStorage `sabrly-info`.
 
 **localStorage:** `sabrly-v1:<uid|guest>` = `{S,LOGS,o:1}` (`o:1` = geschrieben von einer Fassung, die `:o:` kennt), dazu `:pic :ern :kal :ernsich :mit :wo` (laufendes Training) `:wid :wein :wkasten :vor-ernaehrung` und `:o:<Dokument>`; je Gerät `sabrly-last -theme -motion -voll -ger -mit-tipp`, `sabrly-pt:<Stadt>`.
-Ist der Speicher voll, fallen zuerst alte Monate vom Gerät (sie liegen im Konto). Neue Einträge auch in die Liste in `leaveAccount` aufnehmen.
+Ist der Speicher voll, fallen zuerst alte Monate vom Gerät (sie liegen im Konto), erst bis auf sechs, dann bis auf zwei. Passt der Merkzettel trotzdem nicht, steht dort nur `{"l":0}`: Die Hauptkopie trägt die Änderung (`offenKurz`). Neue Einträge auch in die Liste in `leaveAccount` aufnehmen.
 
 **Zurückdrehen:** Eine ältere Fassung kommt mit den Daten zurecht, zeigt aber nicht an, was unter `:o:` noch offen ist; es kommt mit der neuen zurück. Darum lieber nach vorn reparieren.
 

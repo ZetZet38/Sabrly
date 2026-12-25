@@ -12,7 +12,7 @@ const setLast=v=>{try{if(v)localStorage.setItem(LAST_KEY,v);else localStorage.re
 /* Hauptkopie {S, LOGS, o:1}; o heißt: geschrieben von einer Fassung, die offene Änderungen einzeln merkt (offenLaden). Wird der Platz knapp, bleiben mit Konto nur die letzten Monate
    auf dem Gerät: Ältere hat der Server, sie kommen beim Öffnen zurück. Offenes ist nie dabei, was wegfällt. */
 let lsT=0,lsEng=0,lsWarn=false,lokalDa=false,altStand=false; // lokalDa: auf diesem Gerät liegt ein Stand von state · altStand: geschrieben von einer Fassung ohne o:1
-function saveLocal(eng){clearTimeout(lsT);lsT=0;if(USER&&!lokalDa)return true;const ks=Object.keys(LOGS).sort(),N=USER?[1e4,6,2]:[1e4];if(eng&&USER)lsEng=Math.max(lsEng,1);
+function saveLocal(eng){clearTimeout(lsT);lsT=0;if(USER&&!lokalDa)return true;const ks=Object.keys(LOGS).sort(),N=USER?[1e4,6,2]:[1e4];if(eng&&USER)lsEng=Math.min(lsEng+1,N.length-1);
   for(;;){const n=N[Math.min(lsEng,N.length-1)];
     try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS:n>=ks.length?LOGS:Object.fromEntries(ks.filter((k,i)=>i>=ks.length-n||localPending(k)).map(k=>[k,LOGS[k]])),o:1}));break}
     catch(e){if(lsEng>=N.length-1){lsVoll();return false}lsEng++}}
@@ -27,7 +27,7 @@ function setPic(u,keep){PIC=picOk(u);let st=document.getElementById('picst');if(
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
 function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);let r=null;try{r=JSON.parse(localStorage.getItem(key||lsKey())||'null')}catch(e){}
   const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS={};for(const [k,x] of Object.entries(istO(r.LOGS)?r.LOGS:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x))LOGS[k]={...x,days:tagRein(x.days)}}
-  if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
+  if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o,da);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};UNT={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
 function touch(k,delay=450){if(!isE(k)&&!dSyn(k))return;rev[k]=(rev[k]||0)+1;
   if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}
@@ -104,7 +104,8 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
+    lokalDa=false;for(const k of rest)if(dSyn(k))offenMerken(k)} // jetzt ist Platz: Offenes ganz aufschreiben, die Hauptkopie gibt es nicht mehr
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
 let neuStart=()=>location.reload();

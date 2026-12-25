@@ -60,12 +60,19 @@ const dAnkam=(k,s,u)=>!!u&&gleich(dMisch(k,u.v?JSON.parse(u.v):undefined,JSON.pa
 const untText=(k,l)=>{const u=UNT[k];return u?`,"u":{"l":${u.l===l?0:u.l}${u.n===u.l?'':',"n":'+u.n}${u.v===SRV[k]?'':',"v":'+(u.v||'null')}}`:''};
 // Offene Änderung festhalten. false = kein Platz mehr auf dem Gerät.
 function offenMerken(k){if(!dJetzt(k))return false;const l=JSON.stringify(dJetzt(k)),j=`{"b":${SRV[k]||'null'},"l":${l}`,u=untText(k,l);
-  for(let n=0;n<(u?3:2);n++)try{localStorage.setItem(OKEY(k),j+(n<2?u:'')+'}');OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
-  return false}
+  for(let n=0;n<(u?4:3);n++)try{localStorage.setItem(OKEY(k),j+(n<3?u:'')+'}');OFFEN.add(k);return true}catch(e){if(n<2)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen, dann noch mehr
+  return offenKurz(k)}
+// Kein Platz für zwei Fassungen: Die Hauptkopie trägt die Änderung, der Eintrag {l:0} sagt nur, dass hier etwas offen ist. Ein älterer langer Eintrag überschriebe sie beim nächsten Start.
+const inHaupt=k=>k==='state'||k[0]==='m';
+function offenKurz(k){if(!inHaupt(k)||!lokalDa)return false;let alt=null;
+  try{alt=localStorage.getItem(OKEY(k));localStorage.setItem(OKEY(k),'{"l":0}');OFFEN.add(k);if(saveLocal())return true}catch(e){}
+  offenWeg(k);if(alt)try{localStorage.setItem(OKEY(k),alt);OFFEN.add(k)}catch(e){}return false}
 function offenWeg(k){OFFEN.delete(k);try{localStorage.removeItem(OKEY(k))}catch(e){}}
 // Beim Start: Was noch offen ist, gilt vor dem übrigen Speicher. gilt = false: Dazwischen lief eine Fassung von Sabrly, die diese Einträge nicht kennt; dann kommt nur dazu, was ihr fehlt.
-function offenLaden(gilt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
-  for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
+function offenLaden(gilt,haupt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
+  for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}
+    if(r&&r.l===0&&haupt&&inHaupt(k)&&dJetzt(k)){delete SRV[k];OFFEN.add(k);rev[k]=(rev[k]||0)+1;continue}
+    if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
     const l=dNorm(k,r.l),b=r.b?dNorm(k,r.b):undefined,da=dJetzt(k);OFFEN.add(k);if(!gilt&&da){const n=dMisch(k,b,dNorm(k,da),l);if(gleich(n,dNorm(k,da)))offenWeg(k);else{dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k)}continue}
     dSetzen(k,l);if(b)SRV[k]=JSON.stringify(b);else delete SRV[k];if(istO(r.u)){const x=r.u.l?JSON.stringify(r.u.l):JSON.stringify(r.l);UNT[k]={l:x,n:r.u.n?JSON.stringify(r.u.n):x,v:'v' in r.u?(r.u.v?JSON.stringify(r.u.v):undefined):SRV[k]}}if(!b||UNT[k]||!gleich(b,l))rev[k]=(rev[k]||0)+1}}
 /* Zweiter Tab mit demselben Konto: Beide teilen sich die Einträge. Was der andere geändert hat, gilt hier gleich mit, sonst überschriebe ohne Netz einer den anderen. */
@@ -92,8 +99,8 @@ async function dSenden(k){const sitz=SITZ,lauf=LAUF,r=rev[k],lok=dNorm(k,dJetzt(
   try{const u=auth&&auth.currentUser;if(u&&u.getIdToken)await dFrist(u.getIdToken(),15e3); // abgelaufene Anmeldung ohne Netz: In einer Transaktion bliebe das SDK sonst für immer hängen
     if(sitz!==SITZ)return;
     await dFrist(fs.runTransaction(async t=>{if(!gilt)throw raus;const d=await t.get(ref);if(!gilt)throw raus; // nach der Frist darf ein hängender Versuch nichts mehr schreiben
-      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);neu=dMisch(k,alt&&dAnkam(k,alt,unt)?JSON.parse(unt.l):bas,lok,alt);
-      if(!roh||!gleich(roh,neu)){t.set(ref,clone(neu));if(sitz===SITZ){UNT[k]={l:JSON.stringify(lok),n:JSON.stringify(neu),v:alt&&JSON.stringify(alt)};offenMerken(k)}}}),45e3);
+      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);const an=alt&&dAnkam(k,alt,unt);neu=dMisch(k,an?JSON.parse(unt.l):bas,lok,alt);
+      if(!roh||!gleich(roh,neu)){t.set(ref,clone(neu));if(sitz===SITZ){if(an)SRV[k]=unt.l;UNT[k]={l:JSON.stringify(lok),n:JSON.stringify(neu),v:alt&&JSON.stringify(alt)};offenMerken(k)}}}),45e3);
     if(sitz!==SITZ)return;delete UNT[k];
     const W=WEG[k]||(WEG[k]=[]),ges=GES[k]&&JSON.parse(GES[k]);if(alt&&!gleich(alt,ges)&&!W.some(x=>gleich(x,alt)))W.push(alt);if(!gleich(neu,ges))W.push(neu);W.bis=Date.now()+1e4;if(!W.length)delete WEG[k];
     // was inzwischen dazukam, bleibt obenauf

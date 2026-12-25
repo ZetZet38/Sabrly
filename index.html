@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="cebcbd09ba">
+<meta name="fassung" content="938ab84fc5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1485,7 +1485,7 @@ const setLast=v=>{try{if(v)localStorage.setItem(LAST_KEY,v);else localStorage.re
 /* Hauptkopie {S, LOGS, o:1}; o heißt: geschrieben von einer Fassung, die offene Änderungen einzeln merkt (offenLaden). Wird der Platz knapp, bleiben mit Konto nur die letzten Monate
    auf dem Gerät: Ältere hat der Server, sie kommen beim Öffnen zurück. Offenes ist nie dabei, was wegfällt. */
 let lsT=0,lsEng=0,lsWarn=false,lokalDa=false,altStand=false; // lokalDa: auf diesem Gerät liegt ein Stand von state · altStand: geschrieben von einer Fassung ohne o:1
-function saveLocal(eng){clearTimeout(lsT);lsT=0;if(USER&&!lokalDa)return true;const ks=Object.keys(LOGS).sort(),N=USER?[1e4,6,2]:[1e4];if(eng&&USER)lsEng=Math.max(lsEng,1);
+function saveLocal(eng){clearTimeout(lsT);lsT=0;if(USER&&!lokalDa)return true;const ks=Object.keys(LOGS).sort(),N=USER?[1e4,6,2]:[1e4];if(eng&&USER)lsEng=Math.min(lsEng+1,N.length-1);
   for(;;){const n=N[Math.min(lsEng,N.length-1)];
     try{localStorage.setItem(lsKey(),JSON.stringify({S,LOGS:n>=ks.length?LOGS:Object.fromEntries(ks.filter((k,i)=>i>=ks.length-n||localPending(k)).map(k=>[k,LOGS[k]])),o:1}));break}
     catch(e){if(lsEng>=N.length-1){lsVoll();return false}lsEng++}}
@@ -1500,7 +1500,7 @@ function setPic(u,keep){PIC=picOk(u);let st=document.getElementById('picst');if(
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
 function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);let r=null;try{r=JSON.parse(localStorage.getItem(key||lsKey())||'null')}catch(e){}
   const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS={};for(const [k,x] of Object.entries(istO(r.LOGS)?r.LOGS:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x))LOGS[k]={...x,days:tagRein(x.days)}}
-  if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
+  if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o,da);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};UNT={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
 function touch(k,delay=450){if(!isE(k)&&!dSyn(k))return;rev[k]=(rev[k]||0)+1;
   if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}
@@ -1577,7 +1577,8 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
+    lokalDa=false;for(const k of rest)if(dSyn(k))offenMerken(k)} // jetzt ist Platz: Offenes ganz aufschreiben, die Hauptkopie gibt es nicht mehr
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
 let neuStart=()=>location.reload();
@@ -1697,12 +1698,19 @@ const dAnkam=(k,s,u)=>!!u&&gleich(dMisch(k,u.v?JSON.parse(u.v):undefined,JSON.pa
 const untText=(k,l)=>{const u=UNT[k];return u?`,"u":{"l":${u.l===l?0:u.l}${u.n===u.l?'':',"n":'+u.n}${u.v===SRV[k]?'':',"v":'+(u.v||'null')}}`:''};
 // Offene Änderung festhalten. false = kein Platz mehr auf dem Gerät.
 function offenMerken(k){if(!dJetzt(k))return false;const l=JSON.stringify(dJetzt(k)),j=`{"b":${SRV[k]||'null'},"l":${l}`,u=untText(k,l);
-  for(let n=0;n<(u?3:2);n++)try{localStorage.setItem(OKEY(k),j+(n<2?u:'')+'}');OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
-  return false}
+  for(let n=0;n<(u?4:3);n++)try{localStorage.setItem(OKEY(k),j+(n<3?u:'')+'}');OFFEN.add(k);return true}catch(e){if(n<2)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen, dann noch mehr
+  return offenKurz(k)}
+// Kein Platz für zwei Fassungen: Die Hauptkopie trägt die Änderung, der Eintrag {l:0} sagt nur, dass hier etwas offen ist. Ein älterer langer Eintrag überschriebe sie beim nächsten Start.
+const inHaupt=k=>k==='state'||k[0]==='m';
+function offenKurz(k){if(!inHaupt(k)||!lokalDa)return false;let alt=null;
+  try{alt=localStorage.getItem(OKEY(k));localStorage.setItem(OKEY(k),'{"l":0}');OFFEN.add(k);if(saveLocal())return true}catch(e){}
+  offenWeg(k);if(alt)try{localStorage.setItem(OKEY(k),alt);OFFEN.add(k)}catch(e){}return false}
 function offenWeg(k){OFFEN.delete(k);try{localStorage.removeItem(OKEY(k))}catch(e){}}
 // Beim Start: Was noch offen ist, gilt vor dem übrigen Speicher. gilt = false: Dazwischen lief eine Fassung von Sabrly, die diese Einträge nicht kennt; dann kommt nur dazu, was ihr fehlt.
-function offenLaden(gilt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
-  for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
+function offenLaden(gilt,haupt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
+  for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}
+    if(r&&r.l===0&&haupt&&inHaupt(k)&&dJetzt(k)){delete SRV[k];OFFEN.add(k);rev[k]=(rev[k]||0)+1;continue}
+    if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
     const l=dNorm(k,r.l),b=r.b?dNorm(k,r.b):undefined,da=dJetzt(k);OFFEN.add(k);if(!gilt&&da){const n=dMisch(k,b,dNorm(k,da),l);if(gleich(n,dNorm(k,da)))offenWeg(k);else{dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k)}continue}
     dSetzen(k,l);if(b)SRV[k]=JSON.stringify(b);else delete SRV[k];if(istO(r.u)){const x=r.u.l?JSON.stringify(r.u.l):JSON.stringify(r.l);UNT[k]={l:x,n:r.u.n?JSON.stringify(r.u.n):x,v:'v' in r.u?(r.u.v?JSON.stringify(r.u.v):undefined):SRV[k]}}if(!b||UNT[k]||!gleich(b,l))rev[k]=(rev[k]||0)+1}}
 /* Zweiter Tab mit demselben Konto: Beide teilen sich die Einträge. Was der andere geändert hat, gilt hier gleich mit, sonst überschriebe ohne Netz einer den anderen. */
@@ -1729,8 +1737,8 @@ async function dSenden(k){const sitz=SITZ,lauf=LAUF,r=rev[k],lok=dNorm(k,dJetzt(
   try{const u=auth&&auth.currentUser;if(u&&u.getIdToken)await dFrist(u.getIdToken(),15e3); // abgelaufene Anmeldung ohne Netz: In einer Transaktion bliebe das SDK sonst für immer hängen
     if(sitz!==SITZ)return;
     await dFrist(fs.runTransaction(async t=>{if(!gilt)throw raus;const d=await t.get(ref);if(!gilt)throw raus; // nach der Frist darf ein hängender Versuch nichts mehr schreiben
-      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);neu=dMisch(k,alt&&dAnkam(k,alt,unt)?JSON.parse(unt.l):bas,lok,alt);
-      if(!roh||!gleich(roh,neu)){t.set(ref,clone(neu));if(sitz===SITZ){UNT[k]={l:JSON.stringify(lok),n:JSON.stringify(neu),v:alt&&JSON.stringify(alt)};offenMerken(k)}}}),45e3);
+      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);const an=alt&&dAnkam(k,alt,unt);neu=dMisch(k,an?JSON.parse(unt.l):bas,lok,alt);
+      if(!roh||!gleich(roh,neu)){t.set(ref,clone(neu));if(sitz===SITZ){if(an)SRV[k]=unt.l;UNT[k]={l:JSON.stringify(lok),n:JSON.stringify(neu),v:alt&&JSON.stringify(alt)};offenMerken(k)}}}),45e3);
     if(sitz!==SITZ)return;delete UNT[k];
     const W=WEG[k]||(WEG[k]=[]),ges=GES[k]&&JSON.parse(GES[k]);if(alt&&!gleich(alt,ges)&&!W.some(x=>gleich(x,alt)))W.push(alt);if(!gleich(neu,ges))W.push(neu);W.bis=Date.now()+1e4;if(!W.length)delete WEG[k];
     // was inzwischen dazukam, bleibt obenauf
