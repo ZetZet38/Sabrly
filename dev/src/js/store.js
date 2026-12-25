@@ -94,8 +94,9 @@ const dHat=k=>k==='state'?lokalDa:OFFEN.has(k)||!!(k==='kal'?kDa():k==='pic'?PIC
 function enterAccount(u){
   const gleiches=!!USER&&USER.uid===u.uid; // schon beim Öffnen gezeigt: nichts neu laden, sonst ginge verloren, was seitdem getippt wurde
   const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG,KAL}:null;ADOPT=false;
-  stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';
-  if(gleiches){startCloud();if(UI.page)renderIdle();return} // nur Unterseiten zeigen das Konto selbst
+  const pz=pzWar;stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';
+  if(gleiches){startCloud();pzWar=pz; // „Pause vorbei“ liegt vielleicht noch beim Dienst
+    if(UI.page)renderIdle();return} // nur Unterseiten zeigen das Konto selbst
   resetRev();S=defaultState();LOGS={};if(!guest)UI.w=UI.rest=UI.wTried=null;loadLocal(); // läuft beim Gast ein Training, bleibt es bei ihm liegen
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};lokalDa=true;if(guest.PIC)setPic(guest.PIC);KAL=guest.KAL;if(kDa())kalLokal();ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
     for(const k of ['state',...Object.keys(LOGS).filter(dSyn),...(guest.PIC?['pic']:[]),...(kDa()?['kal']:[])]){dNeu(k);offenMerken(k)}

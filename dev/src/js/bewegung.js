@@ -43,7 +43,7 @@ function tickNach(v){if(!v||!v.kl)return;const n=[...document.querySelectorAll(v
 let ABW=[],abA=[],abT=0;
 function abWeg(el){const li=el.closest&&(el.closest('.swipe')||el.closest('.todo')),td=el.closest&&el.closest('.todo');if(RM()||!li||!li.animate)return false;
   el.innerHTML=CHECK;el.classList.add('on','frisch');td.classList.add('done','neu-ab');
-  abA.forEach(a=>{a.onfinish=null;a.cancel()});abA=[];ABW=ABW.filter(x=>x!==li&&x.isConnected);ABW.push(li);clearTimeout(abT);abT=setTimeout(abZu,ABW.length>1?900:430);return true}
+  abA.forEach(a=>{a.onfinish=null;a.cancel()});abA=[];ABW=ABW.filter(x=>x!==li&&x.isConnected);ABW.push(li);clearTimeout(abT);abT=setTimeout(abZu,900);return true}
 function abZu(){const L=ABW.filter(x=>x.isConnected);if(!L.length){ABW=[];return}
   for(const n of new Set(L.map(x=>[...x.parentElement.children].every(c=>L.includes(c))&&x.closest('section.sec')||x))){n.style.overflow='hidden'; // die letzte einer Gruppe nimmt die Überschrift mit
     abA.push(n.animate([{height:n.offsetHeight+'px',opacity:1,marginBottom:'0px'},{height:'0px',opacity:0,marginBottom:n.matches('section')?'-26px':'0px'}],{duration:250,easing:'ease-in-out',fill:'forwards'}))}
