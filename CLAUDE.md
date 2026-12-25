@@ -77,12 +77,12 @@ python3 dev/build.py           # baut index.html
 bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 ```
 
-- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 25.12.2026: Skript 326 Tests, Claude-Widgets 54 und 180, Dienst 63, Garmin-Aufzeichnungen 98, Web-App 1882, App mit Claude-Widgets 29, App mit Dienst 18.
+- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 25.12.2026: Skript 328 Tests, Claude-Widgets 54 und 180, Dienst 63, Garmin-Aufzeichnungen 98, Web-App 1918, App mit Claude-Widgets 29, App mit Dienst 18.
 - Playwright und Chromium sind in den Cloud-Umgebungen vorinstalliert, **nicht** neu installieren.
 - **Einzelne Teile:** nach `python3 dev/tests/web/build_harness.py` einen Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js <Filter>`:
   `run` Basis · `train` · `ern` · `kal` · `wid` Seite „Widgets“ · `mit` Mitteilungen · `bed` Bedienung · `auth` Anmeldung, Kontowechsel · `nav` · `nocfg` ohne `config.js` · `netz` ohne Netz, zwei Geräte, voller Speicher (`NETZ=<Text>` wählt aus) · `worker` Service Worker (`SW=<Text>`) ·
   `rand` jede Seite mit iPhone-Rand bei 320, 360 und 390 px · `start` · `zug` echte Berührungen.
-- **Nachbauten:** `fbmock.js` = Firebase (lehnt wie das echte Arrays in Arrays und `undefined` ab). Mit localStorage `fb-fest` übersteht er einen Neustart; Schalter `__netz(false)`, `__lat`, `__denyWrites`, `__denyListen`, `__abbruch(e)`, `__zwischen`. `fbrest.js` = Anmeldung und Firestore über REST, `pushmock.js` = Erlaubnis, Abo und Dienst.
+- **Nachbauten:** `fbmock.js` = Firebase (lehnt wie das echte Arrays in Arrays und `undefined` ab). Mit localStorage `fb-fest` übersteht er einen Neustart; Schalter `__netz(false)`, `__verloren` (kommt an, Antwort nicht), `__lat`, `__denyWrites`, `__denyListen`, `__abbruch(e)`, `__zwischen`. `fbrest.js` = Anmeldung und Firestore über REST, `pushmock.js` = Erlaubnis, Abo und Dienst.
 - **Weitere Tests:** `dev/tests/widget/run.js` (strenger Scriptable-Nachbau), `dev/tests/garmin/*.mjs`, `dev/tests/server/run.mjs` (Dienst in Miniflare) und `ganz.mjs` (App, Dienst und `sw.js` zusammen, dazu Vergleich mit dem Skript), `dev/tests/claude-widget/run.mjs`, `vier.mjs`, `ganz.mjs`.
 - **Gegen das Echte** gehen nur `dev/tests/server/live.mjs` und `LIVE=1 … claude-widget/ganz.mjs` (mit Wegwerfkonten, räumen auf): nur, wenn Zeynel es will. `index.html` nie lokal öffnen und anmelden, `config.js` zeigt auf das echte Firebase.
 - **Screenshots:** `dev/tests/web/web_shot.html` ist die App ohne Tests, angemeldet als Testnutzer. Mit `devices['iPhone 13']` öffnen, Zustand per `page.evaluate` setzen (`S`, `LOGS`, `UI`, `render()`),
