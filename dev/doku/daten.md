@@ -21,9 +21,10 @@
 
 ## Abgleich (seit 25.12.2026, Kopf von `dev/src/js/abgleich.js`)
 
-- `state`, `m-…`, `kal`, `pic` (`dSyn`) haben drei Stände: **lokal** (gilt beim Start immer), **`SRV[k]`** (letzter Stand des Servers als Text) und **offen** = localStorage `<Konto>:o:<Dokument>` `{b: SRV, l: lokal}`.
+- `state`, `m-…`, `kal`, `pic` (`dSyn`) haben drei Stände: **lokal** (gilt beim Start immer), **`SRV[k]`** (letzter Stand des Servers als Text) und **offen** = localStorage `<Konto>:o:<Dokument>` `{b: SRV, l: lokal, u?: abgeschickt}`.
   Offen entsteht mit jeder Änderung sofort, übersteht Neustart und Abmelden und verschwindet erst, wenn der Server bestätigt hat und die Hauptkopie steht.
 - Änderung → `touch(k)` → `offenMerken(k)` → `flush()` → `dSenden(k)`: eine Transaktion aus Lesen, `m3(b,l,s)` und Schreiben, nur mit Netz. **Nie ein blindes `set` auf diese Dokumente:** Es liegt sonst ohne Netz in Firestores Warteschlange und überschreibt später Neueres.
+- Geht die Antwort verloren (Netz weg, App gleich geschlossen), weiß das Gerät nicht, ob es ankam. `UNT[k]` (im Merkzettel `u`) hält fest, was abgeschickt wurde; `dAnkam` erkennt es am Stand des Servers wieder. Sonst käme ein danach zurückgenommener Haken zurück.
 - `m3` führt Feld für Feld zusammen: Nur wenn beide Seiten dasselbe geändert haben, gewinnt dieses Gerät. Listen mit Kennung (`id`, `i`, `ab`) je Eintrag, geändert schlägt gelöscht, Zähler zählen beide weiter. Sonderfälle je Feld stehen in `M3W`. Neue Felder in `state` oder `m-…` brauchen dort nur dann etwas, wenn sie unteilbar sind.
 - Empfangen: `dKommt` (Meldung vom Server), `dAlt` (Stand aus Firestores Zwischenspeicher, füllt nur Lücken), `dNeu` (gibt es dort noch nicht). `ohneGdel` hält gelöschte Garmin-Einheiten gelöscht.
 - Fehler: `dNein` wiederholt immer seltener; Netz, Öffnen und jede neue Änderung versuchen es sofort. Bei unbekanntem Fehlercode hängt eine Transaktion des SDK für immer, darum davor `getIdToken()` mit Frist.

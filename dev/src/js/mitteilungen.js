@@ -116,7 +116,8 @@ async function pnZu(zu){try{const r=pnDarf()==='granted'&&await pnReg();if(r)for
 let pzWar=null,pzT=0,pzLauf=false,pzAb=0; // {k, at} zuletzt abgelegt
 const pzZeile=()=>pnGeht()&&TR()?`<div class="srow"><span class="sx">Mitteilung am Pausenende<small>${TR().pm&&!pnHier()?'Schalte dafür zuerst Mitteilungen ein':'Auch bei gesperrtem Handy'}</small></span>${swBtn(TR().pm,'tpm','Mitteilung am Ende der Pause')}</div>`:'';
 function pzSoll(){const R=UI.rest,W=UI.w;if(!R||!W||W.edit||!TR()||!TR().pm||!pnHier()||R.end<=NOW()||(wCur(W)<0&&!wFrei(W)))return null;const I=wbInfo(),body=wCur(W)<0?I.s:`${I.n} · ${I.s}`;return {k:R.end+body,at:R.end,body}}
-function pzMelden(ende){if(!USER||!cloudReady){pzWar=null;return}if(!pzWar&&!UI.rest)return;const s=pzSoll();
+function pzMelden(ende){if(!USER||!cloudReady){pzWar=USER?pzWar||(UI.rest&&UI.w&&TR()&&TR().pm?{k:'?',at:UI.rest.end}:null):null;return} // Neustart mitten in der Pause: beim Dienst liegt noch eine
+  if(!pzWar&&!UI.rest)return;const s=pzSoll();
   if((s?s.k:'')===(pzWar?pzWar.k:'')){clearTimeout(pzT);pzT=0;return}if(!s&&(pzWar.at<=NOW()+300||!pnHier())){pzWar=null;return} // schon gekommen
   if(pzLauf||NOW()<pzAb)return;if(!ende){if(!pzT)pzT=setTimeout(()=>{pzT=0;pzSend()},350);return}clearTimeout(pzT);pzT=0;pzSend(true)}
 async function pzSend(ende){const s=pzSoll(),g=wGer(),G=PND&&PND.d&&PND.d[g],uid=USER&&USER.uid;if(pzLauf||!G||!uid||(!s&&!pzWar))return;pzLauf=true;
