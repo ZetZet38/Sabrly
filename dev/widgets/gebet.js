@@ -5,7 +5,7 @@
 /* TEIL gebetstag */
 
 // Aus dem Auszug bleibt nur, was dieses Widget braucht
-const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), h: a.h.filter(x => !x.w && x.i !== a.p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) });
+const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), h: a.h.filter(x => !x.w && x.i !== a.p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) }), noetig = ["ph", 9];
 const zurueck = ctx => { const z = ctx.state.z; if (!z || ctx.now - z.at >= 10 * MIN) return null; const x = tag(ctx, z.n, 0)?.items[z.i]; return x?.st === "done" && x.m === z.m ? z : null; };
 // Pünktlichkeit 0–100, dieselbe Wertung wie pScore() in Sabrly
 const lin = (x, a, b, p, q) => (b <= a ? q : p + (q - p) * Math.min(1, Math.max(0, (x - a) / (b - a))));

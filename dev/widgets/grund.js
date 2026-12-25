@@ -1,6 +1,7 @@
 // GRUNDLAGEN, für alle Widgets gleich: Farben, Uhr, Schrift, Knöpfe, Ansicht vor dem Verbinden
 const MIN = 60000, DAY = 86400000, FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const TAG = { light: "#0A6B3A", dark: "#074226" }, NACHT = { light: "#074A2B", dark: "#05301D" }, INK = "#FFFFFF", GRAY = "#FFFFFFD0", GOLD = "#F0CE86", TIEF = "#06361F", SPUR = "#FFFFFF47";
+const ALT = "Öffne Sabrly einmal";   // der Auszug reicht nicht mehr bis heute
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const wand = (ms, zone) => { const p = {}; for (const { type, value } of formatOf("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date(ms))) p[type] = +value; return { n: dayAt(p.year, p.month, p.day), m: p.hour * 60 + p.minute, utc: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) }; };

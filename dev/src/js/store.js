@@ -85,7 +85,7 @@ function horchen(){clearTimeout(hoerT);if(unsub){try{unsub()}catch(e){}unsub=nul
       let changed=!cache&&!snap.docs.some(d=>d.id==='wid')&&!HP.has('wid')&&wDocStand(null);
       const L=war||cache||!snap.docChanges?snap.docs:snap.docChanges({includeMetadataChanges:true}).filter(c=>c.type!=='removed').map(c=>c.doc);war=cache;
       for(const doc of L){const k=doc.id;if(wartet(doc)||(cache&&dSyn(k)))continue;if(applyDoc(k,doc.data()))changed=true}
-      if(changed){sichernBald();renderIdle();pnBald()}if(!cache)ernNach();
+      if(changed){sichernBald();renderIdle();wBald(wEin?2500:300);pnBald()}if(!cache)ernNach();
       if(pendingKeys().length){if(Date.now()>=dRuhe)flushBald()}else if(!cache&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud');
     }catch(err){console.error(err)}finally{eMerkJetzt()}
   },()=>{clearTimeout(timer);if(!USER||USER.uid!==uid||(unsub&&unsub!==meins))return;unsub=null;cloudReady=false;setSync('err');hoerT=setTimeout(horchen,[3e4,12e4,6e5][Math.min(hoerN++,2)])});
@@ -104,7 +104,7 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
 let neuStart=()=>location.reload();

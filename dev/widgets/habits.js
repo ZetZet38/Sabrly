@@ -19,14 +19,18 @@ const dinge = ctx => {
 };
 const offen = ctx => dinge(ctx).filter(x => !x.fertig).length;
 const letzter = ctx => { const z = ctx.state.z; return z && ctx.now - z.at < 10 * MIN ? z : null; };
+// Vor dem Rechnen den neuesten Stand holen. Hängt das Netz, geht es nach 4 Sekunden mit dem letzten weiter, damit kein Tipp verloren geht
+const frisch = ctx => Promise.race([holen(ctx, kurz), sleep(4000)]);
 const abhaken = async (ctx, k) => {
-  const s = ctx.state, x = s.st === "da" && s.a ? dinge(ctx).find(y => y.k === k) : null; if (!x || x.fertig) return; let key = k, o = { v: 1 }, u = { v: 0 };
+  const s = ctx.state, such = () => (s.st === "da" && s.a ? dinge(ctx).find(y => y.k === k && !y.fertig) : null); let x = such(); if (!x) return;
+  if (x.art === "habit" && (x.l || x.x)) { await frisch(ctx); x = such(); if (!x) return; }   // Zähler und Teile: Sabrly oder ein anderes Widget kann schon weiter sein
+  let key = k, o = { v: 1 }, u = { v: 0 };
   if (x.art === "gebet") { o.m = x.m; u.m = x.m; } else if (x.l) { const on = teile(ctx, { i: x.id, g: +x.x.split("/")[1] }, k.slice(2, 12)); let i = 0; while (on.has(i)) i++; key += "#" + i; } else if (x.art === "habit") { o = { v: x.v + 1, b: x.v }; u = { v: x.v }; }
   s.z = { k: key, r: k, u, at: ctx.now }; s.k = { ...Object.fromEntries(Object.entries(s.k ?? {}).filter(([, at]) => ctx.now - at < 10 * MIN)), [k]: ctx.now }; await haken(ctx, key, o, x.art !== "habit" || x.v + 1 >= (+x.x.split("/")[1] || 1));
 };
 const nimmZurueck = async ctx => {
   const z = letzter(ctx), s = ctx.state; if (!z) return; const u = { ...z.u }; s.z = null; s.k = { ...s.k, [z.r]: 0 };
-  if (z.k[0] === "h" && !z.k.includes("#")) { await holen(ctx, kurz); if (s.st !== "da") return; u.b = Number(s.a.v[z.k.slice(2, 12)]?.[z.k.slice(13)]) || 0; }   // Zähler: Sabrly nimmt ihn nur zurück, wenn es den alten Stand kennt
+  if (z.k[0] === "h" && !z.k.includes("#")) { const d = z.k.slice(2, 12), i = z.k.slice(13); await frisch(ctx); if (s.st !== "da") return; u.v = Math.max(0, wert(ctx, { i }, d) - 1); u.b = Number(s.a.v[d]?.[i]) || 0; }   // Zähler: eins weniger als jetzt. Sabrly nimmt ihn nur zurück, wenn es den alten Stand (b) kennt
   await haken(ctx, z.k, u, false);
 };
 // Wechsel für den Zeitplan: Gebete, Tagesbeginn, Ende von „Rückgängig“

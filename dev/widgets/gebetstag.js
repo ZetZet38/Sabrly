@@ -1,6 +1,6 @@
 // GEBETSTAG: Zeitfenster und Haken eines Tages, für alle Widgets gleich
 const gebetKurz = a => {
-  const p = a.p, tage = p ? Object.keys(p.z).sort().slice(0, 26) : [];
+  const p = a.p, tage = p ? Object.keys(p.z).sort() : [];
   return { p: p ? { b: p.b, s: p.s, l: p.l, z: Object.fromEntries(tage.map(d => [d, p.z[d]])) } : null, g: Object.fromEntries(tage.filter(d => a.d[d]).map(d => [d, { on: a.d[d].h?.[p.h] ?? [], pt: a.d[d].pt ?? {}, pm: a.d[d].pm ?? {} }])) };
 };
 // Ein Tag: Zeitfenster wie in Sabrly (Asr endet b Minuten vor Maghrib), Haken aus dem Auszug und aus dem Eingang. m = Minute seit Beginn dieses Tages
