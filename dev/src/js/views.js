@@ -1,8 +1,8 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-// Neu zeichnen, sobald es niemanden stört: nicht beim Tippen, Wischen, Ziehen, Scannen und nicht, solange ein Blatt von unten offen ist
-function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
+// Neu zeichnen, sobald es niemanden stört: nicht beim Tippen, Wischen, Ziehen, Scannen, nicht, solange ein Blatt von unten offen ist oder eben Abgehaktes noch steht (abZu zeichnet dann)
+function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||scLive()||ABW.some(x=>x.isConnected)){pendingRender=true;return}render()}
 const nachholen=()=>{if(pendingRender)renderIdle()};
 document.addEventListener('focusout',()=>setTimeout(nachholen,0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.

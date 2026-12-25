@@ -49,7 +49,7 @@
 ## Bedienung
 
 - **Klicks** laufen über `ACT[data-a]` in `bedienung.js`. `doppelt(el,e)`: Ein zweiter Tipp an derselben Stelle innerhalb von 400 ms zählt nur, wenn dort noch derselbe Knopf steht; Aktionen aus `EINMAL` (Löschen, „Nochmal tippen“) nie doppelt. Neue solche Aktionen dort eintragen. `click()` in Tests hat `detail` 0 und umgeht den Schutz, echte Tipps mit `touchscreen.tap`.
-- **Neu zeichnen von außen** (Abgleich, Tageswechsel) nur über `renderIdle()`: Es wartet, solange jemand tippt, wischt oder ein Blatt offen ist, `nachholen()` holt es nach. Felder ohne eigenen Speicher stehen in `LOSE`, ihr Text übersteht das Neuzeichnen.
+- **Neu zeichnen von außen** (Abgleich, Tageswechsel) nur über `renderIdle()`: Es wartet, solange jemand tippt, wischt, ein Blatt offen ist oder eben abgehakte Aufgaben noch stehen (`ABW`), `nachholen()` holt es nach. Felder ohne eigenen Speicher stehen in `LOSE`, ihr Text übersteht das Neuzeichnen.
 - Tippflächen mindestens rund 40 px (per `::before` vergrößert), Test `bed`.
 
 ## iPhone und PWA
