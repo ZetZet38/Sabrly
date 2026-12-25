@@ -114,7 +114,8 @@ async function wAltKasten(){const p=wPend();if(!p||wKasten||!wKonf())return;try{
 async function wTrennen(){if(!WID)return;while(wRun)await wRun;await wSync(); // was noch im Eingang liegt, kommt vorher an
   let frei;wRun=new Promise(r=>frei=r); // solange kein Abgleich: Er legte sonst einen neuen Auszug an, den niemand mehr löscht
   try{try{const T=await wTok();await wCommit(T.id,[{delete:wDoc(T.uid,'auszug')},{delete:wDoc(T.uid,'ein')}]);await wAuth('delete',{idToken:T.id})}catch(e){if(!wWeg(e))throw e}
-    await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
+    const w=PND&&PND.x?Date.now():0;await Promise.all([dataCol().doc('wid').delete(),w&&dataCol().doc('push').set({w},{merge:true})]);if(w&&PND){PND={...PND,w};pnBald(0)} // w: neuer Zugang zum Stummschalten
+    WID=null;WT=null;wStand('');wSchon({});wLok(':wam','');clearTimeout(wT);wT=0}finally{wRun=null;frei(false)}}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;if(war||!n){wStand('');wSchon({})}} // beim Öffnen (war leer) gilt noch, was zuletzt gesendet und übernommen wurde
   if(n)wBald(600);return true}

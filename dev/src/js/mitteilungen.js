@@ -2,7 +2,7 @@
    Sabrly rechnet selbst aus, wann welche Mitteilung kommt (pnPlan), verschlüsselt die Texte auf diesem Gerät (pnChiff) und legt den Plan beim kleinen Dienst ab
    (window.PUSH_URL, Code in server/mitteilungen.js). Der kennt nur Zeitpunkte und undurchsichtige Kennungen und schickt zur richtigen Zeit weiter.
    Ändert sich etwas (Haken, Training beendet, neue Aufgabe), ersetzt pnSync() den Plan. Damit ist jede überflüssige Erinnerung sofort weg.
-     Dokument „push“  {x: geheimer Schlüssel für die Kennungen, d:{Gerät:{e Adresse, p, a Schlüssel des Geräts, n Name, t} | 0 = abgemeldet}, sc: 0 = Scriptable plant nichts mehr}
+     Dokument „push“  {x: geheimer Schlüssel für die Kennungen, d:{Gerät:{e Adresse, p, a Schlüssel des Geräts, n Name, t} | 0 = abgemeldet}, sc: 0 = Scriptable plant nichts mehr, w: zuletzt alle Claude-Widgets getrennt, seitdem gilt ein neuer Zugang zum Stummschalten}
      lokal :mit       {h:{Prüfwert: Zeit}, z: zuletzt abgelegt, bis, n, k: Zugang zum Stummschalten, g:{Eingangs-Kennung: Gruppe}, am: Stand beim Dienst, st: 1 = seitdem stummgeschaltet}
    Ohne PUSH_URL bleibt alles beim Weg über Scriptable. */
 let PND=null,PNL=null,pnT=0,pnRun=null,pnNoch=false,pnVers=0,pnXK=null,pnErr='',pnNr=1,pnOk=0,pnAb=0,pnTakt=4e3; // pnNr zählt Änderungen, pnOk: so weit kennt sie der Dienst. Gleich = seitdem ist nur Zeit vergangen. pnAb: letzter Plan abgeschickt, pnTakt: frühestens so lange danach der nächste
@@ -98,8 +98,8 @@ function pnSync(ende){if(!pnKonto()||!cloudReady||!PND.x||navigator.onLine===fal
     const ohne=WID&&!wEin?{w:1}:{},nr=pnNr,now=NOW(),{L,zu}=pnPlan(now),D=pnDev(),alt=pnL().h,ger=D.map(([k,v])=>k+v.p).join('|'),B=[],g={};
     for(const o of L){const h=await pnKenn(['h',o.id,o.at,o.ttl,o.title,o.body,o.l,ger].join('\n'));if(o.at<=now&&!alt[h])continue; // schon vorbei zählt nur, wenn es bereits geplant war
       const gr=await pnKenn('g'+o.g);if(/^[pht]_/.test(o.g))g[o.g]=gr;B.push({o,h,i:await pnKenn('i'+o.id),t:o.at,l:Math.round(o.ttl*60),g:gr})}
-    pnZu(zu);const da=new Set(B.map(x=>x.h));if(B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
-    let mit=new Set(B.filter(x=>!alt[x.h]).map(x=>x.h));const s=await pnKenn('still');
+    pnZu(zu);const s=await pnKenn('still'+(PND?.w||'')),neuK=!!pnL().k&&!pnL().k.endsWith('.'+s),da=new Set(B.map(x=>x.h));if(!neuK&&B.every(x=>alt[x.h])&&!Object.entries(alt).some(([h,t])=>t>now&&!da.has(h))&&now-(pnL().z||0)<432e5&&!pnL().st){pnOk=nr;return true}
+    let mit=new Set(B.filter(x=>!alt[x.h]).map(x=>x.h));
     for(let n=0;n<3;n++){const p=[];for(const x of B){const e={h:x.h,i:x.i,t:x.t,l:x.l,o:x.g};if(mit.has(x.h)){const txt=pnText(x.o);x.c||(x.c=Object.fromEntries(await Promise.all(D.map(async([k,v])=>[k,await pnChiff(v,txt)]))));e.c=x.c}p.push(e)}
       if(!USER||USER.uid!==uid||(pnNoch&&document.hidden))return false;pnAb=Date.now();const r=await pnRuf('/plan',{g:Object.fromEntries(D.map(([k,v])=>[k,v.e])),s,p,...ohne,v:pnL().am,neu:nr===pnOk?0:1},ende);if(!USER||USER.uid!==uid)return false;
       if(r.st===409&&r.j.fehlt){mit=new Set([...mit,...r.j.fehlt]);continue}if(r.st!==200)throw new Error('HTTP '+r.st);if(r.j.alt)return true; // ein anderes Gerät hat inzwischen geplant, hier ist nichts Neues
