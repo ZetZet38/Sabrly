@@ -120,6 +120,8 @@ await step('Widgets getrennt: neuer Zugang',async()=>{await ruhe();const R0=wind
   const D=cloud('push');for(const [was,s] of [['ein anderes Gerät zieht nach',s0],['auch gleich nach dem Update',undefined]]){PNL={...pnL(),k:k0,s};pnLok(PNL);PND={...PND,w:undefined};pnDocStand(clone(D));await ruhe();await bis(()=>pnL().k===k1);ok(was,pnL().k===k1&&P.plan.s===k1.split('.').pop(),pnL().k.slice(-8))}
   PNL={...pnL(),k:k0};n=plaene();await pnSync();ok('der Dienst kennt schon einen jüngeren: kein Aufruf nach dem anderen',plaene()===n);PNL={...pnL(),k:k1};
   ok('schickt mit, seit wann der Zugang gilt',P.ruf.filter(r=>r.pf==='/plan').pop().b.sn===cloud('push').w);
+  // Wechsel, während gerade gerechnet wird: Zugang und Zeit gehören immer zusammen
+  {const w0=PND.w,K0=pnKenn,s1=P.plan.s;PNL={...pnL(),h:{}};pnKenn=async s=>{const r=await K0(s);if(s.startsWith('still'))PND={...PND,w:w0+5};return r};await pnSync();pnKenn=K0;const b=P.ruf.filter(r=>r.pf==='/plan').pop().b;ok('Zugang und Zeit passen zusammen',b.s===s1&&b.sn===w0,[b.s===s1,b.sn-w0]);PND={...PND,w:w0};await pnSync()}
   // ein Schreiben scheitert: zweiter Versuch holt alles nach, auch mit einmal vorgestellter Uhr
   an();const w1=Date.now()+9e8;PND={...PND,w:w1};__store.set('users/u1/data/push',{...cloud('push'),w:w1});await pnSync();await ruhe();const k2=pnL().k;__denyEinmal='push';ok('Schreiben scheitert: Fehler, noch verbunden',await wTrennen().then(()=>0,()=>1)===1&&!!WID&&!!cloud('wid'));await wTrennen();ok('zweiter Versuch trennt',!WID&&!cloud('wid'));await ruhe();await bis(()=>pnL().k!==k2);ok('und der Zugang ist neu',cloud('push').w>w1&&pnL().k!==k2&&P.plan.s===pnL().k.split('.').pop(),[cloud('push').w,w1]);
   // Hilfskonto schon weg (Trennen brach ab), gleich ein neuer Code
