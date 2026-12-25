@@ -11,7 +11,7 @@ const post = async (what, url, body, card) => {
 };
 const doc = (uid, id) => DOCS + "/users/" + uid + "/data/" + id;
 // Eine leere oder halbe Antwort heißt nicht „nichts da“: Sonst verschwänden Haken aus der Anzeige
-const lesen = async (card, uid, ids) => { const L = await post("Auszug", FIRE + ":batchGet", { documents: ids.map(id => doc(uid, id)) }, card); if (!Array.isArray(L) || L.filter(x => x?.found || x?.missing).length < ids.length) throw new Error("Auszug unvollständig"); return ids.map(id => L.find(x => x?.found?.name?.endsWith("/data/" + id))?.found.fields ?? null); };
+const lesen = async (card, uid, ids) => { const L = await post("Auszug", FIRE + ":batchGet", { documents: ids.map(id => doc(uid, id)) }, card); if (!Array.isArray(L) || L.length < ids.length) throw new Error("Auszug unvollständig"); return ids.map(id => L.find(x => x?.found?.name?.endsWith("/data/" + id))?.found.fields ?? null); };
 // Tageskarte aus dem Schlüssel, gilt eine Stunde
 const karte = async () => {
   const z = zugang(), alt = storage.get("karte", null); if (!z) return null; if (alt && alt.bis > Date.now()) return alt.id;

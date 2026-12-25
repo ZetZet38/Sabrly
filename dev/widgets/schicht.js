@@ -21,7 +21,7 @@ const plan = (ctx, n) => {
 const heute = ctx => wand(ctx.now, ctx.timeZone);
 const hatPlan = ctx => { const n = heute(ctx).n; for (let i = -1; i < 14; i++) if (plan(ctx, n + i).s) return true; return false; };
 // Der letzte Tag, den der Auszug kennt, ist vorbei: Sabrly war lange nicht offen
-const zuEnde = ctx => { const a = ctx.state.a, L = [...Object.keys(a.k?.d ?? {}), ...Object.keys(a.w ?? {}).filter(w => Object.keys(a.w[w].s ?? {}).length).map(w => isoOf(Date.parse(w) / DAY + 6))].sort(); return L.length > 0 && L.at(-1) < isoOf(heute(ctx).n); };
+const zuEnde = ctx => { const a = ctx.state.a, W = Object.values(a.w ?? {}).some(x => Object.keys(x.s ?? {}).length) ? Object.keys(a.w) : [], L = [...Object.keys(a.k?.d ?? {}), ...W.map(w => isoOf(Date.parse(w) / DAY + 6))].sort(); return L.length > 0 && L.at(-1) < isoOf(heute(ctx).n); };
 // Welcher Tag groß dasteht: die Schicht, die gerade läuft (auch die Nacht von gestern), sonst heute, nach Feierabend morgen
 const dran = ctx => {
   const h = heute(ctx), M = (n, m) => zeitpunkt(n, m, ctx.timeZone);
@@ -69,7 +69,7 @@ widget = {
     const X = dran(ctx), P = X.P;
     if (f === "small") {
       const c = W / 5, T = Array.from({ length: 5 }, (_, i) => plan(ctx, P.n + 1 + i)), s = P.u ? null : P.s, ink = s ? TINTE : INK, oben = X.jetzt ? HStack({ spacing: 4 }, t("noch", 13, "semibold", { color: ink }), Text({ date: X.ms, style: "timer" }, { font: 13, weight: "semibold", color: ink, monospacedDigit: true, lineLimit: 1, fixedSize: true })) : t(X.morgen ? "Morgen" : "Heute", 13, "semibold", { color: ink });
-      return VStack(root, ZStack({ align: "leading", width: W, height: 76 }, RoundedRectangle({ radius: "concentric", fill: s ? TON[s.c] ?? TON.t : LEISE, width: W, height: 76 }), VStack({ align: "leading", spacing: 0, padding: { leading: 12 }, width: W, frameAlign: "leading" }, oben, t(name(P), 28, "bold", { color: ink, minScale: 0.5, accentable: true }), t(s ? (X.jetzt ? "bis " + hm(s.b) : zeiten(s)) : bisWann(ctx, P), 13, "semibold", { color: ink, minScale: 0.7, monospacedDigit: true }))),
+      return VStack(root, ZStack({ align: "leading", width: W, height: 76 }, RoundedRectangle({ radius: "concentric", fill: s ? TON[s.c] ?? TON.t : LEISE, width: W, height: 76 }), VStack({ align: "leading", spacing: 0, padding: { leading: 12, trailing: 8 }, width: W, frameAlign: "leading" }, oben, t(name(P), 28, "bold", { color: ink, minScale: 0.5, accentable: true }), t(s ? (X.jetzt ? "bis " + hm(s.b) : zeiten(s)) : bisWann(ctx, P).replace(" einmal", ""), 13, "semibold", { color: ink, minScale: 0.7, monospacedDigit: true }))),
         luft, baender(T, c, 18, 9, "tag"));
     }
     // Die Woche als Dienstplan, darunter Training und Termine
@@ -92,7 +92,7 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => { if (!ctx.state.a || !hatPlan(ctx)) return Icon("calendar-blank", { font: 28, label: "Sabrly Schicht" }); const X = dran(ctx), s = X.P.u ? null : X.P.s; return VStack({ spacing: 0 }, Icon(!X.P.da ? "calendar-blank" : !s ? "coffee" : s.y === 2 ? "moon" : s.y === 1 ? "sun-horizon" : "sun", { font: 17, style: "fill" }), Text(name(X.P), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }), X.morgen ? Text("morgen", { font: 11, lineLimit: 1 }) : s?.v != null ? Text(hm(X.jetzt ? s.b : s.v), { font: 11, monospacedDigit: true, lineLimit: 1 }) : null); },
+    circular: ctx => { const X = ctx.state.a && hatPlan(ctx) && dran(ctx); if (!X || !X.P.da) return Icon("calendar-blank", { font: 28, label: X ? "Heute kein Plan" : "Sabrly Schicht" }); const s = X.P.u ? null : X.P.s; return VStack({ spacing: 0 }, Icon(!s ? "coffee" : s.y === 2 ? "moon" : s.y === 1 ? "sun-horizon" : "sun", { font: 17, style: "fill" }), Text(name(X.P), { font: 15, weight: "semibold", lineLimit: 1, minScale: 0.6 }), X.morgen ? Text("morgen", { font: 11, lineLimit: 1 }) : s?.v != null ? Text(hm(X.jetzt ? s.b : s.v), { font: 11, monospacedDigit: true, lineLimit: 1 }) : null); },
     rectangular: ctx => {
       const L = { font: 15, lineLimit: 1, minScale: 0.7 }, V = (...x) => VStack({ align: "leading", spacing: 0, ...LEFT }, x); if (!ctx.state.a) return V(Text("Sabrly Schicht", { ...L, weight: "semibold" }), Text(ctx.state.st === "da" ? "Öffne Sabrly einmal" : "Nicht verbunden", L)); if (!hatPlan(ctx)) return V(Text("Sabrly Schicht", { ...L, weight: "semibold" }), Text(zuEnde(ctx) ? ALT : "Kein Schichtplan", L));
       const X = dran(ctx), P = X.P, M = plan(ctx, P.n + 1), s = P.u ? null : P.s, was = [...P.E.map(e => (e.v ? e.v + " " : "") + e.n), ...P.L.filter(x => !x.fertig).map(x => x.n)][0], b = !s ? bisWann(ctx, P) : M.da ? (X.morgen ? WT[M.i] : "Morgen") + " " + klein(M) : "";

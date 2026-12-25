@@ -30,7 +30,7 @@ widget = {
     if (ctx.state.st !== "da") return anfang(ctx, root, W, START);
     if (!ctx.state.a) return VStack(root, luft, t("Noch keine Daten", 17, "semibold"), g("Öffne Sabrly einmal", 13), luft, leise("Aktualisieren", "neu"));
     const D = wandTag(ctx), R = rosenTag(ctx, D, true), L = dinge(ctx), n = L.filter(x => !x.fertig).length, z = letzter(ctx), satz = lage(ctx, n), frei = satz === "Alles geschafft", alt = satz === ALT, sagt = "Dein Tag, " + satz;
-    if (f === "small") return VStack({ ...root, align: "center" }, rose(R, 98, { label: sagt }), luft, t(satz, alt ? 13 : 15, "semibold", { color: frei ? GOLD : INK, minScale: 0.8 }));
+    if (f === "small") return VStack({ ...root, align: "center" }, rose(R, 98, { label: sagt }), luft, t(alt ? "Öffne Sabrly" : satz, 15, "semibold", { color: frei ? GOLD : INK, minScale: 0.8 }));
     const eck = z ? rund("arrow-u-up-left", "Rückgängig", "zurueck", { color: INK, frameAlign: "center", clip: "circle", border: { color: "#FFFFFF66", width: 1 } }) : rund("arrow-clockwise", "Aktualisieren", "neu");
     // Nichts mehr zu tun: sagen, was als Nächstes kommt
     const ruhe = big => { const s = ctx.state.a.p && stand(ctx); return VStack({ align: "leading", spacing: 4, ...FULL, frameAlign: "leading" }, t(frei || alt ? satz : "Gerade nichts offen", big ? 20 : 17, "bold", { minScale: 0.8 }), s ? g(s.held.name + (s.held.jetzt ? " bis " : " ab ") + hm(s.held.at)) : null); };
