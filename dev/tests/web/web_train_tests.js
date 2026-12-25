@@ -726,7 +726,7 @@ await step('garmin',async()=>{
   // ein Tag ohne Einträge (das Widget schreibt dorthin)
   let d1=null;for(let i=1;i<20;i++){const d=addDays(t,-i),e=dayGet(d);if(!e||(!(e.tr||[]).length&&!(e.run||[]).length)){d1=d;break}}
   const k1=mkey(d1),ts0=pdate(d1).getTime()+15*3600e3+19*60e3;
-  const runG={id:'g-777',t:'easy',dur:2035,km:5.05,hr:164,max:181,g:{id:'777',n:'Dormagen Laufen',typ:'running',st:'11:58',ts:ts0-3*3600e3,kcal:427,te:3.8,ate:0,load:90,lbl:'LACTATE_THRESHOLD',z:[0,205,401,1261,168],cad:175,asc:19,stl:85,
+  const runG={id:'g-777',t:'easy',dur:2035,km:5.05,hr:164,max:181,g:{id:'777',n:'Musterstadt Laufen',typ:'running',st:'11:58',ts:ts0-3*3600e3,kcal:427,te:3.8,ate:0,load:90,lbl:'LACTATE_THRESHOLD',z:[0,205,401,1261,168],cad:175,asc:19,stl:85,
     km:[{t:419,h:155},{t:354,h:171},{t:432,h:164},{t:432,h:162},{t:376,h:170},{t:21,h:166,m:55}],seg:[{k:'r',t:223,m:544,h:148,p:'e'},{k:'w',t:65,m:98,h:152,p:'e'},{k:'r',t:492,m:1391,h:171},{k:'w',t:133,m:217,h:144,d:28},{k:'r',t:495,m:1289,h:172}],cv:{s:60,p:[419,354,0],h:[150,170,160],c:[170,172,118],a:[44,45,45]},
     lap:[{t:622,m:1609,h:159,x:181,i:5,tr:2},{t:664,m:1609,h:166,x:177,i:5,tr:2}],zb:[99,118,138,158,177,197],mhr:197,rhr:78,ivx:{p:'own',n:3,u:'min',len:8,pz:'2 min gehen',r:[{v:'5:54',h:171},{v:'6:24',h:172},{v:'6:15',h:170}]}}};
   const gaS={id:'888',k:'str',n:'Krafttraining',typ:'strength_training',st:'15:19',ts:ts0,dur:3604,hr:115,max:168,kcal:394,te:2.1,ate:1.4,load:31,z:[1564,1048,369,38,0]};
@@ -743,7 +743,7 @@ await step('garmin',async()=>{
   ok('garmin: run card with distance and pulse',qa('.thero.run .meta').some(m=>m.textContent.includes('5,05 km')&&m.textContent.includes('164')),qa('.thero.run .meta').map(m=>m.textContent).join('|'));
   // Lauf-Seite
   ACT.runedit({dataset:{d:d1,id:'g-777'}});await wait(20);
-  ok('garmin: run page shows Garmin card',!!q('.gcard')&&!!q('.gtop')&&q('.gtop .gtd').textContent.includes('11:58')&&q('.gtop .gtd b').textContent==='Dormagen Laufen');
+  ok('garmin: run page shows Garmin card',!!q('.gcard')&&!!q('.gtop')&&q('.gtop .gtd').textContent.includes('11:58')&&q('.gtop .gtd b').textContent==='Musterstadt Laufen');
   ok('garmin: overview on top',q('#view .gtop')===q('#view .card')&&q('.gtop .gbig b').textContent==='5,05'&&['164','6:43','33:55','427'].every(v=>q('.gtop .gq').textContent.includes(v)),q('.gtop')&&q('.gtop').textContent);
   ok('garmin: km rows',qa('.gkm>div:not(.hd)').length===6&&qa('.gkm>div:not(.hd) b')[1].textContent==='5:54',qa('.gkm>div:not(.hd) b').map(b=>b.textContent).join());
   ok('garmin: last partial km',qa('.gkm>div:not(.hd)')[5].firstElementChild.textContent==='0,06'&&qa('.gkm>div:not(.hd) b')[5].textContent==='6:22',qa('.gkm>div:not(.hd)')[5].textContent);

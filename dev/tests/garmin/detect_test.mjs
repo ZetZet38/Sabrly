@@ -1,4 +1,4 @@
-// Erkennung mit Zeynels echten Abschnitten prüfen
+// Erkennung mit Abschnitten prüfen, wie die Uhr sie aufzeichnet
 import { loadGarmin } from './garmin_block.mjs';
 const G = loadGarmin(['gAnalyze','gRoles']);
 const S = (k, t, m, h) => ({ k, t, m, h });

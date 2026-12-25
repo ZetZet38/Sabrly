@@ -1,5 +1,5 @@
 // Erzeugt Test-Aufzeichnungen für tests/widget/fixtures. Aufruf aus dev/tests/garmin: node gen_rwd.mjs z2
-// FIT wie Zeynels Lauf vom 9.11.: Lauf/Geh-Abschnitte (split 17/18/22), Runden je Meile (Intensität „interval“), Zonen
+// FIT mit allem, was die Uhr aufzeichnet: Lauf/Geh-Abschnitte (split 17/18/22), Runden je Meile (Intensität „interval“), Zonen
 import fs from 'fs'; import { Encoder, Profile } from '@garmin/fitsdk'; import { zipSync } from 'fflate';
 const D = s => new Date(s * 1000), t0 = Date.UTC(2026, 10, 9, 10, 58, 38) / 1000;
 const Z2 = process.argv[2] === 'z2';
@@ -19,5 +19,5 @@ let st = t0;
 segs.forEach(([k, dur, m, hr], j) => { enc.onMesg(312, { splitType: k === 'r' ? 'rwdRun' : k === 'w' ? 'rwdWalk' : 'rwdStand', totalElapsedTime: dur, totalTimerTime: dur, totalDistance: m, avgHeartRate: hr, maxHeartRate: hr + 10, startTime: D(Math.round(st)), messageIndex: j }); st += dur; });
 enc.onMesg(Profile.MesgNum.TIME_IN_ZONE, { timestamp: D(t0), referenceMesg: 'session', referenceIndex: 0, timeInHrZone: [0, 0, 205, 401, 1260.5, 168, 0], hrZoneHighBoundary: [99, 118, 138, 158, 177, 197], hrCalcType: 'percentMaxHr', maxHeartRate: 197, restingHeartRate: 78 });
 enc.onMesg(Profile.MesgNum.SESSION, { timestamp: D(t), startTime: D(t0), sport: 'running', totalElapsedTime: i, totalTimerTime: i, totalDistance: total, avgHeartRate: 164, maxHeartRate: 181, numLaps: lapsAt.length });
-fs.writeFileSync('../widget/fixtures/' + (Z2 ? 'z2.zip' : 'rwd.zip'), Buffer.from(zipSync({ [(Z2 ? '24995649438' : '25018176793') + '_ACTIVITY.fit']: new Uint8Array(enc.close()) })));
+fs.writeFileSync('../widget/fixtures/' + (Z2 ? 'z2.zip' : 'rwd.zip'), Buffer.from(zipSync({ [(Z2 ? '30000000003' : '30000000001') + '_ACTIVITY.fit']: new Uint8Array(enc.close()) })));
 console.log('records', recs.length, 'dist', total.toFixed(1), 'laps', lapsAt.length);

@@ -7,8 +7,8 @@ module.exports = async ({ run, ok, loggedIn, goodRoute }) => {
   const EXP = Math.floor(Date.now() / 1000) + 86400;
   const JWT = b64u({ alg: 'RS256' }) + '.' + b64u({ exp: EXP, sub: 'x??>?~', scope: ['READ_FITNESS'] }) + '.c2lnbmF0dXJl';
   const JWT2 = JWT.replace('c2lnbmF0dXJl', 'bmV1ZXJUb2tlbg');
-  const run1 = { activityId: 20001, activityName: 'Dormagen Intervalle', startTimeLocal: '2026-11-09 18:00:00', activityType: { typeKey: 'running' }, distance: 3390, duration: 1320, averageHR: 148, maxHR: 180, lapCount: 6,
-    startLatitude: 51.0961, startLongitude: 6.8402, endLatitude: 51.0962, endLongitude: 6.8403, ownerDisplayName: 'zeynel_a', ownerFullName: 'Zeynel A', ownerProfileImageUrlSmall: 'https://img', userProfileId: 99, deviceId: 3456789012, locationName: 'Dormagen',
+  const run1 = { activityId: 20001, activityName: 'Musterstadt Intervalle', startTimeLocal: '2026-11-09 18:00:00', activityType: { typeKey: 'running' }, distance: 3390, duration: 1320, averageHR: 148, maxHR: 180, lapCount: 6,
+    startLatitude: 12.3451, startLongitude: 34.5602, endLatitude: 12.3452, endLongitude: 34.5603, ownerDisplayName: 'max_m', ownerFullName: 'Max M', ownerProfileImageUrlSmall: 'https://img', userProfileId: 99, deviceId: 3456789012, locationName: 'Musterstadt',
     splitSummaries: [{ splitType: 'INTERVAL_ACTIVE', noOfSplits: 2, distance: 800 }, { splitType: 'INTERVAL_RECOVERY', noOfSplits: 2 }], vO2MaxValue: 52 };
   const str1 = { activityId: 20002, activityName: 'Krafttraining', startTimeLocal: '2026-11-08 17:00:00', activityType: { typeKey: 'strength_training' }, duration: 600, averageHR: 110, maxHR: 150, lapCount: 1, totalSets: 2, totalReps: 18,
     summarizedExerciseSets: [{ category: 'BENCH_PRESS', reps: 18, volume: 1100, sets: 2 }] };
@@ -33,7 +33,7 @@ module.exports = async ({ run, ok, loggedIn, goodRoute }) => {
         if (r.headers.Accept !== (/download-service/.test(p) ? 'application/zip, application/x-zip-compressed, application/octet-stream' : 'application/json')) return { status: 406, text: 'bad accept' };
         if (p.startsWith('/activitylist-service/activities/search/activities?')) return over.list ? over.list() : { status: 200, json: LIST };
         let m;
-        if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return { status: 200, json: { activityId: +m[1], locationName: 'Dormagen', summaryDTO: { startLatitude: 51.09, averageHR: 148, distance: 3390, elevationGain: 12 }, splitSummaries: run1.splitSummaries } };
+        if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return { status: 200, json: { activityId: +m[1], locationName: 'Musterstadt', summaryDTO: { startLatitude: 12.34, averageHR: 148, distance: 3390, elevationGain: 12 }, splitSummaries: run1.splitSummaries } };
         if ((m = p.match(/^\/activity-service\/activity\/(\d+)\/workouts$/))) return { status: 200, json: [] };
         if ((m = p.match(/^\/activity-service\/activity\/(\d+)\/splits$/))) return { status: 404, text: '' };
         if ((m = p.match(/^\/activity-service\/activity\/(\d+)\/(typedsplits|exerciseSets|hrTimeInZones)$/))) return over.probe500 ? { status: 500, text: '<html>Fehlerseite</html>' } : { status: 403, json: { message: 'not permitted' } };
@@ -56,15 +56,15 @@ module.exports = async ({ run, ok, loggedIn, goodRoute }) => {
       ok('garmin: all GETs use Bearer token', g.calls.bearer.length > 10 && g.calls.bearer.every(b => b === 'Bearer ' + JWT), g.calls.bearer.length);
       ok('garmin: report copied', /^SABRLY GARMIN-TEST v1/.test(rep) && titles(ctx).includes('✓ Bericht kopiert'), titles(ctx));
       ok('garmin: report viewable', ctx.board.quick.length === 1 && ctx.board.quick[0] === rep);
-      ok('garmin: list lines', rep.includes('2026-11-09 18:00 | running | Dormagen Intervalle | 3.39 km | 22:00 | HF 148/180 | Runden 6 | id 20001') && rep.includes('| strength_training |') && rep.includes('| walking |'), rep.slice(0, 900));
+      ok('garmin: list lines', rep.includes('2026-11-09 18:00 | running | Musterstadt Intervalle | 3.39 km | 22:00 | HF 148/180 | Runden 6 | id 20001') && rep.includes('| strength_training |') && rep.includes('| walking |'), rep.slice(0, 900));
       ok('garmin: deep dives run+strength+other (no duplicate)', (rep.match(/^=== /gm) || []).length === 3, (rep.match(/^=== .*/gm) || []).join('\n'));
       ok('garmin: laps from FIT', /Runden: 6/.test(rep) && rep.includes('#2 active/time · 400 m · 2:00 · 5:00/km · HF 170/176 · Kad 168'), rep);
       ok('garmin: strength sets from FIT', /set \(3\):/.test(rep) && /"3":10/.test(rep), rep);
       ok('garmin: non-zip download reported, test continues', /\[Aufzeichnung\] Status 200 · \d+ B\n.*FIT-Fehler|Keine ZIP- und keine FIT-Datei/.test(rep), rep.split('=== walking')[1]);
       ok('garmin: probes reported', rep.includes('[splits] Status 404') && rep.includes('[exerciseSets] Status 403') && rep.includes('[workouts] Status 200 · []'), rep);
       ok('garmin: no location / owner / device id / key / token in report',
-        !/51\.09|6\.840|612345678|81234567|zeynel_a|Zeynel A|https:\/\/img|3456789012|Dormagen"|userProfileId/.test(rep) && !rep.includes(KEY) && !rep.includes(JWT.split('.')[2]) && !rep.includes(JWT), rep.match(/51\.09|6\.840|612345678|81234567|zeynel_a|Zeynel A|img|3456789012|Dormagen"|userProfileId/g));
-      ok('garmin: activity name kept', rep.includes('Dormagen Intervalle'));
+        !/12\.34|34\.560|612345678|81234567|max_m|Max M|https:\/\/img|3456789012|Musterstadt"|userProfileId/.test(rep) && !rep.includes(KEY) && !rep.includes(JWT.split('.')[2]) && !rep.includes(JWT), rep.match(/12\.34|34\.560|612345678|81234567|max_m|Max M|img|3456789012|Musterstadt"|userProfileId/g));
+      ok('garmin: activity name kept', rep.includes('Musterstadt Intervalle'));
       ok('garmin: list fetched with limit', g.calls.paths.includes('GET /activitylist-service/activities/search/activities?start=0&limit=20'), g.calls.paths.join('\n'));
     }); }
   // 2) Schlüssel aus der Zwischenablage, Zwischenablage danach geleert (vor dem Bericht)

@@ -445,9 +445,9 @@ await step('gebet',async()=>{
   // Unterwegs + Einstellungen
   setg('sgebet');ok('Gebet settings show times',q('.ptimes')&&q('.ptimes').textContent.includes('05:00')&&q('.ptimes').textContent.includes('18:30'),q('.ptimes')&&q('.ptimes').textContent);
   click('[data-a="pbuf"][data-dir="5"]');ok('Asr buffer +5',PS().buf===35);click('[data-a="pbuf"][data-dir="-5"]');
-  ORTE=[{id:10977,name:'Dormagen',state:'Nordrhein-Westfalen',country:'Deutschland',lat:51.0968,lon:6.8317,n:'dormagen'},{id:11019,name:'Koln',state:'Nordrhein-Westfalen',country:'Deutschland',lat:50.93,lon:6.95,n:'koln'},{id:14833,name:'Tokyo',state:'Japonya',country:'Japan',lat:35.68,lon:139.69,n:'tokyo'}];
+  ORTE=[{id:10977,name:'Dresden',state:'Sachsen',country:'Deutschland',lat:51.05,lon:13.74,n:'dresden'},{id:11019,name:'Koln',state:'Nordrhein-Westfalen',country:'Deutschland',lat:50.93,lon:6.95,n:'koln'},{id:14833,name:'Tokyo',state:'Japonya',country:'Japan',lat:35.68,lon:139.69,n:'tokyo'}];
   click('[data-a="pcity"][data-m="travel"]');ok('travel page',UI.page&&UI.page.t==='pcity'&&!!q('#pc-until'));
-  typeIn('#pc-q','köl');ok('search with umlaut',q('#pc-list').textContent.includes('Koln')&&!q('#pc-list').textContent.includes('Dormagen'),q('#pc-list').textContent);
+  typeIn('#pc-q','köl');ok('search with umlaut',q('#pc-list').textContent.includes('Koln')&&!q('#pc-list').textContent.includes('Dresden'),q('#pc-list').textContent);
   typeIn('#pc-until',addDays(t,2));click('[data-a="pcset"][data-id="11019"]');await wait(800);
   ok('travel set',PS().travel&&PS().travel.id===11019&&PS().travel.until===addDays(t,2)&&UI.page?.t==='sgebet'&&cloud('state').settings.prayer.travel.id===11019);
   ok('travel used for its days, past days keep snapshot',cityFor(addDays(t,1)).id===11019&&cityFor(addDays(t,3)).id===99999&&pzFor(t)&&dayGet(t).pc===99999);
