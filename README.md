@@ -32,6 +32,13 @@ Einstellungen öffnet der runde Knopf oben links auf Heute.
 - **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen. Die Kacheln Hoch, Normal, Niedrig filtern die Liste.
   Oben steht, wie viel heute noch offen ist; der Bogen füllt sich mit jeder erledigten Aufgabe. Unter „Erledigt“ stehen nur die Aufgaben dieser Woche oder dieses Monats.
 
+## Ohne Netz und mit mehreren Geräten
+
+- Sabrly startet auch ohne Netz. Alles, was du dann einträgst, liegt sofort auf dem Handy und geht ins Konto, sobald wieder Netz da ist.
+- Nutzt du Sabrly auf zwei Geräten, führt es beide Stände zusammen. Nur wenn beide genau dasselbe geändert haben, zählt das Gerät, das zuletzt speichert.
+- Eine neue Fassung kommt beim nächsten Öffnen. War Sabrly nur kurz im Hintergrund, schließ es ganz und öffne es neu.
+- Beim Abmelden verschwindet alles vom Gerät, außer dem, was noch nicht im Konto ist.
+
 ## Mitteilungen
 
 ### Direkt aus Sabrly
@@ -179,7 +186,7 @@ Nachgetragene Trainings haben keine Zeiten (Minuten sind dann geschätzt).
 Ein gespeichertes Training antippen öffnet die **Zusammenfassung** (Minuten, Sätze, Tonnen, Bestwerte, Zeiten, Übungen, Garmin, Vorschläge);
 oben rechts „Bearbeiten“, nach dem Speichern bist du wieder in der Zusammenfassung. Wischen → „Ändern“ öffnet direkt die Bearbeitung.
 Ganz unten unter „Letzte Trainings“ stehen die letzten fünf Krafttrainings und Läufe, neueste zuerst; einen Lauf antippen öffnet ihn.
-„Ganzer Verlauf“ zeigt alle Einheiten nach Monaten, auf Wunsch nur Kraft oder nur Läufe.
+„Ganzer Verlauf“ zeigt die letzten sechs Monate, ältere holst du mit „Ältere anzeigen“ dazu, auf Wunsch nur Kraft oder nur Läufe.
 **Aufwärmen:** Oben im Training läuft die Aufwärmzeit bis zu deinem ersten abgehakten Arbeitssatz oder bis du einen EMOM startest; tippe an, was du gemacht hast
 (Rad, Laufband, Mobility, Aufwärmsätze). Die Satznummer antippen macht den Satz zum Aufwärmsatz (blaues „A“), ⋯ → „Aufwärmsatz davor“ fügt einen mit halbem Gewicht ein.
 Aufwärmsätze zählen nicht für Progression, Bestwerte, Tonnen und Wochensätze.
