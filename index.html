@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="44de800c8d">
+<meta name="fassung" content="55e08d14da">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4195,6 +4195,7 @@ function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||w
       const j=wAuszug(),W=[],ueber=!!was[1]&&j===wStand()&&aus?.fields?.j?.stringValue!==j;if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
       if(da.length&&fest)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
       if(W.length)try{await wCommit(T.id,W,ende)}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e;continue} // inzwischen kam ein neuer Haken: noch einmal lesen
+      if(!USER||USER.uid!==uid||WID?.u!==T.uid)return false; // inzwischen abgemeldet oder woanders getrennt: hier nichts mehr merken
       wStand(ueber?'':j);if(ueber)wBald(4e3);if(fest){wSchon({});if(!fremd)wLok(':wam',today())}wFehl=0;return true}
     return false}catch(e){WT=null;if(++wFehl<=4)wBald([5e3,3e4,12e4,6e5][wFehl-1]);return false}finally{wRun=null;if(wNoch){wNoch=false;wBald(400)}}})()}
 
