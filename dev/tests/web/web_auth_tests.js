@@ -26,12 +26,16 @@ UI.page.x=9;fotoPlace();ok('picture always fills the circle',q('#foto-img').styl
 q('[data-a="fotosave"]').click();await w(250);const GPIC=PIC;ok('picture saved small, back in settings',/^data:image\/jpeg;base64,/.test(PIC)&&PIC.length<60000&&UI.page.t==='mehr'&&!!q('.avatar.pic')&&localStorage.getItem('sabrly-v1:guest:pic')===PIC,PIC.length);
 {const im=new Image();im.src=PIC;await im.decode();const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(160,160,1,1).data;ok('saved crop is the chosen part, 320 px',im.naturalWidth===320&&im.naturalHeight===320&&d[0]>180&&d[2]<40,[...d].join())}
 q('[data-v="skonto"]').click();
+// laufendes Training als Gast: zieht mit ins neue Konto
+const TRN={days:[{id:'d1',name:'Push',blocks:[{k:'ex',id:'b1',e:'dips',p:[{k:0,r:9}],lo:8,hi:12,rest:60}]}]},WO=u=>localStorage.getItem('sabrly-v1:'+u+':wo');
+S.training=normTraining(TRN);UI.tab='training';UI.page=null;UI.stack=[];render();wStart('d1',today());UI.w.it[0].sets[0].done=true;wPersist();ok('Gast: laufendes Training liegt auf dem Gerät',!!WO('guest'));localStorage.setItem('sabrly-v1:guest:vor-ernaehrung','{}');UI.tab='heute';UI.page={t:'skonto'};UI.stack=[{t:'mehr'}];render();
 // signup from guest adopts data
 q('[data-a="alogin"]').click();ok('signup screen',MODE==='auth'&&q('[data-a="amode"][data-v="signup"]').classList.contains('on'));
 type('#a-mail','freund@x.de');type('#a-pw','sport123');q('[data-a="asubmit"]').click();await w(700);
 ok('signed in as new user',MODE==='cloud'&&USER&&USER.email==='freund@x.de');
 const st=__store.get('users/'+USER.uid+'/data/state');ok('guest habit uploaded',!!st&&st.habits.some(h=>h.name==='Gast Habit'),JSON.stringify(st&&st.habits.map(h=>h.name)));
 ok('guest store cleared',!localStorage.getItem('sabrly-v1:guest'));
+ok('laufendes Training geht im Konto weiter',UI.w&&UI.w.it[0].sets[0].done&&(wPersist(),!!WO(USER.uid)));ok('beim Gast bleibt nichts zurück',!Object.keys(localStorage).some(k=>k.startsWith('sabrly-v1:guest')),Object.keys(localStorage).filter(k=>k.startsWith('sabrly-v1:guest')).join());wClear();
 ok('sync ok',SYNC==='cloud',SYNC);
 // tick + persists
 q('#tab-heute').click();const b=q('[data-a="tog"][data-h="h-lesen"]');b.click();await w(500);
@@ -39,8 +43,10 @@ const mk=mkey(today());ok('guest picture moved into the account',PIC===GPIC&&__s
 ok('tick saved to cloud',__store.get('users/'+USER.uid+'/data/'+mk)?.days?.[today()]?.h?.['h-lesen']===1);
 const uid2=USER.uid;
 // logout
-q('[data-a="settings"]').click();q('[data-v="skonto"]').click();q('[data-a="alogout"]').click();ok('logout needs confirm',MODE==='cloud');q('[data-a="alogout"]').click();await w(100);
+q('[data-a="settings"]').click();q('[data-v="skonto"]').click();q('[data-a="alogout"]').click();ok('logout needs confirm',MODE==='cloud');
+const SP=[];fs.terminate=async()=>{SP.push('zu')};fs.clearPersistence=async()=>{SP.push('leer')};if(typeof neuStart==='function')neuStart=()=>{SP.push('neu')};q('[data-a="alogout"]').click();await w(100);
 ok('logged out → auth screen',MODE==='auth'&&!USER&&!!q('#a-mail'));
+ok('Abmelden räumt das Gerät auf: auch der Zwischenspeicher der Datenbank geht, dann Neustart',SP.join()==='zu,leer,neu',SP.join());ok('kein Eintrag des Kontos mehr da',!Object.keys(localStorage).some(k=>k.includes(uid2)),Object.keys(localStorage).join());
 ok('local cache removed',!localStorage.getItem('sabrly-v1:'+uid2)&&getLast()===null);
 ok('picture gone after logout',!PIC&&!localStorage.getItem('sabrly-v1:'+uid2+':pic')&&!localStorage.getItem('sabrly-v1:guest:pic'));
 // login other user: no leak
@@ -53,6 +59,11 @@ ok('u1 cloud untouched by guest',!__store.get('users/u1/data/state').habits.some
 // write error shows
 window.__denyWrites=true;q('#tab-heute').click();q('[data-a="mood"][data-v="5"]').click();await w(600);
 ok('write error visible',SYNC==='err'&&!q('#toast').hidden,SYNC);window.__denyWrites=false;
+// Anmelden in ein bestehendes Konto: Das laufende Training des Gasts bleibt beim Gast, das eigene des Kontos kommt zurück
+S.training=normTraining(TRN);touch('state');UI.tab='training';UI.page=null;UI.stack=[];render();wStart('d1',today());UI.w.it[0].sets[0].r='7';wPersist();await w(600);UI.tab='heute';UI.page={t:'skonto'};UI.stack=[{t:'mehr'}];render();q('[data-a="alogout"]').click();q('[data-a="alogout"]').click();await w(500);
+ok('laufendes Training übersteht das Abmelden',MODE==='auth'&&!UI.w&&/"r":"7"/.test(WO('u1')||''));q('[data-a="aguest"]').click();await w(50);ok('beim Gast läuft keins',!UI.w);S.training=normTraining(TRN);UI.tab='training';render();wStart('d1',today());UI.w.it[0].sets[0].r='3';wPersist();UI.tab='heute';UI.page={t:'skonto'};UI.stack=[{t:'mehr'}];render();
+q('[data-a="alogin"]').click();q('[data-a="amode"][data-v="login"]').click();type('#a-mail','z@x.de');type('#a-pw','geheim1');q('[data-a="asubmit"]').click();await w(700);UI.tab='training';UI.page=null;render();await w(50);
+ok('im Konto geht das eigene Training weiter, nicht das vom Gast',MODE==='cloud'&&UI.w&&UI.w.it[0].sets[0].r==='7',UI.w&&UI.w.it[0].sets[0].r);ok('das vom Gast liegt noch beim Gast',/"r":"3"/.test(WO('guest')||''));wClear();
 ok('no JS errors',__errors.length===0,__errors.join(' | '));
 }catch(e){R.push('FAIL EXCEPTION '+e.message+' '+e.stack)}
 const p=document.createElement('pre');p.id='results';p.textContent=R.join('\n')+'\nTOTAL '+R.length+' FAIL '+R.filter(x=>x.startsWith('FAIL')).length;document.body.appendChild(p)})()

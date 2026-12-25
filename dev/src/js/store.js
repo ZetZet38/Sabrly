@@ -96,15 +96,21 @@ function enterAccount(u){
   const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG,KAL}:null;ADOPT=false;
   stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';
   if(gleiches){startCloud();renderIdle();return}
-  resetRev();S=defaultState();LOGS={};loadLocal();
+  resetRev();S=defaultState();LOGS={};if(!guest)UI.w=UI.rest=UI.wTried=null;loadLocal(); // läuft beim Gast ein Training, bleibt es bei ihm liegen
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};lokalDa=true;if(guest.PIC)setPic(guest.PIC);KAL=guest.KAL;if(kDa())kalLokal();ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
     for(const k of ['state',...Object.keys(LOGS).filter(dSyn),...(guest.PIC?['pic']:[]),...(kDa()?['kal']:[])]){dNeu(k);offenMerken(k)}
-    const weg=()=>{try{for(const x of ['',':pic',':ern',':kal'])localStorage.removeItem(LSK_BASE+'guest'+x)}catch(e){}};if(saveLocal())weg();else{weg();saveLocal()}} // erst sichern, dann beim Gast löschen
+    const weg=()=>{try{const G=LSK_BASE+'guest',w=localStorage.getItem(G+':wo');for(const x of ['',':pic',':ern',':kal',':wo',':vor-ernaehrung'])localStorage.removeItem(G+x);if(w)localStorage.setItem(lsKey()+':wo',w)}catch(e){}}; // ein laufendes Training zieht mit um
+    if(saveLocal())weg();else{weg();saveLocal()}} // erst sichern, dann beim Gast löschen
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
-// Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat. Das kommt dazu, sobald man sich wieder anmeldet.
+// Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
   if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}}
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
+// Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
+let neuStart=()=>location.reload();
+async function spurWeg(){if(!fs||!fs.terminate)return;try{await Promise.race([fs.terminate().then(()=>fs.clearPersistence()),sleep(4000)])}catch(e){}
+  try{if(UI.auth&&UI.auth.info)sessionStorage.setItem('sabrly-info',JSON.stringify({email:UI.auth.email,info:UI.auth.info}))}catch(e){}neuStart()}
+const authNeu=()=>{let r=null;try{r=JSON.parse(sessionStorage.getItem('sabrly-info')||'null');sessionStorage.removeItem('sabrly-info')}catch(e){}return {mode:'login',email:'',pw:'',err:'',info:'',busy:false,...(r||{})}};
 /* Start: sofort zeigen, was auf dem Gerät liegt. Die Firebase-Skripte (defer), die Anmeldung und das Netz kommen danach und dürfen dauern. */
 const fbDa=()=>!!(window.FIREBASE_CONFIG&&window.firebase&&firebase.auth&&firebase.firestore);
 async function boot(){const last=getLast();
@@ -139,7 +145,7 @@ const AUTH_ERR={'auth/invalid-email':'Diese E-Mail-Adresse ist ungültig.','auth
   'auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und probier es dann nochmal.',
   'auth/network-request-failed':'Keine Internetverbindung.','auth/missing-password':'Gib dein Passwort ein.','auth/operation-not-allowed':'E-Mail-Anmeldung ist im Firebase-Projekt noch nicht eingeschaltet.'};
 const authMsg=e=>AUTH_ERR[e&&e.code]||('Das hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'.');
-function vAuth(){const f=UI.auth||(UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false}),su=f.mode==='signup';
+function vAuth(){const f=UI.auth||(UI.auth=authNeu()),su=f.mode==='signup';
   return `<header class="top authtop">
     <img class="auth-ic" src="icon-192.png" alt="" onerror="this.remove()">
     <h1>Sabrly</h1>

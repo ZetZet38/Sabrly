@@ -233,7 +233,7 @@ const ACT={
     if(!auth){toast('Dafür brauchst du kurz Internet.');return}el.disabled=true;el.textContent='Einen Moment …';
     const alles=await allesOben(5000);if(pnDev().some(([k])=>k===wGer()))await Promise.race([pnWeg().catch(()=>{}),sleep(3000)]);
     if(!alles)UI.auth={mode:'login',email:USER?USER.email:'',pw:'',err:'',info:'Ein Teil deiner letzten Einträge ist noch nicht in deinem Konto. Er bleibt auf diesem Gerät und kommt dazu, sobald du dich hier wieder anmeldest.',busy:false};
-    try{await auth.signOut()}catch(e){UI.auth=null;toast(authMsg(e));render()}},
+    try{await auth.signOut()}catch(e){UI.auth=null;toast(authMsg(e));render();return}await spurWeg()},
   undo:()=>{const t=$('#toast');const fn=t._undo;t.hidden=true;t._undo=null;if(fn)fn()},
 };
 /* Haptik: Android über vibrate. iPhone: iOS spielt den Tick nur, wenn der Finger direkt einen nativen
