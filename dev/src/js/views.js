@@ -19,7 +19,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
 // Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
-const LOSE='#f-quick,#f-note,#f-plan,#w-code',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
+const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');

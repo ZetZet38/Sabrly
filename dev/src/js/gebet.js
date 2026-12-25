@@ -113,7 +113,6 @@ function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff
 const ACT={
   tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
-  wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
   pcity:el=>go({t:'pcity',mode:el.dataset.m||'home',q:'',until:addDays(today(),3)}),
   pcset:el=>{const o=ORTE&&ORTE.find(c=>c.id===+el.dataset.id);setCity(o)},
@@ -145,7 +144,6 @@ const ACT={
   premove:el=>{sheet('');prayerRemove(el.dataset.d,+el.dataset.i)},
   recap:()=>{const c=$('#recap');if(c)c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})},
   pfilter:el=>{UI.prio=UI.prio===el.dataset.p?'':el.dataset.p||'';render()},
-  dstep:el=>{const dir=+el.dataset.dir,n=addDays(curSel(),dir);UI.sel=n===today()?null:n;render();slideIn(dir,false)},
   openday:el=>openDay(el.dataset.d),
   qnext:el=>{const d=el.dataset.d;UI.qOff[d]=(UI.qOff[d]||0)+1;const q=pickQuote(d),b=document.querySelector('.quote');if(q&&b)b.outerHTML=quoteHTML(q,d)},
   qtype:el=>{UI.qType=el.dataset.v;render()},
@@ -154,7 +152,6 @@ const ACT={
   qsug:el=>{const t=QSUG[+el.dataset.i];if(!t||S.quotes.some(q=>q.t===t))return;S.quotes.push({id:'q-'+newId(),type:'satz',t,src:''});touch('state',200);render()},
   qdel:el=>{const i=S.quotes.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [q]=S.quotes.splice(i,1);touch('state');render();
     toast('Gelöscht',()=>{S.quotes.splice(Math.min(i,S.quotes.length),0,q);touch('state');render()})},
-  nadd:el=>{const i=$('#f-note');if(i){addNote(el.dataset.d,i);i.focus()}},
   ndel:el=>{const d=el.dataset.d,e=dayEnsure(d);if(!Array.isArray(e.n))return;const idx=e.n.findIndex(x=>x.id===el.dataset.id);if(idx<0)return;const [n]=e.n.splice(idx,1);if(!e.n.length)delete e.n;touch(mkey(d));render();
     toast('Notiz gelöscht',()=>{const e2=dayEnsure(d);if(!Array.isArray(e2.n))e2.n=[];e2.n.splice(Math.min(idx,e2.n.length),0,n);touch(mkey(d));render()})},
   mood:el=>{const d=el.dataset.d;if(d>today())return;const e=dayEnsure(d),v=+el.dataset.v;if(e.mood===v)delete e.mood;else e.mood=v;touch(mkey(d),200);render()},
@@ -215,11 +212,11 @@ const ACT={
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
     const manual=()=>{const a=$('#f-bk');if(a){a.focus();a.select()}};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Backup kopiert.'),manual)}catch(e){manual()}},
-  impopen:()=>{$('#impbox').innerHTML=`<textarea class="area" id="f-imp" placeholder="Backup hier einfügen"></textarea><div class="btns"><button type="button" class="btn danger" data-a="impdo">Backup laden und aktuelle Daten ersetzen</button></div>`},
+  impopen:()=>{UI.page.imp=1;render()},
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
+    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');if(UI.page)UI.page.imp=0;render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
@@ -249,7 +246,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     const r=el.getBoundingClientRect();if(!r.width||r.width>120||(r.height>64&&!el.dataset.p))return; // Gebete: Schalter liegt nur über dem Kreis
     if(getComputedStyle(el).position==='static')el.classList.add('hsw-host');
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
+const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};

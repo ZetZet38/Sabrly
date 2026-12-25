@@ -40,6 +40,13 @@ await step('Verkleinern und gleich weitertippen',async()=>{const m=document.docu
 await step('Konto ohne Training, kaputter Link',async()=>{wStart('d1',T);const alt=S.training;S.training=null;let f='';try{wErinnern()}catch(e){f=e.message}ok('laufendes Training ohne Trainingsplan wirft keinen Fehler',!f,f);S.training=alt;wClear();
   const u=location.pathname;history.replaceState(null,'',u+'#%');f='';try{ok('kaputter Link zählt als keiner',parseLink()===null)}catch(e){f=e.message;ok('kaputter Link zählt als keiner',false,f)}history.replaceState(null,'',u)});
 
+await step('noch mehr Tipps, Pausenende, Backup-Feld, Minuszeichen, Kalender-Text',async()=>{const typ=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
+  await wait(420);S.todos=[normTodo({id:'t-c',title:'Miete',due:T})];seite('aufgaben');tipp('.swipe-front [data-a="tedit"]');await wait(210);tipp('[data-a="tdelq"]');await wait(240);if(q('[data-a="tdelq"]'))tipp('[data-a="tdelq"]');ok('auch der dritte schnelle Tipp löscht nicht',S.todos.length===1&&UI.page?.t==='tform');
+  seite('training');wStart('d1',T);const n=UI.w.it.length;click('[data-a="wset"][data-i="0"][data-j="0"]');UI.rest={end:NOW()+200,total:60};click('[data-a="wmore"][data-i="1"]');click('#sheet [data-a="wdelex"]');await wait(900);ok('„Rückgängig“ bleibt stehen, wenn die Pause endet',!UI.rest&&!!q('#toast [data-a="undo"]'),txt('#toast'));if(q('#toast [data-a="undo"]'))undo();ok('und holt die Übung zurück',UI.w.it.length===n);wClear();
+  seite('heute',{t:'skonto'});click('[data-a="impopen"]');q('#f-imp').value='{"app"';render();ok('eingefügtes Backup übersteht das Neuzeichnen',q('#f-imp')?.value==='{"app"'&&!!q('[data-a="impdo"]'));
+  dayEnsure(T).run=[];seite('training',{t:'run',od:null,r:runDraft(T,'easy')});typ('[data-rf="dur"]','-30:00');typ('[data-rf="km"]','-5');click('[data-a="runsave"]');{const r=runsOf(T)[0];ok('Lauf: nichts Negatives',r&&r.dur===1800&&r.km===0,r)}
+  KAL=normKal({on:1});kArtenDa();kUebernehmen(['F','F','S','S','N','N','',''],T);kSichern();seite('kalender');const w=v=>{ACT.kwahl({dataset:{d:T}});click([...document.querySelectorAll('#fenster [data-a="kdset"]')].find(e=>e.dataset.v===v));return txt('#toast span')};w('S');ok('Schicht zurück auf den Plan: verständlicher Satz',w(kPlan(T))==='Wie im Plan',txt('#toast span'));KAL=normKal(null);kSichern();seite('heute')});
+
 ok('no JS errors',__errors.length===0,__errors.slice(0,3));
 const el=document.createElement('pre');el.id='results';el.textContent=R.join('\n');document.body.appendChild(el);
 })();

@@ -332,7 +332,7 @@ Object.assign(ACT,{
   ezsave:()=>{const P=UI.page;ERN.z=normZiele({t:eNow(),...P.a,tr:P.tr});touch('ern');eZur();toast('Ziele gesichert')},
   ecsv:()=>eExport(),
   eon:()=>{if(!ERN.on)ernSichern();ERN.on=(ernOn()?-1:1)*eNow();touch('ern',200);if(ernOn())eVorladen();else if(UI.tab==='essen')UI.tab='heute';render();toast(ernOn()?'Ernährung ist an. Unten findest du „Essen“.':'Ernährung ist aus. Deine Einträge bleiben gespeichert.')}});
-for(const a of ['eplus','esave','efs','efrs','efertig','emkop','egestern','efav','eon','efsave','ersave'])HAPTIC.add(a);
+for(const a of ['eplus','esave','efrs','efertig','emkop','egestern','efav','eon','efsave','ersave'])HAPTIC.add(a);
 // Scanner und Lebensmittelliste einmal holen, damit beides auch ohne Internet geht (sw.js hebt sie auf)
 function eVorladen(){setTimeout(()=>{if(!ernOn())return;edbLoad().catch(()=>{});if(navigator.onLine!==false&&'caches' in window)for(const f of ['scanner/zxing-3.1.9.js','scanner/zxing-3.1.9.wasm'])caches.match(f).then(r=>{if(!r)fetch(f).catch(()=>{})}).catch(()=>{})},2500)}
 

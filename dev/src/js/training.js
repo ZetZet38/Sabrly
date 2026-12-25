@@ -185,7 +185,7 @@ function twheel(sec,attrs,cls){sec=Math.max(0,Math.round(sec||0));const m=Math.m
   return `<span class="tw ${cls||''}"><b class="num">${m}:${pad(s)}</b><input type="time" class="tw-in" value="${pad(m)}:${pad(s)}" ${attrs} aria-label="Dauer wählen, Minuten und Sekunden"></span>`}
 const twVal=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
 // Dauer wie von der Uhr: 10130 → 1:01:30, 536 → 5:36
-function fmtClock(v){v=String(v||'').trim();if(!v)return '';let p;
+function fmtClock(v){v=String(v||'').replace(/[^\d:.,]/g,'');if(!v)return '';let p;
   if(/^\d+$/.test(v)){const s=v.slice(-2),m=v.slice(-4,-2),h=v.slice(0,-4);p=[+h||0,+m||0,+s||0]}
   else{const a=v.split(/[:.,]/).map(x=>+x||0);p=a.length>=3?a.slice(-3):[0,a[0]||0,a[1]||0]}
   let [h,m,s]=p;m+=Math.floor(s/60);s%=60;h+=Math.floor(m/60);m%=60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`}
@@ -439,7 +439,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];if(!$('#toast')._undo)toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -517,7 +517,7 @@ const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
 const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
 const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
 function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||!TR()||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
-  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
+  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||$('#toast')._undo||document.documentElement.classList.contains('start'))return;
   W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
   if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}
 function pWLang(){const W=UI.w;if(!W)return '';const l=wLetzt(W),fertig=UI.page&&UI.page.t==='wdone';

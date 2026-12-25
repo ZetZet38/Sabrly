@@ -42,7 +42,7 @@ function pSKonto(){return `${topbar('Konto und Backup')}
     :auth?`<span class="hint">Mit Konto sind deine Daten gesichert und auf allen Geräten gleich. Deine bisherigen Einträge nimmst du mit.</span>${syncHTML()}<button type="button" class="btn pri" data-a="alogin">Konto erstellen oder anmelden</button>`
     :`<span class="hint">Der Server ist noch nicht eingerichtet. Deine Einträge werden auf diesem Gerät gespeichert.</span>${syncHTML()}`}</div>
   <section class="sec"><h2>Backup</h2><div class="card glass stack" style="gap:12px"><span class="hint">Alle Daten als Text, zum Beispiel für deine Notizen.</span>
-    <div class="btns"><button type="button" class="btn" data-a="copy">Kopieren</button><button type="button" class="btn" data-a="impopen">Einfügen</button></div><div id="impbox"></div></div></section>`}
+    <div class="btns"><button type="button" class="btn" data-a="copy">Kopieren</button><button type="button" class="btn" data-a="impopen">Einfügen</button></div><div id="impbox">${UI.page.imp?`<textarea class="area" id="f-imp" placeholder="Backup hier einfügen"></textarea><div class="btns"><button type="button" class="btn danger" data-a="impdo">Backup laden und aktuelle Daten ersetzen</button></div>`:''}</div></div></section>`}
 function pSPlan(){const pd=S.plan.days||{},n=Object.values(pd).reduce((a,b)=>a+b.length,0);
   return `${topbar('Tagesplan')}
   <div class="card glass stack" style="gap:12px"><span class="hint">Pro Tag eine Überschrift, darunter die Punkte. Erscheint jede Woche am jeweiligen Tag auf Heute.<br><code>Mo: 18:00 Unterricht; 21:00 Lesen</code></span>

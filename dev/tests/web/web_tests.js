@@ -151,12 +151,12 @@ await step('zukunft',async()=>{
   ok('quick add on tomorrow lands on tomorrow',curSel()===tm&&S.todos.find(x=>x.title==='Arzt anrufen')?.due===tm);
   const row=qa('.todo').find(r=>r.textContent.includes('Arzt anrufen'));
   ok('future todo shown, check disabled',!!row&&row.querySelector('[data-a="tdone"]').disabled);
-  ACT.wk({dataset:{dir:1}});ok('week forward',curSel()===addDays(tm,7));
-  ACT.wk({dataset:{dir:1}});ok('two weeks forward',curSel()===addDays(tm,14));
+  weekSlide(1,null);ok('week forward',curSel()===addDays(tm,7));
+  weekSlide(1,null);ok('two weeks forward',curSel()===addDays(tm,14));
   click('.titlebar .txtbtn[data-a="sel"]');ok('back to today',curSel()===t&&UI.sel===null&&!q('.titlebar .txtbtn[data-a="sel"]'));
 });
 await step('vergangenheit',async()=>{
-  ACT.wk({dataset:{dir:-1}});ok('week back',curSel()===addDays(t,-7));
+  weekSlide(-1,null);ok('week back',curSel()===addDays(t,-7));
   ACT.sel({dataset:{d:y}});
   ok('yesterday shows its sentence',q('#f-okay').value==='War okay'&&q('h1').textContent==='Gestern');
   click(`[data-a="mood"][data-v="5"]`);await wait(300);

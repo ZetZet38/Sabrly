@@ -30,7 +30,7 @@ function pRun(){const f=UI.page,R=f.r,iv=R.t==='iv',T=TR(),sec=clockSec(R.dur),k
     <span class="hint">Die Werte stehen in den Runden deiner Uhr. Ein Tempolauf ist „Eigene“ mit 1 × 20 min.</span></div>`}
   if(R.id)h+=`<button type="button" class="btn" data-a="copyrun" data-d="${esc(f.od)}" data-id="${esc(R.id)}">${ICO.copy}Für Claude kopieren</button><button type="button" class="btn danger" data-a="rundel" data-d="${esc(f.od)}" data-id="${esc(R.id)}">Lauf löschen</button>`;
   return h}
-function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=pnum(R.km);
+function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=Math.max(0,pnum(R.km)||0);
   if(!dur&&!km){toast('Trag mindestens Dauer oder Distanz ein.');return}
   if(!R.d||R.d>today()){toast('Bitte ein Datum bis heute wählen.');return}
   const run={id:R.id||'r-'+newId(),t:R.t,dur:dur||0,km:km||0,hr:clampI(R.hr,0,250,0),max:clampI(R.max,0,250,0)};if(R.g)run.g=R.g;

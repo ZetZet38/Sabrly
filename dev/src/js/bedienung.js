@@ -49,7 +49,7 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);e
 const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
 let TIPP=null;
 function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
-  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a)))return true;
+  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht
   TIPP={t:n,x:e.clientX,y:e.clientY,s};return false}
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
@@ -78,7 +78,6 @@ document.addEventListener('keydown',e=>{
 function commitField(el){const f=el.dataset.f,d=el.dataset.d;if(!f||!d)return null;
   const e=dayEnsure(d),v=el.value;
   if(f==='okay'){if(v)e.okay=v;else delete e.okay;const a=$('#note-add');if(a)a.hidden=!v&&!(Array.isArray(e.n)&&e.n.length)}
-  else if(f==='task'){const tk={text:v,done:!!(e.task&&e.task.done)};if(!v&&!tk.done)delete e.task;else e.task=tk}
   else return null;
   return mkey(d)}
 let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wPersist,400)};

@@ -2131,7 +2131,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
 // Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
-const LOSE='#f-quick,#f-note,#f-plan,#w-code',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
+const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
@@ -2617,7 +2617,6 @@ function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff
 const ACT={
   tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
-  wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
   pcity:el=>go({t:'pcity',mode:el.dataset.m||'home',q:'',until:addDays(today(),3)}),
   pcset:el=>{const o=ORTE&&ORTE.find(c=>c.id===+el.dataset.id);setCity(o)},
@@ -2649,7 +2648,6 @@ const ACT={
   premove:el=>{sheet('');prayerRemove(el.dataset.d,+el.dataset.i)},
   recap:()=>{const c=$('#recap');if(c)c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})},
   pfilter:el=>{UI.prio=UI.prio===el.dataset.p?'':el.dataset.p||'';render()},
-  dstep:el=>{const dir=+el.dataset.dir,n=addDays(curSel(),dir);UI.sel=n===today()?null:n;render();slideIn(dir,false)},
   openday:el=>openDay(el.dataset.d),
   qnext:el=>{const d=el.dataset.d;UI.qOff[d]=(UI.qOff[d]||0)+1;const q=pickQuote(d),b=document.querySelector('.quote');if(q&&b)b.outerHTML=quoteHTML(q,d)},
   qtype:el=>{UI.qType=el.dataset.v;render()},
@@ -2658,7 +2656,6 @@ const ACT={
   qsug:el=>{const t=QSUG[+el.dataset.i];if(!t||S.quotes.some(q=>q.t===t))return;S.quotes.push({id:'q-'+newId(),type:'satz',t,src:''});touch('state',200);render()},
   qdel:el=>{const i=S.quotes.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [q]=S.quotes.splice(i,1);touch('state');render();
     toast('Gelöscht',()=>{S.quotes.splice(Math.min(i,S.quotes.length),0,q);touch('state');render()})},
-  nadd:el=>{const i=$('#f-note');if(i){addNote(el.dataset.d,i);i.focus()}},
   ndel:el=>{const d=el.dataset.d,e=dayEnsure(d);if(!Array.isArray(e.n))return;const idx=e.n.findIndex(x=>x.id===el.dataset.id);if(idx<0)return;const [n]=e.n.splice(idx,1);if(!e.n.length)delete e.n;touch(mkey(d));render();
     toast('Notiz gelöscht',()=>{const e2=dayEnsure(d);if(!Array.isArray(e2.n))e2.n=[];e2.n.splice(Math.min(idx,e2.n.length),0,n);touch(mkey(d));render()})},
   mood:el=>{const d=el.dataset.d;if(d>today())return;const e=dayEnsure(d),v=+el.dataset.v;if(e.mood===v)delete e.mood;else e.mood=v;touch(mkey(d),200);render()},
@@ -2719,11 +2716,11 @@ const ACT={
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
     const manual=()=>{const a=$('#f-bk');if(a){a.focus();a.select()}};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Backup kopiert.'),manual)}catch(e){manual()}},
-  impopen:()=>{$('#impbox').innerHTML=`<textarea class="area" id="f-imp" placeholder="Backup hier einfügen"></textarea><div class="btns"><button type="button" class="btn danger" data-a="impdo">Backup laden und aktuelle Daten ersetzen</button></div>`},
+  impopen:()=>{UI.page.imp=1;render()},
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
+    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');if(UI.page)UI.page.imp=0;render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
@@ -2753,7 +2750,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     const r=el.getBoundingClientRect();if(!r.width||r.width>120||(r.height>64&&!el.dataset.p))return; // Gebete: Schalter liegt nur über dem Kreis
     if(getComputedStyle(el).position==='static')el.classList.add('hsw-host');
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
+const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
@@ -3075,7 +3072,7 @@ function twheel(sec,attrs,cls){sec=Math.max(0,Math.round(sec||0));const m=Math.m
   return `<span class="tw ${cls||''}"><b class="num">${m}:${pad(s)}</b><input type="time" class="tw-in" value="${pad(m)}:${pad(s)}" ${attrs} aria-label="Dauer wählen, Minuten und Sekunden"></span>`}
 const twVal=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
 // Dauer wie von der Uhr: 10130 → 1:01:30, 536 → 5:36
-function fmtClock(v){v=String(v||'').trim();if(!v)return '';let p;
+function fmtClock(v){v=String(v||'').replace(/[^\d:.,]/g,'');if(!v)return '';let p;
   if(/^\d+$/.test(v)){const s=v.slice(-2),m=v.slice(-4,-2),h=v.slice(0,-4);p=[+h||0,+m||0,+s||0]}
   else{const a=v.split(/[:.,]/).map(x=>+x||0);p=a.length>=3?a.slice(-3):[0,a[0]||0,a[1]||0]}
   let [h,m,s]=p;m+=Math.floor(s/60);s%=60;h+=Math.floor(m/60);m%=60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`}
@@ -3329,7 +3326,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];if(!$('#toast')._undo)toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -3407,7 +3404,7 @@ const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
 const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
 const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
 function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||!TR()||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
-  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
+  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||$('#toast')._undo||document.documentElement.classList.contains('start'))return;
   W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
   if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}
 function pWLang(){const W=UI.w;if(!W)return '';const l=wLetzt(W),fertig=UI.page&&UI.page.t==='wdone';
@@ -3613,7 +3610,7 @@ function pRun(){const f=UI.page,R=f.r,iv=R.t==='iv',T=TR(),sec=clockSec(R.dur),k
     <span class="hint">Die Werte stehen in den Runden deiner Uhr. Ein Tempolauf ist „Eigene“ mit 1 × 20 min.</span></div>`}
   if(R.id)h+=`<button type="button" class="btn" data-a="copyrun" data-d="${esc(f.od)}" data-id="${esc(R.id)}">${ICO.copy}Für Claude kopieren</button><button type="button" class="btn danger" data-a="rundel" data-d="${esc(f.od)}" data-id="${esc(R.id)}">Lauf löschen</button>`;
   return h}
-function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=pnum(R.km);
+function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=Math.max(0,pnum(R.km)||0);
   if(!dur&&!km){toast('Trag mindestens Dauer oder Distanz ein.');return}
   if(!R.d||R.d>today()){toast('Bitte ein Datum bis heute wählen.');return}
   const run={id:R.id||'r-'+newId(),t:R.t,dur:dur||0,km:km||0,hr:clampI(R.hr,0,250,0),max:clampI(R.max,0,250,0)};if(R.g)run.g=R.g;
@@ -4021,7 +4018,7 @@ function pSKonto(){return `${topbar('Konto und Backup')}
     :auth?`<span class="hint">Mit Konto sind deine Daten gesichert und auf allen Geräten gleich. Deine bisherigen Einträge nimmst du mit.</span>${syncHTML()}<button type="button" class="btn pri" data-a="alogin">Konto erstellen oder anmelden</button>`
     :`<span class="hint">Der Server ist noch nicht eingerichtet. Deine Einträge werden auf diesem Gerät gespeichert.</span>${syncHTML()}`}</div>
   <section class="sec"><h2>Backup</h2><div class="card glass stack" style="gap:12px"><span class="hint">Alle Daten als Text, zum Beispiel für deine Notizen.</span>
-    <div class="btns"><button type="button" class="btn" data-a="copy">Kopieren</button><button type="button" class="btn" data-a="impopen">Einfügen</button></div><div id="impbox"></div></div></section>`}
+    <div class="btns"><button type="button" class="btn" data-a="copy">Kopieren</button><button type="button" class="btn" data-a="impopen">Einfügen</button></div><div id="impbox">${UI.page.imp?`<textarea class="area" id="f-imp" placeholder="Backup hier einfügen"></textarea><div class="btns"><button type="button" class="btn danger" data-a="impdo">Backup laden und aktuelle Daten ersetzen</button></div>`:''}</div></div></section>`}
 function pSPlan(){const pd=S.plan.days||{},n=Object.values(pd).reduce((a,b)=>a+b.length,0);
   return `${topbar('Tagesplan')}
   <div class="card glass stack" style="gap:12px"><span class="hint">Pro Tag eine Überschrift, darunter die Punkte. Erscheint jede Woche am jeweiligen Tag auf Heute.<br><code>Mo: 18:00 Unterricht; 21:00 Lesen</code></span>
@@ -4813,7 +4810,7 @@ Object.assign(ACT,{
   ezsave:()=>{const P=UI.page;ERN.z=normZiele({t:eNow(),...P.a,tr:P.tr});touch('ern');eZur();toast('Ziele gesichert')},
   ecsv:()=>eExport(),
   eon:()=>{if(!ERN.on)ernSichern();ERN.on=(ernOn()?-1:1)*eNow();touch('ern',200);if(ernOn())eVorladen();else if(UI.tab==='essen')UI.tab='heute';render();toast(ernOn()?'Ernährung ist an. Unten findest du „Essen“.':'Ernährung ist aus. Deine Einträge bleiben gespeichert.')}});
-for(const a of ['eplus','esave','efs','efrs','efertig','emkop','egestern','efav','eon','efsave','ersave'])HAPTIC.add(a);
+for(const a of ['eplus','esave','efrs','efertig','emkop','egestern','efav','eon','efsave','ersave'])HAPTIC.add(a);
 // Scanner und Lebensmittelliste einmal holen, damit beides auch ohne Internet geht (sw.js hebt sie auf)
 function eVorladen(){setTimeout(()=>{if(!ernOn())return;edbLoad().catch(()=>{});if(navigator.onLine!==false&&'caches' in window)for(const f of ['scanner/zxing-3.1.9.js','scanner/zxing-3.1.9.wasm'])caches.match(f).then(r=>{if(!r)fetch(f).catch(()=>{})}).catch(()=>{})},2500)}
 
@@ -5046,7 +5043,7 @@ Object.assign(ACT,{
   kkneu:()=>fenster({t:'kart',kk:1,art:'e',id:'',n:'',k:'',c:'t',v:'',b:'',fokus:1}),
   kkaend:()=>{const v=UI.kk.v,w=kkW(v);fenster(w?{t:'kart',kk:1,art:'e',id:w.i,n:w.n,k:'',c:w.c,v:w.v||'',b:w.b||''}:{t:'kart',kk:1,art:'s',id:v,...KAL.a[v]})},
   kwdel:()=>{const i=FEN.id;fenZu();kMerken(()=>{KAL.k=KAL.k.filter(x=>x.i!==i)},'Kurzwahl gelöscht, Einträge bleiben')},
-  kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
+  kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.u?KABW[T.u]+' eingetragen':T.x||'Wie im Plan',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
   kmehr:el=>{const d=el.dataset.d;fenster({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
   kzw:el=>{FEN.w=el.dataset.v;fenBild()},
   kzsave:()=>{const f=FEN,L=kSpanne(f);if(!L.length){toast('Das Ende liegt vor dem Anfang.');return}UI.kM=f.d.slice(0,7);UI.kd=f.d===today()?null:f.d;fenZu();kMerken(()=>L.forEach(d=>kSetzeTag(d,f.w)),`${L.length===1?'1 Tag':L.length+' Tage'} eingetragen`)},
@@ -5194,7 +5191,7 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);e
 const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
 let TIPP=null;
 function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
-  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a)))return true;
+  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht
   TIPP={t:n,x:e.clientX,y:e.clientY,s};return false}
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
@@ -5223,7 +5220,6 @@ document.addEventListener('keydown',e=>{
 function commitField(el){const f=el.dataset.f,d=el.dataset.d;if(!f||!d)return null;
   const e=dayEnsure(d),v=el.value;
   if(f==='okay'){if(v)e.okay=v;else delete e.okay;const a=$('#note-add');if(a)a.hidden=!v&&!(Array.isArray(e.n)&&e.n.length)}
-  else if(f==='task'){const tk={text:v,done:!!(e.task&&e.task.done)};if(!v&&!tk.done)delete e.task;else e.task=tk}
   else return null;
   return mkey(d)}
 let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wPersist,400)};
