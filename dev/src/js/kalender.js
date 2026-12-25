@@ -187,7 +187,7 @@ function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().
   ${on?`${p?`<section class="sec"><h2>Dein Schichtplan</h2><div class="card glass stack"><b>${esc(p.n||kText(p.m))}</b>${kStreif(p.m)}<span class="hint">Seit ${kKurz(p.ab)}${p.ab.slice(0,4)===y?'':' '+p.ab.slice(0,4)}, beginnt alle ${kDauer(p.m.length).replace('jede Woche','7 Tage')} von vorn.${u?` Urlaub ${y}: ${u===1?'1 Schicht':u+' Schichten'}.`:''}</span><div class="btns"><button type="button" class="btn" data-a="kpneu">Neuer Plan</button><button type="button" class="btn danger" data-a="kpweg">Plan beenden</button></div></div></section>`
     :`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}</div></section>`}
   <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
-  <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen über Scriptable.</span>`:''}`}
+  <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
 function kBlaettern(dir){const M=shiftMonth(kMon(),dir),t=today();UI.kM=M;UI.kd=M===t.slice(0,7)?null:M+'-01';render();const e=$('.kmsec .kmon');if(!e||!e.animate)return;
@@ -206,13 +206,13 @@ Object.assign(ACT,{
   kwahl:el=>{kArtenDa();fenster({t:'kwahl',d:el.dataset.d})},
   kzdel:el=>{const d=el.dataset.d,T=kTag(d);kMerken(()=>{if(T.u)kOhneU(d);else kSetzeTag(d,T.p===null?'p':'')},T.u?KABW[T.u]+' entfernt':kName(kArt(T.s))+' entfernt')},
   kzplan:el=>{const d=el.dataset.d;kMerken(()=>{delete KAL.d[d]},'Zurück zum Plan')},
-  ktrdel:el=>{const d=el.dataset.d,ws=weekStart(d),i=wd(d),w=wkEnsure(ws),alt=clone(w.d),a=(w.d[i]||[]).slice(),k=a.indexOf(el.dataset.id);if(k<0)return;a.splice(k,1);if(a.length)w.d[i]=a;else delete w.d[i];touch('state',300);render();toast('Aus dem Trainingsplan entfernt',()=>{wkEnsure(ws).d=alt;touch('state',300);render()})},
+  ktrdel:el=>{const {d,id}=el.dataset,ws=weekStart(d),i=wd(d),w=wkEnsure(ws),a=(w.d[i]||[]).slice(),k=a.indexOf(id);if(k<0)return;a.splice(k,1);if(a.length)w.d[i]=a;else delete w.d[i];touch('state',300);render();toast('Aus dem Trainingsplan entfernt',()=>{const w=wkEnsure(ws),a=(w.d[i]||[]).slice();a.splice(k,0,id);w.d[i]=a;touch('state',300);render()})},
   kkauf:()=>{kArtenDa();UI.kk={v:UI.kkv||'',alt:clone(KAL)};if(!UI.kkv)UI.kk.v=kkListe()[0].v;UI.kkx=0;render('enter');window.scrollTo(0,0)},
-  kkzu:()=>{const alt=UI.kk.alt;UI.kkv=UI.kk.v;UI.kk=null;render('enter');window.scrollTo(0,0);if(JSON.stringify(normKal(alt))!==JSON.stringify(normKal(KAL)))toast('Eingetragen',()=>{const k=KAL.k,a=KAL.a,o=KAL.o;KAL=normKal({...alt,k,a:{...a,...alt.a},o});kSichern();render()})},
+  kkzu:()=>{const alt=UI.kk.alt;UI.kkv=UI.kk.v;UI.kk=null;render('enter');window.scrollTo(0,0);if(JSON.stringify(normKal(alt))!==JSON.stringify(normKal(KAL)))toast('Eingetragen',kZurueck({...alt,k:KAL.k,a:{...KAL.a,...alt.a},o:KAL.o}))},
   kkw:el=>{UI.kk.v=el.dataset.v;render()},
   kkneu:()=>fenster({t:'kart',kk:1,art:'e',id:'',n:'',k:'',c:'t',v:'',b:'',fokus:1}),
   kkaend:()=>{const v=UI.kk.v,w=kkW(v);fenster(w?{t:'kart',kk:1,art:'e',id:w.i,n:w.n,k:'',c:w.c,v:w.v||'',b:w.b||''}:{t:'kart',kk:1,art:'s',id:v,...KAL.a[v]})},
-  kwdel:()=>{const i=FEN.id,alt=KAL.k.slice();KAL.k=KAL.k.filter(x=>x.i!==i);kSichern();fenZu();render();toast('Kurzwahl gelöscht, Einträge bleiben',()=>{KAL.k=alt;kSichern();render()})},
+  kwdel:()=>{const i=FEN.id;fenZu();kMerken(()=>{KAL.k=KAL.k.filter(x=>x.i!==i)},'Kurzwahl gelöscht, Einträge bleiben')},
   kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
   kmehr:el=>{const d=el.dataset.d;fenster({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
   kzw:el=>{FEN.w=el.dataset.v;fenBild()},

@@ -49,7 +49,7 @@ function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object
 const kSichern=(ms=300)=>touch('kal',ms);
 function kalLokal(){try{localStorage.setItem(lsKey()+':kal',JSON.stringify(KAL))}catch(e){}}
 function kalLaden(key){try{KAL=normKal(JSON.parse(localStorage.getItem((key||lsKey())+':kal')||'null'))}catch(e){KAL=kalLeer()}}
-const kDa=()=>KAL.on||KAL.p.length||Object.keys(KAL.a).length||Object.keys(KAL.e).length;
+const kDa=()=>!gleich(KAL,kalLeer()); // etwas eingetragen
 
 /* --- Feiertage --- */
 const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
