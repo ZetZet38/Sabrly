@@ -31,19 +31,19 @@ class Nein extends Error { constructor(st, m, mehr) { super(m); this.st = st; th
 
 /* ---------- Anmeldung: Firebase-Token prüfen (Signatur von Google, gilt eine Stunde) ---------- */
 const GOOGLE = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
-let GK = { bis: 0, am: 0, k: {} };
+let GK = { bis: 0, am: 0, k: new Map() };
 async function googleKey(kid) {
   const now = Date.now();
-  if ((now > GK.bis || !GK.k[kid]) && now - GK.am > 30e3) {
+  if ((now > GK.bis || !GK.k.has(kid)) && now - GK.am > 30e3) {
     const r = await fetch(GOOGLE); if (!r.ok) throw new Nein(503, 'google');
-    const k = {}; for (const j of (await r.json()).keys || []) k[j.kid] = await crypto.subtle.importKey('jwk', j, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const k = new Map(); for (const j of (await r.json()).keys || []) k.set(j.kid, await crypto.subtle.importKey('jwk', j, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']));
     GK = { bis: now + (+(/max-age=(\d+)/.exec(r.headers.get('cache-control') || '') || [])[1] || 3600) * 1000, am: now, k };
   }
-  return GK.k[kid];
+  return GK.k.get(kid);
 }
 async function wer(req, env) {
   const m = /^Bearer ([\w-]+)\.([\w-]+)\.([\w-]+)$/.exec(req.headers.get('Authorization') || ''); if (!m) throw new Nein(401, 'anmeldung');
-  let h, p; try { const f = s => JSON.parse(new TextDecoder().decode(ausB64(s))); h = f(m[1]); p = f(m[2]); } catch (e) { throw new Nein(401, 'anmeldung'); }
+  let h, p; try { const f = s => JSON.parse(new TextDecoder().decode(ausB64(s))); h = f(m[1]); p = f(m[2]); } catch (e) {} if (!h || !p) throw new Nein(401, 'anmeldung');
   const jetzt = Date.now() / 1000, key = h.alg === 'RS256' && typeof h.kid === 'string' ? await googleKey(h.kid) : null;
   if (!key || p.aud !== env.PROJEKT || p.iss !== 'https://securetoken.google.com/' + env.PROJEKT || !(p.exp > jetzt - 60) || !(p.iat < jetzt + 300) || typeof p.sub !== 'string' || !p.sub || p.sub.length > 128) throw new Nein(401, 'anmeldung');
   if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, ausB64(m[3]), TXT.encode(m[1] + '.' + m[2])))) throw new Nein(401, 'anmeldung');
@@ -66,6 +66,7 @@ function eintrag(x, g) {
   if (x.c) for (const k of Object.keys(g)) if (typeof x.c[k] === 'string' && x.c[k].length <= MAXC && /^[\w-]+$/.test(x.c[k])) c[k] = x.c[k];
   return { h: x.h, i: x.i, t: Math.round(x.t), l: Math.min(TAG / 1000, Math.max(60, Math.round(+x.l) || 3600)), ...(x.o ? { o: x.o } : {}), ...(x.c ? { c } : {}) };
 }
+let OFFEN = ''; // der öffentliche Schlüssel ändert sich nie
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), her = req.headers.get('Origin'), ok = !her || her === env.HERKUNFT;
@@ -74,7 +75,7 @@ export default {
     try {
       if (!ok) throw new Nein(403, 'herkunft');
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
-      if (req.method === 'GET' && u.pathname === '/') return antw({ k: await env.SCHLUESSEL.get(env.SCHLUESSEL.idFromName('1')).oeffentlich() });
+      if (req.method === 'GET' && u.pathname === '/') return antw({ k: OFFEN ||= await env.SCHLUESSEL.get(env.SCHLUESSEL.idFromName('1')).oeffentlich() });
       if (req.method !== 'POST') throw new Nein(404, 'gibt es nicht');
       if (u.pathname === '/still') {
         const b = await lesen(req), m = /^([0-9a-f]{64})\.([\w-]{16,64})$/.exec(b.k || ''); if (!m || !Array.isArray(b.i) || b.i.length > 100 || !b.i.every(x => KENN.test(x))) throw new Nein(400, 'inhalt');
@@ -129,12 +130,12 @@ export class Konto extends DurableObject {
     if (D) z.push(D.am + ALT, ...this.T.nach.map(x => x.t)); if (n) z.push(n.t); if (!z.length) return;
     await this.ctx.storage.setAlarm(Math.max(Date.now(), Math.min(...z)));
   }
-  // Bremse gegen Endlosschleifen: höchstens 60 Pläne je Minute
-  #oft(n) { const m = Math.floor(Date.now() / MIN); if (this.Zm !== m) { this.Zm = m; this.Z = 0; } return ++this.Z > n; }
+  // Bremse gegen Endlosschleifen: höchstens 60 Pläne je Minute. Jeder Weg zählt für sich, damit z. B. viele Haken das Planen nicht aufhalten.
+  #oft(weg, n) { const m = Math.floor(Date.now() / MIN); if (this.Zm !== m) { this.Zm = m; this.Z = {}; } return (this.Z[weg] = (this.Z[weg] || 0) + 1) > n; }
 
   // w: Die App konnte den Eingang der Claude-Widgets nicht lesen. v, neu: letzter Plan, den dieses Gerät kennt, und ob sich dort seitdem etwas geändert hat (alte Apps schicken beides nicht)
   async plan(g, s, p, { w, v, neu } = {}) {
-    if (this.#oft(60)) return { viel: 1 }; await this.#laden();
+    if (this.#oft('plan', 60)) return { viel: 1 }; await this.#laden();
     const now = Date.now(), T = this.T, alt = new Map((this.D ? this.D.p : []).map(x => [x.h, x.c])), G = Object.keys(g), fehlt = [];
     // Dieses Gerät ist nur aufgewacht, inzwischen hat ein anderes geplant: Dessen Stand ist der neuere und bleibt.
     if (this.D && v !== undefined && !neu && this.D.am !== v && now - this.D.am < 6 * 60 * MIN) return { alt: 1 };
@@ -150,13 +151,13 @@ export class Konto extends DurableObject {
     return { n: p.length, tot: Object.keys(T.tot), am: now };
   }
   async still(s, L, an, a) {
-    if (this.#oft(60)) return false; await this.#laden(); if (!this.D || this.D.s !== s) return false;
+    if (this.#oft('still', 60)) return false; await this.#laden(); if (!this.D || this.D.s !== s) return false;
     for (const i of L) if (an) delete this.T.still[i]; else if (this.D.p.some(x => x.i === i || x.o === i)) this.T.still[i] = a ? 2 : 1; // 2 = von Sabrly selbst, gilt nur bis zum nächsten Plan
     await this.#stand(); return true;
   }
-  async jetzt(g, x) { if (this.#oft(20) || !x || !x.c) return null; const r = {}; await Promise.all(Object.keys(g).map(async k => { r[k] = x.c[k] ? await this.#senden(g[k], x.c[k], x) : 0; })); return r; }
+  async jetzt(g, x) { if (this.#oft('jetzt', 20) || !x || !x.c) return null; const r = {}; await Promise.all(Object.keys(g).map(async k => { r[k] = x.c[k] ? await this.#senden(g[k], x.c[k], x) : 0; })); return r; }
   async pause(g, x) {
-    if (this.#oft(60)) return false; await this.#laden(); const now = Date.now();
+    if (this.#oft('pause', 60)) return false; await this.#laden(); const now = Date.now();
     this.P = x && x.c && x.t > now - 5e3 && x.t < now + 36e5 ? { g, x } : null; if (this.P) await this.ctx.storage.put('pause', this.P); else await this.ctx.storage.delete('pause');
     await this.#wecken(); return true;
   }

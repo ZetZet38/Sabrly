@@ -25,6 +25,7 @@ try {
   T('Anmeldung eines anderen Projekts', (await S.ruf('/plan', P0, { tok: token('konto-a', { aud: 'anderes' }) })).st === 401);
   T('Anmeldung ohne Unterschrift', (await S.ruf('/plan', P0, { tok: token('konto-a', {}, { alg: 'none' }) })).st === 401);
   T('verfälschte Anmeldung', (await S.ruf('/plan', P0, { tok: A.replace(/\.[^.]+\./, '.' + Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(A.split('.')[1], 'base64url')), sub: 'konto-b' })).toString('base64url') + '.') })).st === 401);
+  { const R = []; for (const kid of ['toString', 'constructor', '__proto__', 'unbekannt']) R.push((await S.ruf('/plan', P0, { tok: token('konto-a', {}, { kid }) })).st); R.push((await S.ruf('/plan', P0, { tok: Buffer.from('null').toString('base64url') + A.slice(A.indexOf('.')) })).st); T('unbekannte Schlüsselnummer wird abgelehnt', R.every(x => x === 401), R); }
   T('gibt es nicht', (await S.ruf('/x', {}, { tok: A })).st === 404);
 
   // Eingaben
@@ -92,6 +93,7 @@ try {
     await S.ruf('/plan', { g: adr(y), s: sek, p: [E(y, now() + 1500, 'neu')] }, { tok }); await bis(() => S.post.length > 1, 3000); S.status = () => 201; T('spätes 410 für die alte Adresse sperrt die neue nicht', S.post.length === 2 && S.post[1].url === y.iphone.e, S.post.length); }
   // Großer Plan: drei Geräte, 200 Einträge
   const g5 = { a: geraet(), b: geraet(), c: geraet() }, viel = Array.from({ length: 200 }, (_, i) => E(g5, now() + 36e5 + i * 9e5, 'x'.repeat(260))), t5 = now(); r = await S.ruf('/plan', { g: adr(g5), s: sek, p: viel }, { tok: token('konto-c') }); T('großer Plan passt', r.st === 200 && r.j.n === 200, [r, JSON.stringify(viel).length]);
+  { const g = { a: geraet() }, tok = token('konto-z'), P = { g: adr(g), s: sek, p: [] }, k = (await S.ruf('/plan', P, { tok })).j.k; const L = await Promise.all(Array.from({ length: 70 }, () => S.ruf('/still', { k, i: ['x'] }, { her: null }))); T('viele Haken bremsen das Planen nicht', L.some(q => q.st !== 200) && (await S.ruf('/plan', P, { tok })).st === 200); }
   T('Bremse', (await Promise.all(Array.from({ length: 70 }, () => S.ruf('/plan', { g: adr(g5), s: sek, p: [] }, { tok: token('konto-d') })))).some(q => q.st === 429));
   T('Google nur selten gefragt', S.google <= 2, S.google); T('keine fremden Aufrufe', !S.fremd.length, S.fremd);
 } catch (e) { T('ohne Absturz', false, String(e && e.stack) + (e && e.cause ? " Ursache: " + e.cause.stack : "")); }
