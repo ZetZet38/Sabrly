@@ -1,6 +1,6 @@
 // Garmin-Import ins Firestore-Emulat: Läufe, Kraft, Sonstiges, Abgleich, Habits, Drosselung, Fehler.
 const fs = require('fs'), path = require('path');
-module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }) => {
+module.exports = async ({ run, ok, makeEnv, runScript, code, makeStore, storeRoute, val, T, ad, loggedIn }) => {
   const FX = f => fs.readFileSync(path.join(__dirname, 'fixtures', f));
   const KEY = 'gpk_TESTKEY_0123456789abcdefABCDEF';
   const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -22,8 +22,8 @@ module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }
     const route = r => { const u = r.url; if (!u.startsWith('https://personal.connectapi.garmin.com/')) return null; const p = u.slice(38);
       if (p.endsWith('/personal-api-key/token')) { c.token++; return o.badKey || r.headers.Authorization !== 'ApiKey ' + KEY ? { status: 401, text: '' } : { status: 200, text: JWT }; }
       if (r.headers.Authorization !== 'Bearer ' + JWT) return { status: 401, text: '' };
-      if (p.startsWith('/activitylist-service/activities/search/activities?')) { c.list++; return { status: 200, json: o.list || LIST }; }
-      const m = p.match(/^\/download-service\/files\/activity\/(\d+)$/); if (m) { c.dl.push(m[1]); const f = (o.fit || { 25018176793: 'rwd.zip' })[m[1]]; return f ? { status: 200, bytes: FX(f) } : { status: 404, bytes: [] }; }
+      if (p.startsWith('/activitylist-service/activities/search/activities?')) { c.list++; if (o.listRes) return o.listRes; const q = new URLSearchParams(p.split('?')[1]); return { status: 200, json: (o.list || LIST).slice(+q.get('start'), +q.get('start') + +q.get('limit')) }; }
+      const m = p.match(/^\/download-service\/files\/activity\/(\d+)$/); if (m) { c.dl.push(m[1]); const f = (o.fit || { 25018176793: 'rwd.zip' })[m[1]]; if (f === 'weg') return { throw: true }; if (f && f.status) return { status: f.status, bytes: [] }; return f ? { status: 200, bytes: typeof f === 'string' ? FX(f) : f } : { status: 404, bytes: [] }; }
       return { status: 404, text: '' }; };
     return { c, route }; };
   const training = plan => ({ days: [{ id: 'd-push', name: 'Push', sub: '', col: 'g', blocks: [] }], ex: {}, weeks: plan ? { [wsOf(T)]: { d: { [wdx(T)]: plan }, s: {} } } : {}, habit: '', rhabit: '', hr: 150 });
@@ -156,4 +156,49 @@ module.exports = async ({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn }
     ok('gsync app: bad key → ask for new key', log.some(a => a.title === 'Schlüssel abgelehnt') && val(st, 'garmin', ['err']) === 'key', log.map(a => a.title).join('|')));
   // 13) ohne Schlüssel ruft das Widget Garmin nie auf
   { const g = garmin(); await G('garmin widget no key', { keychain: loggedIn, g, inWidget: true, family: 'small' }, () => ok('gwidget: no key → no Garmin call', g.c.token === 0 && g.c.list === 0)); }
+
+  // ---------- nichts doppelt, nichts verloren ----------
+  const ab = () => [{ index: 1 }, { index: 0 }, { index: 0 }], T0 = { list: [RUN_A], fit: {} }, laeufe = (st, d) => day(st, d).run || [], leg = (d, e) => (s, l) => { const k = mkOf(d); l[k] = l[k] || { days: {} }; l[k].days[d] = Object.assign({}, l[k].days[d], e); };
+  const spaeter = fl => fl.map(([k, v]) => { if (!/sabrly-(garmin|sync)\.json$/.test(k)) return [k, v]; const j = JSON.parse(v); if (k.includes('garmin')) j.last = 0; else j.at = 0; return [k, JSON.stringify(j)]; });
+  const kurz = x => JSON.stringify(x, (k, v) => (['seg', 'cv', 'lap', 'z', 'zb'].includes(k) ? undefined : v)).slice(0, 400);
+  // 14) Aufzeichnung kommt nicht oder nur halb: Der Lauf ist da, die Auswertung wird nachgeholt
+  const roh = Buffer.from(require('fflate').unzipSync(FX('rwd.zip'))[Object.keys(require('fflate').unzipSync(FX('rwd.zip')))[0]]);
+  for (const [n, f] of [['Garmin überlastet', { status: 503 }], ['Netz weg', 'weg'], ['ZIP halb', FX('rwd.zip').subarray(0, 9000)], ['Aufzeichnung halb', roh.subarray(0, Math.round(roh.length * 0.6))]]) for (const plan of [null, ['@I']]) {
+    const st = storeWith(plan), fit = { 25018176793: f }, g = garmin({ list: [RUN_A], fit }); let fl = []; const was = 'gsync ' + n + (plan ? ', geplant' : '');
+    await G(was, { store: st, g, alerts: ab() }, ctx => { fl = files(ctx); const r = laeufe(st, T)[0] || {}; ok(was + ': Lauf ist trotzdem da', r.id === 'g-25018176793' && r.km === 5.05 && r.dur === 2035 && !(r.g.km || []).length, kurz(r)); });
+    fit[25018176793] = 'rwd.zip';
+    await G(was + ' danach', { store: st, g, inWidget: true, family: 'small', files: spaeter(fl) }, () => { const L = laeufe(st, T), r = L[0] || {}; ok(was + ': Auswertung nachgeholt', L.length === 1 && r.t === 'iv' && r.iv.n === 3 && r.iv.len === 8 && r.g.km && r.g.km.length === 6 && r.g.cv && r.g.v === 3, kurz(r)); }); }
+  { const st = storeWith(null), g = garmin({ list: [RUN_A], fit: { 25018176793: { status: 500 } } }); let fl = []; for (let i = 0; i < 12; i++) await G('gsync dauerhaft kaputt', { store: st, g, inWidget: true, family: 'small', files: spaeter(fl) }, ctx => { fl = files(ctx); });
+    ok('gsync: Aufzeichnung dauerhaft kaputt → irgendwann Ruhe', g.c.dl.length > 4 && g.c.dl.length < 10 && laeufe(st, T).length === 1 && laeufe(st, T)[0].g.v === 3, g.c.dl.length + ' ' + kurz(laeufe(st, T))); }
+  // 15) Datum geändert, danach gelöscht, Tagesbeginn verstellt: kommt nicht noch einmal
+  const eins = { id: 'g-25018176793', t: 'easy', dur: 2035, km: 5.05, hr: 164, max: 181, g: { id: '25018176793', v: 3 } };
+  await G('gsync verschoben', { store: storeWith(null, leg(ad(-1), { run: [eins] })), g: garmin(T0), alerts: ab() }, (ctx, st) => ok('gsync: auf einen anderen Tag gelegt → nicht doppelt', !laeufe(st, T).length && laeufe(st, ad(-1)).length === 1, kurz([laeufe(st, T), laeufe(st, ad(-1))])));
+  await G('gsync verschoben und gelöscht', { store: storeWith(null, leg(ad(-1), { gdel: ['25018176793'] })), g: garmin(T0), alerts: ab() }, (ctx, st) => ok('gsync: verschoben und gelöscht → bleibt weg', !laeufe(st, T).length && !laeufe(st, ad(-1)).length));
+  { const N = act(30002, 'Kraft', T, '02:30:00', 'strength_training', { duration: 3000 }); await G('gsync Tagesbeginn verstellt', { store: storeWith(null, (s, l) => { s.settings.dayStart = 4; leg(T, { ga: [{ id: '30002', k: 'str', dur: 3000 }] })(s, l); }), g: garmin({ list: [N] }), alerts: ab() }, (ctx, st) => ok('gsync: Tagesbeginn verstellt → nicht doppelt', !(day(st, ad(-1)).ga || []).length && day(st, T).ga.length === 1)); }
+  // 16) selbst eingetragener Lauf: nur derselbe wird zusammengelegt
+  await G('gsync zwei Läufe', { store: storeWith(null, leg(T, { run: [{ id: 'r-frueh', t: 'easy', dur: 1320, km: 3, hr: 131, max: 0 }] })), g: garmin({ list: [Object.assign({}, RUN_A, { distance: 12100, duration: 4300 })], fit: {} }), alerts: ab() }, (ctx, st) => { const L = laeufe(st, T), f = L.find(r => r.id === 'r-frueh') || {}; ok('gsync: anderer Lauf am selben Tag bleibt stehen', L.length === 2 && f.km === 3 && f.dur === 1320 && f.hr === 131 && !f.g, kurz(L)); });
+  await G('gsync Typ bleibt', { store: storeWith(null, leg(T, { run: [{ id: 'r-l', t: 'easy', dur: 2040, km: 5, hr: 0, max: 0 }] })), g: garmin({ list: [RUN_A] }), alerts: ab() }, (ctx, st) => { const L = laeufe(st, T), r = L[0] || {}; ok('gsync: „Locker“ von Hand bleibt locker, Erkanntes nur als Vorschlag', L.length === 1 && r.id === 'r-l' && r.t === 'easy' && !r.iv && r.km === 5.05 && r.g.ivx.n === 3, kurz(L)); });
+  await G('gsync Intervalle ohne Werte', { store: storeWith(null, leg(T, { run: [{ id: 'r-i', t: 'iv', dur: 2040, km: 5, hr: 0, max: 0, iv: { p: '4x4', n: 4, len: 4, u: 'min', pz: '', r: [{ v: '', h: 0 }] } }] })), g: garmin({ list: [RUN_A], fit: {} }), alerts: ab() }, (ctx, st) => { const r = laeufe(st, T)[0] || {}; ok('gsync: Intervalle von Hand bleiben Intervalle', r.t === 'iv' && r.iv && r.iv.n === 4, kurz(r)); });
+  // 17) eine Einheit, die sich nicht speichern lässt, hält die anderen nicht auf
+  { const st = storeWith(null), g = garmin({ list: [RUN_A, STR_B, CYC_D], fit: {} }); st.nein = (id, body) => id.startsWith('m-') && body.includes('24913489352'); let fl = [];
+    for (let i = 0; i < 3; i++) await G('gsync eine klemmt', { store: st, g, inWidget: true, family: 'small', files: spaeter(fl) }, ctx => { fl = files(ctx); });
+    ok('gwidget: eine Einheit klemmt → die anderen kommen', laeufe(st, T).length === 1 && (day(st, ad(-1)).ga || []).length === 1 && !(day(st, ad(-4)).ga || []).length, kurz([day(st, T).run, day(st, ad(-1)).ga])); ok('gwidget: und der Stand sagt es', val(st, 'garmin', ['err']) === 'teil', val(st, 'garmin', ['err'])); }
+  await G('gsync null in der Liste', { store: storeWith(null), g: garmin({ list: [null, RUN_A, 'x', {}], fit: {} }), alerts: ab() }, (ctx, st) => ok('gsync: Unsinn in der Liste stört nicht', laeufe(st, T).length === 1));
+  // 18) viele Einheiten, lange Pause: Es fehlt nichts
+  { const st = storeWith(null), W = [...Array(12)].map((_, i) => act(50000 + i, 'Gehen', ad(-Math.floor(i / 2)), '0' + (9 - i % 2) + ':00:00', 'walking', { distance: 900 })), g = garmin({ list: [...W, act(50100, 'Laufen', ad(-9), '10:00:00', 'running', { distance: 5000 })], fit: {} });
+    await G('gsync viele Spaziergänge', { store: st, g, inWidget: true, family: 'small' }, () => ok('gwidget: Lauf hinter vielen Spaziergängen kommt an', laeufe(st, ad(-9)).length === 1 && g.c.list === 2, g.c.list + ' ' + kurz(laeufe(st, ad(-9))))); }
+  await G('gsync lange Pause', { store: storeWith(null, leg(ad(-25), { run: [Object.assign({}, eins, { id: 'g-1', g: { id: '1', v: 3 } })] })), g: garmin({ list: [RUN_A, OLD, act(60001, 'Laufen', ad(-30), '10:00:00', 'running', { distance: 5000 })], fit: {} }), alerts: ab() }, (ctx, st) => ok('gsync: nach langer Pause kommt alles seit der letzten Einheit', laeufe(st, ad(-20)).length === 1 && laeufe(st, T).length === 1 && !laeufe(st, ad(-30)).length, kurz([laeufe(st, ad(-20)), laeufe(st, ad(-30))])));
+  // 19) Garmin antwortet dauerhaft nicht: nach einem Tag steht es in der App
+  { const st = storeWith(null), g = garmin({ listRes: { status: 403, json: {} } }); let fl = []; await G('gsync 403', { store: st, g, inWidget: true, family: 'small' }, ctx => { fl = files(ctx); }); ok('gwidget: ein einzelner Fehler wird nicht gemeldet', val(st, 'garmin', ['err']) === undefined);
+    await G('gsync 403 seit gestern', { store: st, g, inWidget: true, family: 'small', files: spaeter(fl).map(([k, v]) => k.includes('sabrly-garmin') ? [k, JSON.stringify(Object.assign(JSON.parse(v), { seit: Date.now() - 25 * 3600e3 }))] : [k, v]) }, () => ok('gwidget: seit über einem Tag → Hinweis für die App', val(st, 'garmin', ['err']) === 'net', val(st, 'garmin', ['err']))); }
+  // 20) Kurzbefehl „sync“: Garmin hängt nicht an den Mitteilungen; eine verstellte Uhr hält nichts auf
+  { const st = storeWith(null), g = garmin(T0), out = []; await run('gsync sync', { keychain: loggedIn.concat([['sabrly.garmin.key', KEY]]), sp: 'sync', out, files: [['/docs/sabrly-garmin.json', JSON.stringify({ last: Date.now() + 20 * 864e5 })], ['/docs/sabrly-sync.json', JSON.stringify({ at: Date.now() + 20 * 864e5 })]], route: async r => g.route(r) || storeRoute(st)(r) }, () => ok('sync: Uhr war einmal vorgestellt → läuft trotzdem', g.c.list === 1 && laeufe(st, T).length === 1, g.c.list + ' ' + out.join())); }
+  { const st = storeWith(null), g = garmin(T0), sr = storeRoute(st), ctx = makeEnv({ keychain: loggedIn.concat([['sabrly.garmin.key', KEY]]), sp: 'sync', route: async r => g.route(r) || sr(r) }); ctx.env.Notification.prototype.schedule = async () => { throw new Error('nicht erlaubt'); }; let f = ''; try { await runScript(code, ctx); } catch (e) { f = e.message; }
+    ok('sync: Mitteilungen gehen nicht → Läufe kommen trotzdem', /Mitteilungen konnten nicht/.test(f) && laeufe(st, T).length === 1, f + ' ' + kurz(laeufe(st, T))); }
+  // 21) dasselbe Training zählt einmal, auch wenn das Ziel zweimal am Tag ist
+  const zwei = e => (s, l) => { const h = s.habits.find(x => x.id === 'h-sport'); h.freq = 'daily'; h.target = 2; leg(T, Object.assign({ h: { 'h-sport': 1 } }, e))(s, l); }, KRAFT = Object.assign({}, STR_B, { startTimeLocal: T + ' 08:00:00' }), sport = st => val(st, mkOf(T), ['days', T, 'h', 'h-sport']);
+  await G('gsync zählt einmal', { store: storeWith(null, zwei({ tr: [{ id: 's1', st: 1, en: 2, x: [] }] })), g: garmin({ list: [KRAFT] }), alerts: ab() }, (ctx, st) => ok('gsync: Training aus Sabrly und Uhr zählt einmal', sport(st) === 1 && day(st, T).ga.length === 1, String(sport(st))));
+  await G('gsync zweites zählt', { store: storeWith(null, zwei({ tr: [{ id: 's1', st: 1, en: 2, x: [] }], ga: [{ id: '7', k: 'str', dur: 3000 }] })), g: garmin({ list: [KRAFT] }), alerts: ab() }, (ctx, st) => ok('gsync: das zweite Training zählt', sport(st) === 2, String(sport(st))));
+  // 22) Beginn in Weltzeit, damit ein Training auf Reisen zur Einheit in Sabrly passt
+  await G('gsync Weltzeit', { store: storeWith(null), g: garmin({ list: [Object.assign({}, STR_B, { startTimeGMT: ad(-1) + ' 20:19:47' })] }), alerts: ab() }, (ctx, st) => { const B = day(st, ad(-1)).ga[0], [y, m, d] = ad(-1).split('-').map(Number); ok('gsync: Beginn in Weltzeit', B.ts === Date.UTC(y, m - 1, d, 20, 19) && B.st === '15:19', kurz(B)); });
 };

@@ -785,6 +785,10 @@ await step('garmin',async()=>{
   ok('garmin: settings show connected',q('#view').textContent.includes('Verbunden · geprüft vor 5 min')&&q('#view').textContent.includes('Lauf 5,05 km'),q('#view').textContent.slice(-400));
   __store.set('users/u1/data/garmin',{at:new Date().toISOString(),err:'key',n:3,last:[]});__emit({fromCache:false,hasPendingWrites:false});await wait(80);
   ok('garmin: settings show expired key',q('#view').textContent.includes('Schlüssel abgelaufen'));
+  GST={at:new Date(NOW()-2*864e5).toISOString(),err:'net',n:3,last:[]};render();ok('garmin: antwortet seit einem Tag nicht → Hinweis statt „Verbunden“',/Garmin antwortet nicht/.test(q('#view').textContent)&&/vor 2 Tagen/.test(q('#view').textContent)&&!/Verbunden/.test(q('#view').textContent),q('#view').textContent.slice(-300));
+  GST={at:new Date(NOW()).toISOString(),err:'teil',n:3,last:['Mo 9.11. · Lauf 5,05 km · 33:55']};render();ok('garmin: eine Einheit klemmt → steht dabei',/Verbunden/.test(q('#view').textContent)&&/noch nicht alles/i.test(q('#view').textContent),q('#view').textContent.slice(-300));
+  {const d=addDays(today(),-3),M=LOGS[mkey(d)]||(LOGS[mkey(d)]={days:{}}),alt=M.days[d],at=(h,m)=>new Date(...d.split('-').map((x,i)=>i===1?x-1:+x),h,m||0).getTime(),s=(id,h,x)=>({id,day:'',n:id,st:at(h),en:at(h+1),x:[],...x}),g=(id,h)=>({id,k:'str',n:id,ts:at(h,3),dur:3600}),paar=(tr,ga)=>{M.days[d]={tr,ga};const P=gaPair(d);return [...P.bySess].map(([k,v])=>k+v.id).join()+'|'+P.free.map(x=>x.id).join()};
+    const w=[paar([s('A',8)],[g('a',8)]),paar([s('A',21,{lt:1})],[g('a',8)]),paar([s('A',8)],[g('b',19)]),paar([s('A',8),s('B',18)],[g('a',8),g('b',18)])];ok('garmin: zwei Trainings am Tag bleiben zwei, nachgetragen zählt zur Uhr',w.join(' ')==='Aa| Aa| |b Aa,Bb|',w);if(alt)M.days[d]=alt;else delete M.days[d]}
   click('[data-a="back"]');UI.sel=null;UI.tsel=null;
 });
 await wait(900);

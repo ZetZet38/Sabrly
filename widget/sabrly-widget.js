@@ -770,13 +770,14 @@ async function shortcutRun(text) {
   // „sync“: still im Hintergrund alles auffrischen (Kurzbefehle-Automation), höchstens alle 5 Minuten
   if (/^(sync|aktualisieren)$/i.test(text)) {
     // dazwischen nur nachsehen, ob gerade ein Training begonnen oder geendet hat (ein Dokument)
-    if (Date.now() - (syncState().at || 0) < 5 * 60000) {
+    if (Math.abs(Date.now() - (syncState().at || 0)) < 5 * 60000) {
       let neu = false; try { const L = laeuft(asObj(await getDoc('lauf'))); neu = (L ? L.st : 0) !== (syncState().lauf || 0); } catch (e) {}
       if (!neu) { Script.setShortcutOutput('Schon aktuell.'); return; }
     }
     try { await loadAll(); } catch (e) { throw new Error(String(e.message) === 'LOGIN' ? 'Anmeldung abgelaufen. Öffne Scriptable und tippe einmal auf das Sabrly-Skript.' : errText(e)); }
+    await garminAuto(); // auch, wenn iOS die Mitteilungen nicht annimmt
     if (syncState().err) throw new Error('Mitteilungen konnten nicht geplant werden.\n(' + syncState().err + ')');
-    await garminAuto(); Script.setShortcutOutput('Mitteilungen aktualisiert.'); return;
+    Script.setShortcutOutput('Mitteilungen aktualisiert.'); return;
   }
   let r;
   try {
@@ -1100,7 +1101,8 @@ function gDay(a) { const d = gStart(a); return d ? tagAb(d) : null; }
 const r1 = v => v == null || isNaN(v) ? null : Math.round(+v * 10) / 10, ri = v => v == null || isNaN(v) ? 0 : Math.round(+v);
 function gBase(a) {
   const st = gStart(a), z = [1, 2, 3, 4, 5].map(i => ri(a['hrTimeInZone_' + i])), o = { id: String(a.activityId), n: String(a.activityName || GTN[gTyp(a)] || 'Training').slice(0, 60), typ: gTyp(a) };
-  if (st) { o.st = pad(st.getHours()) + ':' + pad(st.getMinutes()); o.ts = st.getTime(); }
+  const w = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(String(a.startTimeGMT || ''));
+  if (st) { o.st = pad(st.getHours()) + ':' + pad(st.getMinutes()); o.ts = w ? Date.UTC(+w[1], w[2] - 1, +w[3], +w[4], +w[5]) : st.getTime(); } // ts in Weltzeit: passt auch zu einem Training auf Reisen
   const add = (k, v) => { if (v != null && v !== 0 && v !== '' && !(typeof v === 'number' && isNaN(v))) o[k] = v; };
   add('kcal', ri(a.calories)); add('te', r1(a.aerobicTrainingEffect)); add('ate', r1(a.anaerobicTrainingEffect)); add('load', ri(a.activityTrainingLoad)); add('lbl', a.trainingEffectLabel ? String(a.trainingEffectLabel) : '');
   if (z.some(Boolean)) o.z = z;
@@ -1274,17 +1276,27 @@ function gRun(a, F, d) {
 // schon importierte Läufe mit der aktuellen Erkennung neu auswerten (aus den gespeicherten Abschnitten, ohne Download).
 // Typ und Intervalle ändern sich nur, wenn sie noch automatisch gesetzt waren – nicht, wenn du sie selbst geändert hast.
 function gRedo(r, d, F) {
-  const g = r && r.g; if (!g || g.v === GV) return null;
+  const g = r && r.g; if (!g || (g.v || 0) >= GV) return null;
   let ng = JSON.parse(JSON.stringify(g)), A;
   if (F) { for (const k of GFIT) delete ng[k]; Object.assign(ng, gFitParts(F, gPlanned(d).includes('@I'))); A = { iv: ng.ivx || null }; }
   else { A = gAnalyze(ng.lap, ng.seg); gRoles(ng.seg, A.roles); if (A.iv) ng.ivx = A.iv; else delete ng.ivx; }
   ng.v = GV;
-  const nr = Object.assign({}, r, { g: ng }), auto = r.t === 'iv' && g.ivx && JSON.stringify(r.iv) === JSON.stringify(g.ivx);
+  const nr = Object.assign({}, r, { g: ng }), neu = g.v === 0 && String(r.id).startsWith('g-'), // noch nie ausgewertet: entscheidet wie beim Import
+    auto = r.t === 'iv' && (g.ivx ? JSON.stringify(r.iv) === JSON.stringify(g.ivx) : neu && !!r.iv && r.iv.p === 'own' && r.iv.n === 1);
+  if (neu && A.iv && r.t === 'easy' && !gPlanned(d).includes('@L')) { nr.t = 'iv'; nr.iv = A.iv; }
   if (auto) {
     if (A.iv) nr.iv = A.iv;
     else if (!gPlanned(d).includes('@I')) { nr.t = 'easy'; delete nr.iv; }
   }
   return nr;
+}
+// Aufzeichnung einer Einheit. null = es gibt keine (endgültig); ein Fehler heißt: später noch einmal versuchen
+async function gFit(id) {
+  const r = await gReq('/download-service/files/activity/' + id, 'application/zip, application/x-zip-compressed, application/octet-stream', true);
+  if (r.status === 404 || r.status === 400) return null;
+  if (r.status !== 200 || !r.body) throw new Error('Garmin-Datei: Status ' + r.status);
+  const b = unzipFit(r.body.getBytes()).bytes; if (b.length < b[0] + u32(b, 4)) throw new Error('Garmin-Datei unvollständig');
+  return fitParse(b, n => n === 19 || n === 216 || n === 312, true);
 }
 async function gFix(d, id, F) {
   const mk = mkey(d);
@@ -1315,6 +1327,13 @@ function gKnownIn(day, id) {
   if ((day.ga || []).some(x => x && String(x.id) === id)) return true;
   return Array.isArray(day.gdel) && day.gdel.map(String).includes(id);
 }
+// Kennt Sabrly die Einheit schon, egal an welchem Tag? (Datum geändert, Tagesbeginn verstellt)
+const gDa = (M, id) => M.some(m => Object.values((m && m.days) || {}).some(x => gKnownIn(x, id)));
+// so weit zurück wie nötig: bis zur letzten Einheit, die schon in Sabrly ist, mindestens 14, höchstens 60 Tage
+function gAb() {
+  const v = addDays(today(), -GDAYS), da = Object.values(LOGS).flatMap(m => Object.entries((m && m.days) || {})).filter(([, e]) => e && ((Array.isArray(e.run) && e.run.some(r => r && r.g)) || (Array.isArray(e.ga) && e.ga.length))).map(([d]) => d).sort().pop();
+  return da && da < v ? [da, addDays(today(), -60)].sort().pop() : v;
+}
 function trHabitW(kind) {
   const T = S.training; if (!T) return null; const hs = S.habits.filter(h => !h.archived);
   if (kind === 'run') { if (T.rhabit === '-') return null; const r = hs.find(h => h.id === T.rhabit) || (!T.rhabit ? hs.find(h => /lauf|laufen|joggen|running/i.test(h.name)) : null); if (r) return r; }
@@ -1327,17 +1346,18 @@ async function gWrite(d, kind, item) {
   return retry(async () => {
     const md = await getDoc(mk), obj = md ? asObj(md) : { days: {} }; if (!obj.days) obj.days = {};
     const day = obj.days[d] || {}, id = String(kind === 'run' ? item.g.id : item.id);
-    if (gKnownIn(day, id)) return 'known';
+    if (gDa([obj], id)) return 'known';
     const ops = [];
     if (kind === 'run') {
       const runs = Array.isArray(day.run) ? day.run.slice() : [];
-      // selbst eingetragener Lauf am selben Tag: Garmin-Werte übernehmen, Typ und Intervalle behalten
-      const man = runs.map((r, i) => ({ r, i })).filter(x => x.r && !x.r.g);
+      // selbst eingetragener Lauf am selben Tag: Garmin-Werte übernehmen, Typ und Intervalle behalten. Nur wenn es derselbe sein kann, sonst ist es ein zweiter Lauf.
+      const nah = (x, y, min, teil) => !x || !y || Math.abs(x - y) <= Math.max(min, y * teil);
+      const man = runs.map((r, i) => ({ r, i })).filter(x => x.r && !x.r.g && nah(+x.r.km, item.km, 0.5, 0.15) && nah(+x.r.dur, item.dur, 180, 0.2));
       let hit = null;
       if (man.length) hit = man.slice().sort((x, y) => Math.abs((+x.r.km || 0) - item.km) - Math.abs((+y.r.km || 0) - item.km))[0];
       if (hit) {
         const o = hit.r, m = Object.assign({}, o, { dur: item.dur, km: item.km, hr: item.hr || o.hr || 0, max: item.max || o.max || 0, g: item.g });
-        if (!(o.t === 'iv' && o.iv && (o.iv.r || []).some(x => x.v || x.h))) { m.t = item.t; if (item.iv) m.iv = item.iv; else delete m.iv; }
+        if (o.t === 'iv' && item.g.ivx && !((o.iv || {}).r || []).some(x => x.v || x.h)) m.iv = item.g.ivx; // Intervalle ohne Werte: die erkannten
         runs[hit.i] = m;
       } else runs.push(item);
       ops.push([['days', d, 'run'], tval(runs)]);
@@ -1348,8 +1368,10 @@ async function gWrite(d, kind, item) {
     // Habit wie in der App abhaken – nur für heute und gestern, nicht beim Nachholen älterer Tage
     const hk = kind === 'run' ? 'run' : kind === 'str' ? 'tr' : null, h = hk ? trHabitW(hk) : null;
     let ticked = null;
+    // steht dieselbe Einheit schon von Hand in Sabrly, ist sie auch schon abgehakt
+    const schon = kind === 'run' ? (ops[0][1].arrayValue.values || []).length === (day.run || []).length : kind === 'str' && (day.tr || []).length > (day.ga || []).filter(x => x && x.k === 'str').length;
     LOGS[mk] = obj;
-    if (h && d <= today() && d >= addDays(today(), -1) && h.created <= d && !isDone(h, d)) { const nv = stepVal(h, d); ops.push([['days', d, 'h', h.id], tval(nv)]); ticked = h.name; }
+    if (h && !schon && d <= today() && d >= addDays(today(), -1) && h.created <= d && !isDone(h, d)) { const nv = stepVal(h, d); ops.push([['days', d, 'h', h.id], tval(nv)]); ticked = h.name; }
     await patchFields(mk, ops, md ? md.updateTime : null);
     if (kind === 'run') obj.days[d] = Object.assign({}, day, { run: fv(ops[0][1]) }); else obj.days[d] = Object.assign({}, day, { ga: fv(ops[0][1]) });
     if (ticked) { obj.days[d].h = Object.assign({}, day.h || {}); obj.days[d].h[h.id] = fv(ops[ops.length - 1][1]); }
@@ -1366,58 +1388,73 @@ function gLine(d, kind, x) {
 async function gStatus(L, patch) {
   const now = Date.now(), changed = (patch.err || '') !== (L.err || '');
   if (!changed && !patch.n && L.wrote && now - L.wrote < 3 * 3600e3) return;
-  const o = { at: new Date(now).toISOString(), err: patch.err || '', n: (L.total || 0), last: (L.recent || []).slice(0, 6) };
+  const o = { at: new Date(patch.at || now).toISOString(), err: patch.err || '', n: (L.total || 0), last: (L.recent || []).slice(0, 6) };
   try { await patchFields('garmin', [[['at'], tval(o.at)], [['err'], tval(o.err)], [['n'], tval(o.n)], [['last'], tval(o.last)]]); L.wrote = now; } catch (e) {}
 }
 // force: in der App (alles Neue, ohne Wartezeit) · sonst im Widget: höchstens alle 20 min, 2 Einheiten
 async function garminSync(force) {
   if (!kget(GK.key) || !kget(K.uid)) return null;
   const L = gLoad(), now = Date.now(), wait = L.err === 'key' ? 6 * 3600e3 : 20 * 60e3;
-  if (!force && L.last && now - L.last < wait) return null;
+  if (!force && L.last && Math.abs(now - L.last) < wait) return null;
   L.last = now; gStore(L);
-  const res = { added: [], ticked: [], skipped: 0, err: '' }, t0 = Date.now();
+  const res = { added: [], ticked: [], skipped: 0, fehl: 0, err: '' }, t0 = Date.now(), zeit = ms => force || Date.now() - t0 < ms;
+  const nf = L.nf = L.nf || {}, oft = f => (x, y) => (nf[f(x)] || 0) - (nf[f(y)] || 0); // nf: vergebliche Versuche je Einheit. Was klemmt, kommt nach hinten und hält die anderen nicht auf.
   try {
-    const list = await gJSON('/activitylist-service/activities/search/activities?start=0&limit=' + (force ? 40 : 10));
-    if (list.status === 429) throw new Error('Garmin bremst gerade (zu viele Anfragen). Später nochmal.');
-    if (list.status !== 200 || !Array.isArray(list.json)) throw new Error('Garmin-Liste: Status ' + list.status);
-    const min = addDays(today(), -GDAYS), todo = [];
-    for (const a of list.json) {
+    // Liste holen: automatisch in kleinen Seiten und nur so weit zurück, wie seit dem letzten vollständigen Abruf nötig
+    const min = gAb(), voll = !force && L.ok ? addDays(tagAb(new Date(L.ok)), -2) : min, bis = voll > min ? voll : min, je = force ? 40 : 10, akt = [];
+    for (let i = 0; i < 200; i += je) {
+      const list = await gJSON('/activitylist-service/activities/search/activities?start=' + i + '&limit=' + je);
+      if (list.status === 429) throw new Error('Garmin bremst gerade (zu viele Anfragen). Später nochmal.');
+      if (list.status !== 200 || !Array.isArray(list.json)) throw new Error('Garmin-Liste: Status ' + list.status);
+      const gut = list.json.filter(a => a && typeof a === 'object'); akt.push(...gut);
+      if (list.json.length < je || !gut.length || (gDay(gut[gut.length - 1]) || '') < bis || !zeit(6000)) break;
+    }
+    L.gut = now; delete L.seit;
+    const todo = [], alle = Object.values(LOGS);
+    for (const a of akt) {
       const k = gClass(a), d = gDay(a), id = String(a.activityId || '');
       if (!k || !d || !id || d < min || d > today()) continue;
-      if (gKnownIn(dayGet(d), id)) continue;
+      if (gDa(alle, id)) continue;
       todo.push({ a, k, d, id });
     }
-    todo.reverse();
+    todo.reverse(); todo.sort(oft(x => x.id));
     for (const x of todo.slice(0, force ? 30 : 2)) {
-      if (!force && Date.now() - t0 > 12000) break;
-      let item;
-      if (x.k === 'run') {
-        let F = null;
-        try { const r = await gReq('/download-service/files/activity/' + x.id, 'application/zip, application/x-zip-compressed, application/octet-stream', true);
-          if (r.status === 200 && r.body) F = fitParse(unzipFit(r.body.getBytes()).bytes, n => n === 19 || n === 216 || n === 312, true); } catch (e) {}
-        item = gRun(x.a, F, x.d);
-      } else item = gOther(x.a, x.k);
-      const w = await gWrite(x.d, x.k, item);
+      if (!zeit(12000)) break;
+      nf[x.id] = (nf[x.id] || 0) + 1; gStore(L); // vorher merken: iOS beendet ein Widget manchmal mitten im Laden
+      let item, w;
+      try {
+        if (x.k === 'run') {
+          let F = null, spaeter = false;
+          try { F = await gFit(x.id); } catch (e) { if (/^GKEY/.test(e.message)) throw e; spaeter = true; }
+          item = gRun(x.a, F, x.d); if (spaeter) item.g.v = 0; // der Lauf kommt schon, die Auswertung holt der nächste Abruf nach
+        } else item = gOther(x.a, x.k);
+        w = await gWrite(x.d, x.k, item);
+      } catch (e) { if (/^GKEY|^LOGIN$/.test(e.message)) throw e; if (++res.fehl > 2) break; continue; }
+      if (!item.g || item.g.v) delete nf[x.id];
       if (w === 'known') { res.skipped++; continue; }
       res.added.push(gLine(x.d, x.k, item));
       if (/^ok:/.test(w)) res.ticked.push(w.slice(3));
     }
-    // ältere Auswertung? neu auswerten (letzte 60 Tage)
+    // noch nicht oder mit einer älteren Fassung ausgewertet (letzte 60 Tage)
     const fixes = [];
-    for (let i = 0; i <= 60; i++) { const d = addDays(today(), -i); for (const r of ((dayGet(d) || {}).run || [])) if (r && r.g && r.g.id && r.g.v !== GV) fixes.push({ d, id: r.id, gid: String(r.g.id) }); }
+    for (let i = 0; i <= 60; i++) { const d = addDays(today(), -i); for (const r of ((dayGet(d) || {}).run || [])) if (r && r.g && r.g.id && (r.g.v || 0) < GV) fixes.push({ d, id: r.id, gid: String(r.g.id) }); }
+    fixes.sort(oft(x => x.gid));
     for (const f of fixes.slice(0, force ? 40 : 1)) {
-      if (!force && Date.now() - t0 > 12000) break;
-      let F = null;
-      try { const r = await gReq('/download-service/files/activity/' + f.gid, 'application/zip, application/x-zip-compressed, application/octet-stream', true);
-        if (r.status === 200 && r.body) F = fitParse(unzipFit(r.body.getBytes()).bytes, n => n === 19 || n === 216 || n === 312, true); } catch (e) {}
-      if (await gFix(f.d, f.id, F)) res.fixed = (res.fixed || 0) + 1;
+      if (!zeit(12000)) break;
+      const n = nf[f.gid] = (nf[f.gid] || 0) + 1; gStore(L);
+      let F = null; if (n < 9) try { F = await gFit(f.gid); } catch (e) { if (/^GKEY/.test(e.message)) throw e; if (n < 8) continue; } // nach acht Versuchen bleibt es bei den Werten aus der Liste
+      try { if (await gFix(f.d, f.id, F)) res.fixed = (res.fixed || 0) + 1; delete nf[f.gid]; } catch (e) { if (e.message === 'LOGIN') throw e; }
     }
+    if (!res.fehl && res.added.length + res.skipped === todo.length) L.ok = now;
+    for (const id of Object.keys(nf)) if (!todo.some(x => x.id === id) && !fixes.some(x => x.gid === id)) delete nf[id];
     L.total = (L.total || 0) + res.added.length; L.recent = res.added.concat(L.recent || []).slice(0, 6);
-    await gStatus(L, { n: res.added.length, err: '' }); L.err = '';
+    const err = res.fehl ? 'teil' : ''; await gStatus(L, { n: res.added.length, err }); L.err = err;
   } catch (e) {
     const m = String(e.message || e), ne = /^GKEY/.test(m) ? 'key' : 'net'; res.err = ne === 'key' ? 'key' : m;
-    if (ne === 'key' || L.err === 'key') await gStatus(L, { err: ne });
-    L.err = ne;
+    // ein einzelner Fehler ist nichts Besonderes. Antwortet Garmin länger als einen Tag nicht, steht es in der App.
+    const seit = L.gut || (L.seit = L.seit || now), lang = now - seit > 864e5;
+    if (ne === 'key' || L.err === 'key' || lang) await gStatus(L, { err: ne, at: ne === 'net' && lang ? seit : 0 });
+    if (ne === 'key' || L.err !== 'net' || lang) L.err = ne;
   }
   gStore(L);
   return res;
@@ -1433,10 +1470,10 @@ async function garminNow() {
     return;
   }
   if (r.err) { await info('Garmin', 'Abruf hat nicht geklappt.\n(' + r.err + ')'); return; }
-  const fx = r.fixed ? '\n\n' + r.fixed + (r.fixed === 1 ? ' Lauf' : ' Läufe') + ' neu ausgewertet.' : '';
+  const fx = r.fixed ? '\n\n' + r.fixed + (r.fixed === 1 ? ' Lauf' : ' Läufe') + ' neu ausgewertet.' : '', kl = r.fehl ? '\n\n' + r.fehl + (r.fehl === 1 ? ' Einheit ließ' : ' Einheiten ließen') + ' sich nicht übernehmen. Der nächste Abruf versucht es noch einmal.' : '';
   const msg = (r.added.length ? r.added.join('\n') + (r.ticked.length ? '\n\nAbgehakt: ' + r.ticked.filter((v, i, s) => s.indexOf(v) === i).join(', ') : '') + '\n\nIn Sabrly unter Training zu sehen.'
-    : 'Alle Trainings der letzten ' + GDAYS + ' Tage sind schon in Sabrly.') + fx;
-  await info(r.added.length ? '' + r.added.length + (r.added.length === 1 ? ' Einheit' : ' Einheiten') + ' übernommen' : 'Nichts Neues', msg);
+    : r.fehl ? 'Sonst ist alles schon in Sabrly.' : 'Alle Trainings der letzten ' + GDAYS + ' Tage sind schon in Sabrly.') + fx + kl;
+  await info(r.added.length ? '' + r.added.length + (r.added.length === 1 ? ' Einheit' : ' Einheiten') + ' übernommen' : r.fehl ? 'Nicht alles übernommen' : 'Nichts Neues', msg);
 }
 async function garminMenu() {
   if (!kget(GK.key)) { if (await garminAskKey()) return garminNow(); return; }

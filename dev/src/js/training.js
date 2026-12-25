@@ -62,10 +62,10 @@ const runsOf=d=>{const a=dayGet(d)?.run;return Array.isArray(a)?a:[]};
 /* ---------- Garmin: Werte von der Uhr (das Sabrly-Widget in Scriptable übernimmt sie) ---------- */
 var GST=null; // Status-Dokument „garmin“: {at,err,n,last}
 const gaOf=d=>{const a=dayGet(d)?.ga;return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&x.id):[]};
-// Garmin-Krafttraining den Sabrly-Sessions zuordnen: nächste Startzeit (≤ 3 h), bei je einer immer
+// Garmin-Krafttraining den Sabrly-Sessions zuordnen: nächste Startzeit (≤ 3 h). Bei einem nachgetragenen Training ist die Uhrzeit geschätzt: Gibt es je eins, gehören sie zusammen.
 function gaPair(d){const ses=sessOf(d).slice().sort((a,b)=>(a.st||0)-(b.st||0)),G=gaOf(d).filter(x=>x.k==='str'),m=new Map(),used=new Set(),one=ses.length===1&&G.length===1;
   for(const s of ses){let best=null,bd=Infinity;for(const g of G){if(used.has(g.id))continue;const dd=g.ts&&s.st?Math.abs(g.ts-s.st):0;if(dd<bd){bd=dd;best=g}}
-    if(best&&(bd<=3*3600e3||one)){m.set(s.id,best);used.add(best.id)}}
+    if(best&&(bd<=3*3600e3||(one&&s.lt))){m.set(s.id,best);used.add(best.id)}}
   return {bySess:m,free:gaOf(d).filter(x=>!used.has(x.id))}}
 const GTEL={RECOVERY:'Erholung',BASE:'Grundlage',AEROBIC_BASE:'Grundlage',TEMPO:'Tempo',LACTATE_THRESHOLD:'Laktatschwelle',THRESHOLD:'Schwelle',VO2MAX:'VO2max',ANAEROBIC_CAPACITY:'anaerobe Kapazität',SPEED:'Schnelligkeit',SPRINT:'Sprint',NO_BENEFIT:'kein Effekt'};
 const gLbl=l=>l?(GTEL[l]||String(l).toLowerCase().replace(/_/g,' ')):'';

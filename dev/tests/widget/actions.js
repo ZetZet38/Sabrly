@@ -32,6 +32,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
     if (r.method === 'GET') { st.gets.push(id); const d = st.docs.get(id); if (!d) return { status: 404, json: { error: { code: 404, status: 'NOT_FOUND', message: 'no' } } }; return { status: 200, json: { name: 'x/' + id, fields: clone(d.fields), updateTime: d.updateTime } }; }
     if (r.method === 'PATCH') {
       if (st.netFail) return { throw: true };
+      if (st.nein && st.nein(id, r.body)) return { status: 400, json: { error: { code: 400, status: 'INVALID_ARGUMENT', message: 'abgelehnt' } } };
       if (st.failNext && id !== 'notif') { st.failNext--; return { status: 400, json: { error: { code: 400, status: 'FAILED_PRECONDITION', message: 'changed' } } }; }
       const masks = u.searchParams.getAll('updateMask.fieldPaths'), pre = u.searchParams.get('currentDocument.updateTime'), ex = u.searchParams.get('currentDocument.exists');
       let segsList; try { segsList = masks.map(parsePath); } catch (e) { return { status: 400, json: { error: { code: 400, status: 'INVALID_ARGUMENT', message: e.message } } }; }
@@ -404,5 +405,5 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
   await W('status empty', 'medium', (ctx, t) => ok('status widget: nothing open', t === 'Heute | Alles erledigt', t), makeStore(s => { s.habits = []; }));
   await A('lock url', { inAccessory: true, family: 'accessoryCircular' }, ctx => ok('lock url runs script', ctx.setW.url === RUN + '?a=heute'));
   await A('login msg url', { inWidget: true, family: 'small', keychain: [] }, ctx => ok('login widget url', ctx.setW.url === RUN, ctx.setW.url));
-  await require('./garmin_sync_tests.js')({ run, ok, makeStore, storeRoute, val, T, ad, loggedIn });
+  await require('./garmin_sync_tests.js')({ run, ok, makeEnv, runScript, code, makeStore, storeRoute, val, T, ad, loggedIn });
 };
