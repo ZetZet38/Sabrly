@@ -1421,11 +1421,12 @@ function defaultState(){const t=iso(new Date());return{v:3,
     {id:'h-beten',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:ALLDAYS.slice(),time:'',created:t,archived:false},
     {id:'h-lesen',name:'1 Seite lesen',emoji:'📚',freq:'daily',target:1,labels:[],days:ALLDAYS.slice(),time:'',created:t,archived:false}],
   todos:[],quotes:[],plan:{text:'',days:{}},training:null,settings:{dayStart:0,v2:true,userName:'',trackerName:'',nudge:{on:true,at:1200},sit:{on:true,txt:{}},prayer:{on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''}}}}
+const kennung=v=>typeof v==='string'||typeof v==='number'?String(v):'';
 const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
 function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
-  return{id:h.id||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
+  return{id:kennung(h.id)||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
     labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
-function normTodo(x,i){x=x||{};return{id:x.id||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+function normTodo(x,i){x=x||{};return{id:kennung(x.id)||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
     plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
@@ -1436,7 +1437,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
-  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:q.id||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
+  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
 // kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
 const SIT_DEF={missed1:{def:''},missed2:{def:''},morning:{def:''},evening:{def:''},done:{def:'Alhamdulillah.'},best:{def:''}};
@@ -1502,7 +1503,7 @@ function setPic(u,keep){PIC=picOk(u);let st=document.getElementById('picst');if(
   st.textContent=PIC?`.avatar.pic{background-image:url(${PIC})}`:'';if(!keep)try{if(PIC)localStorage.setItem(lsKey()+':pic',PIC);else localStorage.removeItem(lsKey()+':pic')}catch(e){}}
 const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||''}catch(e){}setPic(u,true)};
 function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);let r=null;try{r=JSON.parse(localStorage.getItem(key||lsKey())||'null')}catch(e){}
-  const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS=istO(r.LOGS)?r.LOGS:{}}
+  const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS={};for(const [k,x] of Object.entries(istO(r.LOGS)?r.LOGS:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x))LOGS[k]={...x,days:tagRein(x.days)}}
   if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
 function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
 function touch(k,delay=450){if(!isE(k)&&!dSyn(k))return;rev[k]=(rev[k]||0)+1;
@@ -1679,7 +1680,9 @@ function m3Liste(b,l,s){const M=X=>new Map(X.map(x=>[m3Id(x),x])),B=M(b),L=M(l),
 let SRV={},GES={},WEG={},LAUF={},HP=new Set(),gesehen=false; // GES: zuletzt vom Server gemeldet · WEG: Stände, deren Meldung wir schon überholt haben, zuletzt unser eigener · LAUF: gerade unterwegs · HP: noch in Firestores eigener Warteschlange
 const OFFEN=new Set(),OKEY=k=>lsKey()+':o:'+k;
 const dJetzt=k=>k==='state'?S:k==='kal'?KAL:k==='pic'?{img:PIC}:LOGS[k];
-const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:istO(x.days)?x.days:{}}};
+// Tage, wie die Ansicht sie braucht: nur echte Daten als Schlüssel, in Listen nur Einträge. Kaputtes, z. B. aus einem von Hand bearbeiteten Backup, darf Sabrly nie aufhalten.
+function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])&&!e[f].every(istO))e[f]=e[f].filter(istO);o[d]=e}return o}
+const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:tagRein(x.days)}};
 function dSetzen(k,x){if(k==='state')S=x;else if(k==='kal'){KAL=x;kalLokal()}else if(k==='pic')setPic(x.img);else LOGS[k]=x}
 const dBasis=k=>SRV[k]?JSON.parse(SRV[k]):undefined;
 const dMerken=k=>{SRV[k]=JSON.stringify(dJetzt(k))}; // gilt als abgeglichen
@@ -2132,6 +2135,8 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
 // Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
 const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
+// Lässt sich eine Seite nicht zeichnen, bleibt der Rest von Sabrly bedienbar. Der Fehler selbst geht nicht unter: render() meldet ihn der Konsole.
+const nichtDa=()=>`${UI.page?topbar(''):`<header class="top"><div class="head"><h1>${TABN[UI.tab]||''}</h1></div></header>`}<div class="card glass stack"><b>Diese Seite lässt sich gerade nicht anzeigen</b><span class="hint">Deine Einträge sind gesichert. Schließ Sabrly ganz und öffne es neu. Hilft das nicht, kannst du in den Einstellungen unter „Konto und Backup“ alles kopieren.</span>${UI.page&&UI.page.t==='mehr'?'':'<button type="button" class="btn" data-a="settings">Einstellungen</button>'}</div>`;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
@@ -2140,7 +2145,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
-  const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);view.innerHTML=v();blatt(view);decorateHaptics(view);
+  const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);let h;try{h=v()}catch(e){setTimeout(()=>{throw e});h=nichtDa()}view.innerHTML=h;blatt(view);decorateHaptics(view);
   for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
@@ -2275,14 +2280,14 @@ function habitRow(x,d,locked){
   if(st>=3)bits.push(`<span class="fl">${ICO.flame}${st} ${x.freq==='weekly'?'Wochen':'Tage'}${dn&&st===bestStreak(x)?', Bestserie':''}</span>`);
   const sub=bits.join('<i style="opacity:.5;font-style:normal">·</i>');
   let ctrl='',below='';
-  const cring=(a,lbl)=>{const C=131.95;return `<button type="button" class="cring${dn?' on':''}" ${a} data-h="${x.id}" data-d="${d}" aria-label="${lbl}" ${dis}><svg class="r" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="21" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-Math.min(1,v/T))).toFixed(1)}"${v?'':' stroke="none" style="stroke:none"'}/></svg>${dn?ICO.check:v?v:ICO.plus}</button>`};
+  const cring=(a,lbl)=>{const C=131.95;return `<button type="button" class="cring${dn?' on':''}" ${a} data-h="${esc(x.id)}" data-d="${d}" aria-label="${lbl}" ${dis}><svg class="r" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="21" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-Math.min(1,v/T))).toFixed(1)}"${v?'':' stroke="none" style="stroke:none"'}/></svg>${dn?ICO.check:v?v:ICO.plus}</button>`};
   if(x.freq==='daily'&&x.labels?.length){const on=Array.isArray(raw)?raw:[],isP=isPrayerH(x);
-    below=`<div class="chips">${x.labels.map((l,i)=>`<button type="button" class="chip${on.includes(i)?' on':''}" data-a="lab" data-h="${x.id}" data-d="${d}" data-i="${i}" aria-pressed="${on.includes(i)}" ${dis}>${esc(l)}</button>`).join('')}</div>`;
+    below=`<div class="chips">${x.labels.map((l,i)=>`<button type="button" class="chip${on.includes(i)?' on':''}" data-a="lab" data-h="${esc(x.id)}" data-d="${d}" data-i="${i}" aria-pressed="${on.includes(i)}" ${dis}>${esc(l)}</button>`).join('')}</div>`;
     if(isP&&!PS().city)below+=`<button type="button" class="link" style="margin-left:47px;align-self:flex-start" data-a="pcity" data-m="home">Stadt für Gebetszeiten wählen</button>`;
     ctrl=`<span class="cnt num" style="font-size:18px;color:var(--muted)">${v}/${T}</span>`}
-  else if(x.freq==='daily'&&T>1)ctrl=`${v?`<button type="button" class="cmin" data-a="dec" data-h="${x.id}" data-d="${d}" aria-label="Weniger" ${dis}>${ICO.minus}</button>`:''}${cring('data-a="inc"',`${esc(x.name)}: ${v} von ${T}, eins mehr`)}`;
-  else ctrl=`<button type="button" class="circle${dn?' on':''}" data-a="tog" data-h="${x.id}" data-d="${d}" aria-label="${esc(x.name)} abhaken" aria-pressed="${dn}" ${dis}>${dn?CHECK:''}</button>`;
-  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}" style="--c:${hcol(x)}"><div class="top-r"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${x.id}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
+  else if(x.freq==='daily'&&T>1)ctrl=`${v?`<button type="button" class="cmin" data-a="dec" data-h="${esc(x.id)}" data-d="${d}" aria-label="Weniger" ${dis}>${ICO.minus}</button>`:''}${cring('data-a="inc"',`${esc(x.name)}: ${v} von ${T}, eins mehr`)}`;
+  else ctrl=`<button type="button" class="circle${dn?' on':''}" data-a="tog" data-h="${esc(x.id)}" data-d="${d}" aria-label="${esc(x.name)} abhaken" aria-pressed="${dn}" ${dis}>${dn?CHECK:''}</button>`;
+  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}" style="--c:${hcol(x)}"><div class="top-r"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${esc(x.id)}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
 
 /* --- Habits: Woche, Liste, Monat, Gebet --- */
 function weekPanel(){const t=today(),ws=UI.statW||weekStart(t),cur=ws===weekStart(t),dsd=pdate(ws),de=pdate(addDays(ws,6));
@@ -2297,8 +2302,8 @@ function monthPanel(){const t=today(),M=UI.statM||t.slice(0,7),[yy,mm]=M.split('
     <div class="kpis"><div class="kpi"><b>${n?Math.round(sum/n*100):0}<small>%</small></b><span>im Schnitt</span></div><div class="kpi"><b>${full}</b><span>volle Tage</span></div><div class="kpi"><b>${act}</b><span>aktive Tage</span></div></div></div></section>`}
 function habitCard(x){const t=today(),wk=x.freq==='weekly',ws=weekStart(t),s=streak(x),meta=[wk?`${weekCount(x,ws,t)} von ${x.target} diese Woche`:tgt(x)>1&&!x.labels.length?`${x.target}× täglich`:daysLabel(x)||'Täglich',x.time].filter(Boolean).join(' · ');
   const wk7=DN.map((n,i)=>{const d=addDays(ws,i);return d>t?'<i class="fut"></i>':d<x.created||(!wk&&!scheduled(x,d))?'<i class="off"></i>':`<i style="--p:${Math.round(frac(x,d)*100)}"></i>`}).join('');
-  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="rt"><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span><span class="wd7" aria-hidden="true">${wk7}</span></span></div>`,
-    sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-arch','harchq',`data-h="${x.id}"`,IC.arch,'Archivieren')+sa('sa-edit','heditq',`data-h="${x.id}"`,IC.edit,'Ändern'))}
+  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="rt"><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span><span class="wd7" aria-hidden="true">${wk7}</span></span></div>`,
+    sa('sa-del','hdelq',`data-h="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-arch','harchq',`data-h="${esc(x.id)}"`,IC.arch,'Archivieren')+sa('sa-edit','heditq',`data-h="${esc(x.id)}"`,IC.edit,'Ändern'))}
 function vHabits(){const list=S.habits.filter(x=>!x.archived),arch=S.habits.filter(x=>x.archived),sort=UI.hsort&&list.length>1;
   const W=list.length&&!sort?weekPanel():'';
   let h=`<header class="top"><div class="head"><div><h1>Habits</h1>${sort?'<span class="sub">Am Griff ziehen, gilt auch auf Heute</span>':''}</div><div class="acts">${sort?`<button type="button" class="txtbtn pri" data-a="hsort">Fertig</button>`:`${list.length>1?`<button type="button" class="iconbtn" data-a="hsort" aria-label="Reihenfolge ändern">${SORTIC}</button>`:''}<button type="button" class="iconbtn pri" data-a="hnew" aria-label="Neuer Habit">${ICO.plus}</button>`}</div></div>${W}</header>`;
@@ -2306,8 +2311,8 @@ function vHabits(){const list=S.habits.filter(x=>!x.archived),arch=S.habits.filt
   if(!list.length)h+=`<div class="card glass empty">${ICO.star}<b>Womit fängst du an?</b><span class="muted">Ein kleiner Habit, jeden Tag, reicht für den Anfang.</span><button type="button" class="btn pri" data-a="hnew" style="margin-top:8px">Habit anlegen</button></div>`;
   else h+=`<div class="list">${list.map(habitCard).join('')}</div>`+monthPanel()+vPStats();
   if(arch.length){h+=`<section class="sec"><button type="button" class="link quiet" data-a="togarch" style="align-self:flex-start">Archiv (${arch.length})${UI.showArch?ICO.up:ICO.down}</button>`;
-    if(UI.showArch)h+=`<div class="list">${arch.map(x=>swipeRow(`<div class="todo" data-a="hopen" data-h="${x.id}" role="button" tabindex="0"><span class="emo">${esc(x.emoji)}</span><span class="tt"><b>${esc(x.name)}</b></span></div>`,
-      sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-ok','harchq',`data-h="${x.id}"`,IC.undo,'Zurückholen'))).join('')}</div>`;h+='</section>'}
+    if(UI.showArch)h+=`<div class="list">${arch.map(x=>swipeRow(`<div class="todo" data-a="hopen" data-h="${esc(x.id)}" role="button" tabindex="0"><span class="emo">${esc(x.emoji)}</span><span class="tt"><b>${esc(x.name)}</b></span></div>`,
+      sa('sa-del','hdelq',`data-h="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-ok','harchq',`data-h="${esc(x.id)}"`,IC.undo,'Zurückholen'))).join('')}</div>`;h+='</section>'}
   return h}
 
 /* --- calendars --- */
@@ -2322,7 +2327,7 @@ function habitCal(x,M){const t=today();return calCells(M,(d,i)=>{
   if(d>t)return `<span class="${cls} fut${td}"><span>${i}</span></span>`;
   if(!scheduled(x,d))return `<span class="${cls} off${td}"><span>${i}</span></span>`;
   if(p>=100)cls+=' full';
-  return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="calday" data-h="${x.id}" data-d="${d}" aria-label="${fmtLong(d)}"><span>${i}</span></button>`})}
+  return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="calday" data-h="${esc(x.id)}" data-d="${d}" aria-label="${fmtLong(d)}"><span>${i}</span></button>`})}
 function dayCal(M){const t=today();return calCells(M,(d,i)=>{
   const f=d>t,p=f?0:Math.round(dayScore(d)*100),td=d===t?' today':'';let cls='mcell'+(f?' fut':'')+(p>=100&&hasHabits(d)?' full':'');
   return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="openday" data-d="${d}" aria-label="${fmtLong(d)} öffnen"><span>${i}</span></button>`})}
@@ -2330,11 +2335,11 @@ function dayCal(M){const t=today();return calCells(M,(d,i)=>{
 /* --- habit detail page --- */
 function pHabit(){const x=S.habits.find(q=>q.id===UI.page.id);if(!x){UI.page=null;UI.stack=[];return vHabits()}
   const M=UI.calM||today().slice(0,7),wk=x.freq==='weekly',meta=[wk?`${x.target}× pro Woche`:(tgt(x)>1&&!x.labels.length?`${tgt(x)}× täglich`:'')||daysLabel(x)||'Täglich',x.time?x.time+' Uhr':''].filter(Boolean).join(' · ');
-  return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${x.id}">Bearbeiten</button></div>
+  return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${esc(x.id)}">Bearbeiten</button></div>
   <div class="phero"><span class="emo">${esc(x.emoji)}</span><h1>${esc(x.name)}</h1><span class="muted">${esc(meta)}</span></div>
   <div class="card glass"><div class="kpis"><div class="kpi"><b>${ICO.flame}${streak(x)}</b><span>${wk?'Wochen':'Tage'} Serie</span></div><div class="kpi"><b>${bestStreak(x)}</b><span>Beste Serie</span></div><div class="kpi"><b>${monthRate(x,M)}<small>%</small></b><span>${MN[+M.slice(5)-1]}</span></div></div></div>
   <div class="card glass stack" style="gap:16px">${monthNav(M,'calm')}${habitCal(x,M)}<span class="hint" style="text-align:center">${isPrayerH(x)?'Tippe auf einen Tag, um ihn zu öffnen.':'Tippe auf einen Tag, um ihn nachzutragen.'}</span></div>
-  <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${x.id}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${x.id}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
+  <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${esc(x.id)}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${esc(x.id)}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
 
 /* --- habit form page --- */
 const TPL=[
@@ -2371,8 +2376,8 @@ function todoSort(a,b){const da=a.due||'9999-99-99',dbb=b.due||'9999-99-99';if(d
 function todoRow(x,locked,noDate,page){const t=today(),m=[],p=x.prio||'n',late=!x.done&&x.due&&x.due<t;let r='';
   if(page){if(x.due&&!(noDate&&x.due===t))r=late?fmtShort(x.due).slice(4):x.due===t?'Heute':dayTitle(x.due);if(x.time)r+=(r?', ':'')+x.time}
   else{if(late)m.push('Überfällig seit '+fmtShort(x.due));else if(x.due&&(!noDate||x.due>t))m.push(x.due===t?'Heute':dayTitle(x.due));if(x.time)m.push(x.time+' Uhr')}
-  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${x.id}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${x.id}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
-    sa('sa-del','tdelq',`data-id="${x.id}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${x.id}"`,IC.edit,'Ändern'))}
+  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${esc(x.id)}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
+    sa('sa-del','tdelq',`data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 // Aufgabe tippen, Enter – fertig. Auf Heute landet sie im gezeigten Tag, unter „Aufgaben“ entscheidet die Auswahl.
 const quickAdd=d=>`<div class="qadd"><button type="button" class="plus" data-a="qtodo" aria-label="Aufgabe hinzufügen">${ICO.plus}</button><input class="field" id="f-quick" data-quick="${d==null?'page':d||'heute'}" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" maxlength="120" autocomplete="off" enterkeyhint="done"></div>`;
 function addQuick(){const i=$('#f-quick');if(!i)return;const v=(i.value||'').trim();if(!v){i.focus();return}const m=i.dataset.quick,q=UI.qa,t=today();if(UI.prio&&UI.prio!==(m==='page'&&q.imp?'h':'n'))UI.prio=''; // sonst wäre die neue Aufgabe durch den Filter versteckt
@@ -2406,7 +2411,7 @@ function pTForm(){const f=UI.page,isNew=!f.id,t=today();
   <div class="list set flat"><label class="srow" for="t-due"><span class="sx">Datum</span><input class="tinput" type="date" id="t-due" data-ff="due" value="${esc(f.due||'')}" style="width:auto;min-width:120px"></label>
     <label class="srow" for="t-time"><span class="sx">Uhrzeit<small>Mit Datum erinnert Sabrly dich</small></span><input class="tinput" type="time" id="t-time" data-ff="time" value="${esc(f.time||'')}" style="width:auto;min-width:74px"><button type="button" class="nx" data-a="clr" data-t="t-time" aria-label="Uhrzeit entfernen">${ICO.x}</button></label></div>
   <div class="fgroup"><span class="label">Priorität</span><div class="seg">${['h','n','l'].map(p=>`<button type="button" class="${(f.prio||'n')===p?'on':''}" data-a="tprio" data-p="${p}" aria-pressed="${(f.prio||'n')===p}"><i class="pdot p-${p}"></i>${PR[p]}</button>`).join('')}</div></div>
-  ${isNew?'':`<button type="button" class="btn danger" data-a="tdelq" data-id="${f.id}">Aufgabe löschen</button>`}`}
+  ${isNew?'':`<button type="button" class="btn danger" data-a="tdelq" data-id="${esc(f.id)}">Aufgabe löschen</button>`}`}
 
 /* --- Tagesplan aus Text --- */
 const DAYMAP={mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
@@ -2575,9 +2580,9 @@ function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kal
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
   return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
     <div class="pcols">${sunPath(pd,d)}${pd.items.map(it=>{const i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk;
-      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${pd.x.id}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
-    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
-    ${nf&&!nf.tk?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${nf.n}" data-i="0">${ICO.check}${esc(pLabel(0))} abhaken</button>`:''}</div>`}
+      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${esc(pd.x.id)}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
+    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
+    ${nf&&!nf.tk?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${nf.n}" data-i="0">${ICO.check}${esc(pLabel(0))} abhaken</button>`:''}</div>`}
 // abgehaktes Gebet antippen: nur ansehen. Entfernen geht bewusst über das Blatt und lässt sich samt Uhrzeit zurückholen.
 function prayerSheet(d,i){const pd=prayerDay(d),it=pd&&pd.items[i];if(!it||!it.tk)return;const L=pLabel(i),A=`data-d="${d}" data-i="${i}"`;
   sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[dayTitle(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
@@ -2957,9 +2962,9 @@ function gaPair(d){const ses=sessOf(d).slice().sort((a,b)=>(a.st||0)-(b.st||0)),
 const GTEL={RECOVERY:'Erholung',BASE:'Grundlage',AEROBIC_BASE:'Grundlage',TEMPO:'Tempo',LACTATE_THRESHOLD:'Laktatschwelle',THRESHOLD:'Schwelle',VO2MAX:'VO2max',ANAEROBIC_CAPACITY:'anaerobe Kapazität',SPEED:'Schnelligkeit',SPRINT:'Sprint',NO_BENEFIT:'kein Effekt'};
 const gLbl=l=>l?(GTEL[l]||String(l).toLowerCase().replace(/_/g,' ')):'';
 const ZC=['var(--faint)','var(--c-b)','var(--c-g)','var(--c-o)','var(--c-r)'];
-const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${zb[i]+1}–${zb[i+1]}`:'';
+const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${+zb[i]+1}–${+zb[i+1]}`:'';
 function zoneBar(z,zb){if(!Array.isArray(z))return '';const tot=z.reduce((a,b)=>a+(+b||0),0);if(!tot)return '';
-  return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>v?`<i style="flex:${v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
+  return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>+v?`<i style="flex:${+v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
 const gaMeta=x=>[x.dur?hmsx(x.dur):'',x.km?fk(x.km)+' km':'',x.hr?'Ø '+x.hr+(x.max?' / max '+x.max:''):'',x.kcal?x.kcal+' kcal':''].filter(Boolean).join(' · ');
 const gaName=x=>x.k==='str'?'Krafttraining':(x.n||'Training');
 function gaHero(d,x,lbl){const str=x.k==='str';
@@ -2977,26 +2982,26 @@ function gTop(R,sec,km){const g=R.g;if(!g)return '';const d=pdate(R.d),hr=+R.hr|
   return `<div class="card glass gtop"><div class="gtd"><span>${DL[wd(R.d)]}, ${d.getDate()}. ${MS[d.getMonth()]}${g.st?' · '+esc(g.st)+' Uhr':''}</span><b>${esc(g.n||'Lauf')}</b></div>
     <div class="gbig"><b class="num">${km?fk(km):'–'}</b><span>km</span></div>
     <div class="gq"><div><b class="num">${hr||'–'}<small> bpm</small></b><span>Ø Herzfrequenz</span></div><div><b class="num">${sec&&km?hmsx(sec/km):'–'}<small> /km</small></b><span>Ø Pace</span></div>
-      <div><b class="num">${sec?hmsx(sec):'–'}</b><span>Gesamtzeit</span></div><div><b class="num">${g.kcal||'–'}</b><span>Kalorien</span></div></div></div>`}
+      <div><b class="num">${sec?hmsx(sec):'–'}</b><span>Gesamtzeit</span></div><div><b class="num">${esc(g.kcal||'–')}</b><span>Kalorien</span></div></div></div>`}
 // Lauf-Seite: alles, was die Uhr gemessen hat
 function gRunCard(r){const g=r.g;if(!g)return '';
-  const k=(v,l)=>v||v===0?`<div><b class="num">${v}</b><span>${l}</span></div>`:'';
+  const k=(v,l)=>v||v===0?`<div><b class="num">${esc(v)}</b><span>${l}</span></div>`:'';
   let h=`<div class="card glass stack gcard" style="gap:12px"><span class="label">Von deiner Uhr</span>
     <div class="gk">${k(g.cad||'','Schritte/min')}${k(g.asc?g.asc+' m':'','Höhenmeter')}${k(g.te!=null?fk(g.te):'','Trainingseffekt')}${k(g.load||'','Belastung')}</div>
     ${g.lbl?`<span class="hint">Wirkung laut Garmin: ${esc(gLbl(g.lbl))}${g.ate?' · anaerob '+fk(g.ate):''}</span>`:''}`;
   if(g.z)h+=`<span class="label">Pulszonen</span>${zoneBar(g.z,g.zb)}`;
   if(g.km&&g.km.length){const P=g.km.map(x=>x.m?x.t*1000/x.m:x.t),full=P.filter((p,i)=>!g.km[i].m),mx=Math.max(...full,1),mn=Math.min(...full,mx);
     h+=`<span class="label">Kilometer</span><div class="gkm"><div class="hd"><span>km</span><span></span><span>Pace</span><span>Puls</span></div>${g.km.map((x,i)=>{const p=P[i],w=x.m?20:mx===mn?100:40+(mx-p)/(mx-mn)*60;
-      return `<div><span class="num">${x.m?fk(Math.round(x.m/10)/100):i+1}</span><i style="width:${w.toFixed(0)}%"></i><b class="num">${msx(p)}</b><small class="num">${x.h||'–'}</small></div>`}).join('')}</div>`}
+      return `<div><span class="num">${x.m?fk(Math.round(x.m/10)/100):i+1}</span><i style="width:${w.toFixed(0)}%"></i><b class="num">${msx(p)}</b><small class="num">${esc(x.h||'–')}</small></div>`}).join('')}</div>`}
   const W=(g.seg||[]).filter(x=>x.k==='w');
   if(g.seg&&g.seg.length&&r.t!=='iv'){if(W.length)h+=`<span class="hint">${W.length} kurze Gehpause${W.length>1?'n':''}, zusammen ${msx(W.reduce((a,x)=>a+x.t,0))} – bei lockeren Läufen zählt der Lauf als Ganzes.</span>`}
   else if(g.seg&&g.seg.length){const {E,M,A}=segParts(g);
     h+=`<span class="label">${M.some(x=>x.k==='j')?'Intervalle und Traben':'Laufen und Gehen'}</span>${E.length?`<div class="gside"><b>Einlaufen</b><span>${esc(segLine('',E).trim())}</span></div>`:''}
-      <div class="gseg"><div class="hd"><span></span><span>Zeit</span><span>Strecke</span><span>Pace</span><span>Puls</span></div>${M.map(x=>`<div class="${x.k==='r'?'r':'w'}"><span>${SEGN[x.k]||'Laufen'}</span><span class="num">${msx(x.t)}</span><span class="num">${x.m} m</span><span class="num">${x.m&&x.t?msx(x.t/(x.m/1000)):''}</span><span class="num">${x.h||''}</span></div>`).join('')}</div>
+      <div class="gseg"><div class="hd"><span></span><span>Zeit</span><span>Strecke</span><span>Pace</span><span>Puls</span></div>${M.map(x=>`<div class="${x.k==='r'?'r':'w'}"><span>${SEGN[x.k]||'Laufen'}</span><span class="num">${msx(x.t)}</span><span class="num">${esc(x.m)} m</span><span class="num">${x.m&&x.t?msx(x.t/(x.m/1000)):''}</span><span class="num">${esc(x.h||'')}</span></div>`).join('')}</div>
       ${A.length?`<div class="gside"><b>Auslaufen</b><span>${esc(segLine('',A).trim())}</span></div>`:''}
-      <span class="hint">Pace in min/km, Puls in bpm. ${M.some(x=>x.k==='j')?'Schnelle Abschnitte und Traben erkennt Sabrly am Tempo.':'Die Uhr erkennt selbst, wann du gehst.'}${g.ivx?` Erkannt: ${ivName(g.ivx)}${g.ivx.pz?', dazwischen '+esc(g.ivx.pz):''}${E.length||A.length?' – Ein- und Auslaufen stehen getrennt':''}.`:''}</span>`}
+      <span class="hint">Pace in min/km, Puls in bpm. ${M.some(x=>x.k==='j')?'Schnelle Abschnitte und Traben erkennt Sabrly am Tempo.':'Die Uhr erkennt selbst, wann du gehst.'}${g.ivx?` Erkannt: ${esc(ivName(g.ivx))}${g.ivx.pz?', dazwischen '+esc(g.ivx.pz):''}${E.length||A.length?' – Ein- und Auslaufen stehen getrennt':''}.`:''}</span>`}
   if(g.lap&&g.lap.length>1){const LI={1:'Pause',2:'Einlaufen',3:'Auslaufen',4:'Erholung'};
-    h+=`<details class="glap"><summary>Runden der Uhr (${g.lap.length})</summary><div class="hd"><span></span><span>Strecke</span><span>Zeit</span><span>Pace</span><span>Puls</span></div>${g.lap.map((x,i)=>`<div${LI[x.i]?' class="w"':''}><span>${LI[x.i]?LI[x.i]:i+1+'.'}</span><span class="num">${fk(Math.round(x.m/10)/100)} km</span><span class="num">${msx(x.t)}</span><span class="num">${x.m?msx(x.t/(x.m/1000)):''}</span><span class="num">${x.h||''}</span></div>`).join('')}</details>`}
+    h+=`<details class="glap"><summary>Runden der Uhr (${g.lap.length})</summary><div class="hd"><span></span><span>Strecke</span><span>Zeit</span><span>Pace</span><span>Puls</span></div>${g.lap.map((x,i)=>`<div${LI[x.i]?' class="w"':''}><span>${LI[x.i]?LI[x.i]:i+1+'.'}</span><span class="num">${fk(Math.round(x.m/10)/100)} km</span><span class="num">${msx(x.t)}</span><span class="num">${x.m?msx(x.t/(x.m/1000)):''}</span><span class="num">${esc(x.h||'')}</span></div>`).join('')}</details>`}
   return h+'</div>'}
 function allSess(kind){const out=[];for(const k of Object.keys(LOGS).sort().reverse()){const days=LOGS[k]?.days||{};
   for(const d of Object.keys(days).sort().reverse()){const a=days[d]&&days[d][kind];if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(a[i])out.push({d,s:a[i]})}}return out}
@@ -3124,7 +3129,7 @@ function runRow(d,r){const T=TR();
   return swipeRow(`<button type="button" class="trow" data-a="runedit" data-d="${d}" data-id="${esc(r.id)}"><span class="si" style="--c:${TCOL[r.t==='iv'?'o':'b']}">${ICO.run}</span><span class="tt"><b>${r.t==='iv'?'Intervalle':'Lauf'}${r.t!=='iv'&&r.hr&&T&&r.hr<T.hr?' · locker':''}</b><span>${fmtShort(d)} · ${esc(runLine(r))}</span></span>${ICO.right}</button>`,
     sa('sa-del','rundelq',`data-d="${d}" data-id="${esc(r.id)}"`,IC.del,'Löschen')+sa('sa-edit','runedit',`data-d="${d}" data-id="${esc(r.id)}"`,IC.edit,'Ändern'))}
 function sessRow(d,s){const D=TDAY(s.day),sets=(s.x||[]).reduce((n,x)=>n+(x.em?x.em.ok.filter(Boolean).length:(x.s||[]).length),0),mins=s.en&&s.st?Math.round((s.en-s.st)/60000):0,gx=gaPair(d).bySess.get(s.id);
-  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)} · ${sets} Sätze${mins>0&&mins<400?' · '+mins+' min':''}${gx&&gx.hr?' · Ø '+gx.hr:''}</span></span>${ICO.right}</button>`,
+  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)} · ${sets} Sätze${mins>0&&mins<400?' · '+mins+' min':''}${gx&&gx.hr?' · Ø '+esc(gx.hr):''}</span></span>${ICO.right}</button>`,
     sa('sa-del','wdel',`data-d="${d}" data-id="${esc(s.id)}"`,IC.del,'Löschen')+sa('sa-edit','wedit',`data-d="${d}" data-id="${esc(s.id)}"`,IC.edit,'Ändern'))}
 function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),lbl=sel===t?'Heute':dayTitle(sel);let h='';
   const ses=sessOf(sel),runs=runsOf(sel),usedS=new Set(),usedR=new Set(),GP=gaPair(sel),gm=s=>{const x=s&&GP.bySess.get(s.id);return x?`<span class="meta gmeta">Garmin: ${esc(gaMeta(x))}${x.te!=null?' · TE '+fk(x.te):''}</span>`:''};
@@ -3134,7 +3139,7 @@ function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),l
     const D=TDAY(id),s=ses.find(x=>x.day===id&&!usedS.has(x.id));if(s)usedS.add(s.id);const run=UI.w&&!UI.w.edit&&UI.w.d===sel&&UI.w.day===id;
     h+=`<div class="thero tap" style="--c:${TCOL[D.col]}" data-a="dayed" data-id="${esc(id)}" role="button" tabindex="0" aria-label="${esc(D.name)} bearbeiten"><span class="label">${esc(lbl)}</span><h3>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</h3><span class="meta">${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span>
       <div class="exl">${D.blocks.map(b=>`<span>${esc(b.k==='emom'?'EMOM '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}<small>${b.k==='emom'?b.n+' Runden':`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}`}</small></span>`).join('')}</div>${gm(s)}
-      ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${id}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
+      ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${esc(id)}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
   for(const s of ses)if(!usedS.has(s.id))h+=`<div class="thero${TDAY(s.day)?' tap':''}" style="--c:${TCOL[TDAY(s.day)?.col||'g']}"${TDAY(s.day)?` data-a="dayed" data-id="${esc(s.day)}" role="button" tabindex="0"`:''}><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${esc(s.n)}</h3>${gm(s)}<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button></div>`;
   for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
   for(const x of GP.free)h+=gaHero(sel,x,lbl);
@@ -3152,7 +3157,7 @@ function heuteTraining(sel){if(!TR())return '';wRestore();const t=today(),fut=se
       rows.push(row(r?' ok':'',itemCol(id),ICO.run,RUNK[id].n,r?runLine(r):iv?'Intervalle':'Puls unter '+TR().hr,r?`<button type="button" class="go" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}" aria-label="Lauf ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="runnew" data-d="${sel}" data-k="${iv?'iv':'easy'}">Eintragen</button>`));continue}
     const D=TDAY(id),s=ses.find(x=>x.day===id&&!usedS.has(x.id));if(s)usedS.add(s.id);const live=run&&UI.w.day===id;
     rows.push(row(s?' ok':'',TCOL[D.col],ICTR,D.name+(D.sub?' · '+D.sub:''),s?'Erledigt':`${D.blocks.length} Übungen · ca. ${dayMin(D)} min`,
-      live?`<button type="button" class="go" data-a="wresume">Weiter</button>`:s?`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="wstart" data-day="${id}" data-d="${sel}">${sel===t?'Starten':'Nachtragen'}</button>`))}
+      live?`<button type="button" class="go" data-a="wresume">Weiter</button>`:s?`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="wstart" data-day="${esc(id)}" data-d="${sel}">${sel===t?'Starten':'Nachtragen'}</button>`))}
   for(const s of ses)if(!usedS.has(s.id))rows.push(row(' ok',TCOL[TDAY(s.day)?.col||'g'],ICTR,s.n,'Erledigt',`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`));
   for(const x of gaPair(sel).free)rows.push(row(' ok',x.k==='str'?TCOL.g:TCOL.p,ICO.watch,gaName(x),gaMeta(x),'<span class="pill">Garmin</span>'));
   for(const r of runs)if(!usedR.has(r.id))rows.push(row(' ok',TCOL[r.t==='iv'?'o':'b'],ICO.run,r.t==='iv'?'Intervalle':'Lauf',runLine(r),`<button type="button" class="go" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}" aria-label="Lauf ansehen">${CHECK}</button>`));
@@ -3214,7 +3219,7 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
     if(x.ln)h+=`<span class="tlast">Notiz letztes Mal: ${esc(x.ln)}</span>`;if(x.note)h+=`<span class="tnote">${esc(x.note)}</span>`;if(x.plat&&!x.sw)h+=`<div class="tplat">${esc(x.plat)}</div>`}
   h+=`<div class="tsets">${x.sets.map((s,j)=>`<div class="tsrow${s.done?' done':''}${s.w?' warm':''}"><button type="button" class="no num" data-a="wwarm" data-i="${i}" data-j="${j}" aria-pressed="${!!s.w}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} – antippen: Aufwärmsatz ein oder aus">${s.w?'A':wNo(x,j)+1}</button>
     <label>${D.t==='bw'?'<span>+</span>':''}<input inputmode="decimal" value="${fk(s.k)}" placeholder="0" data-ws="k" data-i="${i}" data-j="${j}" aria-label="Gewicht ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>kg${D.du?' ×2':''}</span></label>
-    <label><input inputmode="numeric" value="${s.r??''}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
+    <label><input inputmode="numeric" value="${esc(s.r??'')}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
     <button type="button" class="ck" data-a="wset" data-i="${i}" data-j="${j}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} erledigt" aria-pressed="${!!s.done}">${CHECK}</button></div>${s.done&&!s.w?`<div class="trir" role="group" aria-label="Reserve Satz ${wNo(x,j)+1}"><span>Reserve</span>${[0,1,2,3,4].map(v=>`<button type="button" class="${s.q===v?'on':''}" data-a="wrir" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${s.q===v}" aria-label="${v>=4?'4 oder mehr':v} Wiederholungen übrig">${v>=4?'4+':v}</button>`).join('')}</div>`:''}`).join('')}</div>
     ${notePanel(x,i)}
     <div class="texf"><span class="row" style="gap:20px"><button type="button" class="link" data-a="waddset" data-i="${i}">+ Satz</button>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
@@ -3222,12 +3227,12 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
 function emomCard(x,i,cur,ed){const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
   const left=x.run?Math.max(0,Math.ceil((x.end-NOW())/1000)):(x.left??x.v),names=its.map(t=>EXD(t.e).n).join(' / ');
   let h=`<div class="texc glass${cur?' cur':''}"><div class="texh"><span class="nm">EMOM <small>${esc(names)}</small></span><button type="button" class="tib" data-a="wemset" data-i="${i}" aria-label="EMOM einstellen">${ICO.pen}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Entfernen">${ICO.more}</button></div>
-    <span class="tlast">Alle ${msx(x.v)} min · ${x.n} Runden · ${its.map(t=>`${t.r} ${esc(EXD(t.e).n)}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}</span>${x.note&&!ed?`<span class="tnote">${esc(x.note)}</span>`:''}`;
-  if(!ed)h+=`<div class="temom"><span class="rnd">${fin?'Fertig':`Runde ${x.r+1} von ${x.n}`}</span><span class="big num" id="em-${i}">${fin?done+'/'+x.n:msx(left)}</span>${fin?'':`<span class="cur">${ci?esc(EXD(ci.e).n)+' · '+ci.r+' Wdh.':''}</span>`}</div>`;
+    <span class="tlast">Alle ${msx(x.v)} min · ${+x.n} Runden · ${its.map(t=>`${esc(t.r)} ${esc(EXD(t.e).n)}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}</span>${x.note&&!ed?`<span class="tnote">${esc(x.note)}</span>`:''}`;
+  if(!ed)h+=`<div class="temom"><span class="rnd">${fin?'Fertig':`Runde ${x.r+1} von ${+x.n}`}</span><span class="big num" id="em-${i}">${fin?done+'/'+ +x.n:msx(left)}</span>${fin?'':`<span class="cur">${ci?esc(EXD(ci.e).n)+' · '+esc(ci.r)+' Wdh.':''}</span>`}</div>`;
   h+=`<div class="tdots">${Array.from({length:x.n},(_,k)=>`<button type="button" class="${x.ok[k]?'on':k<x.r?'miss':''}" data-a="wemdot" data-i="${i}" data-k="${k}" aria-label="Runde ${k+1}${x.ok[k]?' geschafft':''}">${k+1}</button>`).join('')}</div>`;
-  if(!ed)h+=fin?`<span class="hint" style="text-align:center">${done} von ${x.n} Runden geschafft. Runde antippen, um sie zu korrigieren.</span>`
+  if(!ed)h+=fin?`<span class="hint" style="text-align:center">${done} von ${+x.n} Runden geschafft. Runde antippen, um sie zu korrigieren.</span>`
     :`<div class="btns"><button type="button" class="btn${x.run?'':' pri'}" data-a="wemgo" data-i="${i}">${x.run?'Pause':x.r||x.left!=null?'Weiter':'EMOM starten'}</button>${(x.r||x.left!=null)&&!x.run?`<button type="button" class="btn" data-a="wemreset" data-i="${i}">Neu starten</button>`:''}</div><span class="hint" style="text-align:center">Ohne Timer: Runden einfach antippen.</span>`;
-  else h+=`<span class="hint" style="text-align:center">${done} von ${x.n} Runden · antippen zum Ändern</span>`;
+  else h+=`<span class="hint" style="text-align:center">${done} von ${+x.n} Runden · antippen zum Ändern</span>`;
   return h+'</div>'}
 function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const ed=!!W.edit;
@@ -3309,7 +3314,7 @@ function pWSum(){const f=UI.page,s=sessOf(f.d).find(x=>x.id===f.id);if(!s){UI.pa
    ${prCard(pr,pr.length>1?'Bestwerte':'Bestwert')}
    ${timesCard(W)}
    ${wu?`<div class="card glass stack" style="gap:6px"><span class="label">Aufwärmen</span><span style="font-size:14.5px">${esc(wu)}</span></div>`:''}
-   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`).join('')}</div></div>
+   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${+x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`).join('')}</div></div>
    ${gx?`<div class="card glass stack" style="gap:10px"><span class="label">Garmin${gx.st?' · '+esc(gx.st):''}</span><span>${esc(gaMeta(gx))}${gx.te!=null?' · TE '+fk(gx.te):''}</span>${zoneBar(gx.z)}</div>`:''}
    ${N.length?`<div class="card glass stack" style="gap:10px"><span class="label">Vorschlag fürs nächste Mal</span><div class="tnxt tsg">${N.map(([n,v])=>`<div><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`:''}
    <button type="button" class="btn" data-a="copysess" data-d="${f.d}" data-id="${esc(s.id)}">${ICO.copy}Für Claude kopieren</button>`}
@@ -3416,7 +3421,8 @@ function wMelden(){if(!USER||!fs||!cloudReady||NOW()<lstAb)return;const g=wGer()
   if(L.st===n.st||(!an&&L.g!==g))return; // ein anderes Gerät trainiert: nicht anfassen
   LST=n;pnBald(200);const u=USER.uid;dataCol().doc('lauf').set(n).catch(()=>{if(USER&&USER.uid===u){LST=L;lstAb=NOW()+60000}})}
 /* ---------- Seiten: Übungen ---------- */
-function infoSheet(e){const D=EXD(e),url=D.vid||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
+const vidUrl=v=>!v||/^https?:\/\//i.test(v)?v||'':'https://'+v; // ohne https:// eingetragen: ergänzen, damit der Link ins Netz führt und nirgends sonst
+function infoSheet(e){const D=EXD(e),url=vidUrl(D.vid)||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
   sheet(`<h3>${esc(D.n)}</h3>${D.tp&&D.tp.length?`<span class="label">So geht's</span><ul>${D.tp.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
     ${D.er?`<span class="label">Typischer Fehler</span><span style="font-size:14.5px">${esc(D.er)}</span>`:''}
     <span class="label">Muskeln</span><span class="hint" style="font-size:14px">${Object.keys(D.m||{}).join(', ')||'–'}</span>
@@ -3559,7 +3565,7 @@ function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{}
 
 /* ---------- Seite: Einstellungen Training ---------- */
 function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'),ar=trHabit('run');
-  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${h.id}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
+  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${esc(h.id)}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
   return `${topbar('Training')}
   <section class="sec"><h2>Automatisch abhaken</h2><div class="list set flat">
     <label class="srow" for="ts-h"><span class="sx">Nach Kraft${!T.habit?`<small>${ah?esc(ah.name):'Kein passender Habit'}</small>`:''}</span><select class="tinput" id="ts-h" data-ts="habit">${opt(T.habit,T.habit?null:ah)}</select></label>
@@ -3600,11 +3606,11 @@ function pRun(){const f=UI.page,R=f.r,iv=R.t==='iv',T=TR(),sec=clockSec(R.dur),k
   if(iv){const P=R.iv,dist=P.u==='m';
     h+=`<div class="card glass stack" style="gap:12px"><span class="label">Was bist du gelaufen?</span>
     <div class="tivp">${Object.keys(IVP).map(k=>`<button type="button" class="${P.p===k?'on':''}" data-a="ivp" data-v="${k}">${ivName(IVP[k])}</button>`).join('')}<button type="button" class="${P.p==='own'?'on':''}" data-a="ivp" data-v="own">Eigene</button></div>
-    ${P.p==='own'?`<div class="tivcus"><label class="tmini"><input data-io="n" value="${P.n}" inputmode="numeric" aria-label="Anzahl"><span>×</span></label><label class="tmini"><input data-io="len" value="${P.len}" inputmode="numeric" aria-label="Länge"><span>${P.u}</span></label>
+    ${P.p==='own'?`<div class="tivcus"><label class="tmini"><input data-io="n" value="${esc(P.n)}" inputmode="numeric" aria-label="Anzahl"><span>×</span></label><label class="tmini"><input data-io="len" value="${esc(P.len)}" inputmode="numeric" aria-label="Länge"><span>${esc(P.u)}</span></label>
       <div class="seg"><button type="button" class="${P.u==='min'?'on':''}" data-a="ivu" data-v="min">min</button><button type="button" class="${P.u==='m'?'on':''}" data-a="ivu" data-v="m">m</button></div></div>
       <label class="tmini wide"><input data-io="pz" value="${esc(P.pz||'')}" placeholder="z. B. 2 min traben" aria-label="Pause dazwischen"><span>Pause</span></label>`:`<span class="hint">Dazwischen: ${esc(P.pz||'')}</span>`}
     <div class="tivrow hd"><span>Intervall</span><span>${dist?'Zeit':'Pace'}</span><span>Ø-Puls</span></div>
-    ${P.r.map((v,i)=>{const ps=dist&&v.v?ivPace(P,v.v):0;return `<div class="tivrow"><span class="lb"><b>${i+1}. · ${P.len} ${P.u}</b>${dist?`<small id="ivp-${i}">${ps?'= '+msx(ps)+' /km':''}</small>`:''}</span>
+    ${P.r.map((v,i)=>{const ps=dist&&v.v?ivPace(P,v.v):0;return `<div class="tivrow"><span class="lb"><b>${i+1}. · ${esc(P.len)} ${esc(P.u)}</b>${dist?`<small id="ivp-${i}">${ps?'= '+msx(ps)+' /km':''}</small>`:''}</span>
       <label class="tmini"><input data-iv="${i}" data-f="v" value="${esc(v.v)}" placeholder="m:ss" inputmode="numeric" aria-label="${dist?'Zeit':'Pace'} Intervall ${i+1}"><span>${dist?'min':'/km'}</span></label>
       <label class="tmini"><input data-iv="${i}" data-f="h" value="${esc(v.h)}" placeholder="–" inputmode="numeric" aria-label="Ø-Puls Intervall ${i+1}"><span>bpm</span></label></div>`}).join('')}
     <span class="hint">Die Werte stehen in den Runden deiner Uhr. Ein Tempolauf ist „Eigene“ mit 1 × 20 min.</span></div>`}
@@ -3774,7 +3780,7 @@ Object.assign(ACT,{
     toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
   wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
-      ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${id}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
+      ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${esc(id)}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
       <button type="button" class="opt" data-a="swapsearch" data-i="${i}"><span class="tx"><b>Andere Übung suchen …</b></span>${ICO.right}</button>
       ${inPlan?`<div class="row between"><span>Dauerhaft im Plan ersetzen</span><button type="button" class="switch" id="swperm" data-a="swperm" role="switch" aria-checked="false" aria-label="Dauerhaft ersetzen"></button></div>`:''}
       ${x.sw?`<button type="button" class="btn" data-a="swapto" data-i="${i}" data-e="${esc(x.orig)}">Zurück zu ${esc(D.n)}</button>`:''}`)},
@@ -3846,7 +3852,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&
 /* ---------- Habits und Reiter sortieren: am Griff ziehen ---------- */
 const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 const SORTIC='<svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5"/></svg>';
-function vHabitSort(list){return `<div class="hsortl" id="hsortl">${list.map(x=>`<div class="hsrow glass" data-id="${x.id}" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}</span><span class="hgrip" aria-label="${esc(x.name)} verschieben">${GRIP}</span></div>`).join('')}</div>`}
+function vHabitSort(list){return `<div class="hsortl" id="hsortl">${list.map(x=>`<div class="hsrow glass" data-id="${esc(x.id)}" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}</span><span class="hgrip" aria-label="${esc(x.name)} verschieben">${GRIP}</span></div>`).join('')}</div>`}
 let HS=null;
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.hgrip');if(!g)return;const row=g.closest('.hsrow'),rows=[...row.parentElement.children];if(rows.length<2)return;
   e.preventDefault();const r0=rows[0].getBoundingClientRect(),r1=rows[1].getBoundingClientRect();
@@ -3986,7 +3992,7 @@ const swBtn=(on,a,l)=>`<button type="button" class="switch${on?' on':''}" data-a
 const srow=(i,c,t,v,a,sub)=>`<button type="button" class="srow" ${a}><span class="si" style="--c:${c}">${ICO[i]}</span><span class="sx">${t}${sub?`<small>${sub}</small>`:''}</span><span class="sv">${v}</span>${ICO.right}</button>`;
 // Darstellung liegt nur auf dem Gerät (localStorage), nicht im Konto: '' = wie das Handy
 const themeOf=()=>{try{const v=localStorage.getItem('sabrly-theme');return v==='light'||v==='dark'?v:''}catch(e){return ''}};
-function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).reduce((a,b)=>a+b.length,0);
+function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0);
   return `${topbar('Einstellungen')}
   <div class="phero me"><button type="button" class="avatar big${PIC?' pic':''}" data-a="foto" aria-label="${PIC?'Profilbild ändern':'Profilbild hinzufügen'}">${PIC?'':initial()||ICO.user}<i class="cam">${cam}</i></button>${PIC?'':'<span class="muted">Tippe für ein Profilbild</span>'}</div>
   <div class="list set"><label class="srow" for="s-name"><span class="si" style="--c:var(--i-n)">${ICO.user}</span><span class="sx">Name</span><input class="tinput" id="s-name" data-set="userName" value="${esc(S.settings.userName)}" placeholder="Dein Vorname" maxlength="30" autocomplete="off" enterkeyhint="done"></label></div>
@@ -4039,8 +4045,8 @@ function pSGebet(){const P=PS(),x=prayerHabit(),t=today(),L=S.habits.filter(h=>!
   <div class="list set flat"><div class="srow"><span class="sx">Gebetszeiten nutzen</span>${swBtn(P.on,'pon','Gebetszeiten nutzen')}</div>
   ${P.on?`<button type="button" class="srow" data-a="pcity" data-m="home"><span class="sx">Stadt</span><span class="sv">${P.city?esc(P.city.name):'Wählen'}</span>${ICO.right}</button>
     ${tr?`<div class="srow"><span class="sx">Unterwegs<small>${esc(tr.name)} bis ${fmtShort(tr.until)}</small></span><button type="button" class="txtbtn sec2" data-a="ptend">Beenden</button></div>`:`<button type="button" class="srow" data-a="pcity" data-m="travel"><span class="sx">Unterwegs</span><span class="sv">Andere Stadt</span>${ICO.right}</button>`}
-    <div class="srow"><span class="sx">Asr endet vor Maghrib</span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="pbuf" data-dir="-5" aria-label="Weniger">−</button><b style="font-size:20px;min-width:62px">${P.buf} min</b><button type="button" class="cbtn" data-a="pbuf" data-dir="5" aria-label="Mehr">+</button></div></div>
-    ${L.length>1?`<label class="srow" for="p-hab"><span class="sx">Gebets-Habit</span><select class="tinput" id="p-hab" data-pset="habit">${L.map(h=>`<option value="${h.id}"${x===h?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`:''}`:''}</div>
+    <div class="srow"><span class="sx">Asr endet vor Maghrib</span><div class="stepper" style="gap:6px"><button type="button" class="cbtn" data-a="pbuf" data-dir="-5" aria-label="Weniger">−</button><b style="font-size:20px;min-width:62px">${+P.buf||0} min</b><button type="button" class="cbtn" data-a="pbuf" data-dir="5" aria-label="Mehr">+</button></div></div>
+    ${L.length>1?`<label class="srow" for="p-hab"><span class="sx">Gebets-Habit</span><select class="tinput" id="p-hab" data-pset="habit">${L.map(h=>`<option value="${esc(h.id)}"${x===h?' selected':''}>${esc(h.name)}</option>`).join('')}</select></label>`:''}`:''}</div>
   ${P.on&&!x?`<div class="card glass stack"><b>Es fehlt noch ein Gebets-Habit</b><span class="hint">Leg den Habit „Beten“ mit den fünf Gebeten an, dann erscheint die Gebetskarte auf Heute.</span><button type="button" class="btn pri" data-a="pmk">Beten anlegen</button></div>`:''}
   ${z?`<div class="card glass"><div class="ptimes">${[['Fajr',z.F],['Sonne',z.S],['Dhuhr',z.D],['Asr',z.A],['Maghrib',z.M],['Isha',z.I]].map(([n,m])=>`<span><small>${n}</small><b class="num">${hm(m)}</b></span>`).join('')}</div></div>`:P.on&&P.city?'<span class="hint">Zeiten werden geladen …</span>':''}
   ${P.on?`<span class="hint">Je früher du im Zeitfenster abhakst, desto mehr Prozent. Bei Fajr zählen die letzten 40 Minuten vor Sonnenaufgang am meisten. Halte ein Gebet gedrückt, um die Uhrzeit zu ändern oder „In der Moschee“ einzutragen. Offizielle Diyanet-Zeiten.</span>`:''}`}

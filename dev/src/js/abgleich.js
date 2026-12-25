@@ -45,7 +45,9 @@ function m3Liste(b,l,s){const M=X=>new Map(X.map(x=>[m3Id(x),x])),B=M(b),L=M(l),
 let SRV={},GES={},WEG={},LAUF={},HP=new Set(),gesehen=false; // GES: zuletzt vom Server gemeldet · WEG: Stände, deren Meldung wir schon überholt haben, zuletzt unser eigener · LAUF: gerade unterwegs · HP: noch in Firestores eigener Warteschlange
 const OFFEN=new Set(),OKEY=k=>lsKey()+':o:'+k;
 const dJetzt=k=>k==='state'?S:k==='kal'?KAL:k==='pic'?{img:PIC}:LOGS[k];
-const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:istO(x.days)?x.days:{}}};
+// Tage, wie die Ansicht sie braucht: nur echte Daten als Schlüssel, in Listen nur Einträge. Kaputtes, z. B. aus einem von Hand bearbeiteten Backup, darf Sabrly nie aufhalten.
+function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])&&!e[f].every(istO))e[f]=e[f].filter(istO);o[d]=e}return o}
+const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:tagRein(x.days)}};
 function dSetzen(k,x){if(k==='state')S=x;else if(k==='kal'){KAL=x;kalLokal()}else if(k==='pic')setPic(x.img);else LOGS[k]=x}
 const dBasis=k=>SRV[k]?JSON.parse(SRV[k]):undefined;
 const dMerken=k=>{SRV[k]=JSON.stringify(dJetzt(k))}; // gilt als abgeglichen

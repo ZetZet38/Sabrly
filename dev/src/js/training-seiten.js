@@ -1,5 +1,6 @@
 /* ---------- Seiten: Übungen ---------- */
-function infoSheet(e){const D=EXD(e),url=D.vid||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
+const vidUrl=v=>!v||/^https?:\/\//i.test(v)?v||'':'https://'+v; // ohne https:// eingetragen: ergänzen, damit der Link ins Netz führt und nirgends sonst
+function infoSheet(e){const D=EXD(e),url=vidUrl(D.vid)||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
   sheet(`<h3>${esc(D.n)}</h3>${D.tp&&D.tp.length?`<span class="label">So geht's</span><ul>${D.tp.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
     ${D.er?`<span class="label">Typischer Fehler</span><span style="font-size:14.5px">${esc(D.er)}</span>`:''}
     <span class="label">Muskeln</span><span class="hint" style="font-size:14px">${Object.keys(D.m||{}).join(', ')||'–'}</span>
@@ -142,7 +143,7 @@ function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{}
 
 /* ---------- Seite: Einstellungen Training ---------- */
 function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'),ar=trHabit('run');
-  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${h.id}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
+  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${esc(h.id)}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
   return `${topbar('Training')}
   <section class="sec"><h2>Automatisch abhaken</h2><div class="list set flat">
     <label class="srow" for="ts-h"><span class="sx">Nach Kraft${!T.habit?`<small>${ah?esc(ah.name):'Kein passender Habit'}</small>`:''}</span><select class="tinput" id="ts-h" data-ts="habit">${opt(T.habit,T.habit?null:ah)}</select></label>
