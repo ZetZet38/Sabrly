@@ -115,7 +115,7 @@ async function login() {
   Keychain.set(K.exp, String(Date.now() + (Number(j.expiresIn || 3600) - 120) * 1000));
   return true;
 }
-function logout() { dropNotifs(() => true); for (const k of Object.values(K)) if (Keychain.contains(k)) Keychain.remove(k); garminForget(); const fm = FileManager.local(); for (const p of [cachePath(), syncPath()]) if (fm.fileExists(p)) fm.remove(p); }
+function logout() { dropNotifs(() => true); for (const k of Object.values(K)) if (Keychain.contains(k)) Keychain.remove(k); garminForget(); const fm = FileManager.local(), dir = fm.documentsDirectory(); for (const f of fm.listContents(dir)) if (/^sabrly-.*\.json$/.test(f)) fm.remove(fm.joinPath(dir, f)); }
 async function idToken() {
   const id = kget(K.id), exp = Number(kget(K.exp) || 0);
   if (id && exp > Date.now()) return id;
@@ -1078,7 +1078,7 @@ async function garminTest() {
   }
   Pasteboard.copyString(rep);
   const a = new Alert(); a.title = '✓ Bericht kopiert';
-  a.message = 'Füge ihn jetzt im Chat bei Claude ein (lange tippen → Einsetzen). Er enthält deine letzten Trainings, aber keine Standortdaten und nicht deinen Schlüssel.';
+  a.message = 'Füge ihn jetzt im Chat bei Claude ein (lange tippen → Einsetzen). Er enthält deine letzten Trainings mit ihren Namen (darin steht oft der Ort), aber keine genauen Standortdaten und nicht deinen Schlüssel.';
   a.addAction('OK'); a.addAction('Bericht ansehen');
   if (await a.presentAlert() === 1) await QuickLook.present(rep, true);
 }
