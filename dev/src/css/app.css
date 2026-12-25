@@ -300,6 +300,7 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 .hstats .lb small{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hstats .v{font-size:31px;font-weight:600;line-height:1}
 .hstats .v small{font-size:19px;color:var(--muted);font-weight:600}
+@media (max-width:350px){.hero{gap:12px}.hero .rose{width:104px;height:104px;margin:0}.hstats button{gap:7px}.hstats .v{font-size:27px}.hstats .v small{font-size:16px}}
 .cheer{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:-2px 0 0 2px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);line-height:1.35}
 .cheer b{color:var(--fg);font-weight:650}
 .cheer .ic{color:var(--ok-t)}

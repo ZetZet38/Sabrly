@@ -68,6 +68,10 @@ await step('gespeicherte Daten werden beim Laden geprüft',async()=>{const Z='">
   // Lässt sich eine Seite nicht zeichnen, bleibt der Rest bedienbar
   const E=__errors.length,vh=PAGES.squote;PAGES.squote=()=>{throw new Error('Probe')};let g='';addEventListener('error',e=>e.preventDefault(),{once:true});try{seite('heute',{t:'squote'})}catch(e){g=e.message}await wait(30);PAGES.squote=vh;ok('Seite mit Fehler: Hinweis statt Stillstand',!g&&/nicht anzeigen/.test(txt('#view')),g||txt('#view').slice(0,80));ok('der Fehler geht nicht unter',__errors.length===E+1);__errors.length=E;if(q('[data-a="settings"]'))click('[data-a="settings"]');ok('Einstellungen bleiben erreichbar',UI.page?.t==='mehr');seite('heute')});
 
+await step('Eingabe im Training und sofort weggewischt',async()=>{S.training=normTraining({days:[{id:'d1',name:'Push',blocks:[{k:'ex',id:'b1',e:'dips',p:[{k:0,r:9}],lo:8,hi:12,rest:60}]}]});seite('training');wStart('d1',T);const da=()=>JSON.parse(localStorage.getItem(WKEY())||'null'),weg=f=>{Object.defineProperty(document,'hidden',{get:()=>f,configurable:true});document.dispatchEvent(new Event('visibilitychange'))};
+  const f=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};f('[data-ws="k"]','42,5');f('[data-ws="r"]','11');ok('noch nicht gesichert, das kommt gleich',da().it[0].sets[0].k!==42.5);weg(true);const w=da().it[0].sets[0];ok('beim Wegwischen ist alles gesichert',w.k===42.5&&+w.r===11,[w.k,w.r]);weg(false);
+  f('[data-ws="r"]','12');dispatchEvent(new Event('pagehide'));ok('auch beim Schließen',+da().it[0].sets[0].r===12,da().it[0].sets[0].r);wClear();dispatchEvent(new Event('pagehide'));ok('beendetes Training kommt nicht wieder',!da());seite('heute')});
+
 ok('no JS errors',__errors.length===0,__errors.slice(0,3));
 const el=document.createElement('pre');el.id='results';el.textContent=R.join('\n');document.body.appendChild(el);
 })();

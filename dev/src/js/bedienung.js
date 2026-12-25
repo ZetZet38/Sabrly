@@ -80,7 +80,7 @@ function commitField(el){const f=el.dataset.f,d=el.dataset.d;if(!f||!d)return nu
   if(f==='okay'){if(v)e.okay=v;else delete e.okay;const a=$('#note-add');if(a)a.hidden=!v&&!(Array.isArray(e.n)&&e.n.length)}
   else return null;
   return mkey(d)}
-let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wPersist,400)};
+let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wJetzt,400)},wJetzt=()=>{if(!wpT)return;clearTimeout(wpT);wpT=null;wPersist()}; // wJetzt: sofort sichern, wenn Sabrly in den Hintergrund geht
 function trInput(el,commit){const P=UI.page;
   if(el.dataset.wn&&UI.w){const x=UI.w.it[+el.dataset.i];if(/\n/.test(el.value))el.value=el.value.replace(/\s*\n\s*/g,' ');if(x)x.nt=String(el.value).slice(0,200);noteFit(el);wPersistSoon();return true}
   if(el.dataset.ws&&UI.w){const x=UI.w.it[+el.dataset.i],q=x&&x.sets[+el.dataset.j];if(q){const v=String(el.value).trim();q[el.dataset.ws]=v===''?null:el.dataset.ws==='k'?pnum(v):clampI(v,0,9999,null)}wPersistSoon();return true}
@@ -135,8 +135,8 @@ function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
 let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink()}});
-window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();wJetzt();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink()}});
+window.addEventListener('pagehide',()=>{wJetzt();saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500,0);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -344,7 +344,7 @@ function emomCard(x,i,cur,ed){const done=x.ok.filter(Boolean).length,fin=x.r>=x.
   return h+'</div>'}
 function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const ed=!!W.edit;
-  let h=`<div class="ptopbar${ed?'':' zieh'}">${ed?'<button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button>':`<button type="button" class="hbtn glass" data-a="wmin" aria-label="Verkleinern, das Training läuft weiter">${ICO.down}</button>`}<h2>${esc(W.n)}${ed?'':` · <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span>`}</h2><button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>${ed?'':'<i class="wgriff" aria-hidden="true"></i>'}`;
+  let h=`<div class="ptopbar${ed?'':W.n.length>10?' zieh lang':' zieh'}">${ed?'<button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button>':`<button type="button" class="hbtn glass" data-a="wmin" aria-label="Verkleinern, das Training läuft weiter">${ICO.down}</button>`}${ed?`<h2>${esc(W.n)}</h2>`:`<h2 class="wh"><span class="wn">${esc(W.n)}</span> <span>·</span> <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span></h2>`}<button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>${ed?'':'<i class="wgriff" aria-hidden="true"></i>'}`;
   if(ed)h+=`<span class="hint" style="text-align:center;margin-top:-10px">${fmtLong(W.d)} · nachträglich ändern</span><button type="button" class="btn" data-a="copysess" data-d="${W.d}" data-id="${esc(W.edit)}">${ICO.copy}Für Claude kopieren</button>`;
   h+=warmCard(W);
   const cur=ed?-1:wCur(W);

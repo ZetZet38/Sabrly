@@ -110,11 +110,11 @@ function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};const D=ELO
 const eNow=()=>(eClock=Math.max(eClock+1,Date.now())); // immer steigend, auch wenn die Uhr zurückgestellt wird
 /* Wasser: was über das Glas eingetragen ist und jedes Getränk aus der Essensliste (Kaffee, Tee, Saft, Milch …). Nur Getränke, die noch welche sind: kein Pulver, Sirup oder Öl.
    In ml angegeben ist fast nur Flüssiges; Getränke aus dem BLS stehen in g, dort reicht 1 g = 1 ml. */
-const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|(?<!mit |und )sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
+const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
   TRUNK=/(saft|nektar|schorle|getränk|drink|shake|smoothie|kefir|molke|limonade|ayran|tee|kaffee|cappuccino|espresso|macchiato|kakao|wasser)(?![a-zäöüß])|^(\S*[-/])?(voll|roh|vorzugs|schaf|ziegen|butter|bananen|erdbeer)?milch(?![a-zäöüß/-])|^trinkjoghurt/i;
 function eTrunk(x){if(x.u==='x'||!(x.q>0)||x.v[0]>150)return 0; // über 150 kcal je 100 ml trinkt man nicht: Eis, Soße, Öl
   const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n)?0:x.q;const k=n.split(/,| mit | in /)[0];
-  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k)?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
+  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k.replace(/(mit |und )s(?=ahne)/gi,'$1'))?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
 const eGlaeser=d=>Object.entries(eDay(d)?.w||{}).filter(([,x])=>!x.x).map(([id,x])=>({id,...x}));
 // alles Getrunkene eines Tages nach Uhrzeit; id fehlt bei Getränken aus der Essensliste
 const eTrinken=d=>[...eGlaeser(d),...eList(d).map(x=>({n:x.n,a:x.a,q:eTrunk(x)})).filter(x=>x.q)].sort((a,b)=>a.a-b.a);
