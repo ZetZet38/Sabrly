@@ -29,7 +29,8 @@
   function emit(meta={fromCache:false,hasPendingWrites:false}){for(const l of listeners.slice())if(l.next)l.next(snap(l,meta))}
   window.__emit=emit;
   const melde=()=>{if(FEST&&netz){cache.clear();for(const[k,v]of store)cache.set(k,cp(v))}fest();emit({fromCache:FEST&&!netz,hasPendingWrites:queue.length>0||pend.size>0})};window.__melde=melde;
-  async function leeren(){while(netz&&queue.length){await warte(25+window.__lat);if(!netz||!queue.length)break;const q=queue.shift();if(window.__denyWrites){fest();q.nein&&q.nein({code:'permission-denied'});continue}__writes.push(q.p);wende(store,q);fest();q.ja&&q.ja();if(!queue.length)setTimeout(melde,15)}}
+  const nein=()=>window.__denyWrites===true?'permission-denied':window.__denyWrites; // so lehnt der Server ab, überall gleich
+  async function leeren(){while(netz&&queue.length){await warte(25+window.__lat);if(!netz||!queue.length)break;const q=queue.shift();if(window.__denyWrites){fest();q.nein&&q.nein({code:nein()});continue}__writes.push(q.p);wende(store,q);fest();q.ja&&q.ja();if(!queue.length)setTimeout(melde,15)}}
   window.__netz=an=>{if(an===undefined)return netz;netz=an;merk('netz',an);window.dispatchEvent(new Event(an?'online':'offline'));if(an){leeren();setTimeout(()=>{if(netz)melde()},60+window.__lat)}else setTimeout(melde,20)};
   if(FEST&&netz&&queue.length)setTimeout(leeren,40); // was beim Schließen noch wartete
   function colRef(path){return{doc(id){return docRef(path+'/'+id)},onSnapshot(opts,next,err){if(typeof opts==='function'){err=next;next=opts}const l={col:path,next,err};listeners.push(l);
@@ -38,15 +39,15 @@
     return()=>{const i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1)}}}}
   const reihe=(p,d,m,x)=>new Promise((ja,nein)=>{queue.push({p,d,m,x,ja,nein});fest();emit({fromCache:!netz,hasPendingWrites:true});if(queue.length===1)leeren()});
   const plus=p=>pend.set(p,(pend.get(p)||0)+1),minus=p=>{const n=pend.get(p)-1;if(n)pend.set(p,n);else pend.delete(p)};
-  function docRef(path){return{path,async delete(){if(window.__denyWrites)throw{code:'permission-denied'};if(FEST)return reihe(path,null,false,true);__writes.push(path);store.delete(path);emit({fromCache:false,hasPendingWrites:true});await warte(25);emit({fromCache:false,hasPendingWrites:false})},
+  function docRef(path){return{path,async delete(){if(window.__denyWrites)throw{code:nein()};if(FEST)return reihe(path,null,false,true);__writes.push(path);store.delete(path);emit({fromCache:false,hasPendingWrites:true});await warte(25);emit({fromCache:false,hasPendingWrites:false})},
     collection(sub){return colRef(path+'/'+sub)},async get(){await warte(10);if(window.__denyReads||!netz)throw{code:'unavailable'};const d=store.get(path);return{exists:!!d,data:()=>d&&cp(d)}},async set(data,opts){
-    if(window.__denyWrites&&!FEST)throw{code:'permission-denied'};pruef(data,path);const m=!!(opts&&opts.merge);if(FEST)return reihe(path,cp(data),m);
+    if(window.__denyWrites&&!FEST)throw{code:nein()};pruef(data,path);const m=!!(opts&&opts.merge);if(FEST)return reihe(path,cp(data),m);
     __writes.push(path);plus(path);wende(store,{p:path,d:data,m});emit({fromCache:false,hasPendingWrites:true});
     await warte(25);setTimeout(()=>{minus(path);emit({fromCache:false,hasPendingWrites:pend.size>0})},15)}}}
   // Transaktion: liest immer den Server, schreibt nur, wenn sich dort inzwischen nichts geändert hat, sonst noch einmal; geht am Zwischenspeicher vorbei
   async function runTransaction(fn){for(let n=0;n<5;n++){const las=new Map(),will=[];await warte(10+window.__lat);if(!netz)throw{code:'unavailable'};
       const r=await fn({async get(ref){if(window.__denyReads)throw{code:'permission-denied'};const d=store.get(ref.path);las.set(ref.path,JSON.stringify(d));return{exists:!!d,data:()=>d&&cp(d)}},set(ref,d,o){pruef(d,ref.path);will.push({p:ref.path,d:cp(d),m:!!(o&&o.merge)})}});
-      if(window.__zwischen){const f=window.__zwischen;window.__zwischen=null;f()}await warte(15+window.__lat);if(!netz)throw{code:'unavailable'};if(window.__denyWrites)throw{code:window.__denyWrites===true?'permission-denied':window.__denyWrites};
+      if(window.__zwischen){const f=window.__zwischen;window.__zwischen=null;f()}await warte(15+window.__lat);if(!netz)throw{code:'unavailable'};if(window.__denyWrites)throw{code:nein()};
       if([...las].some(([p,j])=>JSON.stringify(store.get(p))!==j))continue;for(const q of will){__writes.push(q.p);wende(store,q)}fest();if(will.length)setTimeout(melde,15);return r}
     throw{code:'aborted'}}
   const FS={enablePersistence:async()=>{},collection:p=>colRef(p),runTransaction};

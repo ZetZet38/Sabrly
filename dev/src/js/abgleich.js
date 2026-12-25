@@ -26,6 +26,8 @@ function m3(b,l,s,w=''){
   const L=Array.isArray(l),R=Array.isArray(s);
   if((w==='h'||w==='g')&&(L||R)&&(L||l===undefined)&&(R||s===undefined)){const B=Array.isArray(b)?b:[],l1=l||[],s1=s||[];return [...new Set([...s1,...l1])].filter(x=>!B.includes(x)||(l1.includes(x)&&s1.includes(x))).sort((p,q)=>p-q||0)} // Haken einzeln
   if(w==='p'&&istO(b)&&(istO(l)||istO(s))){l=l||{};s=s||{}}
+  // Leere Listen speichert Sabrly nicht: Fehlt eine auf einer Seite, wurde dort gelöscht, was es vorher gab. Was die andere Seite ergänzt oder geändert hat, bleibt.
+  if((l===undefined)!==(s===undefined)&&Array.isArray(b)&&b.length&&m3Mit(b)&&Array.isArray(l??s)&&m3Mit(l??s)){const z=m3Liste(b,l||[],s||[]);return z.length?z:undefined}
   if(l===undefined)return s;if(s===undefined||w==='u')return l; // geändert schlägt gelöscht
   if(istO(l)&&istO(s)){const o={},B=istO(b)?b:{};for(const k of new Set([...Object.keys(s),...Object.keys(l)])){const v=m3(B[k],l[k],s[k],istO(w)?w[k]||w['*']||'':w);if(v!==undefined)o[k]=v}return o}
   if(L&&R&&l.length+s.length&&m3Mit(l)&&m3Mit(s))return m3Liste(Array.isArray(b)&&m3Mit(b)?b:[],l,s);
@@ -47,7 +49,9 @@ const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normK
 function dSetzen(k,x){if(k==='state')S=x;else if(k==='kal'){KAL=x;kalLokal()}else if(k==='pic')setPic(x.img);else LOGS[k]=x}
 const dBasis=k=>SRV[k]?JSON.parse(SRV[k]):undefined;
 const dMerken=k=>{SRV[k]=JSON.stringify(dJetzt(k))}; // gilt als abgeglichen
-const dMisch=(k,b,l,s)=>{const z=m3(b,l,s,M3W(k));return dNorm(k,z===undefined?l:z)};
+// Gelöschte Einheiten der Uhr (gdel) bleiben gelöscht, auch wenn das Skript sie im selben Moment neu ausgewertet hat
+function ohneGdel(x){for(const e of Object.values(x.days||{}))if(istO(e)&&Array.isArray(e.gdel)&&e.gdel.length){const G=new Set(e.gdel.map(String)),raus=(f,id)=>{if(!Array.isArray(e[f]))return;e[f]=e[f].filter(r=>!G.has(String(id(r))));if(!e[f].length)delete e[f]};raus('run',r=>r?.g?.id);raus('ga',r=>r?.id)}return x}
+const dMisch=(k,b,l,s)=>{const z=m3(b,l,s,M3W(k)),n=dNorm(k,z===undefined?l:z);return k[0]==='m'?ohneGdel(n):n};
 // Offene Änderung festhalten. false = kein Platz mehr auf dem Gerät.
 function offenMerken(k){if(!dJetzt(k))return false;const j=`{"b":${SRV[k]||'null'},"l":${JSON.stringify(dJetzt(k))}}`;
   for(let n=0;n<2;n++)try{localStorage.setItem(OKEY(k),j);OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
