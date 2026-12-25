@@ -74,13 +74,16 @@ function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of 
 // zwei Stände eines Lebensmittels: Werte vom späteren tv, Favorit und letzte Menge vom späteren t
 function eBeide(a,b){const n=a.t>b.t?a:b;if(a.x||b.x||a.tv===b.tv)return n;const w=a.tv>b.tv?a:b;if(w===n)return n;const m=normFood({...w,t:n.t,fav:n.fav,lu:n.lu,la:n.la});return JSON.stringify(m)===JSON.stringify(b)?b:m}
 const eJung=(a,b)=>Math.abs(a||0)>Math.abs(b||0)?a:b||0;
-function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
+const eRoh={}; // zuletzt übernommenes Dokument als Text
+let eMerkT=false;const eMerkJetzt=()=>{if(eMerkT){eMerkT=false;ernSaveLocal()}}; // nach einem Schwung Dokumente nur einmal sichern
+function ernApply(k,raw){const pend=localPending(k),roh=JSON.stringify(raw);if(roh===eRoh[k]&&eSrv[k]&&!pend&&!eFlug[k])return false;eRoh[k]=roh; // unverändert: nichts zu rechnen
+  let push=false,alt,neu;
   if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,g:ERN.g&&(!r.g||ERN.g.t>r.g.t)?ERN.g:r.g,p};push=x||neu.on!==r.on||neu.z!==r.z||neu.g!==r.g;ERN=neu}
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
     for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
   if(push&&!pend){eLuecke.add(k);ernNach()}
-  const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
+  const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)eMerkT=true;return ch}
 const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.

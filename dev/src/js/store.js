@@ -73,21 +73,21 @@ function horchen(){clearTimeout(hoerT);if(unsub){try{unsub()}catch(e){}unsub=nul
       if(first&&cache){ // Zwischenspeicher: füllt nur, was auf diesem Gerät fehlt
         let neu=false;for(const doc of snap.docs){const k=doc.id,da=dSyn(k)&&dHat(k);if(da?!altStand:!dSyn(k)&&wartet(doc))continue;if((da?dAlt:applyDoc)(k,doc.data()))neu=true;if(k==='state')lokalDa=true}
         altStand=false;if(neu)renderIdle();if(pendingKeys().length)flushBald();return}
-      if(first){first=altStand=false;lokalDa=true;WEG={};clearTimeout(timer);hoerN=0;const da=new Set(snap.docs.map(d=>d.id));
-        for(const doc of snap.docs)if(!wartet(doc))applyDoc(doc.id,doc.data());
-        if(!da.has('wid'))wDocStand(null);if(!da.has('push'))pnDocStand(null);
+      if(first){let neu=altStand||!lokalDa||OFFEN.size>0;first=altStand=false;lokalDa=true;WEG={};clearTimeout(timer);hoerN=0;const da=new Set(snap.docs.map(d=>d.id));
+        for(const doc of snap.docs)if(!wartet(doc)&&applyDoc(doc.id,doc.data()))neu=true;
+        if(!da.has('wid')&&wDocStand(null))neu=true;if(!da.has('push')&&pnDocStand(null))neu=true;
         if(!da.has('state')&&(S.todos.length||S.plan.text||Object.keys(LOGS).length||localPending('state')))dNeu('state');
         for(const k of Object.keys(LOGS))if(!da.has(k)&&dSyn(k))dNeu(k);
         for(const k of ernKeys())if(!da.has(k)){delete eSrv[k];rev[k]=(rev[k]||0)+1}
         if(kDa()&&!da.has('kal'))dNeu('kal');if(PIC&&!da.has('pic'))dNeu('pic');
-        war=false;cloudReady=true;SYNC='cloud';saveLocal();if(eSichOffen())ernSichern();renderIdle();if(pendingKeys().length)flush();wBald(600);pnBald(900);wAltKasten();return}
+        war=false;cloudReady=true;setSync('cloud');if(eSichOffen())ernSichern();if(neu){saveLocal();renderIdle()}if(pendingKeys().length)flush();wBald(600);pnBald(900);wAltKasten();return}
       // danach nur noch, was sich geändert hat. Nach einer Lücke im Netz einmal alles: Dann meldet Firestore es nicht einzeln.
       let changed=!cache&&!snap.docs.some(d=>d.id==='wid')&&!HP.has('wid')&&wDocStand(null);
       const L=war||cache||!snap.docChanges?snap.docs:snap.docChanges({includeMetadataChanges:true}).filter(c=>c.type!=='removed').map(c=>c.doc);war=cache;
       for(const doc of L){const k=doc.id;if(wartet(doc)||(cache&&dSyn(k)))continue;if(applyDoc(k,doc.data()))changed=true}
       if(changed){sichernBald();renderIdle();pnBald()}if(!cache)ernNach();
       if(pendingKeys().length){if(Date.now()>=dRuhe)flushBald()}else if(!cache&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud');
-    }catch(err){console.error(err)}
+    }catch(err){console.error(err)}finally{eMerkJetzt()}
   },()=>{clearTimeout(timer);if(!USER||USER.uid!==uid||(unsub&&unsub!==meins))return;unsub=null;cloudReady=false;setSync('err');hoerT=setTimeout(horchen,[3e4,12e4,6e5][Math.min(hoerN++,2)])});
 }
 const dHat=k=>k==='state'?lokalDa:OFFEN.has(k)||!!(k==='kal'?kDa():k==='pic'?PIC:LOGS[k]); // liegt schon auf diesem Gerät
@@ -95,7 +95,7 @@ function enterAccount(u){
   const gleiches=!!USER&&USER.uid===u.uid; // schon beim Öffnen gezeigt: nichts neu laden, sonst ginge verloren, was seitdem getippt wurde
   const guest=ADOPT&&!USER?{S:clone(S),LOGS:clone(LOGS),PIC,ERN,ELOG,KAL}:null;ADOPT=false;
   stopCloud();USER={uid:u.uid,email:u.email||''};setLast(u.uid);MODE='cloud';
-  if(gleiches){startCloud();renderIdle();return}
+  if(gleiches){startCloud();if(UI.page)renderIdle();return} // nur Unterseiten zeigen das Konto selbst
   resetRev();S=defaultState();LOGS={};if(!guest)UI.w=UI.rest=UI.wTried=null;loadLocal(); // läuft beim Gast ein Training, bleibt es bei ihm liegen
   if(guest){S=normalize(guest.S);LOGS=guest.LOGS||{};lokalDa=true;if(guest.PIC)setPic(guest.PIC);KAL=guest.KAL;if(kDa())kalLokal();ERN=guest.ERN;ELOG=guest.ELOG;for(const k of ernKeys()){rev[k]=1;eOffen.add(k)}ernSaveLocal();
     for(const k of ['state',...Object.keys(LOGS).filter(dSyn),...(guest.PIC?['pic']:[]),...(kDa()?['kal']:[])]){dNeu(k);offenMerken(k)}
