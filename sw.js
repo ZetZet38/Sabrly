@@ -15,19 +15,20 @@ const gut = r => r.ok && r.status === 200 && r.type === 'basic'; // keine Fehler
 // Laden Seite und config.js nicht, bleibt die bisherige Fassung samt ihrer Kopie, und der Browser versucht es beim nächsten Öffnen wieder. Schriften und Symbole holt sonst erstHandy() nach.
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(SHELL.slice(0, 2).map(nachgefragt)); await Promise.allSettled(SHELL.slice(2).map(f => c.add(nachgefragt(f)))); })); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  const c = await caches.open(FEST);
-  for (const u of LIBS) if (!await c.match(u)) { const r = await caches.match(u); if (r) await c.put(u, r); } // lagen früher im Speicher der Version
+  const c = await caches.open(FEST), voll = [];
+  for (const u of LIBS) if (!await c.match(u)) { const r = await caches.match(u); if (r) await c.put(u, r.clone()).catch(() => voll.push([u, r])); } // lagen früher im Speicher der Version
   for (const x of await c.keys()) if (!FESTE.includes(x.url)) await c.delete(x);
   for (const k of await caches.keys()) if (k.startsWith('sabrly-') && ![CACHE, FEST, LINK].includes(k)) await caches.delete(k); // auf derselben Adresse können andere Apps liegen
+  for (const [u, r] of voll) await c.put(u, r).catch(() => {}); // war der Speicher voll, ist jetzt Platz
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
-  const u = req.url.split(/[?#]/)[0];
-  if (FESTE.includes(u)) e.respondWith(fest(e, u));
-  else if (u === WURZEL || u === WURZEL + 'index.html') e.respondWith(erstNetz(e, WURZEL));
-  else if (u.startsWith(WURZEL + 'gebetszeiten/')) e.respondWith(erstNetz(e, u));
-  else if (VOM_HANDY.includes(u)) e.respondWith(erstHandy(e, u));
+  const u = req.url.split(/[?#]/)[0], antwort = p => e.respondWith(p.catch(() => fetch(req))); // versagt der Zwischenspeicher, hilft das Netz
+  if (FESTE.includes(u)) antwort(fest(e, u));
+  else if (u === WURZEL || u === WURZEL + 'index.html') antwort(erstNetz(e, WURZEL));
+  else if (u.startsWith(WURZEL + 'gebetszeiten/')) antwort(erstNetz(e, u));
+  else if (VOM_HANDY.includes(u)) antwort(erstHandy(e, u));
 });
 // Neues kommt sofort an. Dauert es zu lange, gilt die Kopie vom Handy; was dann noch eintrifft, liegt beim nächsten Öffnen bereit.
 async function erstNetz(e, u) {
@@ -35,6 +36,7 @@ async function erstNetz(e, u) {
   const netz = (async () => {
     const r = await fetch(nachgefragt(e.request)); if (!gut(r)) { if (da) return da; return r; }
     if (da && r.headers.get('etag') && r.headers.get('etag') === da.headers.get('etag')) { if (r.body) r.body.cancel().catch(() => {}); return da; } // unverändert: nichts laden
+    if (da) await r.clone().arrayBuffer(); // erst ganz laden: Reißt die Verbindung mittendrin ab, gilt die Kopie
     const merken = c.put(u, r.clone()).catch(() => {}); if (da) await merken; else e.waitUntil(merken); return r;
   })();
   if (!da) return netz;
@@ -68,7 +70,7 @@ self.addEventListener('push', e => {
 });
 // Tipp: Sabrly öffnen. Das Ziel liegt zusätzlich im Speicher, weil iOS es beim Öffnen manchmal verliert (WebKit 263687).
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); const url = new URL((e.notification.data || {}).url || './', self.registration.scope).href;
+  e.notification.close(); let url = self.registration.scope; try { const z = new URL((e.notification.data || {}).url || './', url).href; if (z.startsWith(url)) url = z; } catch (x) {}
   e.waitUntil((async () => {
     try { await (await caches.open(LINK)).put('link', new Response(JSON.stringify({ l: url.split('#')[1] || 'heute', t: Date.now() }))); } catch (x) {}
     const [c] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
