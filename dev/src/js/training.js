@@ -26,7 +26,7 @@ function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k 
 function normTraining(t){if(!t||typeof t!=='object')return null;
   const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
-  const weeks={},old=addDays(weekStart(iso(new Date())),-7*20);
+  const weeks={},old=addDays(weekStart(iso(new Date(NOW()))),-7*20);
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
@@ -170,7 +170,7 @@ function trHabit(kind){const T=TR();if(!T)return null;const hs=S.habits.filter(h
   if(kind==='run'){if(T.rhabit==='-')return null;const r=hs.find(h=>h.id===T.rhabit)||(!T.rhabit?hs.find(h=>/lauf|laufen|joggen|running/i.test(h.name)):null);if(r)return r}
   if(T.habit==='-')return null;return hs.find(h=>h.id===T.habit)||(!T.habit?hs.find(h=>/training|gym|sport|workout|fitness|kraft/i.test(h.name)):null)||null}
 function tickHabit(d,kind){const x=trHabit(kind);if(!x||d>today()||isDone(x,d))return null;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
-  e.h[x.id]=stepVal(x,d);if(d<x.created){x.created=d;touch('state')}return x}
+  e.h[x.id]=stepVal(x,d);cAb(x,d,true);return x}
 // Sätze pro Muskelgruppe einer Woche: erledigt und geplant
 function muscleWeek(ws){const done={},plan={};MUS.forEach(m=>{done[m]=0;plan[m]=0});
   const add=(o,e,n)=>{for(const [m,f] of Object.entries(EXD(e).m||{}))if(o[m]!=null)o[m]+=n*f};
@@ -315,7 +315,7 @@ function notePanel(x,i){const t=noteTxt(x.nq,x.nt),open=UI.wno===i;
   if(open)return `<div class="tnp" role="group" aria-label="Notiz zur Übung"><div class="twc">${NQ.map((q,k)=>`<button type="button" class="chip${(x.nq||[]).includes(k)?' on':''}" data-a="wnq" data-i="${i}" data-k="${k}" aria-pressed="${(x.nq||[]).includes(k)}">${q}</button>`).join('')}</div>
     <textarea class="tinput tnta" rows="${noteRows(x.nt)}" placeholder="Eigene Notiz …" maxlength="200" autocomplete="off" enterkeyhint="done" data-wn="1" data-i="${i}" aria-label="Notiz">${esc(x.nt||'')}</textarea><button type="button" class="link" data-a="wnote" data-i="${i}" style="align-self:flex-start;font-size:13.5px">Notiz schließen</button></div>`;
   return t?`<button type="button" class="tnl" data-a="wnote" data-i="${i}" aria-label="Notiz bearbeiten">${ICO.note}<span>${esc(t)}</span></button>`:''}
-function warmCard(W){const ed=!!W.edit,retro=W.d<today(),t=Array.isArray(W.wt)?W.wt:[];
+function warmCard(W){const ed=!!W.edit,retro=!!W.lt,t=Array.isArray(W.wt)?W.wt:[];
   const tm=ed?(W.wm>0?W.wm+' min':''):retro?'':msx(((W.fs||NOW())-W.st)/1000);
   return `<div class="card glass stack twu" style="gap:10px"><div class="row between"><span class="label">Aufwärmen</span>${tm?`<span class="num tclock" id="wwu">${tm}</span>`:''}</div>
     <div class="twc">${Object.entries(WUK).map(([k,v])=>`<button type="button" class="chip${t.includes(k)?' on':''}" data-a="wwu" data-k="${k}" aria-pressed="${t.includes(k)}">${v}</button>`).join('')}</div>

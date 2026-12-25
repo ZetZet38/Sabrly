@@ -39,7 +39,7 @@ function defaultState(){const t=iso(new Date());return{v:3,
 const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
 function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
   return{id:h.id||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
-    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),archived:!!h.archived}}
+    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
 function normTodo(x,i){x=x||{};return{id:x.id||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
@@ -61,7 +61,8 @@ let S=defaultState(),LOGS={};
 const UI={qOff:{},qType:'satz',qDraft:{t:'',src:''},qa:{due:'',imp:false},tab:'heute',sel:null,showDone:false,showArch:false,statW:null,statM:null,calM:null,page:null,stack:[]};
 
 const NOW=()=>window.__now?window.__now():Date.now(); // __now: nur für Tests
-const today=()=>iso(new Date(NOW()-(S.settings.dayStart||0)*3600e3));
+const today=()=>{const n=new Date(NOW());return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getHours()<(S.settings.dayStart||0)?1:0)))}; // über die Wanduhr, stimmt auch bei Zeitumstellung
+const kalTag=()=>iso(new Date(NOW())); // Kalendertag: Gebete richten sich nach der Uhr, nicht nach dem Tagesbeginn
 const isFut=d=>d>today();
 const dayGet=d=>LOGS[mkey(d)]?.days?.[d]||null;
 function dayEnsure(d){const k=mkey(d);if(!LOGS[k]||typeof LOGS[k]!=='object')LOGS[k]={days:{}};if(!LOGS[k].days)LOGS[k].days={};if(!LOGS[k].days[d])LOGS[k].days[d]={};return LOGS[k].days[d]}
@@ -84,5 +85,7 @@ function bestStreak(h){const t=today();let best=0,cur=0;
 function dayScore(d){const a=active(d);const dl=a.filter(h=>h.freq==='daily');const L=dl.length?dl:a;if(!L.length)return 0;return L.reduce((s,h)=>s+frac(h,d),0)/L.length}
 const hasHabits=d=>active(d).length>0;
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
+  // Wochen-Habit: Anteil am Wochenziel. Eine Woche gehört zu dem Monat, in dem ihr Donnerstag liegt, die laufende zählt erst, wenn sie geschafft ist
+  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const c=Math.min(weekCount(h,ws,t),h.target);if(addDays(ws,6)>=t&&c<h.target)continue;el+=h.target;hit+=c}return el?Math.round(hit/el*100):0}
   for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
 

@@ -1424,7 +1424,7 @@ function defaultState(){const t=iso(new Date());return{v:3,
 const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
 function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
   return{id:h.id||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
-    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),archived:!!h.archived}}
+    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
 function normTodo(x,i){x=x||{};return{id:x.id||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
@@ -1446,7 +1446,8 @@ let S=defaultState(),LOGS={};
 const UI={qOff:{},qType:'satz',qDraft:{t:'',src:''},qa:{due:'',imp:false},tab:'heute',sel:null,showDone:false,showArch:false,statW:null,statM:null,calM:null,page:null,stack:[]};
 
 const NOW=()=>window.__now?window.__now():Date.now(); // __now: nur für Tests
-const today=()=>iso(new Date(NOW()-(S.settings.dayStart||0)*3600e3));
+const today=()=>{const n=new Date(NOW());return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getHours()<(S.settings.dayStart||0)?1:0)))}; // über die Wanduhr, stimmt auch bei Zeitumstellung
+const kalTag=()=>iso(new Date(NOW())); // Kalendertag: Gebete richten sich nach der Uhr, nicht nach dem Tagesbeginn
 const isFut=d=>d>today();
 const dayGet=d=>LOGS[mkey(d)]?.days?.[d]||null;
 function dayEnsure(d){const k=mkey(d);if(!LOGS[k]||typeof LOGS[k]!=='object')LOGS[k]={days:{}};if(!LOGS[k].days)LOGS[k].days={};if(!LOGS[k].days[d])LOGS[k].days[d]={};return LOGS[k].days[d]}
@@ -1469,6 +1470,8 @@ function bestStreak(h){const t=today();let best=0,cur=0;
 function dayScore(d){const a=active(d);const dl=a.filter(h=>h.freq==='daily');const L=dl.length?dl:a;if(!L.length)return 0;return L.reduce((s,h)=>s+frac(h,d),0)/L.length}
 const hasHabits=d=>active(d).length>0;
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
+  // Wochen-Habit: Anteil am Wochenziel. Eine Woche gehört zu dem Monat, in dem ihr Donnerstag liegt, die laufende zählt erst, wenn sie geschafft ist
+  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const c=Math.min(weekCount(h,ws,t),h.target);if(addDays(ws,6)>=t&&c<h.target)continue;el+=h.target;hit+=c}return el?Math.round(hit/el*100):0}
   for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
 
 /* ---------- Speicher und Anmeldung (Firebase) ----------
@@ -2130,7 +2133,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
-  if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
+  UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
   const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);view.innerHTML=v();blatt(view);decorateHaptics(view);
@@ -2422,14 +2425,17 @@ function home(){UI.page=null;UI.stack=[];render('enter')}
 function openDay(d){UI.tab='heute';UI.page=null;UI.stack=[];UI.sel=d===today()?null:d;render('enter');window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
-function lockedMsg(d){if(d>today()){toast('Abhaken geht erst an diesem Tag.');return true}return false}
-function setH(x,d,val){if(!x||lockedMsg(d))return;
+function lockedMsg(d,x){if(d>(x&&isPrayerH(x)?kalTag():today())){toast('Abhaken geht erst an diesem Tag.');return true}return false}
+// Nachgetragen vor dem Anlegen: Beginn vorziehen, beim Zurücknehmen wieder auf den ersten Tag mit Haken, höchstens das alte Datum
+function cAb(x,d,an){if(an){if(d<x.created){x.c0=x.c0||x.created;x.created=d;touch('state')}return}
+  if(!x.c0||d!==x.created)return;let e=addDays(d,1);while(e<x.c0&&!hv(x,e))e=addDays(e,1);x.created=e;if(e===x.c0)delete x.c0;touch('state')}
+function setH(x,d,val){if(!x||lockedMsg(d,x))return;
   const pb=isPrayerH(x)?labelsOf(hraw(x,d)).slice():null;
   if(pb){const lk=labelsOf(val).filter(i=>!pb.includes(i)).map(i=>prayerLock(d,i)).find(Boolean);if(lk){toast(lk);return}}
   const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
   if(!val||(Array.isArray(val)&&!val.length))delete e.h[x.id];else e.h[x.id]=val;
   if(pb)prayerSync(d,pb,labelsOf(val));
-  if(val&&d<x.created){x.created=d;touch('state')}touch(mkey(d));render()}
+  cAb(x,d,hv(x,d)>0);touch(mkey(d));render()}
 const H=id=>S.habits.find(x=>x.id===id);
 /* ---------- Bewegung: Schalter, App-Start, Abhaken, „Alles geschafft“ ----------
    An oder aus steht in html[data-motion] (setMotion im Kopf von shell.html): wie das Handy, außer in den Einstellungen steht etwas anderes. */
@@ -2558,12 +2564,15 @@ function sunPath(pd,d){const R=15,Y=PY.map(y=>y+R),P=[[0,Y[0]+4],...Y.map((y,i)=
   if(nm>=T[4])u=90+10*Math.min(1,(nm-T[4])/Math.max(1,z.F2-T[4]));else if(nm>=T[0]){let i=0;while(i<3&&nm>=T[i+1])i++;u=10+20*(i+(nm-T[i])/(T[i+1]-T[i]))}
   const k=P.findIndex((p,i)=>i<P.length-1&&u<=P[i+1][0]),[y0,a,b,y1]=seg(Math.max(0,k)),x0=P[Math.max(0,k)][0],t=(u-x0)/(P[Math.max(0,k)+1][0]-x0),q=1-t,y=q*q*q*y0+3*q*q*t*a+3*q*t*t*b+t*t*t*y1,night=nm>=z.M||nm<z.S;
   return `<svg class="arc" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true"><clipPath id="pcl"><rect width="${u.toFixed(2)}" height="42"/></clipPath><path d="${path}" />${u?`<path d="${path}" clip-path="url(#pcl)"/>`:''}</svg>${u&&u<100&&d===today()?`<i class="sun${night?' moon':''}" style="left:${u.toFixed(2)}%;top:${y.toFixed(1)}px"></i>`:''}`}
-function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';const h=prayerHead(d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
+// Vor dem eingestellten Tagesbeginn kann schon das Fajr des nächsten Tages laufen: Es gehört auf die Karte von heute
+function fajrFrueh(d){const n=addDays(d,1);if(d!==today()||n>kalTag())return null;const pn=prayerDay(n);return pn&&nowMin(n)>=pn.z.F?{n,tk:pn.items[0].tk}:null}
+function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kalTag();const nf=fajrFrueh(d),h=prayerHead(nf?nf.n:d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
   return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
     <div class="pcols">${sunPath(pd,d)}${pd.items.map(it=>{const i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk;
       return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${pd.x.id}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
-    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}</div>`}
+    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
+    ${nf&&!nf.tk?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${nf.n}" data-i="0">${ICO.check}${esc(pLabel(0))} abhaken</button>`:''}</div>`}
 // abgehaktes Gebet antippen: nur ansehen. Entfernen geht bewusst über das Blatt und lässt sich samt Uhrzeit zurückholen.
 function prayerSheet(d,i){const pd=prayerDay(d),it=pd&&pd.items[i];if(!it||!it.tk)return;const L=pLabel(i),A=`data-d="${d}" data-i="${i}"`;
   sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[dayTitle(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
@@ -2616,7 +2625,7 @@ const ACT={
   ptend:()=>{PS().travel=null;touch('state');render();toast('Wieder zu Hause')},
   pbuf:el=>{const P=PS();P.buf=Math.max(10,Math.min(60,P.buf+ +el.dataset.dir));touch('state');render()},
   pnotify:()=>{const P=PS();P.notify=!P.notify;touch('state');render()},
-  ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d))return;
+  ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d,x))return;
     if(m==null){toast('Bitte eine Uhrzeit eingeben.');return}
     if(pScore(pd.z,i,m,PS().buf)==null){toast(`${pLabel(i)} beginnt erst um ${hm(pWin(pd.z,i,PS().buf)[0])}.`);return}
     if(m>nowMin(d)){toast('Diese Uhrzeit liegt in der Zukunft.');return}
@@ -2626,7 +2635,7 @@ const ACT={
     if(!(it.tk&&same)){e.pt[i]=m;e.pe=e.pe&&typeof e.pe==='object'?e.pe:{};if(!it.tk&&same&&it.st==='now'){e.pt[i]=nowMin(d);delete e.pe[i]}else e.pe[i]=true;if(!Object.keys(e.pe).length)delete e.pe}
     e.pm=e.pm&&typeof e.pm==='object'?e.pm:{};if(f.pm)e.pm[i]=true;else delete e.pm[i];if(!Object.keys(e.pm).length)delete e.pm;
     if(!e.pz){const tz=timesFor(d);if(tz){e.pz=tz.s;e.pc=tz.c}}
-    if(d<x.created){x.created=d;touch('state')}touch(mkey(d));back();
+    cAb(x,d,true);touch(mkey(d));back();
     toast(it.tk&&same?(f.pm!==it.pm?(f.pm?`${pLabel(i)} in der Moschee eingetragen`:`${pLabel(i)}: Moschee entfernt`):'Gespeichert'):`${pLabel(i)} um ${hm(e.pt[i])}${f.pm?' in der Moschee':''} eingetragen`)},
   ptmosq:()=>{const f=UI.page;if(!f||f.t!=='ptime')return;f.pm=!f.pm;const b=$('#pt-mosq');if(b){b.classList.toggle('on',f.pm);b.setAttribute('aria-checked',f.pm)}const p=$('#pt-prev');if(p)p.textContent=ptPreview();haptic()},
   ptdel:()=>{const f=UI.page;if(!prayerHabit())return;back();prayerRemove(f.d,f.i)},
@@ -2902,7 +2911,7 @@ function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k 
 function normTraining(t){if(!t||typeof t!=='object')return null;
   const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
-  const weeks={},old=addDays(weekStart(iso(new Date())),-7*20);
+  const weeks={},old=addDays(weekStart(iso(new Date(NOW()))),-7*20);
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
@@ -3046,7 +3055,7 @@ function trHabit(kind){const T=TR();if(!T)return null;const hs=S.habits.filter(h
   if(kind==='run'){if(T.rhabit==='-')return null;const r=hs.find(h=>h.id===T.rhabit)||(!T.rhabit?hs.find(h=>/lauf|laufen|joggen|running/i.test(h.name)):null);if(r)return r}
   if(T.habit==='-')return null;return hs.find(h=>h.id===T.habit)||(!T.habit?hs.find(h=>/training|gym|sport|workout|fitness|kraft/i.test(h.name)):null)||null}
 function tickHabit(d,kind){const x=trHabit(kind);if(!x||d>today()||isDone(x,d))return null;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
-  e.h[x.id]=stepVal(x,d);if(d<x.created){x.created=d;touch('state')}return x}
+  e.h[x.id]=stepVal(x,d);cAb(x,d,true);return x}
 // Sätze pro Muskelgruppe einer Woche: erledigt und geplant
 function muscleWeek(ws){const done={},plan={};MUS.forEach(m=>{done[m]=0;plan[m]=0});
   const add=(o,e,n)=>{for(const [m,f] of Object.entries(EXD(e).m||{}))if(o[m]!=null)o[m]+=n*f};
@@ -3191,7 +3200,7 @@ function notePanel(x,i){const t=noteTxt(x.nq,x.nt),open=UI.wno===i;
   if(open)return `<div class="tnp" role="group" aria-label="Notiz zur Übung"><div class="twc">${NQ.map((q,k)=>`<button type="button" class="chip${(x.nq||[]).includes(k)?' on':''}" data-a="wnq" data-i="${i}" data-k="${k}" aria-pressed="${(x.nq||[]).includes(k)}">${q}</button>`).join('')}</div>
     <textarea class="tinput tnta" rows="${noteRows(x.nt)}" placeholder="Eigene Notiz …" maxlength="200" autocomplete="off" enterkeyhint="done" data-wn="1" data-i="${i}" aria-label="Notiz">${esc(x.nt||'')}</textarea><button type="button" class="link" data-a="wnote" data-i="${i}" style="align-self:flex-start;font-size:13.5px">Notiz schließen</button></div>`;
   return t?`<button type="button" class="tnl" data-a="wnote" data-i="${i}" aria-label="Notiz bearbeiten">${ICO.note}<span>${esc(t)}</span></button>`:''}
-function warmCard(W){const ed=!!W.edit,retro=W.d<today(),t=Array.isArray(W.wt)?W.wt:[];
+function warmCard(W){const ed=!!W.edit,retro=!!W.lt,t=Array.isArray(W.wt)?W.wt:[];
   const tm=ed?(W.wm>0?W.wm+' min':''):retro?'':msx(((W.fs||NOW())-W.st)/1000);
   return `<div class="card glass stack twu" style="gap:10px"><div class="row between"><span class="label">Aufwärmen</span>${tm?`<span class="num tclock" id="wwu">${tm}</span>`:''}</div>
     <div class="twc">${Object.entries(WUK).map(([k,v])=>`<button type="button" class="chip${t.includes(k)?' on':''}" data-a="wwu" data-k="${k}" aria-pressed="${t.includes(k)}">${v}</button>`).join('')}</div>
@@ -4070,7 +4079,8 @@ async function wTok(){if(WT&&WT.uid===WID.u&&WT.exp>Date.now())return WT;const j
 /* --- Auszug: nur, was ein Widget zeigt --- */
 function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():null,von=[t.slice(0,8)+'01',addDays(t,-8),addDays(ws,-7)].sort()[0],c=k=>(/--c-(\w)/.exec(k)||[])[1]||'g';
   const o={v:1,ds:S.settings.dayStart||0,h:S.habits.filter(x=>!x.archived).slice(0,40).map(x=>({i:x.id,n:x.name.slice(0,40),e:x.emoji,c:c(hcol(x)),w:x.freq==='weekly'?x.target:0,g:tgt(x),l:x.labels.length?x.labels.map(l=>String(l).slice(0,20)):undefined,d:x.days.length<7?x.days:undefined,s:x.created})),d:{},t:[],w:{},q:{}};
-  for(let d=von;d<=t;d=addDays(d,1)){const e=dayGet(d);if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=hraw(x,d);if(Object.keys(h).length)D.h=h;
+  for(let d=von;d<=kalTag();d=addDays(d,1)){const e=dayGet(d); // bis zum Kalendertag: Fajr vor dem Tagesbeginn gehört dazu
+    if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=hraw(x,d);if(Object.keys(h).length)D.h=h;
     if(d>=addDays(t,-8)){if(e.pt&&Object.keys(e.pt).length)D.pt=e.pt;if(e.pm&&Object.keys(e.pm).length)D.pm=e.pm}
     const k=sessOf(d).length,l=runsOf(d).length;if(k||l)D.tr=[k,l];if(Object.keys(D).length)o.d[d]=D}
   if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
@@ -4091,9 +4101,10 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
 /* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
    p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} ·
    g_<Tag>_<Kennung> {q: ml,a: getrunken um} = ein Glas Wasser, {x:1} = doch nicht */
-function wNimm(o){const t=today(),alt=addDays(t,-400),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
+const wSpaeter=k=>{const m=/^[phg]_(\d{4}-\d\d-\d\d)_/.exec(k),t=m&&k[0]==='p'?kalTag():today();return !!m&&m[1]>t&&m[1]<=addDays(kalTag(),1)}; // gilt hier noch nicht (Tagesbeginn, andere Zeitzone): im Eingang lassen
+function wNimm(o){const t=today(),alt=addDays(t,-400),keys=new Set(),tage=(x,bis=t)=>x>=alt&&x<=bis;let st=false;
   for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
-    if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d),ab=z?pWin(z,i,P.buf)[0]:0,um=a.m<ab&&a.m>=ab-60?ab:a.m; // Stadt gewechselt, seit das Widget seine Zeiten bekam: gilt ab Beginn
+    if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d,kalTag())||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d),ab=z?pWin(z,i,P.buf)[0]:0,um=a.m<ab&&a.m>=ab-60?ab:a.m; // Stadt gewechselt, seit das Widget seine Zeiten bekam: gilt ab Beginn
       if(a.v){if(on.includes(i)||um<ab)continue;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};const neu=[...on,i].sort((p,q)=>p-q);e.h[x.id]=neu;prayerSync(d,on,neu,um)}
       else{const e=dayGet(d);if(!on.includes(i)||!e||!e.pt||e.pt[i]!==um)continue;const neu=on.filter(q=>q!==i);if(neu.length)e.h[x.id]=neu;else delete e.h[x.id];prayerSync(d,on,neu)} // zurückgenommen wird nur, was das Widget selbst eingetragen hat
       keys.add(mkey(d))}
@@ -4113,7 +4124,7 @@ function wBald(ms=2500){if(!WID||!wKonf())return;clearTimeout(wT);wT=setTimeout(
 const wFehlt=()=>{const c=PS().on&&PS().since&&cityFor(today());return !!c&&!PT[c.id]};
 function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||wFehlt())return Promise.resolve(false);if(wRun){wNoch=true;return wRun}
   const uid=USER.uid;return wRun=(async()=>{try{for(let n=0;n<4;n++){const T=await wTok(),ein=await wGet(T.id,T.uid,'ein');if(!USER||USER.uid!==uid||!WID)return false;
-      const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';const da=Object.keys(o);if(da.length)wNimm(o);wEin=true;
+      const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';for(const k of Object.keys(o))if(wSpaeter(k))delete o[k];const da=Object.keys(o);if(da.length)wNimm(o);wEin=true;
       const fest=!da.length||!lsWarn||await allesOben(8e3);if(!USER||USER.uid!==uid||!WID)return false; // Gerät voll: Der Eingang bleibt stehen, bis die Haken im Konto sind
       const j=wAuszug(),W=[];if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
       if(da.length&&fest)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
@@ -4207,16 +4218,17 @@ function pnWoche(){const t=today(),ws=weekStart(t),nws=addDays(ws,7),T=TR(),plan
   const R=weekReview(ws),a=[],n=R.days.reduce((s,d)=>s+sessOf(d).length,0),l=R.days.reduce((s,d)=>s+runsOf(d).length,0),schwach=R.weak.slice(0,2).map(o=>o.x.name);
   if(R.hp!=null)a.push(`Habits ${R.hp} %`+(R.hpPrev!=null?` (Vorwoche ${R.hpPrev} %)`:''));if(T)a.push(`Training ${n}`+(l?` · Läufe ${l} · ${String(R.km).replace('.',',')} km`:''));if(R.mood)a.push('Stimmung '+MOODS[Math.round(R.mood)-1]);
   return {id:'week-'+ws,at:pnAt(addDays(ws,6),1080),g:'w',l:'heute',ttl:360,title:'Deine Woche',body:a.join(' · ')+(schwach.length?'\nAusbaufähig: '+schwach.join(', '):R.per.length&&R.good.length===R.per.length?'\nAlle Habits geschafft.':'')+'\nPlane jetzt in Sabrly die nächste Woche.'}}
-function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
+function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)},frueh=m=>m<(S.settings.dayStart||0)*60?m+1440:m; // frueh: eine Uhrzeit vor dem Tagesbeginn gehört in die Nacht danach
+  // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
   add(pnWoche());
   const T=TR(),lz=T&&T.rem!==false&&LST&&+LST.st>0?+LST.st:0;
   if(lz)for(let m=WAB;m<=240;m+=WALLE)add({id:'l-'+m,at:lz+m*6e4,g:'l',l:'training',ttl:WALLE,title:`${String(LST.n||'Training').slice(0,60)} läuft seit ${dur(m)}`,body:'Fertig? Dann beende das Training in Sabrly.'});else zu.add('l');
   if(N.on){
-    for(const n of PNTAGE){const d=addDays(t,n),x=pnTaeglich(d);if(x)add({id:'n-'+d,at:pnAt(d,N.at),g:'n',l:'heute',ttl:240,...x});else if(!n)zu.add('n')}
+    for(const n of PNTAGE){const d=addDays(t,n),x=pnTaeglich(d);if(x)add({id:'n-'+d,at:pnAt(d,frueh(N.at)),g:'n',l:'heute',ttl:240,...x});else if(!n)zu.add('n')}
     const px=P.on?prayerHabit():null;
     for(let n=0;n<=2;n++){const d=addDays(t,n);for(const h of S.habits){const mi=pnUhr(h.time);if(h.archived||h===px||mi===null||h.created>d||!scheduled(h,d))continue;const g=`h_${d}_${h.id}`,wk=h.freq==='weekly',c=wk?weekCount(h,weekStart(d),d):0;
       if((n===0&&isDone(h,d))||(wk&&c>=h.target)){zu.add(g);continue}if(mi===N.at)continue;const m=wk?{n:0}:missedRun(h,d);
-      add({id:`h-${h.id}-${d}`,at:pnAt(d,mi),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
+      add({id:`h-${h.id}-${d}`,at:pnAt(d,frueh(mi)),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
     for(const x of S.todos){const mi=pnUhr(x.time),g='t_'+x.id;if(x.done){if(mi!==null)zu.add(g);continue}if(!x.due||mi===null||x.due>addDays(t,30))continue;add({id:'t-'+x.id,at:pnAt(x.due,mi),g,l:'aufgaben',ttl:240,title:x.title,body:`Aufgabe für ${x.time} Uhr.`})}}
   if(KAL.on)for(const [id,e] of Object.entries(KAL.e||{})){if(!e.n||!Number.isFinite(e.w)||e.w<0)continue;for(let n=0;n<=35;n++){const d=addDays(t,n);if(!kBeginnt(e,d))continue;
     const v=pnUhr(e.v),m=(v===null?480:v)-e.w,k=Math.floor(m/1440),tag=k===0?'Heute':k===-1?'Morgen':'Am '+pnDat(d);add({id:`e-${id}-${d}`,at:pnAt(addDays(d,k),m-k*1440),g:`e-${id}-${d}`,l:'kalender',ttl:Math.max(60,e.w),title:String(e.n),body:v===null?tag+'.':e.w?`${tag} um ${e.v} Uhr.`:`Jetzt, ${e.v} Uhr.`})}}
@@ -4840,7 +4852,7 @@ const kMon=()=>UI.kM||today().slice(0,7),kSel=()=>UI.kd||today();
    Früh steigt mit der Sonne auf, Spät sinkt mit ihr, Nacht liegt unter dem Horizont. Die Sonne (nachts der Mond) steht auf jetzt, Termine sind goldene Rauten auf dem Weg. */
 const KN=14,KTB=76,KH=KTB/24,KB=KN*KTB,KHY=58,kSonne=h=>KHY-29*Math.cos((h-13)/12*Math.PI),kHell=h=>kSonne(h)<KHY;
 function kLauf(a,b,f){let p='';const n=Math.max(1,Math.ceil((b-a)/.75));for(let i=0;i<=n;i++){const h=a+(b-a)*i/n;p+=(i?'L':'')+(h*KH).toFixed(1)+' '+(f?f(kSonne(h),KHY):kSonne(h)).toFixed(1)}return p}
-function kHimmel(t){const jetzt=t===today()?(NOW()-pdate(t).getTime())/36e5:-1,S0=[],farb=new Set();
+function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set();
   for(let i=-1;i<KN;i++){const T=kTag(addDays(t,i));if(!T.s||T.u)continue;const a=kArt(T.s),v=a.v?kMin(a.v)/60:6;S0.push({a:i*24+v,b:i*24+v+(a.v?(kLang(a)||480)/60:16),c:a.c,n:a.n,i});farb.add(a.c)}
   const bahn=(x,kl)=>`<path class="${kl}" d="M${kLauf(x.a,x.b)}"/>`;
   let g='',nam='',st='',nacht='';for(const x of S0){const vor=jetzt>x.a?Math.min(jetzt,x.b):x.a;g+=`<g class="kc-${x.c}"><path fill="url(#kv-${x.c})" d="M${(x.a*KH).toFixed(1)} ${KHY}L${kLauf(x.a,x.b)}L${(x.b*KH).toFixed(1)} ${KHY}z"/>${bahn(x,'gl')}${vor>x.a?bahn({a:x.a,b:vor},'ba alt0'):''}${vor<x.b?bahn({a:vor,b:x.b},'ba'):''}</g>`}
@@ -5252,9 +5264,13 @@ document.addEventListener('change',e=>{const el=e.target;
 let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
-let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
-  if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
+// Neuer Tag? (auch um 6 Uhr: dann endet der Essenstag). Verglichen wird mit dem Tag, der gerade auf dem Schirm steht
+const tagJetzt=()=>today()+(ernOn()&&eNacht()?'n':'');
+function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
+setInterval(tagPruefen,60000);
+// Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
+let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});

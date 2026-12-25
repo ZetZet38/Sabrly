@@ -460,11 +460,15 @@ await step('day editor + picker + custom',async()=>{
   click('[data-a="texl"]');ok('exercise list with own',q('#view').textContent.includes('Eigene Übungen')&&q('#view').textContent.includes('Sandbag Clean'));
   click('[data-a="exd"][data-e="dips"]');ok('detail kpis',qa('.kpi').length===3);click('[data-a="back"]');click('[data-a="back"]');
 });
+await step('training über mitternacht',async()=>{const nw=window.__now;window.__now=()=>pnAt(t,1420);ACT.wstart({dataset:{day:PU().id,d:t}});window.__now=()=>pnAt(t,1445);render();
+  ok('Aufwärmuhr läuft nach Mitternacht weiter',UI.w.d===t&&q('#wwu')?.textContent==='25:00',UI.w.d+' '+q('#wwu')?.textContent);wClear();UI.page=null;UI.stack=[];window.__now=nw;render();
+  const tr=S.training.habit,d=addDays(t,-3);S.habits.push(normHabit({id:'h-tr9',name:'Kraft',created:t}));S.training.habit='h-tr9';tickHabit(d,'tr');const x=H('h-tr9'),vor=x.created;setH(x,d,0);ok('nachgetragenes Training zieht das Anlegedatum nur vorübergehend vor',vor===d&&x.created===t,[vor,x.created]);
+  S.habits=S.habits.filter(h=>h!==x);S.training.habit=tr;const e=dayGet(d);if(e?.h)delete e.h['h-tr9'];touch(mkey(d));touch('state');render()});
 await step('zweite einheit am tag',async()=>{
   // Wunsch vom 24.12.2026: nach einem Training muss am selben Tag noch eins und ein Lauf gehen
   const k=mkey(t),alt=clone(LOGS[k]||null),altW=clone(S.training.weeks),ws=weekStart(t),w=wkEnsure(ws),e=dayEnsure(t);
   const zu=()=>{wClear();UI.page=null;UI.stack=[];sheet('');UI.tsel=null;click('#tab-training')},m=()=>q('#tmehr'),txt=()=>m()?.textContent||'';
-  delete e.tr;delete e.run;delete e.ga;w.d[wd(t)]=[P().id];zu();
+  delete e.tr;delete e.run;delete e.ga;touch(k);w.d[wd(t)]=[P().id];zu();
   ok('mehr: geplant, noch nichts gemacht',txt()==='Anderes TrainingLauf eintragen',txt());
   const bisWolke=async f=>{for(let i=0;i<60&&!f();i++)await wait(50)},mach=async()=>{click('[data-a="wset"][data-i="0"][data-j="0"]');click('.ptopbar [data-a="wfinish"]');click('.ptopbar [data-a="wsave"]');await wait(200)};
   click('.thero [data-a="wstart"]');wAb(0);await wait(500);ok('mehr: läuft ein Training, kein zweiter Start',!UI.page&&!q('#tmehr [data-a="wfree"]')&&!!q('#tmehr [data-a="runnew"]'));wAuf();await wait(400);

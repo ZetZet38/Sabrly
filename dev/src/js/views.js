@@ -25,7 +25,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
-  if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
+  UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
   const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);view.innerHTML=v();blatt(view);decorateHaptics(view);
@@ -317,12 +317,15 @@ function home(){UI.page=null;UI.stack=[];render('enter')}
 function openDay(d){UI.tab='heute';UI.page=null;UI.stack=[];UI.sel=d===today()?null:d;render('enter');window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
-function lockedMsg(d){if(d>today()){toast('Abhaken geht erst an diesem Tag.');return true}return false}
-function setH(x,d,val){if(!x||lockedMsg(d))return;
+function lockedMsg(d,x){if(d>(x&&isPrayerH(x)?kalTag():today())){toast('Abhaken geht erst an diesem Tag.');return true}return false}
+// Nachgetragen vor dem Anlegen: Beginn vorziehen, beim Zurücknehmen wieder auf den ersten Tag mit Haken, höchstens das alte Datum
+function cAb(x,d,an){if(an){if(d<x.created){x.c0=x.c0||x.created;x.created=d;touch('state')}return}
+  if(!x.c0||d!==x.created)return;let e=addDays(d,1);while(e<x.c0&&!hv(x,e))e=addDays(e,1);x.created=e;if(e===x.c0)delete x.c0;touch('state')}
+function setH(x,d,val){if(!x||lockedMsg(d,x))return;
   const pb=isPrayerH(x)?labelsOf(hraw(x,d)).slice():null;
   if(pb){const lk=labelsOf(val).filter(i=>!pb.includes(i)).map(i=>prayerLock(d,i)).find(Boolean);if(lk){toast(lk);return}}
   const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
   if(!val||(Array.isArray(val)&&!val.length))delete e.h[x.id];else e.h[x.id]=val;
   if(pb)prayerSync(d,pb,labelsOf(val));
-  if(val&&d<x.created){x.created=d;touch('state')}touch(mkey(d));render()}
+  cAb(x,d,hv(x,d)>0);touch(mkey(d));render()}
 const H=id=>S.habits.find(x=>x.id===id);

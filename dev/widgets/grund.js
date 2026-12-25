@@ -5,7 +5,8 @@ const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
 const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
 const wand = (ms, zone) => { const p = {}; for (const { type, value } of formatOf("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(new Date(ms))) p[type] = +value; return { n: dayAt(p.year, p.month, p.day), m: p.hour * 60 + p.minute, utc: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) }; };
 const isoOf = n => new Date(n * DAY).toISOString().slice(0, 10), tagName = n => formatOf("de-DE", { weekday: "short", timeZone: "UTC" }).format(new Date(n * DAY)).replace(".", "");
-const zeitpunkt = (n, m, zone) => { const noon = n * DAY + 720 * MIN; return n * DAY - (wand(noon, zone).utc - noon) + m * MIN; };   // Minute m des Tages n auf der Wanduhr
+const zeitpunkt = (n, m, zone) => { const t = n * DAY + m * MIN, r = t - (wand(t, zone).utc - t); return t - (wand(r, zone).utc - r); };   // Minute m des Tages n auf der Wanduhr, auch in der Nacht der Zeitumstellung
+const tagAb = (ms, ds, zone) => { const w = wand(ms, zone), f = w.m < (ds || 0) * 60; return { n: w.n - (f ? 1 : 0), m: w.m + (f ? 1440 : 0) }; };   // Sabrly-Tag: vor dem Tagesbeginn gilt noch gestern
 const hm = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 
 const t = (s, font = 15, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });

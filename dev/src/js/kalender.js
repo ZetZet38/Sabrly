@@ -30,7 +30,7 @@ const kMon=()=>UI.kM||today().slice(0,7),kSel=()=>UI.kd||today();
    Früh steigt mit der Sonne auf, Spät sinkt mit ihr, Nacht liegt unter dem Horizont. Die Sonne (nachts der Mond) steht auf jetzt, Termine sind goldene Rauten auf dem Weg. */
 const KN=14,KTB=76,KH=KTB/24,KB=KN*KTB,KHY=58,kSonne=h=>KHY-29*Math.cos((h-13)/12*Math.PI),kHell=h=>kSonne(h)<KHY;
 function kLauf(a,b,f){let p='';const n=Math.max(1,Math.ceil((b-a)/.75));for(let i=0;i<=n;i++){const h=a+(b-a)*i/n;p+=(i?'L':'')+(h*KH).toFixed(1)+' '+(f?f(kSonne(h),KHY):kSonne(h)).toFixed(1)}return p}
-function kHimmel(t){const jetzt=t===today()?(NOW()-pdate(t).getTime())/36e5:-1,S0=[],farb=new Set();
+function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set();
   for(let i=-1;i<KN;i++){const T=kTag(addDays(t,i));if(!T.s||T.u)continue;const a=kArt(T.s),v=a.v?kMin(a.v)/60:6;S0.push({a:i*24+v,b:i*24+v+(a.v?(kLang(a)||480)/60:16),c:a.c,n:a.n,i});farb.add(a.c)}
   const bahn=(x,kl)=>`<path class="${kl}" d="M${kLauf(x.a,x.b)}"/>`;
   let g='',nam='',st='',nacht='';for(const x of S0){const vor=jetzt>x.a?Math.min(jetzt,x.b):x.a;g+=`<g class="kc-${x.c}"><path fill="url(#kv-${x.c})" d="M${(x.a*KH).toFixed(1)} ${KHY}L${kLauf(x.a,x.b)}L${(x.b*KH).toFixed(1)} ${KHY}z"/>${bahn(x,'gl')}${vor>x.a?bahn({a:x.a,b:vor},'ba alt0'):''}${vor<x.b?bahn({a:vor,b:x.b},'ba'):''}</g>`}

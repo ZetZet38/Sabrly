@@ -130,9 +130,13 @@ document.addEventListener('change',e=>{const el=e.target;
 let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
-let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
-  if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
+// Neuer Tag? (auch um 6 Uhr: dann endet der Essenstag). Verglichen wird mit dem Tag, der gerade auf dem Schirm steht
+const tagJetzt=()=>today()+(ernOn()&&eNacht()?'n':'');
+function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
+setInterval(tagPruefen,60000);
+// Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
+let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegTag=today();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900);pnLink()}});
 window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
 window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
 window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});

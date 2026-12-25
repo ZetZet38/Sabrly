@@ -7,7 +7,7 @@
 const SAFRAN = { light: "#C04D08", dark: "#6E2A06" }, BRAUN = "#5A1E02", SCHALE = [["Protein", "#FFF3DC", 4], ["Kohlenhydrate", "#FFD566", 4], ["Fett", "#FF9A45", 9]], BLAU = "#6CC0FF";
 // Aus dem Auszug bleibt nur, was dieses Widget braucht. aus: Ernährung ist in Sabrly abgeschaltet, u: Wasser (null = aus)
 const kurz = a => ({ ds: a.ds ?? 0, aus: !a.e, e: a.e ?? null, u: a.u ?? null });
-const jetzt = ctx => wand(ctx.now - (ctx.state.a?.ds ?? 0) * 60 * MIN, ctx.timeZone).n;
+const jetzt = ctx => tagAb(ctx.now, ctx.state.a?.ds, ctx.timeZone).n;
 const zahl = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ".");
 // Der Tag von heute. Nach dem Tageswechsel ist noch nichts gegessen, bis Sabrly etwas anderes sagt. s = gegessen (null = unbekannt), z = Ziel (null = keins), m = Angaben fehlen
 const heute = ctx => { const e = ctx.state.a.e, neu = e.d !== isoOf(jetzt(ctx)); return { z: e.z, s: neu ? [0, 0, 0, 0] : e.s, m: neu ? [0, 0, 0, 0] : e.m }; };

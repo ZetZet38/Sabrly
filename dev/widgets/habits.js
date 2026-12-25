@@ -1,5 +1,5 @@
 // HABITS UND AUFGABEN von heute, für alle Widgets gleich: was offen ist, abhaken, zurücknehmen
-const wandTag = (ctx, plus = 0) => { const w = wand(ctx.now - (ctx.state.a?.ds ?? 0) * 60 * MIN, ctx.timeZone), n = w.n + plus; return { n, d: isoOf(n), wt: (new Date(n * DAY).getUTCDay() + 6) % 7, m: w.m }; };
+const wandTag = (ctx, plus = 0) => { const w = tagAb(ctx.now, ctx.state.a?.ds, ctx.timeZone), n = w.n + plus; return { n, d: isoOf(n), wt: (new Date(n * DAY).getUTCDay() + 6) % 7, m: w.m }; };
 const habitsKurz = (a, von) => ({ h: a.h.filter(x => x.i !== a.p?.h).map(x => ({ i: x.i, n: x.n, e: x.e, w: x.w, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).filter(d => d >= von && a.d[d].h).map(d => [d, a.d[d].h])), t: a.t.filter(x => x.d).map(x => ({ i: x.i, n: x.n, p: x.p, d: x.d, u: x.u ?? "" })) });
 const gilt = (x, d, wt) => x.s <= d && (!x.d || x.d.includes(wt));
 // Wert eines Habits an einem Tag: Auszug, darüber die Haken aus dem Eingang. Bei Teilen die Menge der erledigten

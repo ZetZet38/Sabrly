@@ -47,16 +47,17 @@ function pnWoche(){const t=today(),ws=weekStart(t),nws=addDays(ws,7),T=TR(),plan
   const R=weekReview(ws),a=[],n=R.days.reduce((s,d)=>s+sessOf(d).length,0),l=R.days.reduce((s,d)=>s+runsOf(d).length,0),schwach=R.weak.slice(0,2).map(o=>o.x.name);
   if(R.hp!=null)a.push(`Habits ${R.hp} %`+(R.hpPrev!=null?` (Vorwoche ${R.hpPrev} %)`:''));if(T)a.push(`Training ${n}`+(l?` · Läufe ${l} · ${String(R.km).replace('.',',')} km`:''));if(R.mood)a.push('Stimmung '+MOODS[Math.round(R.mood)-1]);
   return {id:'week-'+ws,at:pnAt(addDays(ws,6),1080),g:'w',l:'heute',ttl:360,title:'Deine Woche',body:a.join(' · ')+(schwach.length?'\nAusbaufähig: '+schwach.join(', '):R.per.length&&R.good.length===R.per.length?'\nAlle Habits geschafft.':'')+'\nPlane jetzt in Sabrly die nächste Woche.'}}
-function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)}; // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
+function pnPlan(now){const t=today(),P=PS(),N=NUD(),L=[],zu=new Set(),alle=pAlle(),add=o=>{if(o&&o.at>now-90e3)L.push(o)},frueh=m=>m<(S.settings.dayStart||0)*60?m+1440:m; // frueh: eine Uhrzeit vor dem Tagesbeginn gehört in die Nacht danach
+  // zu: Gruppen, die erledigt sind (gezeigte Mitteilungen verschwinden)
   add(pnWoche());
   const T=TR(),lz=T&&T.rem!==false&&LST&&+LST.st>0?+LST.st:0;
   if(lz)for(let m=WAB;m<=240;m+=WALLE)add({id:'l-'+m,at:lz+m*6e4,g:'l',l:'training',ttl:WALLE,title:`${String(LST.n||'Training').slice(0,60)} läuft seit ${dur(m)}`,body:'Fertig? Dann beende das Training in Sabrly.'});else zu.add('l');
   if(N.on){
-    for(const n of PNTAGE){const d=addDays(t,n),x=pnTaeglich(d);if(x)add({id:'n-'+d,at:pnAt(d,N.at),g:'n',l:'heute',ttl:240,...x});else if(!n)zu.add('n')}
+    for(const n of PNTAGE){const d=addDays(t,n),x=pnTaeglich(d);if(x)add({id:'n-'+d,at:pnAt(d,frueh(N.at)),g:'n',l:'heute',ttl:240,...x});else if(!n)zu.add('n')}
     const px=P.on?prayerHabit():null;
     for(let n=0;n<=2;n++){const d=addDays(t,n);for(const h of S.habits){const mi=pnUhr(h.time);if(h.archived||h===px||mi===null||h.created>d||!scheduled(h,d))continue;const g=`h_${d}_${h.id}`,wk=h.freq==='weekly',c=wk?weekCount(h,weekStart(d),d):0;
       if((n===0&&isDone(h,d))||(wk&&c>=h.target)){zu.add(g);continue}if(mi===N.at)continue;const m=wk?{n:0}:missedRun(h,d);
-      add({id:`h-${h.id}-${d}`,at:pnAt(d,mi),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
+      add({id:`h-${h.id}-${d}`,at:pnAt(d,frueh(mi)),g,l:'heute',ttl:120,title:h.name,body:m.n>=2&&m.last?`Zuletzt am ${pnDat(m.last)}. Heute wieder?`:wk?`${c} von ${h.target} diese Woche.`:'Jetzt ist deine Zeit dafür.'})}}
     for(const x of S.todos){const mi=pnUhr(x.time),g='t_'+x.id;if(x.done){if(mi!==null)zu.add(g);continue}if(!x.due||mi===null||x.due>addDays(t,30))continue;add({id:'t-'+x.id,at:pnAt(x.due,mi),g,l:'aufgaben',ttl:240,title:x.title,body:`Aufgabe für ${x.time} Uhr.`})}}
   if(KAL.on)for(const [id,e] of Object.entries(KAL.e||{})){if(!e.n||!Number.isFinite(e.w)||e.w<0)continue;for(let n=0;n<=35;n++){const d=addDays(t,n);if(!kBeginnt(e,d))continue;
     const v=pnUhr(e.v),m=(v===null?480:v)-e.w,k=Math.floor(m/1440),tag=k===0?'Heute':k===-1?'Morgen':'Am '+pnDat(d);add({id:`e-${id}-${d}`,at:pnAt(addDays(d,k),m-k*1440),g:`e-${id}-${d}`,l:'kalender',ttl:Math.max(60,e.w),title:String(e.n),body:v===null?tag+'.':e.w?`${tag} um ${e.v} Uhr.`:`Jetzt, ${e.v} Uhr.`})}}

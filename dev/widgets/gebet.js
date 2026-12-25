@@ -18,7 +18,7 @@ const punkte = (z, x) => {
 const schnitt = L => { const W = L.filter(v => v !== null); return W.length ? Math.round(W.reduce((a, b) => a + b, 0) / W.length) : null; };
 // Offene Habits von heute (täglich, ohne Gebete)
 const offeneHabits = ctx => {
-  const a = ctx.state.a, w = wand(ctx.now - a.ds * 60 * MIN, ctx.timeZone), d = isoOf(w.n), wt = (new Date(w.n * DAY).getUTCDay() + 6) % 7, v = a.v[d] ?? {};
+  const a = ctx.state.a, w = tagAb(ctx.now, a.ds, ctx.timeZone), d = isoOf(w.n), wt = (new Date(w.n * DAY).getUTCDay() + 6) % 7, v = a.v[d] ?? {};
   const wert = x => { if (x.l) { const on = new Set(Array.isArray(v[x.i]) ? v[x.i] : []); for (let i = 0; i < x.g; i++) { const o = ctx.state.o["h_" + d + "_" + x.i + "#" + i]; if (o) o.v ? on.add(i) : on.delete(i); } return on.size; } const o = ctx.state.o["h_" + d + "_" + x.i]; return Number(o ? o.v : v[x.i]) || 0; };
   const L = a.h.filter(x => x.s <= d && (!x.d || x.d.includes(wt))); return { alle: L.length, offen: L.filter(x => wert(x) < x.g).length };
 };

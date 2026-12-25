@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v20
+// SABRLY_WIDGET v21
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen, laufendes Training), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „App geöffnet“ mit „Run Script“, Text: sync (Anleitung in README.md)
@@ -28,7 +28,8 @@ const addDays = (s, n) => { const d = pdate(s); d.setDate(d.getDate() + n); retu
 const wd = s => (pdate(s).getDay() + 6) % 7;
 const weekStart = s => addDays(s, -wd(s));
 const mkey = s => 'm-' + s.slice(0, 7);
-const today = () => iso(new Date(Date.now() - (S.settings.dayStart || 0) * 3600e3));
+const tagAb = x => iso(new Date(x.getFullYear(), x.getMonth(), x.getDate() - (x.getHours() < (S.settings.dayStart || 0) ? 1 : 0))); // Wanduhr, stimmt auch bei Zeitumstellung
+const today = () => tagAb(new Date(Date.now())), kalTag = () => iso(new Date(Date.now())); // kalTag: Gebete richten sich nach der Uhr
 const dayGet = d => (LOGS[mkey(d)] && LOGS[mkey(d)].days && LOGS[mkey(d)].days[d]) || null;
 const scheduled = (h, d) => h.freq === 'weekly' || !h.days || h.days.length >= 7 || h.days.includes(wd(d));
 const active = d => S.habits.filter(h => !h.archived && h.created <= d && scheduled(h, d));
@@ -168,15 +169,15 @@ async function widgetEingang(w) {
 async function widgetHaken(data, ops) {
   if (!Object.keys(ops).length) return;
   S = normalizeState(data.state); LOGS = data.logs; await ensureTimes();
-  const t = today(), P = PS(), px = P.on ? prayerHabit() : null, ok = d => d <= t && d >= addDays(t, -62);
+  const t = today(), P = PS(), px = P.on ? prayerHabit() : null, ok = (d, bis = t) => d <= bis && d >= addDays(t, -62);
   const setH = (d, h, v) => { const k = mkey(d), M = LOGS[k] || (LOGS[k] = { days: {} }), D = M.days[d] || (M.days[d] = {}); if (!D.h) D.h = {}; if (!v || (Array.isArray(v) && !v.length)) delete D.h[h.id]; else D.h[h.id] = v; return D; };
   for (const [k, raw] of Object.entries(ops)) {
     let a, m; try { a = JSON.parse(raw); } catch (e) { continue; } if (!a || typeof a !== 'object') continue;
     if ((m = /^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k))) {
-      const d = m[1], i = +m[2]; if (!px || !P.since || d < P.since || !ok(d) || !Number.isInteger(a.m) || a.m < 0 || a.m > 2880) continue;
-      const on = labelsOf(hraw(px, d)), z = pzFor(d), e = dayGet(d) || {};
-      if (a.v) { if (on.includes(i) || (z && a.m < pWin(z, i, P.buf)[0])) continue; const D = setH(d, px, on.concat([i]).sort((p, q) => p - q)); D.pt = Object.assign({}, D.pt, { [i]: a.m }); }
-      else { if (!on.includes(i) || !e.pt || e.pt[i] !== a.m) continue; const D = setH(d, px, on.filter(q => q !== i)); delete D.pt[i]; if (D.pm) delete D.pm[i]; }
+      const d = m[1], i = +m[2]; if (!px || !P.since || d < P.since || !ok(d, kalTag()) || !Number.isInteger(a.m) || a.m < 0 || a.m > 2880) continue;
+      const on = labelsOf(hraw(px, d)), z = pzFor(d), e = dayGet(d) || {}, ab = z ? pWin(z, i, P.buf)[0] : 0, um = a.m < ab && a.m >= ab - 60 ? ab : a.m; // wie in der App: Stadt gewechselt
+      if (a.v) { if (on.includes(i) || um < ab) continue; const D = setH(d, px, on.concat([i]).sort((p, q) => p - q)); D.pt = Object.assign({}, D.pt, { [i]: um }); }
+      else { if (!on.includes(i) || !e.pt || e.pt[i] !== um) continue; const D = setH(d, px, on.filter(q => q !== i)); delete D.pt[i]; if (D.pm) delete D.pm[i]; }
     } else if ((m = /^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k))) {
       const d = m[1], h = S.habits.find(x => x.id === m[2] && !x.archived); if (!h || h === px || !ok(d) || d < h.created) continue;
       if (h.freq === 'daily' && h.labels.length) { const i = +m[3], on = labelsOf(hraw(h, d)); if (m[3] === undefined || i >= h.labels.length || on.includes(i) === !!a.v) continue; setH(d, h, a.v ? on.concat([i]).sort((p, q) => p - q) : on.filter(q => q !== i)); }
@@ -361,6 +362,7 @@ function prayerDay(d) {
 function prayerTarget() {
   const t = today(), y = addDays(t, -1), py = prayerDay(y), pt = prayerDay(t);
   if (py && py.items[4].st === 'now') return { d: y, i: 4, yest: true };
+  const k = kalTag(), pk = k > t ? prayerDay(k) : null; if (pk && pk.items[0].st === 'now') return { d: k, i: 0 }; // Fajr vor dem Tagesbeginn
   if (!pt) return null;
   const cur = pt.items.find(x => x.st === 'now') || pt.items.find(x => x.st === 'miss');
   if (cur) return { d: t, i: cur.i };
@@ -382,7 +384,7 @@ async function actPrayer(h, explicit) {
   return retry(async () => {
     const t = today(), y = addDays(t, -1), docs = {};
     LOGS = {};
-    for (const k of [...new Set([mkey(y), mkey(t)].concat(explicit ? [mkey(explicit.d)] : []))]) { docs[k] = await getDoc(k); if (docs[k]) LOGS[k] = asObj(docs[k]); }
+    for (const k of [...new Set([mkey(y), mkey(t), mkey(kalTag())].concat(explicit ? [mkey(explicit.d)] : []))]) { docs[k] = await getDoc(k); if (docs[k]) LOGS[k] = asObj(docs[k]); }
     let d, i;
     if (explicit) { d = explicit.d; i = explicit.i; }
     else {
@@ -509,13 +511,13 @@ const istStumm = p => !!(p && p.sc === 0 && Object.values(p.d || {}).some(Boolea
 function buildPlan(now) {
   if (STUMM) return { plan: [], done: new Set(), until: 0 };
   const t = today(), P = PS(), N = S.settings.nudge, fut = at => at > now + 30000, plan = [], adhan = [], rep = [], done = new Set();
-  const add = (L, o) => { if (fut(o.at)) L.push(o); };
+  const add = (L, o) => { if (fut(o.at)) L.push(o); }, frueh = m => m < (S.settings.dayStart || 0) * 60 ? m + 1440 : m; // Uhrzeit vor dem Tagesbeginn: die Nacht danach
   const W = weekNotif(); if (W) add(plan, W);
   if (LAUF) plan.push(...trainNotifs(now)); else for (let m = LAB; m <= LMAX; m += LALLE) done.add('sabrly-l-' + m);
   if (N.on) {
     for (const n of NDAYS) {
       const d = addDays(t, n), x = nudgeFor(d), id = 'sabrly-n-' + d;
-      if (x) add(plan, { id, at: atMin(d, N.at), d, th: 'sabrly-habits', title: x.title, body: x.body, info: { sabrly: 'n', d }, act: ['Abhaken', run({ a: 'heute' })] });
+      if (x) add(plan, { id, at: atMin(d, frueh(N.at)), d, th: 'sabrly-habits', title: x.title, body: x.body, info: { sabrly: 'n', d }, act: ['Abhaken', run({ a: 'heute' })] });
       else done.add(id);
     }
     // eigene Uhrzeit eines Habits und Aufgaben mit Uhrzeit
@@ -525,7 +527,7 @@ function buildPlan(now) {
         if ((n === 0 && isDone(h, d)) || (h.freq === 'weekly' && weekCount(h, weekStart(d), d) >= h.target)) { done.add(id); continue; }
         const mi = +h.time.slice(0, 2) * 60 + +h.time.slice(3); if (mi === N.at) continue;
         const m = h.freq === 'daily' ? missedRun(h, d) : { n: 0 };
-        add(tm, { id, at: atMin(d, mi), d, th: 'sabrly-habits', title: h.name, body: m.n >= 2 && m.last ? 'Zuletzt am ' + dShort(m.last) + '. Heute wieder?' : h.freq === 'weekly' ? weekCount(h, weekStart(d), d) + ' von ' + h.target + ' diese Woche.' : 'Jetzt ist deine Zeit dafür.', info: { sabrly: 'h', h: h.id, d }, act: ['Erledigt', run({ a: 'tick', h: h.id, d })] }); } }
+        add(tm, { id, at: atMin(d, frueh(mi)), d, th: 'sabrly-habits', title: h.name, body: m.n >= 2 && m.last ? 'Zuletzt am ' + dShort(m.last) + '. Heute wieder?' : h.freq === 'weekly' ? weekCount(h, weekStart(d), d) + ' von ' + h.target + ' diese Woche.' : 'Jetzt ist deine Zeit dafür.', info: { sabrly: 'h', h: h.id, d }, act: ['Erledigt', run({ a: 'tick', h: h.id, d })] }); } }
     for (const x of S.todos) { const id = 'sabrly-t-' + x.id; if (x.done) { done.add(id); continue; } if (!x.due || !/^\d\d:\d\d$/.test(x.time) || x.due > addDays(t, 14)) continue;
       add(tm, { id, at: atMin(x.due, +x.time.slice(0, 2) * 60 + +x.time.slice(3)), d: x.due, th: 'sabrly-aufgaben', title: x.title, body: 'Aufgabe für ' + x.time + ' Uhr.', info: { sabrly: 't', t: x.id }, act: ['Erledigt', run({ a: 'todo', t: x.id })] }); }
     plan.push(...tm.sort((a, b) => a.at - b.at).slice(0, 10));
@@ -1094,7 +1096,7 @@ function gClass(a) {
   return dur >= 20 * 60 ? 'oth' : null;
 }
 function gStart(a) { const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(String(a.startTimeLocal || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; }
-function gDay(a) { const d = gStart(a); return d ? iso(new Date(d.getTime() - (S.settings.dayStart || 0) * 3600e3)) : null; }
+function gDay(a) { const d = gStart(a); return d ? tagAb(d) : null; }
 const r1 = v => v == null || isNaN(v) ? null : Math.round(+v * 10) / 10, ri = v => v == null || isNaN(v) ? 0 : Math.round(+v);
 function gBase(a) {
   const st = gStart(a), z = [1, 2, 3, 4, 5].map(i => ri(a['hrTimeInZone_' + i])), o = { id: String(a.activityId), n: String(a.activityName || GTN[gTyp(a)] || 'Training').slice(0, 60), typ: gTyp(a) };
