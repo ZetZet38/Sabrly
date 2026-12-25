@@ -4873,8 +4873,10 @@ function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set()
     <div class="ktage">${Array.from({length:KN},(_,i)=>{const d=addDays(t,i),T=kTag(d);return `<button type="button" class="${d===today()?'heute':''}${kArbeit(d)?'':' frei'}" data-a="kday" data-d="${d}" aria-label="${esc(fmtLong(d)+(kSagt(T)?', '+kSagt(T):''))}"><small>${DN[wd(d)]}</small><b class="num">${+d.slice(8)}</b></button>`}).join('')}</div></div></div>`}
 // Der Weg zeichnet sich beim Öffnen von links nach rechts
 function himmelAnim(anim){const k=document.querySelector('.khim');if(!k)return;if(anim)UI.khx=0;k.scrollLeft=UI.khx||0;k.onscroll=()=>{UI.khx=k.scrollLeft};const s=k.querySelector('svg');if(!anim||RM()||!s.animate)return;s.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 55% 0 0)'}],{duration:1000,delay:120,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'})}
+// Schicht, die gestern Abend begann und gerade noch läuft
+const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
 function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t),bild=(ql,big,ab)=>`<div class="head kkopf"><div><span class="ql">${ql}</span><h1 class="big">${big}</h1></div><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button></div></div>${kHimmel(ab)}`;
-  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(`Heute ${esc(kSagt(T))}${a&&a.v?`, ${kZeit(a)}`:''}`,esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
+  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(esc(kNoch()||`Heute ${kSagt(T)}${a&&a.v?`, ${kZeit(a)}`:''}`),esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
   if(n)return bild('Dein Schichtplan',`Ab ${kKurz(n.ab)} geht es los`,n.ab);
   return bild(E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t),E?esc(E.e.n):'Freie Sicht',t)}
 function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}

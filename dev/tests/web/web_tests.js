@@ -193,6 +193,7 @@ await step('statistik',async()=>{
   click('[data-a="statw"][data-dir="1"]');
   ok('no empty future weeks/months',q('[data-a="statw"][data-dir="1"]').disabled&&q('[data-a="statm"][data-dir="1"]').disabled);
   click('[data-a="statm"][data-dir="-1"]');ok('last month',UI.statM<t.slice(0,7));click('[data-a="statm"][data-dir="1"]');
+  if(!q(`.bcol[data-a="openday"][data-d="${y}"], .mcell[data-a="openday"][data-d="${y}"]`))click('[data-a="statm"][data-dir="-1"]'); // am Monatsersten liegt gestern im letzten Monat
   click(`.bcol[data-a="openday"][data-d="${y}"], .mcell[data-a="openday"][data-d="${y}"]`);
   ok('calendar opens day',UI.tab==='heute'&&curSel()===y&&q('#f-okay').value==='War okay');
   click(`[data-a="sel"][data-d="${t}"]`);
