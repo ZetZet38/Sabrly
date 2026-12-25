@@ -4,6 +4,7 @@
   window.addEventListener('error',e=>__errors.push('onerror: '+e.message));
   const ce=console.error;console.error=(...a)=>{__errors.push('console.error: '+a.map(x=>x&&x.stack||String(x)).join(' '));ce(...a)};
   // Mit localStorage „fb-fest“ übersteht der Nachbau einen Neustart der Seite, wie das echte Firebase: Server, Zwischenspeicher (cache), Warteschlange (queue) und Anmeldung.
+  // __verloren = der nächste Schreibvorgang kommt an, aber die Antwort nicht, danach ist kein Netz.
   // __netz(false) = kein Netz: Schreiben wartet in der Schlange, Transaktionen scheitern, Zuhören liefert nur den Zwischenspeicher. __lat = Wartezeit bis zur Antwort in ms.
   const FEST=!!localStorage.getItem('fb-fest'),lies=(k,v)=>{try{return JSON.parse(localStorage.getItem('fb-'+k))??v}catch(e){return v}},merk=(k,v)=>localStorage.setItem('fb-'+k,JSON.stringify(v));
   let netz=!FEST||lies('netz',true);window.__lat=FEST?lies('lat',0):0;
@@ -48,7 +49,7 @@
   async function runTransaction(fn){for(let n=0;n<5;n++){const las=new Map(),will=[];await warte(10+window.__lat);if(!netz)throw{code:'unavailable'};
       const r=await fn({async get(ref){if(window.__denyReads)throw{code:'permission-denied'};const d=store.get(ref.path);las.set(ref.path,JSON.stringify(d));return{exists:!!d,data:()=>d&&cp(d)}},set(ref,d,o){pruef(d,ref.path);will.push({p:ref.path,d:cp(d),m:!!(o&&o.merge)})}});
       if(window.__zwischen){const f=window.__zwischen;window.__zwischen=null;f()}await warte(15+window.__lat);if(!netz)throw{code:'unavailable'};if(window.__denyWrites)throw{code:nein()};
-      if([...las].some(([p,j])=>JSON.stringify(store.get(p))!==j))continue;for(const q of will){__writes.push(q.p);wende(store,q)}fest();if(will.length)setTimeout(melde,15);return r}
+      if([...las].some(([p,j])=>JSON.stringify(store.get(p))!==j))continue;for(const q of will){__writes.push(q.p);wende(store,q)}fest();if(will.length&&window.__verloren){window.__verloren=false;window.__netz(false);throw{code:'unavailable'}}if(will.length)setTimeout(melde,15);return r}
     throw{code:'aborted'}}
   const FS={enablePersistence:async()=>{},collection:p=>colRef(p),runTransaction};
   const users={'z@x.de':{uid:'u1',pw:'geheim1'}};let cur=FEST?lies('ich',window.__AUTH_START||null):window.__AUTH_START||null;const cbs=[];

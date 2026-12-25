@@ -222,7 +222,7 @@ const ACT={
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib deine E-Mail-Adresse ein.';render();return}if(!f.pw){f.err='Gib dein Passwort ein.';render();return}
     f.busy=true;render();
-    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
+    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{const gast=hasGuestData();ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw);if(gast)toast('Was du ohne Konto eingetragen hast, bleibt auf diesem Gerät.')}}
     catch(e){ADOPT=false;if(UI.auth){UI.auth.busy=false;UI.auth.err=authMsg(e)}if(MODE==='auth')render()}},
   areset:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib oben deine E-Mail-Adresse ein, dann schicke ich dir den Link.';render();return}

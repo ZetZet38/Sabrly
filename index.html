@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="7907fcf1c4">
+<meta name="fassung" content="f465d57038">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1501,7 +1501,7 @@ const loadPic=key=>{let u='';try{u=localStorage.getItem((key||lsKey())+':pic')||
 function loadLocal(key){loadPic(key);ernLoadLocal(key);kalLaden(key);let r=null;try{r=JSON.parse(localStorage.getItem(key||lsKey())||'null')}catch(e){}
   const da=!!(r&&r.S);if(da){S=normalize(r.S);LOGS={};for(const [k,x] of Object.entries(istO(r.LOGS)?r.LOGS:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x))LOGS[k]={...x,days:tagRein(x.days)}}
   if(USER&&!key){for(const k of ['state','kal','pic',...Object.keys(LOGS).filter(dSyn)])dMerken(k);offenLaden(!da||!!r.o);altStand=da&&!r.o;lokalDa=da||OFFEN.has('state')}}
-function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
+function resetRev(){for(const k of Object.keys(rev))delete rev[k];for(const k of Object.keys(saved))delete saved[k];outstanding=0;hadErr=false;SRV={};GES={};WEG={};LAUF={};UNT={};OFFEN.clear();lokalDa=altStand=false;SITZ={};dVers=0;dRuhe=0;clearTimeout(dT);lsEng=0;lsWarn=false}
 function touch(k,delay=450){if(!isE(k)&&!dSyn(k))return;rev[k]=(rev[k]||0)+1;
   if(isE(k)){if(USER)eOffen.add(k);ernSaveLocal()}
   else{if(k==='kal')kalLokal();if(USER&&offenMerken(k))sichernBald();else if(USER||k!=='kal')saveLocal()}
@@ -1639,7 +1639,7 @@ function vAuth(){const f=UI.auth||(UI.auth=authNeu()),su=f.mode==='signup';
    Für state, m-JJJJ-MM, kal und pic kennt Sabrly drei Stände:
      lokal   was auf diesem Gerät gilt (S, LOGS, KAL, PIC). Beim Start zählt immer der, nie der Zwischenspeicher von Firestore: Der füllt nur Lücken.
      SRV     der letzte Stand, den der Server kennt, als JSON-Text
-     offen   solange der Server etwas noch nicht hat, liegt im localStorage ein eigener Eintrag „<Konto>:o:<Dokument>“ = {b: SRV, l: lokal}. Er entsteht mit jeder Änderung
+     offen   solange der Server etwas noch nicht hat, liegt im localStorage ein eigener Eintrag „<Konto>:o:<Dokument>“ = {b: SRV, l: lokal, u?: abgeschickt, Antwort fehlt}. Er entsteht mit jeder Änderung
              sofort, übersteht Neustart und Abmelden und verschwindet erst, wenn der Server alles bestätigt hat und es in der Hauptkopie steht (saveLocal).
    Treffen lokal und Server aufeinander, führt m3() beide mit SRV als gemeinsamem Vorfahren zusammen: Es zählt, wer was geändert hat. Nur wenn beide dasselbe Feld geändert haben, gewinnt dieses Gerät.
    Geschrieben wird nur mit Netz und in einer Transaktion (lesen, zusammenführen, schreiben). So überschreibt kein Gerät, was ein anderes inzwischen gesichert hat, und in der
@@ -1679,7 +1679,7 @@ function m3Liste(b,l,s){const M=X=>new Map(X.map(x=>[m3Id(x),x])),B=M(b),L=M(l),
   return r.map(id=>out.get(id))}
 
 /* --- die drei Stände --- */
-let SRV={},GES={},WEG={},LAUF={},HP=new Set(),gesehen=false; // GES: zuletzt vom Server gemeldet · WEG: Stände, deren Meldung wir schon überholt haben, zuletzt unser eigener · LAUF: gerade unterwegs · HP: noch in Firestores eigener Warteschlange
+let SRV={},GES={},WEG={},LAUF={},UNT={},HP=new Set(),gesehen=false; // GES: zuletzt vom Server gemeldet · WEG: Stände, deren Meldung wir schon überholt haben, zuletzt unser eigener · LAUF: gerade unterwegs · HP: noch in Firestores eigener Warteschlange
 const OFFEN=new Set(),OKEY=k=>lsKey()+':o:'+k;
 const dJetzt=k=>k==='state'?S:k==='kal'?KAL:k==='pic'?{img:PIC}:LOGS[k];
 // Tage, wie die Ansicht sie braucht: nur echte Daten als Schlüssel, in Listen nur Einträge. Kaputtes, z. B. aus einem von Hand bearbeiteten Backup, darf Sabrly nie aufhalten.
@@ -1691,16 +1691,20 @@ const dMerken=k=>{SRV[k]=JSON.stringify(dJetzt(k))}; // gilt als abgeglichen
 // Gelöschte Einheiten der Uhr (gdel) bleiben gelöscht, auch wenn das Skript sie im selben Moment neu ausgewertet hat
 function ohneGdel(x){for(const e of Object.values(x.days||{}))if(istO(e)&&Array.isArray(e.gdel)&&e.gdel.length){const G=new Set(e.gdel.map(String)),raus=(f,id)=>{if(!Array.isArray(e[f]))return;e[f]=e[f].filter(r=>!G.has(String(id(r))));if(!e[f].length)delete e[f]};raus('run',r=>r?.g?.id);raus('ga',r=>r?.id)}return x}
 const dMisch=(k,b,l,s)=>{const z=m3(b,l,s,M3W(k)),n=dNorm(k,z===undefined?l:z);return k[0]==='m'?ohneGdel(n):n};
+/* UNT: abgeschickt, aber ohne Antwort (Netz weg, App beendet) = {l: was hier galt, n: was geschrieben werden sollte, v: was vorher auf dem Server stand}, alles als Text.
+   Kam es doch an, ist l der gemeinsame Vorfahr. Sonst sähe es aus, als hätte ein anderes Gerät den Haken gesetzt, und Zurückgenommenes käme wieder. */
+const dAnkam=(k,s,u)=>!!u&&gleich(dMisch(k,u.v?JSON.parse(u.v):undefined,JSON.parse(u.n),s),s);
+const untText=(k,l)=>{const u=UNT[k];return u?`,"u":{"l":${u.l===l?0:u.l}${u.n===u.l?'':',"n":'+u.n}${u.v===SRV[k]?'':',"v":'+(u.v||'null')}}`:''};
 // Offene Änderung festhalten. false = kein Platz mehr auf dem Gerät.
-function offenMerken(k){if(!dJetzt(k))return false;const j=`{"b":${SRV[k]||'null'},"l":${JSON.stringify(dJetzt(k))}}`;
-  for(let n=0;n<2;n++)try{localStorage.setItem(OKEY(k),j);OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
+function offenMerken(k){if(!dJetzt(k))return false;const l=JSON.stringify(dJetzt(k)),j=`{"b":${SRV[k]||'null'},"l":${l}`,u=untText(k,l);
+  for(let n=0;n<(u?3:2);n++)try{localStorage.setItem(OKEY(k),j+(n<2?u:'')+'}');OFFEN.add(k);return true}catch(e){if(!n)saveLocal(true)} // voll: erst alte Monate vom Gerät nehmen
   return false}
 function offenWeg(k){OFFEN.delete(k);try{localStorage.removeItem(OKEY(k))}catch(e){}}
 // Beim Start: Was noch offen ist, gilt vor dem übrigen Speicher. gilt = false: Dazwischen lief eine Fassung von Sabrly, die diese Einträge nicht kennt; dann kommt nur dazu, was ihr fehlt.
 function offenLaden(gilt){OFFEN.clear();const p=OKEY(''),L=[];try{for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(q&&q.startsWith(p))L.push(q.slice(p.length))}}catch(e){}
   for(const k of L){let r=null;try{r=JSON.parse(localStorage.getItem(OKEY(k)))}catch(e){}if(!dSyn(k)||!r||!istO(r.l)){offenWeg(k);continue}
     const l=dNorm(k,r.l),b=r.b?dNorm(k,r.b):undefined,da=dJetzt(k);OFFEN.add(k);if(!gilt&&da){const n=dMisch(k,b,dNorm(k,da),l);if(gleich(n,dNorm(k,da)))offenWeg(k);else{dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k)}continue}
-    dSetzen(k,l);if(b)SRV[k]=JSON.stringify(b);else delete SRV[k];if(!b||!gleich(b,l))rev[k]=(rev[k]||0)+1}}
+    dSetzen(k,l);if(b)SRV[k]=JSON.stringify(b);else delete SRV[k];if(istO(r.u)){const x=r.u.l?JSON.stringify(r.u.l):JSON.stringify(r.l);UNT[k]={l:x,n:r.u.n?JSON.stringify(r.u.n):x,v:'v' in r.u?(r.u.v?JSON.stringify(r.u.v):undefined):SRV[k]}}if(!b||UNT[k]||!gleich(b,l))rev[k]=(rev[k]||0)+1}}
 /* Zweiter Tab mit demselben Konto: Beide teilen sich die Einträge. Was der andere geändert hat, gilt hier gleich mit, sonst überschriebe ohne Netz einer den anderen. */
 addEventListener('storage',e=>{const p=OKEY(''),k=(e.key||'').slice(p.length);if(!USER||!lokalDa||!e.newValue||!e.key.startsWith(p)||!dSyn(k))return;let r=null;try{r=JSON.parse(e.newValue)}catch(x){}if(!r||!istO(r.l))return;
   const l=dNorm(k,dJetzt(k)),n=dMisch(k,r.b?dNorm(k,r.b):undefined,l,dNorm(k,r.l));if(gleich(n,l))return;dSetzen(k,n);rev[k]=(rev[k]||0)+1;offenMerken(k);renderIdle();flushBald()});
@@ -1708,7 +1712,7 @@ addEventListener('storage',e=>{const p=OKEY(''),k=(e.key||'').slice(p.length);if
 /* --- Empfangen: Stand vom Server übernehmen. true = auf diesem Gerät hat sich etwas geändert --- */
 function dKommt(k,raw){const s=dNorm(k,raw),W=WEG[k]||[],i=W.findIndex(x=>gleich(x,s));GES[k]=JSON.stringify(s);
   if(i>=0&&i<W.length-1&&Date.now()<W.bis){W.splice(0,i+1);return false} // unterwegs überholt: Inzwischen haben wir Neueres geschrieben
-  delete WEG[k];const war=localPending(k),l=dNorm(k,dJetzt(k)),n=war?dMisch(k,dBasis(k),l,s):s,neu=!gleich(n,l);
+  delete WEG[k];const war=localPending(k),l=dNorm(k,dJetzt(k)),da=dAnkam(k,s,UNT[k]),n=war?dMisch(k,da?JSON.parse(UNT[k].l):dBasis(k),l,s):s,neu=!gleich(n,l);if(da)delete UNT[k];
   SRV[k]=GES[k];if(neu||!dJetzt(k))dSetzen(k,n);if(war){if(gleich(n,s))saved[k]=rev[k];offenMerken(k)}return neu}
 // Dokument, das der Server noch gar nicht hat
 const dNeu=k=>{delete SRV[k];if(!localPending(k))rev[k]=(rev[k]||0)+1};
@@ -1719,14 +1723,15 @@ function dAlt(k,raw){const c=dNorm(k,raw),l=dNorm(k,dJetzt(k)),b=dBasis(k)||l,n=
 /* --- Senden --- */
 let dVers=0,dRuhe=0,dT=0,SITZ={}; // Fehlversuche in Folge, Pause bis, Wecker für den nächsten; SITZ wechselt mit dem Konto
 const dFrist=(p,ms)=>{let t;return Promise.race([p,new Promise((a,b)=>{t=setTimeout(()=>b({code:'deadline-exceeded'}),ms)})]).finally(()=>clearTimeout(t))};
-async function dSenden(k){const sitz=SITZ,lauf=LAUF,r=rev[k],lok=dNorm(k,dJetzt(k)),bas=dBasis(k);
+async function dSenden(k){const sitz=SITZ,lauf=LAUF,r=rev[k],lok=dNorm(k,dJetzt(k)),bas=dBasis(k),unt=UNT[k];
   if(!dJetzt(k)){saved[k]=r;return}
   const ref=dataCol().doc(k),raus={code:'cancelled'};let alt,neu,gilt=true;lauf[k]=1;outstanding++;
   try{const u=auth&&auth.currentUser;if(u&&u.getIdToken)await dFrist(u.getIdToken(),15e3); // abgelaufene Anmeldung ohne Netz: In einer Transaktion bliebe das SDK sonst für immer hängen
     if(sitz!==SITZ)return;
     await dFrist(fs.runTransaction(async t=>{if(!gilt)throw raus;const d=await t.get(ref);if(!gilt)throw raus; // nach der Frist darf ein hängender Versuch nichts mehr schreiben
-      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);neu=dMisch(k,bas,lok,alt);if(!roh||!gleich(roh,neu))t.set(ref,clone(neu))}),45e3);
-    if(sitz!==SITZ)return;
+      const roh=d.exists?clone(d.data()):undefined;alt=roh&&dNorm(k,roh);neu=dMisch(k,alt&&dAnkam(k,alt,unt)?JSON.parse(unt.l):bas,lok,alt);
+      if(!roh||!gleich(roh,neu)){t.set(ref,clone(neu));if(sitz===SITZ){UNT[k]={l:JSON.stringify(lok),n:JSON.stringify(neu),v:alt&&JSON.stringify(alt)};offenMerken(k)}}}),45e3);
+    if(sitz!==SITZ)return;delete UNT[k];
     const W=WEG[k]||(WEG[k]=[]),ges=GES[k]&&JSON.parse(GES[k]);if(alt&&!gleich(alt,ges)&&!W.some(x=>gleich(x,alt)))W.push(alt);if(!gleich(neu,ges))W.push(neu);W.bis=Date.now()+1e4;if(!W.length)delete WEG[k];
     // was inzwischen dazukam, bleibt obenauf
     const jetzt=dNorm(k,dJetzt(k)),zu=gleich(jetzt,lok)?neu:dMisch(k,lok,jetzt,neu),da=!gleich(jetzt,zu);SRV[k]=JSON.stringify(neu);
@@ -2738,7 +2743,7 @@ const ACT={
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib deine E-Mail-Adresse ein.';render();return}if(!f.pw){f.err='Gib dein Passwort ein.';render();return}
     f.busy=true;render();
-    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
+    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{const gast=hasGuestData();ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw);if(gast)toast('Was du ohne Konto eingetragen hast, bleibt auf diesem Gerät.')}}
     catch(e){ADOPT=false;if(UI.auth){UI.auth.busy=false;UI.auth.err=authMsg(e)}if(MODE==='auth')render()}},
   areset:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib oben deine E-Mail-Adresse ein, dann schicke ich dir den Link.';render();return}
