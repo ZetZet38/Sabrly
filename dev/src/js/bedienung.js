@@ -16,7 +16,7 @@ function weekSlide(dir,st){
 /* ---------- swipe (habit + task rows, week strip) ---------- */
 let sw=null,openSw=null,swallowUntil=0;
 const actW=row=>row.querySelector('.swipe-actions').offsetWidth+8;
-function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(()=>{if(pendingRender&&!openSw&&!sw&&!editing())render()},360)}
+function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(nachholen,360)}
 function openSwipe(row){if(openSw&&openSw!==row)closeSwipe(openSw);const w=actW(row);row.style.setProperty('--sw',w+'px');row.classList.add('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';openSw=row}
 document.addEventListener('pointerdown',e=>{
   if(openSw&&!openSw.contains(e.target)){closeSwipe(openSw);swallowUntil=Date.now()+250}
@@ -44,6 +44,13 @@ document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
 /* ---------- events ---------- */
+// Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+let TIPP=null;
+function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
+  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a)))return true;
+  TIPP={t:n,x:e.clientX,y:e.clientY,s};return false}
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
   const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
@@ -51,7 +58,7 @@ document.addEventListener('click',e=>{
   const row=el.closest('[data-swipe]');
   if(row&&row.classList.contains('open')&&!el.closest('.swipe-actions')){closeSwipe(row);return}
   const fn=ACT[el.dataset.a];if(!fn)return;
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopPropagation();if(doppelt(el,e))return;
   if(row&&el.closest('.swipe-actions'))closeSwipe(row);
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
@@ -117,6 +124,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
   if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;return}
+  if(el.dataset.note){addNote(el.dataset.d,el);return}
   if(!el.dataset.f)return;const k=commitField(el);if(k){touch(k,100);flashSaved(el.dataset.f)}});
 
 let toastT=null;
@@ -131,7 +139,7 @@ window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud'
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */
 let LINK=null;
-function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).trim();return h?h.split('=')[0]:null}
+function parseLink(){let h='';try{h=decodeURIComponent((location.hash||'').slice(1)).trim()}catch(e){}return h?h.split('=')[0]:null}
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

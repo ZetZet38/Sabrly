@@ -448,7 +448,7 @@ setInterval(()=>{if(!UI.w||UI.w.edit)return;const onW=UI.page&&UI.page.t==='work
   let ch=false;UI.w.it.forEach((x,i)=>{if(x.k!=='emom'||!x.run)return;
     while(x.run&&NOW()>=x.end){UI.w.la=Math.max(UI.w.la||0,x.end);x.ok[x.r]=true;x.r++;ch=true;if(x.r>=x.n){x.run=false;x.left=null;break}x.end+=x.v*1000}
     if(!ch&&onW){const el=document.getElementById('em-'+i);if(el)el.textContent=msx(Math.ceil((x.end-NOW())/1000))}});
-  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW&&!editing()&&!ZUG)render()}
+  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW)renderIdle()}
   wErinnern()},500);
 
 /* ---------- Training verkleinern: woanders nachsehen, ohne dass es endet ----------
@@ -480,7 +480,7 @@ function wAuf(){if(wOffen())return;let i=UI.stack.length-1;while(i>=0&&!(UI.stac
   render(RM()?'enter':null);window.scrollTo(0,UI.wy||0);const b=$('.wrap>.blatt');if(RM()||!b||!b.animate)return;
   const c=wSchnitt(b);b.animate([{transform:`translateY(${wTief()}px)`,clipPath:c},{transform:'none',clipPath:c}],{duration:440,easing:'cubic-bezier(.2,.8,.2,1)'})}
 let ZUG=null,zugHoert=false; // {x,y,sy,dy,ab,L,b} während das Blatt gezogen wird
-function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;back()};
+function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;if(wOffen())back()};
   if(!ZUG)ZUG={zu:true};ZUG.zu=true;if(RM()||!b||!b.animate){weg();return}
   const h=wTief(),c=wSchnitt0(b,y),ms=Math.round(Math.max(150,Math.min(280,(h-y)/Math.max(1.6,v||0)*.6)));
   b.animate([{transform:`translateY(${y}px)`,clipPath:c},{transform:`translateY(${h+30}px)`,clipPath:c}],{duration:ms,easing:y?'cubic-bezier(.3,.6,.6,1)':'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});setTimeout(weg,ms)}
@@ -493,7 +493,7 @@ function zugMove(e){const Z=ZUG;if(!Z||Z.zu)return;const t=e.touches[0],dx=t.cli
     Z.b=$('.wrap>.blatt');Z.clip=wSchnitt(Z.b);Z.b.style.clipPath=Z.clip;Z.b.style.willChange='transform';Z.y+=Z.ab;Z.t=document.createElement('div');Z.t.className='wzug';Z.t.textContent='Training läuft weiter';$('#view').append(Z.t)}
   if(e.cancelable)e.preventDefault();Z.dy=Math.max(0,t.clientY-Z.y);Z.L.push([e.timeStamp,t.clientY]);if(Z.L.length>6)Z.L.shift();
   Z.b.style.transform=`translateY(${Z.dy.toFixed(1)}px)`;Z.t.style.opacity=Math.max(0,Math.min(1,(Z.dy-30)/70)).toFixed(2)}
-function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender&&!editing())setTimeout(()=>{if(pendingRender&&!ZUG)renderIdle()},300)}
+function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender)setTimeout(nachholen,300)}
 function zugEnde(e){const Z=ZUG;if(!Z||Z.zu)return;if(!Z.b){zugWeg();return}swallowUntil=Date.now()+350;
   const L=Z.L,a=L[0],z=L[L.length-1],v=L.length>1?(z[1]-a[1])/Math.max(8,z[0]-a[0]):0;
   if(e.type!=='touchcancel'&&(Z.dy>130||(Z.dy>36&&v>.45))&&v>-.2){haptic();wAb(Z.dy,v);return}
@@ -516,7 +516,7 @@ const wLetzt=W=>Math.max(W.la||0,...W.it.flatMap(x=>x.k==='ex'?x.sets.filter(s=>
 const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
 const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
 const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
-function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
+function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||!TR()||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
   const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
   W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
   if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}

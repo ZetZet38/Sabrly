@@ -2106,8 +2106,10 @@ function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
+// Neu zeichnen, sobald es niemanden stört: nicht beim Tippen, Wischen, Ziehen, Scannen und nicht, solange ein Blatt von unten offen ist
+function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
+const nachholen=()=>{if(pendingRender)renderIdle()};
+document.addEventListener('focusout',()=>setTimeout(nachholen,0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
 function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
@@ -2121,6 +2123,8 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+// Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
+const LOSE='#f-quick,#f-note,#f-plan,#w-code',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
@@ -2129,7 +2133,8 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
-  const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
+  const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);view.innerHTML=v();blatt(view);decorateHaptics(view);
+  for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
   document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
@@ -2592,7 +2597,7 @@ function stepVal(x,d){
   if(x.freq==='daily'&&tgt(x)>1){const v=hv(x,d);return v>=tgt(x)?0:v+1}
   return hv(x,d)>=1?0:1}
 function flashSaved(name){const el=document.querySelector(`[data-saved="${name}"]`);if(!el)return;el.textContent='✓ Gespeichert';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600)}
-function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
+function habitForm(x){return x?{t:'hform',id:x.id,seit:x.created,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
@@ -2669,7 +2674,7 @@ const ACT={
     if(f.freq==='daily'&&!f.days.length){toast('Wähle mindestens einen Tag.');return}
     const labels=f.freq==='daily'?labelList(f.labels):[];
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
-    if(f.id){const x=H(f.id);if(x)Object.assign(x,data)}else S.habits.push(normHabit({id:'h-'+newId(),...data,created:today(),archived:false}));
+    const x=f.id&&H(f.id);if(x)Object.assign(x,data);else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
     touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
   tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
@@ -2680,7 +2685,7 @@ const ACT={
   tdue:el=>{readForm();UI.page.due=el.dataset.v===''?'':addDays(today(),+el.dataset.v);render()},
   tsave:()=>{readForm();const f=UI.page,title=(f.title||'').trim();if(!title){toast('Schreib kurz auf, was zu tun ist.');$('#t-title')?.focus();return}
     const data={title,prio:f.prio,due:f.due||null,time:validTime(f.time)};
-    if(f.id){const x=S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data)}else S.todos.push(normTodo({id:'t-'+newId(),...data,done:false,created:today()}));
+    const x=f.id&&S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data);else S.todos.push(normTodo({id:f.id||'t-'+newId(),...data,done:false,created:today()}));
     touch('state',200);back();toast(f.id?'Gesichert':'Aufgabe hinzugefügt')},
   tdelq:el=>{const i=S.todos.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [x]=S.todos.splice(i,1);touch('state');
     if(UI.page)back();else render();
@@ -2694,7 +2699,7 @@ const ACT={
   calm:el=>{UI.calM=shiftMonth(UI.calM||today().slice(0,7),+el.dataset.dir);render()},
   planapply:()=>{const txt=$('#f-plan').value;S.plan={text:txt,days:parsePlan(txt)};touch('state',200);const n=Object.values(S.plan.days).reduce((a,b)=>a+b.length,0);
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
-  planclear:()=>{const old=S.plan;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
+  planclear:()=>{const old=S.plan,f=$('#f-plan');if(f)f.value=f.defaultValue;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
   ds:el=>{S.settings.dayStart=Math.max(0,Math.min(6,S.settings.dayStart+ +el.dataset.dir));touch('state');render()},
   copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{}),...(kDa()?{kal:KAL}:{})});
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
@@ -3319,7 +3324,7 @@ setInterval(()=>{if(!UI.w||UI.w.edit)return;const onW=UI.page&&UI.page.t==='work
   let ch=false;UI.w.it.forEach((x,i)=>{if(x.k!=='emom'||!x.run)return;
     while(x.run&&NOW()>=x.end){UI.w.la=Math.max(UI.w.la||0,x.end);x.ok[x.r]=true;x.r++;ch=true;if(x.r>=x.n){x.run=false;x.left=null;break}x.end+=x.v*1000}
     if(!ch&&onW){const el=document.getElementById('em-'+i);if(el)el.textContent=msx(Math.ceil((x.end-NOW())/1000))}});
-  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW&&!editing()&&!ZUG)render()}
+  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW)renderIdle()}
   wErinnern()},500);
 
 /* ---------- Training verkleinern: woanders nachsehen, ohne dass es endet ----------
@@ -3351,7 +3356,7 @@ function wAuf(){if(wOffen())return;let i=UI.stack.length-1;while(i>=0&&!(UI.stac
   render(RM()?'enter':null);window.scrollTo(0,UI.wy||0);const b=$('.wrap>.blatt');if(RM()||!b||!b.animate)return;
   const c=wSchnitt(b);b.animate([{transform:`translateY(${wTief()}px)`,clipPath:c},{transform:'none',clipPath:c}],{duration:440,easing:'cubic-bezier(.2,.8,.2,1)'})}
 let ZUG=null,zugHoert=false; // {x,y,sy,dy,ab,L,b} während das Blatt gezogen wird
-function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;back()};
+function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;if(wOffen())back()};
   if(!ZUG)ZUG={zu:true};ZUG.zu=true;if(RM()||!b||!b.animate){weg();return}
   const h=wTief(),c=wSchnitt0(b,y),ms=Math.round(Math.max(150,Math.min(280,(h-y)/Math.max(1.6,v||0)*.6)));
   b.animate([{transform:`translateY(${y}px)`,clipPath:c},{transform:`translateY(${h+30}px)`,clipPath:c}],{duration:ms,easing:y?'cubic-bezier(.3,.6,.6,1)':'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});setTimeout(weg,ms)}
@@ -3364,7 +3369,7 @@ function zugMove(e){const Z=ZUG;if(!Z||Z.zu)return;const t=e.touches[0],dx=t.cli
     Z.b=$('.wrap>.blatt');Z.clip=wSchnitt(Z.b);Z.b.style.clipPath=Z.clip;Z.b.style.willChange='transform';Z.y+=Z.ab;Z.t=document.createElement('div');Z.t.className='wzug';Z.t.textContent='Training läuft weiter';$('#view').append(Z.t)}
   if(e.cancelable)e.preventDefault();Z.dy=Math.max(0,t.clientY-Z.y);Z.L.push([e.timeStamp,t.clientY]);if(Z.L.length>6)Z.L.shift();
   Z.b.style.transform=`translateY(${Z.dy.toFixed(1)}px)`;Z.t.style.opacity=Math.max(0,Math.min(1,(Z.dy-30)/70)).toFixed(2)}
-function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender&&!editing())setTimeout(()=>{if(pendingRender&&!ZUG)renderIdle()},300)}
+function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender)setTimeout(nachholen,300)}
 function zugEnde(e){const Z=ZUG;if(!Z||Z.zu)return;if(!Z.b){zugWeg();return}swallowUntil=Date.now()+350;
   const L=Z.L,a=L[0],z=L[L.length-1],v=L.length>1?(z[1]-a[1])/Math.max(8,z[0]-a[0]):0;
   if(e.type!=='touchcancel'&&(Z.dy>130||(Z.dy>36&&v>.45))&&v>-.2){haptic();wAb(Z.dy,v);return}
@@ -3387,7 +3392,7 @@ const wLetzt=W=>Math.max(W.la||0,...W.it.flatMap(x=>x.k==='ex'?x.sets.filter(s=>
 const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
 const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
 const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
-function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
+function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||!TR()||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
   const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
   W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
   if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}
@@ -3461,10 +3466,13 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast(exDaTxt(e,'für heute hinzugefügt'))}}
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
 // Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
-function swapTo(x,e,perm){const L=lastFor(x.b,e),b=blockOf(UI.w.day,x.b),z=b&&b.e===e?b:exStand(e,x.b);x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
+// Andere Übung an dieser Stelle. Im laufenden Training mit frischen Sätzen, „Rückgängig“ holt schon Abgehaktes zurück. Beim Bearbeiten eines gespeicherten Trainings bleiben die Sätze, wie sie eingetragen sind
+function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
   if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
-  x.sets.forEach((s,j)=>{s.done=false;delete s.q;const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;s.k=src?src.k:null;s.r=src?src.r:x.lo});
-  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=x.sets.map(s=>({k:s.k,r:s.r}));x.orig=e;x.sw=false;touch('state')}else if(wFrei(UI.w)){x.orig=e;x.sw=false}wPersist();toast(perm&&b?'Im Plan dauerhaft ersetzt':wFrei(UI.w)?'Getauscht':'Für heute getauscht')}
+  const P=x.sets.filter(s=>!s.w).map((s,j)=>{const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;return {k:src?src.k:null,r:src?src.r:x.lo}});
+  if(!W.edit)x.sets.forEach((s,j)=>{s.done=false;delete s.q;Object.assign(s,P[j])});
+  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=P;x.orig=e;x.sw=false;touch('state')}else if(wFrei(W)){x.orig=e;x.sw=false}wPersist();
+  toast(perm&&b?'Im Plan dauerhaft ersetzt':wFrei(W)||W.edit?'Getauscht':'Für heute getauscht',alt?()=>{const i=UI.w===W?W.it.indexOf(x):-1;if(i<0)return;W.it[i]=alt;const B=altB&&blockOf(W.day,alt.b);if(B){Object.assign(B,altB);touch('state')}wPersist();render()}:null)}
 // eigene Übung anlegen/bearbeiten
 function pCex(){const f=UI.page,d=f.x;
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Übung bearbeiten':'Eigene Übung'}</h2><button type="button" class="r txtbtn pri" data-a="cexsave">Sichern</button></div>
@@ -3631,7 +3639,7 @@ function pRuns(){const T=TR(),t=today(),tw=weekStart(t),all=allSess('run');
 /* ---------- Bottom-Sheet ---------- */
 // laufendes Training verwerfen, mit „Rückgängig“
 function wVerwerfen(){const W=UI.w;wClear();UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);toast('Training verworfen',()=>{if(UI.w)return;UI.w=W;wPersist();wakeOn();render()})}
-function sheet(h){const el=$('#sheet');if(!el)return;el.innerHTML=h?`<div class="tovl" data-a="shclose"><div class="tsheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div></div>`:'';if(h)decorateHaptics(el)}
+function sheet(h){const el=$('#sheet');if(!el)return;el.innerHTML=h?`<div class="tovl" data-a="shclose"><div class="tsheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div></div>`:'';if(h)decorateHaptics(el);else if(pendingRender)setTimeout(nachholen,0)}
 // läuft schon etwas (Sätze, Aufwärmen, Notiz, selbst ausgesuchte Übungen)? Dann dorthin statt neu zu beginnen
 function wBelegt(day,d){const W=UI.w;if(!W||W.edit||!((W.day===day&&W.d===d)||W.wt.length||(wFrei(W)&&W.it.length)||W.it.some(x=>x.k==='ex'?x.sets.some(s=>s.done)||noteTxt(x.nq,x.nt):emBegun(x))))return false;
   toast('Es läuft schon ein Training.');wAuf();return true}
@@ -3750,8 +3758,8 @@ Object.assign(ACT,{
     toast(`Supersatz: ${EXD(W.it[a].e).n} + ${EXD(W.it[a+1].e).n}${pl?' · auch im Trainingstag':''}`)},
   wssoff:el=>{const W=UI.w,i=+el.dataset.i,r=W&&ssRun(W.it,i);if(!r)return;const X=r.map(j=>W.it[j]);
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
-  wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const old=clone(W.it),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
-    toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it=old;W.fs=fs;wPersist();render()})},
+  wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const ss=W.it.map(y=>[y,y.ss]),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
+    toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
   wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${id}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
@@ -3801,13 +3809,13 @@ Object.assign(ACT,{
   bksets:el=>{const b=UI.page.b,n=Math.max(1,Math.min(12,b.p.length+ +el.dataset.dir));while(b.p.length<n)b.p.push({...b.p[b.p.length-1]});b.p.length=n;render()},
   bidel:el=>{UI.page.b.it.splice(+el.dataset.i,1);render()},
   bkper:el=>{const f=UI.page;f.per=el.dataset.v==='1';if(!f.per){const k=f.b.p[0]?f.b.p[0].k:null,r=f.b.p[0]?f.b.p[0].r:f.b.lo;f.b.p.forEach(x=>{x.k=k;x.r=r})}render()},
-  blksave:()=>{const f=UI.page,D=TDAY(f.day);let b=normBlock(f.b),pt='';
+  blksave:()=>{const f=UI.page,D=TDAY(f.day);if(f.day&&!D&&f.wi==null){back();toast('Diesen Trainingstag gibt es nicht mehr.');return}let b=normBlock(f.b),pt='';
     if(D){const o=D.blocks.find(x=>x.id===b.id),z=b.k==='ex'?(o&&o.e===b.e?o:exStand(b.e,b.id)):null;if(z&&z.rest!==b.rest&&!ssRun(D.blocks,D.blocks.indexOf(o))&&exPause(b.e,b.rest,D.id))pt=exPauseTxt(b.e,b.rest);
-      if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b}touch('state')}
+      if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b;else D.blocks.splice(Math.min(f.i,D.blocks.length),0,b)}touch('state')}
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}
     if(f.wnew&&UI.w){UI.w.it.push({k:'emom',b:'w-'+newId(),v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note});wPersist();back();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast('EMOM für heute hinzugefügt');return}
     back();toast(pt||(D&&f.i==null?'EMOM hinzugefügt':'Gesichert'))},
-  blkdel:()=>{const f=UI.page,D=TDAY(f.day);if(!D||f.i==null)return;const [b]=D.blocks.splice(f.i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{const L=TDAY(D.id)?.blocks;if(!L)return;L.splice(Math.min(f.i,L.length),0,b);touch('state');render()})},
+  blkdel:()=>{const f=UI.page,D=TDAY(f.day);const i=D&&f.i!=null?D.blocks.findIndex(b=>b.id===f.b.id):-1;if(i<0){back();return}const [b]=D.blocks.splice(i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{const L=TDAY(D.id)?.blocks;if(!L)return;L.splice(Math.min(i,L.length),0,b);touch('state');render()})},
   thr:el=>{const T=TR();T.hr=Math.max(100,Math.min(200,T.hr+ +el.dataset.dir));touch('state',600);render()},
   runnew:el=>go({t:'run',od:null,r:runDraft(el.dataset.d||today(),el.dataset.k)}),
   runedit:el=>{const d=el.dataset.d,r=runsOf(d).find(x=>x.id===el.dataset.id);if(r)go({t:'run',od:d,r:runDraft(d,r.t,r)})},
@@ -4907,7 +4915,7 @@ function fenster(f){sheet('');const [x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2
 function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true"${FEN.ton?` data-tone="${FEN.ton}"`:''}>${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
 function fenZu(sofort){const w=$('#fenster .fen');FEN=null;if(document.activeElement&&w&&w.contains(document.activeElement))document.activeElement.blur();
   if(w&&w.animate&&!RM()&&!sofort){const o=w.parentNode;o.style.pointerEvents='none';o.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).onfinish=()=>{if(!FEN&&o.isConnected)o.remove()}}else fenBild();
-  if(pendingRender)setTimeout(renderIdle,170)}
+  if(pendingRender)setTimeout(nachholen,170)}
 const fenKopf=(t,sub)=>`<div class="feh"><h3>${t}</h3><button type="button" class="rbtn" data-a="fenzu" aria-label="Schließen">${ICO.x}</button></div>${sub?`<span class="hint">${sub}</span>`:''}`;
 const fenFuss=(a,del)=>`<div class="fef">${del?`<button type="button" class="btn danger" data-a="${del[0]}" aria-label="${del[1]}">${ICO.trash}</button>`:''}<button type="button" class="btn pri" data-a="${a}">Sichern</button></div>`;
 const fDat=(id,k,v,l)=>`<input class="fei" type="date" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`,fUhr=(id,k,v,l)=>`<input class="fei" type="time" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`;
@@ -5130,7 +5138,7 @@ function weekSlide(dir,st){
 /* ---------- swipe (habit + task rows, week strip) ---------- */
 let sw=null,openSw=null,swallowUntil=0;
 const actW=row=>row.querySelector('.swipe-actions').offsetWidth+8;
-function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(()=>{if(pendingRender&&!openSw&&!sw&&!editing())render()},360)}
+function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(nachholen,360)}
 function openSwipe(row){if(openSw&&openSw!==row)closeSwipe(openSw);const w=actW(row);row.style.setProperty('--sw',w+'px');row.classList.add('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';openSw=row}
 document.addEventListener('pointerdown',e=>{
   if(openSw&&!openSw.contains(e.target)){closeSwipe(openSw);swallowUntil=Date.now()+250}
@@ -5158,6 +5166,13 @@ document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
 /* ---------- events ---------- */
+// Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+let TIPP=null;
+function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
+  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a)))return true;
+  TIPP={t:n,x:e.clientX,y:e.clientY,s};return false}
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
   const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
@@ -5165,7 +5180,7 @@ document.addEventListener('click',e=>{
   const row=el.closest('[data-swipe]');
   if(row&&row.classList.contains('open')&&!el.closest('.swipe-actions')){closeSwipe(row);return}
   const fn=ACT[el.dataset.a];if(!fn)return;
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopPropagation();if(doppelt(el,e))return;
   if(row&&el.closest('.swipe-actions'))closeSwipe(row);
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
@@ -5231,6 +5246,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
   if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;return}
+  if(el.dataset.note){addNote(el.dataset.d,el);return}
   if(!el.dataset.f)return;const k=commitField(el);if(k){touch(k,100);flashSaved(el.dataset.f)}});
 
 let toastT=null;
@@ -5245,7 +5261,7 @@ window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud'
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */
 let LINK=null;
-function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).trim();return h?h.split('=')[0]:null}
+function parseLink(){let h='';try{h=decodeURIComponent((location.hash||'').slice(1)).trim()}catch(e){}return h?h.split('=')[0]:null}
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

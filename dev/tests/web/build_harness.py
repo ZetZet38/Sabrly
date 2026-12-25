@@ -13,6 +13,7 @@ open('web_run.html','w').write(inject(strip(src),auth,open('web_tests.js').read(
 open('web_train.html','w').write(inject(strip(src),auth,open('web_train_tests.js').read()))
 open('web_shot.html','w').write(inject(strip(src),auth,''))
 open('web_ern.html','w').write(inject(strip(src),auth,open('web_ern_tests.js').read()))
+open('web_bed.html','w').write(inject(strip(src),auth,open('web_bed_tests.js').read()))
 open('web_wid.html','w').write(inject(strip(src),auth+open('fbrest.js').read(),open('web_wid_tests.js').read()))
 open('web_kal.html','w').write(inject(strip(src),auth,open('web_kal_tests.js').read()))
 open('web_mit.html','w').write(inject(strip(src),auth+open('pushmock.js').read(),open('web_mit_tests.js').read()))

@@ -103,7 +103,7 @@ function stepVal(x,d){
   if(x.freq==='daily'&&tgt(x)>1){const v=hv(x,d);return v>=tgt(x)?0:v+1}
   return hv(x,d)>=1?0:1}
 function flashSaved(name){const el=document.querySelector(`[data-saved="${name}"]`);if(!el)return;el.textContent='✓ Gespeichert';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600)}
-function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
+function habitForm(x){return x?{t:'hform',id:x.id,seit:x.created,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
@@ -180,7 +180,7 @@ const ACT={
     if(f.freq==='daily'&&!f.days.length){toast('Wähle mindestens einen Tag.');return}
     const labels=f.freq==='daily'?labelList(f.labels):[];
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
-    if(f.id){const x=H(f.id);if(x)Object.assign(x,data)}else S.habits.push(normHabit({id:'h-'+newId(),...data,created:today(),archived:false}));
+    const x=f.id&&H(f.id);if(x)Object.assign(x,data);else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
     touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
   tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
@@ -191,7 +191,7 @@ const ACT={
   tdue:el=>{readForm();UI.page.due=el.dataset.v===''?'':addDays(today(),+el.dataset.v);render()},
   tsave:()=>{readForm();const f=UI.page,title=(f.title||'').trim();if(!title){toast('Schreib kurz auf, was zu tun ist.');$('#t-title')?.focus();return}
     const data={title,prio:f.prio,due:f.due||null,time:validTime(f.time)};
-    if(f.id){const x=S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data)}else S.todos.push(normTodo({id:'t-'+newId(),...data,done:false,created:today()}));
+    const x=f.id&&S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data);else S.todos.push(normTodo({id:f.id||'t-'+newId(),...data,done:false,created:today()}));
     touch('state',200);back();toast(f.id?'Gesichert':'Aufgabe hinzugefügt')},
   tdelq:el=>{const i=S.todos.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [x]=S.todos.splice(i,1);touch('state');
     if(UI.page)back();else render();
@@ -205,7 +205,7 @@ const ACT={
   calm:el=>{UI.calM=shiftMonth(UI.calM||today().slice(0,7),+el.dataset.dir);render()},
   planapply:()=>{const txt=$('#f-plan').value;S.plan={text:txt,days:parsePlan(txt)};touch('state',200);const n=Object.values(S.plan.days).reduce((a,b)=>a+b.length,0);
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
-  planclear:()=>{const old=S.plan;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
+  planclear:()=>{const old=S.plan,f=$('#f-plan');if(f)f.value=f.defaultValue;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
   ds:el=>{S.settings.dayStart=Math.max(0,Math.min(6,S.settings.dayStart+ +el.dataset.dir));touch('state');render()},
   copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{}),...(kDa()?{kal:KAL}:{})});
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;

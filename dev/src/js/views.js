@@ -1,8 +1,10 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
+// Neu zeichnen, sobald es niemanden stört: nicht beim Tippen, Wischen, Ziehen, Scannen und nicht, solange ein Blatt von unten offen ist
+function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
+const nachholen=()=>{if(pendingRender)renderIdle()};
+document.addEventListener('focusout',()=>setTimeout(nachholen,0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
 function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
@@ -16,6 +18,8 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+// Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
+const LOSE='#f-quick,#f-note,#f-plan,#w-code',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
@@ -24,7 +28,8 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
-  const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
+  const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);view.innerHTML=v();blatt(view);decorateHaptics(view);
+  for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
   document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}

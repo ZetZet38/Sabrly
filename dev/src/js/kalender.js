@@ -105,7 +105,7 @@ function fenster(f){sheet('');const [x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2
 function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true"${FEN.ton?` data-tone="${FEN.ton}"`:''}>${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
 function fenZu(sofort){const w=$('#fenster .fen');FEN=null;if(document.activeElement&&w&&w.contains(document.activeElement))document.activeElement.blur();
   if(w&&w.animate&&!RM()&&!sofort){const o=w.parentNode;o.style.pointerEvents='none';o.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).onfinish=()=>{if(!FEN&&o.isConnected)o.remove()}}else fenBild();
-  if(pendingRender)setTimeout(renderIdle,170)}
+  if(pendingRender)setTimeout(nachholen,170)}
 const fenKopf=(t,sub)=>`<div class="feh"><h3>${t}</h3><button type="button" class="rbtn" data-a="fenzu" aria-label="Schließen">${ICO.x}</button></div>${sub?`<span class="hint">${sub}</span>`:''}`;
 const fenFuss=(a,del)=>`<div class="fef">${del?`<button type="button" class="btn danger" data-a="${del[0]}" aria-label="${del[1]}">${ICO.trash}</button>`:''}<button type="button" class="btn pri" data-a="${a}">Sichern</button></div>`;
 const fDat=(id,k,v,l)=>`<input class="fei" type="date" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`,fUhr=(id,k,v,l)=>`<input class="fei" type="time" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`;

@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const NACHT = new Date().getHours() >= 23;
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_bed.html', 30000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
   // web_run wartet viel und rechnet wenig: Die Prüfungen am Bild (rand, zug, start) laufen daneben, sobald die übrigen Seiten fertig sind
