@@ -1404,13 +1404,13 @@ async function garminSync(force) {
   const nf = L.nf = L.nf || {}, oft = f => (x, y) => (nf[f(x)] || 0) - (nf[f(y)] || 0); // nf: vergebliche Versuche je Einheit. Was klemmt, kommt nach hinten und hält die anderen nicht auf.
   try {
     // Liste holen: automatisch in kleinen Seiten und nur so weit zurück, wie seit dem letzten vollständigen Abruf nötig
-    const min = gAb(), voll = !force && L.ok ? addDays(tagAb(new Date(L.ok)), -2) : min, bis = voll > min ? voll : min, je = force ? 40 : 10, akt = [];
+    const min = gAb(), voll = !force && L.ok ? addDays(tagAb(new Date(L.ok)), -2) : min, bis = voll > min ? voll : min, je = force ? 40 : 10, akt = []; let ganz = false;
     for (let i = 0; i < 200; i += je) {
       const list = await gJSON('/activitylist-service/activities/search/activities?start=' + i + '&limit=' + je);
       if (list.status === 429) throw new Error('Garmin bremst gerade (zu viele Anfragen). Später nochmal.');
       if (list.status !== 200 || !Array.isArray(list.json)) throw new Error('Garmin-Liste: Status ' + list.status);
       const gut = list.json.filter(a => a && typeof a === 'object'); akt.push(...gut);
-      if (list.json.length < je || !gut.length || (gDay(gut[gut.length - 1]) || '') < bis || !zeit(6000)) break;
+      ganz = list.json.length < je || !gut.length || (gDay(gut[gut.length - 1]) || '') < bis; if (ganz || !zeit(6000)) break; // langsames Netz: weiter hinten kann noch etwas fehlen
     }
     L.gut = now; delete L.seit;
     const todo = [], alle = Object.values(LOGS);
@@ -1448,7 +1448,7 @@ async function garminSync(force) {
       let F = null; if (n < 9) try { F = await gFit(f.gid); } catch (e) { if (/^GKEY/.test(e.message)) throw e; if (n < 8) continue; } // nach acht Versuchen bleibt es bei den Werten aus der Liste
       try { if (await gFix(f.d, f.id, F)) res.fixed = (res.fixed || 0) + 1; delete nf[f.gid]; } catch (e) { if (e.message === 'LOGIN') throw e; }
     }
-    if (!res.fehl && res.added.length + res.skipped === todo.length) L.ok = now;
+    if (ganz && !res.fehl && res.added.length + res.skipped === todo.length) L.ok = now;
     for (const id of Object.keys(nf)) if (!todo.some(x => x.id === id) && !fixes.some(x => x.gid === id)) delete nf[id];
     L.total = (L.total || 0) + res.added.length; L.recent = res.added.concat(L.recent || []).slice(0, 6);
     const err = res.fehl ? 'teil' : ''; await gStatus(L, { n: res.added.length, err }); L.err = err;

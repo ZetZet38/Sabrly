@@ -48,6 +48,6 @@ Ist der Speicher voll, fallen zuerst alte Monate vom Gerät (sie liegen im Konto
 ## Datum
 
 - `today()` = Sabrly-Tag nach `settings.dayStart`, `kalTag()` = Kalendertag (Gebete, Termine), beide über die **Wanduhr**. Tage nur mit `addDays` rechnen, nie mit `864e5`: An Umstellungstagen stimmt es sonst nicht. In Tests `window.__now`.
-- Uhrzeiten vor dem Tagesbeginn gehören in die Nacht danach (`frueh` in App und Skript). Fajr vor dem Tagesbeginn: `fajrFrueh(d)`.
+- Uhrzeiten vor dem Tagesbeginn gehören in die Nacht danach (`frueh` in App und Skript). Läuft vor dem Tagesbeginn schon das nächste Fajr (`fajrFrueh(d)`), meinen Kopf, Kreis und Knopf auf der Gebetskarte dieses.
 - Neuer Tag bei offener App: `tagPruefen()` zeichnet neu, `tagFrei()` vergisst eine gestern gewählte Auswahl.
 - Tests, die von Wochentag oder Monatsanfang abhängen, an mehreren simulierten Tagen laufen lassen (1.1., 1.2., letzter Sonntag im Jahr, 28.3.).

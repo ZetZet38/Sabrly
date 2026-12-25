@@ -59,7 +59,7 @@ function makeEnv(opts) {
     return strict('Request', r); };
   env.config = strict('config', { runsInWidget: !!opts.inWidget, runsInAccessoryWidget: !!opts.inAccessory, runsInApp: !opts.inWidget && !opts.inAccessory, runsWithSiri: !!opts.siri, runsInActionExtension: false, runsInNotification: false, runsFromHomeScreen: false, widgetFamily: opts.family || null });
   env.args = strict('args', { widgetParameter: opts.param == null ? null : opts.param, queryParameters: opts.query || {}, shortcutParameter: opts.sp === undefined ? null : opts.sp, plainTexts: opts.texts || [], notification: opts.notification || null });
-  if (opts.now) { const NOW = opts.now; env.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }; }
+  if (opts.now) { const NOW = () => typeof opts.now === 'function' ? opts.now() : opts.now; env.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW()); } static now() { return NOW(); } }; } // als Funktion läuft die Uhr im Test weiter
   const notifs = opts.notifs || [], removed = opts.removed || [];
   env.Notification = class { constructor() { Object.assign(this, { identifier: null, title: '', body: '', subtitle: '', threadIdentifier: '', sound: null, userInfo: {}, openURL: null, scriptName: '', _at: null, _actions: [] }); return strict('Notification', this); }
     setTriggerDate(d) { if (!(d instanceof Date) || isNaN(d)) throw new Error('setTriggerDate braucht Date'); this._at = d.getTime(); }
