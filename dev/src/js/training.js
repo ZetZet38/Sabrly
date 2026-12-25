@@ -304,7 +304,8 @@ function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en
     return {k:'ex',b:x.b,e:x.e,orig:x.e,sets:[...(x.ws||[]).map(q=>({k:q.k,r:q.r,done:true,w:1})),...(x.s||[]).map(q=>({k:q.k,r:q.r,done:true,...(q.q!=null?{q:q.q}:{}),...(q.t!=null?{t:q.t}:{})}))],rest:x.pa!=null?x.pa:b?b.rest:90,nb:!b&&x.pa==null,...(x.pa==null?{np:1}:{}),lo:b?b.lo:x.lo||8,hi:b?b.hi:x.hi||12,note:'',last:null,nq:Array.isArray(x.nq)?x.nq.slice():[],nt:x.n||'',ln:'',...(x.ss?{ss:x.ss}:{})}}))}}
 function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFromSess(d,s,true);UI.rest=null;UI.wy=0;go({t:'work'})}
 const WKEY=()=>lsKey()+':wo';
-function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify({...UI.w,rs:UI.rest||null}));else localStorage.removeItem(WKEY())}catch(e){}}
+function wPersist(){if(!UI.w||UI.w.edit){try{localStorage.removeItem(WKEY())}catch(e){}return}const j=JSON.stringify({...UI.w,rs:UI.rest||null});
+  for(let n=0;n<2;n++)try{localStorage.setItem(WKEY(),j);return}catch(e){if(n)lsVoll();else saveLocal(true)}} // voll: erst alte Monate vom Gerät nehmen
 function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
 function wClear(){if(UI.w&&!UI.w.edit&&pnHier())pnZu(new Set(['r']));UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit

@@ -165,7 +165,7 @@ const ACT={
   heditq:el=>{const x=H(el.dataset.h);if(x)go(habitForm(x))},
   harchq:el=>{const x=H(el.dataset.h);if(!x)return;x.archived=!x.archived;touch('state');
     if(UI.page)home();else render();
-    toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{x.archived=!x.archived;touch('state');render()})},
+    toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{const y=H(x.id);if(!y)return;y.archived=!y.archived;touch('state');render()})},
   hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1);touch('state');
     if(UI.page)home();else render();
     toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);touch('state');render()})},

@@ -91,7 +91,9 @@ function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTe
 function kWahlHTML(akt,P){return `<div class="kwahl">${KAL.o.map(k=>[k,KAL.a[k]]).map(([k,a])=>`<button type="button" class="kc-${a.c}${akt===k?' on':''}" data-a="${P}" data-v="${k}" aria-pressed="${akt===k}"><b>${esc(a.n)}</b><small>${a.v||''}</small></button>`).join('')}<button type="button" class="kfrei${akt===''?' on':''}" data-a="${P}" data-v="" aria-pressed="${akt===''}"><b>Frei</b></button>${['u','k'].map(u=>`<button type="button" class="ku-${u}${akt==='-'+u?' on':''}" data-a="${P}" data-v="-${u}" aria-pressed="${akt==='-'+u}"><b>${KABW[u]}</b></button>`).join('')}</div>`}
 function kArtenDa(){if(!KAL.o.length)for(const k of ['F','S','N'])kArtDa(k)}
 function kSetzeTag(d,v){const T=kTag(d),x={...KAL.d[d]};if(v==='-u'||v==='-k')x.u=v[1];else{delete x.u;if(v==='p'||v===T.p)delete x.s;else x.s=v}if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}
-function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,()=>{KAL=normKal(alt);kSichern();render()})}
+// Rückgängig nimmt nur die eine Änderung zurück: Was inzwischen von einem anderen Gerät kam, bleibt
+const kZurueck=alt=>{const nach=clone(KAL);return ()=>{KAL=dMisch('kal',nach,normKal(alt),KAL);kSichern();render()}};
+function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,kZurueck(alt))}
 const kTagAkt=d=>{const T=kTag(d);return T.u?'-'+T.u:T.s===null?null:T.s};
 
 /* --- kleines Fenster über der Seite: der Kalender bleibt dahinter stehen. FEN = offenes Fenster {t, Felder}, fenster(f) öffnet, fenBild() zeichnet neu --- */
@@ -149,7 +151,7 @@ function pKPlan(){const f=UI.page,{q,C,w}=kpWahl(f),t=today(),L=Math.max(5,Math.
 // Plan übernehmen: m beginnt am Tag a, q = eingetippte Tage (was nicht passt, bleibt als Abweichung stehen)
 function kUebernehmen(m,a,q,gilt,n){for(const k of new Set([...m,...Object.values(q||{})]))if(k)kArtDa(k);KAL.on=1;if(m.length)kSetzen(m,a,gilt,n);
   for(const [d,s] of Object.entries(q||{})){const x={...KAL.d[d]};delete x.s;if(kPlan(d)!==s)x.s=s;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}}
-function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',()=>{KAL=normKal(alt);kSichern();render()})}
+function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',kZurueck(alt))}
 
 /* --- Schichtsystem auswählen --- */
 function pKSys(){let g='',h=topbar('Schichtplan');KSYS.forEach((s,i)=>{if(s.g!==g){h+=(g?'</div></section>':'')+`<section class="sec"><h2>${s.g}</h2><div class="list" style="--li:16px">`;g=s.g}
@@ -242,7 +244,7 @@ Object.assign(ACT,{
     else{const id=f.id||'a-'+newId();KAL.a[id]=normArt(f);if(!KAL.o.includes(id))KAL.o.push(id);if(UI.kk)UI.kk.v=id;const P=UI.page;if(P&&P.t==='kplan'&&!f.id){P.q[P.cur]=id;P.cur=addDays(P.cur,1)}}
     kSichern();fenZu();render()},
   kartdel:el=>{const id=FEN.id,n=KAL.p.some(p=>p.m.includes(id));if(n&&!el.classList.contains('arm')){el.classList.add('arm');toast('Kommt in deinem Plan vor. Zum Löschen noch einmal tippen.');return}
-    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',()=>{KAL=normKal(alt);kSichern();render()})}});
+    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',kZurueck(alt))}});
 for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
 function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;

@@ -160,7 +160,7 @@ Object.assign(ACT,{
   daycol:el=>{const D=TDAY(UI.page.id);if(!D)return;D.col=el.dataset.v;touch('state');render()},
   daydel:el=>{const T=TR(),i=T.days.findIndex(x=>x.id===UI.page.id);if(i<0)return;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
-    const [D]=T.days.splice(i,1);touch('state');back();toast(`„${D.name}“ gelöscht`,()=>{T.days.splice(Math.min(i,T.days.length),0,D);touch('state');render()})},
+    const [D]=T.days.splice(i,1);touch('state');back();toast(`„${D.name}“ gelöscht`,()=>{const L=TR().days;L.splice(Math.min(i,L.length),0,D);touch('state');render()})},
   blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i;go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
   blkemomnew:()=>{const D=TDAY(UI.page.id);go({t:'blk',day:D.id,i:null,b:newEmom()})},
   blkmv:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,j=i+ +el.dataset.dir;if(!D||j<0||j>=D.blocks.length)return;[D.blocks[i],D.blocks[j]]=[D.blocks[j],D.blocks[i]];ssClean(D.blocks);touch('state');render()},
@@ -177,7 +177,7 @@ Object.assign(ACT,{
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}
     if(f.wnew&&UI.w){UI.w.it.push({k:'emom',b:'w-'+newId(),v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note});wPersist();back();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast('EMOM für heute hinzugefügt');return}
     back();toast(pt||(D&&f.i==null?'EMOM hinzugefügt':'Gesichert'))},
-  blkdel:()=>{const f=UI.page,D=TDAY(f.day);if(!D||f.i==null)return;const [b]=D.blocks.splice(f.i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{D.blocks.splice(Math.min(f.i,D.blocks.length),0,b);touch('state');render()})},
+  blkdel:()=>{const f=UI.page,D=TDAY(f.day);if(!D||f.i==null)return;const [b]=D.blocks.splice(f.i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{const L=TDAY(D.id)?.blocks;if(!L)return;L.splice(Math.min(f.i,L.length),0,b);touch('state');render()})},
   thr:el=>{const T=TR();T.hr=Math.max(100,Math.min(200,T.hr+ +el.dataset.dir));touch('state',600);render()},
   runnew:el=>go({t:'run',od:null,r:runDraft(el.dataset.d||today(),el.dataset.k)}),
   runedit:el=>{const d=el.dataset.d,r=runsOf(d).find(x=>x.id===el.dataset.id);if(r)go({t:'run',od:d,r:runDraft(d,r.t,r)})},
