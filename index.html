@@ -4041,7 +4041,7 @@ HAPTIC.add('nudge');
    Seine Zugangsdaten liegen im eigenen Dokument „wid“ {u,e,p,t}. Alle Widgets teilen sich ein Hilfskonto. Trennen = Hilfskonto löschen.
    Verbinden: Das Widget legt einen Briefkasten an (k-<Code>@widget.sabrly.invalid) und zeigt den Code. Sabrly legt den Schlüssel zum Hilfskonto hinein,
    das Widget nimmt ihn heraus und löscht den Briefkasten. Die Regeln in firestore.rules bleiben dabei, wie sie sind. */
-let WID=null,WT=null,wT=0,wRun=null,wNoch=false,wEin=false,wKasten=null; // WT: Anmeldung am Hilfskonto, wEin: Eingang seit dem Öffnen schon übernommen, wKasten: offener Briefkasten {code,tok,uid,bis}
+let WID=null,WT=null,wT=0,wRun=null,wNoch=false,wEin=false,wKasten=null,wFehl=0; // wFehl: Fehlversuche in Folge, WT: Anmeldung am Hilfskonto, wEin: Eingang seit dem Öffnen schon übernommen, wKasten: offener Briefkasten {code,tok,uid,bis}
 const WDOM='@widget.sabrly.invalid',WPRE=c=>'Sabrly-'+c,WABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const wCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const wKonf=()=>{const c=window.FIREBASE_CONFIG;return USER&&c&&c.apiKey&&c.projectId?c:null};
@@ -4082,11 +4082,11 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
 /* --- Eingang: Haken aus dem Widget. Jeder darf mehrfach kommen, ohne etwas zu ändern. ---
    p_<Tag>_<0–4> {v:1|0,m: Minute des Abhakens} · h_<Tag>_<Habit>[#Teil] {v: neuer Wert, b: vorher} · t_<Aufgabe> {v:1|0} ·
    g_<Tag>_<Kennung> {q: ml,a: getrunken um} = ein Glas Wasser, {x:1} = doch nicht */
-function wNimm(o){const t=today(),alt=addDays(t,-62),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
+function wNimm(o){const t=today(),alt=addDays(t,-400),keys=new Set(),tage=x=>x>=alt&&x<=t;let st=false;
   for(const [k,raw] of Object.entries(o)){let a;try{a=JSON.parse(raw)}catch(e){continue}if(!a||typeof a!=='object')continue;let m;
-    if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d);
-      if(a.v){if(on.includes(i)||(z&&a.m<pWin(z,i,P.buf)[0]))continue;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};const neu=[...on,i].sort((p,q)=>p-q);e.h[x.id]=neu;prayerSync(d,on,neu,a.m)}
-      else{const e=dayGet(d);if(!on.includes(i)||!e||!e.pt||e.pt[i]!==a.m)continue;const neu=on.filter(q=>q!==i);if(neu.length)e.h[x.id]=neu;else delete e.h[x.id];prayerSync(d,on,neu)} // zurückgenommen wird nur, was das Widget selbst eingetragen hat
+    if(m=/^p_(\d{4}-\d\d-\d\d)_([0-4])$/.exec(k)){const d=m[1],i=+m[2],x=prayerHabit(),P=PS();if(!x||!P.on||!P.since||d<P.since||!tage(d)||!Number.isInteger(a.m)||a.m<0||a.m>2880)continue;const on=labelsOf(hraw(x,d)).slice(),z=pzFor(d),ab=z?pWin(z,i,P.buf)[0]:0,um=a.m<ab&&a.m>=ab-60?ab:a.m; // Stadt gewechselt, seit das Widget seine Zeiten bekam: gilt ab Beginn
+      if(a.v){if(on.includes(i)||um<ab)continue;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};const neu=[...on,i].sort((p,q)=>p-q);e.h[x.id]=neu;prayerSync(d,on,neu,um)}
+      else{const e=dayGet(d);if(!on.includes(i)||!e||!e.pt||e.pt[i]!==um)continue;const neu=on.filter(q=>q!==i);if(neu.length)e.h[x.id]=neu;else delete e.h[x.id];prayerSync(d,on,neu)} // zurückgenommen wird nur, was das Widget selbst eingetragen hat
       keys.add(mkey(d))}
     else if(m=/^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k)){const d=m[1],x=H(m[2]);if(!x||x.archived||!tage(d)||d<x.created||isPrayerH(x))continue;const r=hraw(x,d);let neu;
       if(x.freq==='daily'&&x.labels.length){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
@@ -4105,10 +4105,11 @@ const wFehlt=()=>{const c=PS().on&&PS().since&&cityFor(today());return !!c&&!PT[
 function wSync(ende){if(!WID||!cloudReady||!wKonf()||navigator.onLine===false||wFehlt())return Promise.resolve(false);if(wRun){wNoch=true;return wRun}
   const uid=USER.uid;return wRun=(async()=>{try{for(let n=0;n<4;n++){const T=await wTok(),ein=await wGet(T.id,T.uid,'ein');if(!USER||USER.uid!==uid||!WID)return false;
       const o={};for(const [k,v] of Object.entries(ein?.fields?.o?.mapValue?.fields||{}))o[k]=v.stringValue||'';const da=Object.keys(o);if(da.length)wNimm(o);wEin=true;
+      const fest=!da.length||!lsWarn||await allesOben(8e3);if(!USER||USER.uid!==uid||!WID)return false; // Gerät voll: Der Eingang bleibt stehen, bis die Haken im Konto sind
       const j=wAuszug(),W=[];if(j!==wStand())W.push({update:{name:wDoc(T.uid,'auszug'),fields:{j:{stringValue:j},at:{integerValue:String(Date.now())}}}});
-      if(da.length)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
-      if(!W.length)return true;try{await wCommit(T.id,W,ende);wStand(j);return true}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e}} // inzwischen kam ein neuer Haken: noch einmal lesen
-    return false}catch(e){WT=null;return false}finally{wRun=null;if(wNoch){wNoch=false;wBald(400)}}})()}
+      if(da.length&&fest)W.push({update:{name:wDoc(T.uid,'ein'),fields:{}},updateMask:{fieldPaths:da.map(k=>'o.`'+k.replace(/[\\`]/g,'\\$&')+'`')},currentDocument:{updateTime:ein.updateTime}});
+      if(!W.length){wFehl=0;return true}try{await wCommit(T.id,W,ende);wStand(j);wFehl=0;return true}catch(e){if(e.st!=='FAILED_PRECONDITION')throw e}} // inzwischen kam ein neuer Haken: noch einmal lesen
+    return false}catch(e){WT=null;if(++wFehl<=4)wBald([5e3,3e4,12e4,6e5][wFehl-1]);return false}finally{wRun=null;if(wNoch){wNoch=false;wBald(400)}}})()}
 
 /* --- Verbinden und Trennen --- */
 async function wVerbinden(roh){const code=wCode(roh),bad=m=>{const e=new Error(m);e.txt=1;throw e};if(code.length<8)bad('Der Code hat 8 Zeichen.');if(!wKonf()||!cloudReady)bad('Sabrly ist gerade nicht mit deinem Konto verbunden. Probier es gleich nochmal.');
@@ -4129,7 +4130,7 @@ async function wTrennen(){const w=WID;if(!w)return;try{const T=await wTok();awai
   await dataCol().doc('wid').delete();WID=null;WT=null;wStand('');clearTimeout(wT);wT=0}
 // Dokument „wid“ vom Server: auch ein anderes Gerät kann verbinden oder trennen
 function wDocStand(d){const n=d&&d.e&&d.p&&d.u?d:null;if(JSON.stringify(n)===JSON.stringify(WID))return false;const war=WID&&WID.u;WID=n;if((n&&n.u)!==war){WT=null;wStand('')}if(n)wBald(600);return true}
-function wLeeren(){WID=null;wEin=false;WT=null;wKasten=null;clearTimeout(wT);wT=0;clearTimeout(wWT)}
+function wLeeren(){WID=null;wEin=false;WT=null;wFehl=0;wKasten=null;clearTimeout(wT);wT=0;clearTimeout(wWT)}
 
 function pSWidget(){const P=UI.page,K=wKasten,feld=`<label class="fgroup"><span class="label">Code vom Widget</span><input class="tinput wcode" id="w-code" value="${esc(P.v||'')}" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
     ${P.err?`<div class="nudge crit" id="w-err">${esc(P.err)}</div>`:''}<button type="button" class="btn pri" data-a="wverb" ${P.busy?'disabled':''}>${P.busy?'Einen Moment …':'Verbinden'}</button>`;
