@@ -45,8 +45,8 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);e
 
 /* ---------- events ---------- */
 // Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
-// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
-const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“, Runde abhaken).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel','kxdel','kxok','kxdot']);
 let TIPP=null;
 function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
   if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht

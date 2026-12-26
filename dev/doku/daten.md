@@ -4,6 +4,8 @@
 
 - `state`: Habits, Einstellungen (`settings.dayStart`, `nudge:{on,at}` = tägliche Erinnerung in Minuten, `weekNotify`, `revSeen`, `tabs` = eigene Reihenfolge der Leiste …), `training`. Wird beim Laden normalisiert
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
+  **Neue Dinge aus dem Training gehören nach `settings`** (wie `settings.kx`, siehe `training.md`): Eine noch offene alte App normalisiert `training` und schreibt es ohne sie zurück; `settings` und die Monatsdokumente lässt sie heil.
+  `settings.qaus:true` = Sätze und Verse ausgeblendet (fehlt = an), gefragt wird nur in `pickQuote()`.
   Habit: `created` = zählt ab diesem Tag. Wer davor abhakt, zieht `created` vor, `c0` merkt sich dann das echte Datum (`cAb`).
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),
   `gdel` (gelöschte Garmin-IDs). Monatsdokumente prüft `tagRein`: Tage sind Objekte, Listen enthalten nur Objekte, auch in Übungen, Sätzen, Läufen und Intervallen (`einheitRein`). Neue Listen dort aufnehmen.
@@ -33,7 +35,7 @@
 - „Rückgängig“ über `dMisch` (Kalender: `kZurueck(alt)`): nimmt nur die eigene Änderung zurück, nicht das, was inzwischen von einem anderen Gerät kam.
 - Abmelden (`leaveAccount`, `spurWeg`): Vom Gerät verschwindet alles außer Offenem und einem laufenden Training dieses Kontos; der Zwischenspeicher der Datenbank braucht dafür einen Neustart (`neuStart`), der Hinweis dazu überlebt ihn in sessionStorage `sabrly-info`.
 
-**localStorage:** `sabrly-v1:<uid|guest>` = `{S,LOGS,o:1}` (`o:1` = geschrieben von einer Fassung, die `:o:` kennt), dazu `:pic :ern :kal :ernsich :mit :wo` (laufendes Training) `:wid :wein :wam :wkasten :vor-ernaehrung` und `:o:<Dokument>`; je Gerät `sabrly-last -theme -motion -voll -ger -mit-tipp`, `sabrly-pt:<Stadt>`.
+**localStorage:** `sabrly-v1:<uid|guest>` = `{S,LOGS,o:1}` (`o:1` = geschrieben von einer Fassung, die `:o:` kennt), dazu `:pic :ern :kal :ernsich :mit :wo` (laufendes Training) `:wid :wein :wam :wkasten :karte :vor-ernaehrung` und `:o:<Dokument>`; je Gerät `sabrly-last -theme -motion -voll -ger -mit-tipp`, `sabrly-pt:<Stadt>` (Gebetszeiten), `sabrly-ort:<Stadt>` (Lage für den Kompass).
 Ist der Speicher voll, fallen zuerst alte Monate vom Gerät (sie liegen im Konto), erst bis auf sechs, dann bis auf zwei. Passt der Merkzettel trotzdem nicht, steht dort nur `{"l":0}`: Die Hauptkopie trägt die Änderung (`offenKurz`). Neue Einträge auch in die Liste in `leaveAccount` aufnehmen.
 
 **Zurückdrehen:** Eine ältere Fassung kommt mit den Daten zurecht, zeigt aber nicht an, was unter `:o:` noch offen ist; es kommt mit der neuen zurück. Darum lieber nach vorn reparieren.
