@@ -517,7 +517,7 @@ await step('freies training',async()=>{
   ok('frei: Trainingstage unverändert',JSON.stringify(S.training.days)===vor&&allSess('tr').length===alle+1);
   zu();const h=qa('.thero').find(b=>b.textContent.includes('Rücken & Bizeps'));ok('frei: Karte am Tag, nicht „zusätzlich“',!!h&&!h.textContent.includes('zusätzlich')&&!h.dataset.a);
   ok('frei: zählt als letztes Mal',lastFor('','latzug').d===t);
-  const s=sessOf(t)[0];ACT.wedit({dataset:{d:t,id:s.id}});ok('frei: Bearbeiten',titel()==='Rücken & Bizeps'&&knopf()==='Übung oder EMOM');click('[data-a="wmore"][data-i="1"]');click('#sheet [data-a="wdelex"]');click('.ptopbar [data-a="wsave"]');await wait(30);ok('frei: Name zieht mit',sessOf(t).length===1&&sessOf(t)[0].n==='Rücken'&&sessOf(t)[0].day==='');
+  const s=sessOf(t)[0];ACT.wedit({dataset:{d:t,id:s.id}});ok('frei: Bearbeiten',titel()==='Rücken & Bizeps'&&knopf()==='Übung, EMOM oder Komplex');click('[data-a="wmore"][data-i="1"]');click('#sheet [data-a="wdelex"]');click('.ptopbar [data-a="wsave"]');await wait(30);ok('frei: Name zieht mit',sessOf(t).length===1&&sessOf(t)[0].n==='Rücken'&&sessOf(t)[0].day==='');
   // Namen
   const W=L=>wName({day:'',n:'x',it:L.map(e=>({k:'ex',e,sets:[{done:true},{done:true}]}))});
   ok('frei: Namen',W(['bank'])==='Brust'&&W(['bank','squat','latzug'])==='Ganzkörper'&&W([])==='Freies Training'&&wName({day:'',it:[{k:'emom',n:4,ok:[true,true,true,true],its:[{e:'chinup'},{e:'dips'}]}]}).includes('Rücken')&&wName({day:'d',n:'Push',it:[]})==='Push',[W(['bank']),W(['bank','squat','latzug'])].join('|'));

@@ -54,6 +54,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
+  const kx=normKx(out.settings.kx);if(kx.length)out.settings.kx=kx;else delete out.settings.kx; // Komplexe
   if(out.settings.qaus!==true)delete out.settings.qaus; // Sätze und Verse ausgeblendet; fehlt es, sind sie an
   out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}

@@ -51,7 +51,7 @@ const listRein=(x,F)=>{for(const f of F){const L=x[f];if(L!==undefined&&!(Array.
 // Dasselbe in Einheiten: Übungen mit Sätzen (tr), Läufe mit Intervallen und Werten der Uhr (run). Die Ansichten gehen diese Listen Eintrag für Eintrag durch
 function einheitRein(f,x){
   if(f==='tr'){listRein(x,['x']);if(!x.x)return;if(x.x.some(y=>y.em&&!istO(y.em)))x.x=x.x.filter(y=>!y.em||istO(y.em));
-    for(const y of x.x){listRein(y,['s','ws']);const E=y.em;if(!E)continue;for(const k of ['it','ok'])if(!Array.isArray(E[k]))E[k]=[];listRein(E,['it']);if(!(E.n>=0&&E.n<=60))E.n=E.ok.length}}
+    for(const y of x.x){listRein(y,['s','ws']);if(y.kx&&!istO(y.kx))delete y.kx;const E=y.em;if(!E)continue;for(const k of ['it','ok'])if(!Array.isArray(E[k]))E[k]=[];listRein(E,['it']);if(!(E.n>=0&&E.n<=60))E.n=E.ok.length}}
   else{const g=istO(x.g)?x.g:{};listRein(g,['km','seg','lap']);for(const [o,k] of [[x,'iv'],[g,'ivx']])if(o[k]&&!istO(o[k]))delete o[k];else if(o[k]){o[k].r??=[];listRein(o[k],['r'])}}}
 function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])){if(!e[f].every(istO))e[f]=e[f].filter(istO);if(f==='tr'||f==='run')for(const x of e[f])einheitRein(f,x)}o[d]=e}return o}
 const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:tagRein(x.days)}};
