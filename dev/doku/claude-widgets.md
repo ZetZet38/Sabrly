@@ -1,6 +1,6 @@
 # Claude-Widgets mit Verbindung zu Sabrly (Kopf von `dev/src/js/widgets.js`)
 
-**Stand 25.12.2026: Die hochgeladenen Widgets sind älter als der Code.** Alle fünf neu hochladen, sobald Zeynel das will; die neue App läuft auch mit den alten.
+**Stand 26.12.2026: Alle fünf hochgeladenen Widgets sind auf dem Stand des Codes** und auf dem iPhone geprüft. Nach Änderungen in `dev/widgets/` neu hochladen, sobald Zeynel das will. Ob oben etwas anderes liegt als im Repo: Prüfsummen aus `list_files` mit `dev/widgets/out/` vergleichen (`widget.json` weicht nach dem Hochladen ab, weil `--page` sie ergänzt).
 
 - Fünf Artefakte, jede Größe ist ein eigenes Bild; jedes wird **einzeln** mit einem Code verbunden (`storage` gilt je Artefakt):
   - „Sabrly Gebet“ `1e6589fd-322a-4324-b7b3-247b2631b4ae`: klein = nächstes Gebet, mittel/groß = Gebetsbahn zum Abhaken, Taste im Kontrollzentrum. Sperrbildschirm: rund = Name, Zeit und Ring, Rechteck = Countdown und Gebetsbahn.
@@ -11,7 +11,7 @@
 - **Was „offen“ heißt** (`dinge()` in `habits.js`): laufendes und verpasste Gebete, wichtige fällige Aufgaben, Habits von heute (Wochen-Habits erst, wenn das Ziel knapp wird), übrige fällige Aufgaben. Aufgaben ohne Datum zählen nicht. Abgehaktes bleibt 10 Min. an seinem Platz.
 - **Sperrbildschirm:** alles in Weiß (`INK`, nicht `primary`, das wird schwarz) und nur über Deckkraft und Form unterschieden, iOS nimmt die Farben weg.
 - **Hilfskonto statt Passwort:** Sabrly legt `w-…@widget.sabrly.invalid` an (Zugang im eigenen Dokument `wid` `{u,e,p,t}`). Dort liegen `auszug` `{j: JSON-Text, at}` (schreibt nur Sabrly) und `ein` `{o:{Kennung: JSON-Text}}` (Eingang, schreibt das Widget).
-  Alle Widgets teilen sich ein Hilfskonto. „Alle Widgets trennen“ löscht es samt Daten und wechselt den Zugang zum Stummschalten (`w` im Dokument `push`, siehe `mitteilungen.md`). `firestore.rules` blieb unverändert.
+  Alle Widgets teilen sich ein Hilfskonto. „Alle Widgets trennen“ löscht es samt Daten und wechselt den Zugang zum Stummschalten (`w` im Dokument `push`, siehe `mitteilungen.md`). Hilfskonten dürfen laut `firestore.rules` nur `auszug`, `ein` und `brief` schreiben.
 - **Verbinden:** Widget legt einen Briefkasten `k-<code>@widget.sabrly.invalid` an und zeigt den Code (8 Zeichen); in Sabrly eingeben (Einstellungen → Widgets); Sabrly legt den Schlüssel hinein; Widget holt ihn („Code eingegeben“) und löscht den Briefkasten. Nach 15 Min. räumt Sabrly auf.
   Zugangsschlüssel entstehen erst zur Laufzeit im `storage` des Widgets, **nie** im Code oder in `state`.
 - **Eingang:** `p_<Tag>_<0–4>` `{v,m}` · `h_<Tag>_<Habit>[#Teil]` `{v,b}` · `t_<Aufgabe>` `{v}` · `g_<Tag>_<Kennung>` `{q,a}` oder `{x:1}` = ein Glas Wasser (in Sabrly mit der Kennung `g<Kennung>`). `wNimm()` übernimmt beim Öffnen von Sabrly, jeder Haken darf mehrfach kommen; gelöscht werden nur gelesene Kennungen (Vorbedingung `updateTime`). Scheitert das Löschen, merkt `:wein` (`wSchon`), was schon übernommen ist, sonst käme Entferntes zurück. Haken für etwas, das dieses Gerät noch nicht kennt (`wFremd`), bleiben kurz liegen. Angenommen werden nur echte Tage, bis 62 Tage vor dem Tag, an dem dieses Gerät den Eingang zuletzt ganz gelesen hat (`:wam`); noch nie gelesen: 400 Tage.
