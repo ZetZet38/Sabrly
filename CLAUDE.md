@@ -19,7 +19,7 @@ Lies diese Datei zuerst. Sie enthält, was jede Sitzung braucht. Einzelheiten je
 Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, Aufgaben, Schichtkalender und Ernährung (beide abschaltbar) und Wochenrückblick. Auch Freunde nutzen die App, jeder mit eigenem Konto.
 
 - **App:** eine einzige Datei `index.html` (Vanilla JS, keine Bibliotheken), als PWA auf dem iPhone-Home-Bildschirm. Live: https://zetzet38.github.io/Sabrly/ (GitHub Pages, Branch `main`).
-- **Konto und Abgleich:** Firebase Auth + Firestore (`config.js`, `firestore.rules`; die Regeln im Repo sind nur eine Kopie).
+- **Konto und Abgleich:** Firebase Auth + Firestore (`config.js`, `firestore.rules`; die Regeln im Repo sind nur eine Kopie, live seit 26.12.2026).
 - **Mitteilungen:** eigener kleiner Dienst bei Cloudflare (`server/mitteilungen.js`, Web Push).
 - **Scriptable-Skript** `widget/sabrly-widget.js`: Mitteilungen auf dem alten Weg, Garmin-Import, kleines Status-Widget.
 - **Claude-Widgets:** fünf private Artefakte in Zeynels Claude-Konto (Gebet, Heute, Schicht, Essen, Spruch), mit Sabrly verbunden.
@@ -40,6 +40,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **Es dürfen nie Daten verloren gehen.** Geschrieben wird nur über die vorhandenen Wege: `touch(k)`, `eKeep`, `kSichern`, `setPic` … Nie ein eigenes `set` auf ein Dokument.
 - **Altes muss weiter gehen:** gespeicherte Daten in Firestore und localStorage, alte App mit neuem Dienst und neue App mit altem Dienst (sie gehen nie im selben Moment live, und manche Handys haben noch die alte App offen).
 - Firestore: keine Arrays direkt in Arrays, kein `undefined`. Darum überall Objekte in Listen.
+- **Neuer Dokumentname in Firestore:** Die Regeln lassen nur bekannte Namen zu. Erst `firestore.rules` ergänzen und von Zeynel in der Konsole veröffentlichen lassen, dann die App live stellen. Der Nachbau `fbmock.js` prüft das nicht.
 - Alle JS-Dateien teilen sich **einen Namensraum**: Ein doppelt vergebener Name heißt, dass die App gar nicht startet.
 - Tage nur mit `today()`, `kalTag()`, `addDays()` rechnen, nie mit Millisekunden.
 - In `wrangler.jsonc` Name, Klassennamen und `migrations` nie ändern: Daran hängen die Pläne aller Konten und der Schlüssel, mit dem alle Geräte angemeldet sind.
@@ -102,7 +103,7 @@ bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 
 - **Rückmeldung vom iPhone holen:** Name oben frei vom Schleier; Pausenende mit „Auch bei stummem iPhone“ hörbar, und läuft fremde Musik danach weiter; „Pause vorbei“ pünktlich, auch gesperrt; Training herunterziehen; Erinnerung ans Beenden; Scanner mit fünf Produkten.
 - **Mitteilungen direkt aus Sabrly:** Kommen sie im Alltag zuverlässig (Gebet, Training, gesperrt, Haken im Widget, Freunde), den Schalter „Zusätzlich über Scriptable“ ausmachen, danach kann das Skript bis auf Garmin weg.
-- **Claude-Widgets** neu hochladen, dann Schriftgrößen und Sperrbildschirm-Fassungen ansehen lassen.
+- **Claude-Widgets:** Schriftgrößen und Sperrbildschirm-Fassungen ansehen lassen.
 - **Schichtkalender:** Stimmt die Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027?
 - **Ernährung:** Stimmen die Portionen der türkischen Gerichte? Freiwillig: Formular „API usage“ bei Open Food Facts (macht Zeynel selbst).
 - **Gebetszeiten** reichen bis 31.12.2027.

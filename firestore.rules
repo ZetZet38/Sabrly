@@ -1,9 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Jeder Nutzer darf nur seine eigenen Daten lesen und schreiben.
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    // Jeder Nutzer liest und schreibt nur seine eigenen Daten, und nur Dokumente mit bekannten Namen.
+    // Neues Dokument in App, Skript oder Widgets: Name zuerst hier eintragen und in der Firebase-Konsole veröffentlichen, sonst lehnt der Server das Speichern ab.
+    function ich(uid) { return request.auth != null && request.auth.uid == uid; }
+    function hilfe() { return request.auth.token.get('email', '').matches('.*@widget[.]sabrly[.]invalid'); }
+    match /users/{uid}/data/{doc} {
+      allow read, delete: if ich(uid);
+      allow create, update: if ich(uid) && (hilfe() ? doc in ['auszug', 'ein', 'brief']
+        : doc.matches('state|ern|kal|pic|wid|push|lauf|notif|garmin|[me]-20[0-9][0-9]-(0[1-9]|1[0-2])'));
+    }
+    match /users/{uid}/backup/{doc} {
+      allow read, delete: if ich(uid);
+      allow create, update: if ich(uid) && !hilfe() && doc.matches('vor-ernaehrung-[a-z0-9-]{1,20}');
     }
   }
 }
