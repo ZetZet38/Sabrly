@@ -17,6 +17,9 @@ open('web_bed.html','w').write(inject(strip(src),auth,open('web_bed_tests.js').r
 open('web_wid.html','w').write(inject(strip(src),auth+open('fbrest.js').read(),open('web_wid_tests.js').read()))
 open('web_kal.html','w').write(inject(strip(src),auth,open('web_kal_tests.js').read()))
 open('web_mit.html','w').write(inject(strip(src),auth+open('pushmock.js').read(),open('web_mit_tests.js').read()))
+# merkt sich, wenn zwei Dateien dieselbe Aktion, Seite oder dasselbe Symbol vergeben: Die spätere überschreibt die frühere still
+dopp='window.__dopp=[];(()=>{const A=Object.assign;Object.assign=(t,...q)=>{if(t&&Object.keys(t).length)for(const s of q)for(const k in s||{})if(k in t&&t[k]!==s[k]&&(typeof t[k]==="function"||/^<svg/.test(t[k])))__dopp.push(k);return A(t,...q)}})();'
+open('web_kaa.html','w').write(inject(strip(src),auth+dopp,open('web_kaa_tests.js').read()))
 open('web_auth.html','w').write(inject(strip(src),'',open('web_auth_tests.js').read()))
 for t in ['aufgaben','statistik','heute']:
     open('web_nav_'+t+'.html','w').write(inject(strip(src),auth+'window.__WANT="'+t+'";',open('web_nav_tests.js').read()))

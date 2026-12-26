@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="d77930a1fa">
+<meta name="fassung" content="9881952bac">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -740,6 +740,63 @@ html.zu :is(.wrap,.tabbar,#wbar){visibility:hidden}
 .feier .ft{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:ein .4s 1s ease-out both}
 .feier .ft b{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em}
 .feier .ft span{font-size:15px;font-weight:550;color:rgba(255,255,255,.94)}
+/* Kaaba-Kompass: liegt als eigene Fläche über Kopf und Blatt, damit die Farbe den ganzen Schirm trägt */
+.pray-h .r{margin-left:auto}
+.pray-h .kn{flex:none;position:relative;align-self:center;width:28px;height:28px;margin:-5px -2px -5px -2px;border-radius:50%;display:grid;place-items:center;color:var(--py);background:rgba(255,255,255,.13)}
+.pray-h .kn::before{content:"";position:absolute;inset:-9px}.pray-h .kn svg{width:19px;height:19px}
+.wrap>.kaa{position:fixed;inset:0;z-index:18;color:#fff;--kg:#F2B530;--gold:#FFD566;overflow:hidden auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:var(--oben) max(18px,calc((100vw - 460px)/2)) calc(var(--sab) + 10px);
+  background:radial-gradient(90% 46% at 100% 6%,#7FB23A 0%,transparent 72%),radial-gradient(110% 60% at 88% 34%,#2C9150 0%,transparent 74%),radial-gradient(90% 60% at 0% 100%,#0A3D2B 0%,transparent 80%),#0F5C3B}
+html[data-theme="dark"] .wrap>.kaa{background:radial-gradient(90% 44% at 100% 4%,#3D7A33 0%,transparent 72%),radial-gradient(110% 60% at 88% 34%,#17613A 0%,transparent 74%),radial-gradient(90% 60% at 0% 100%,#04231A 0%,transparent 80%),#0A3B27}
+/* getroffen: Gold steigt auf */
+.wrap>.kaa::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(90% 46% at 100% 6%,#D9B32E 0%,transparent 72%),radial-gradient(110% 62% at 84% 36%,#5E9A3C 0%,transparent 76%),radial-gradient(90% 60% at 0% 100%,#0A3D2B 0%,transparent 80%),#14663F}
+html[data-theme="dark"] .wrap>.kaa::before{background:radial-gradient(90% 46% at 100% 6%,#A68318 0%,transparent 72%),radial-gradient(110% 62% at 84% 36%,#3F7330 0%,transparent 76%),radial-gradient(90% 60% at 0% 100%,#04231A 0%,transparent 80%),#0D4A2E}
+.wrap>.kaa.da::before{opacity:1}html[data-motion="an"] .kaa::before{transition:opacity .35s}
+.wrap.enter>.kaa,.wrap.push>.kaa{animation:ein .3s ease-out}
+.kaa-h{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:56px;position:relative;z-index:3}
+.kaa-h h1{margin:0;font-family:var(--serif);font-weight:400;font-size:23px;text-align:center;line-height:1.1}
+.kaa-h button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;position:relative}.kaa-h button::before{content:"";position:absolute;inset:-4px}
+.kaa-h svg{width:20px;height:20px}.kaa-h>:last-child{justify-self:end}
+/* Zifferblatt */
+.kaa-s{flex:none;position:relative;width:min(346px,100%,46vh);aspect-ratio:1;margin:22px auto 0}
+.kaa-s.leer{display:none}
+.kaa-dr{position:absolute;inset:0;will-change:transform}.kaa-dr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.kaa-zg{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-top:13px solid #fff;border-bottom:0;z-index:2}
+.kaa:is(.nein,.ohne,.frag,.start,.nacht,.hoch,.ort) .kaa-zg{display:none}
+.kaa-m{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:50%;will-change:transform;font-weight:650;font-size:17px;line-height:1;color:rgba(255,255,255,.82)}
+.kaa-m[hidden]{display:none}.kaa-m.n{font-size:21px;color:#fff}
+.kaa-so{width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(15,92,59,.92)}.kaa-so svg{width:100%;height:100%}
+.kaa-ka{width:49px;height:49px;margin:-24.5px 0 0 -24.5px;background:var(--gold);z-index:1}.kaa-ka svg{width:100%;height:100%}
+.kaa.warn{--kg:#D8B98C}.kaa.warn .kaa-ka{background:#5C6B50}
+.kaa:is(.quer,.flach) .kaa-s{opacity:.45}
+/* Text darunter */
+.kaa-t{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:14px 0 12px}
+.kaa-t .z{font-family:var(--num);font-weight:600;font-size:88px;line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums;padding-left:.28em}
+.kaa-t .t{font-family:var(--serif);font-size:43px;line-height:1.02;letter-spacing:-.012em;text-wrap:balance}
+.kaa-t .u{font-size:18px;font-weight:600;margin-top:4px}
+.kaa-t .v{font-size:14.5px;color:rgba(255,255,255,.86);margin-top:3px;max-width:32ch;line-height:1.4;text-wrap:pretty}
+.kaa-t .v.e{margin-top:7px;max-width:none}.kaa-t .v b{font-weight:650;color:var(--gold)}.kaa-t .v .g{display:block;font-size:16px;color:#fff;margin:3px 0 6px}
+.kaa:is(.warn,.nein,.ohne) .kaa-t .t{color:#FFD9B0}
+.kaa-t ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left;font-size:16px;font-weight:550}
+.kaa-t li{display:flex;gap:11px;align-items:center}.kaa-t li svg{width:21px;height:21px;color:var(--gold);flex:none}
+.kaa-f{flex:none;display:flex;flex-direction:column;gap:9px}
+.kaa-z{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:10px 14px;border-radius:20px;background:rgba(0,26,16,.3);text-align:left;font-size:14.5px;line-height:1.35;color:#fff}
+.kaa-z b{display:block;font-size:15.5px;font-weight:650}.kaa-z span{color:rgba(255,255,255,.84);text-wrap:pretty}.kaa-z>div{flex:1;min-width:0}
+.kaa-z>svg{width:22px;height:22px;flex:none;color:var(--gold)}.kaa-z>div+svg{width:18px;color:#fff;opacity:.7}
+.kaa-b{width:100%;min-height:52px;border-radius:17px;background:#fff;color:#0F5C3B;font-weight:700;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:9px}.kaa-b svg{width:21px;height:21px}
+@media(max-height:700px){.kaa-s{margin-top:18px}.kaa-t{padding:6px 0 10px}.kaa-t .z{font-size:64px}.kaa-t .t{font-size:34px}.kaa-t .u{font-size:16.5px}.kaa-t ul{gap:6px;margin-top:8px;font-size:15px}}
+/* Straßenkarte */
+.wrap>.kaa.karte,html[data-theme="dark"] .wrap>.kaa.karte{background:#EEF0EA;overflow:hidden}
+.kaa-k{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kaa-k::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--sat) + 26px);background:linear-gradient(rgba(6,34,22,.55) 25%,transparent);pointer-events:none;z-index:1} /* die Uhr von iOS ist weiß */
+.kaa-kb{position:absolute;inset:0;z-index:0}.kaa-kb img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;opacity:0;pointer-events:none}.kaa-kb img.da{opacity:1}html[data-motion="an"] .kaa-kb img{transition:opacity .2s}
+html[data-theme="dark"] .kaa-kb{filter:brightness(.82)}
+.kaa-kl{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.kaa.karte .kaa-h{align-items:start;padding-top:8px;pointer-events:none}.kaa.karte .kaa-h button{pointer-events:auto;background:#fff;color:#0F5C3B;box-shadow:0 3px 12px rgba(0,30,15,.22)}
+.kaa-zo{display:flex;flex-direction:column;gap:10px}
+.kaa.karte .kaa-f{margin-top:auto;position:relative;z-index:2;pointer-events:none}.kaa-f #kktext>button,.kaa-q{pointer-events:auto}
+.kaa-q{align-self:flex-start;font-size:11.5px;color:#26382F;background:rgba(255,255,255,.88);border-radius:7px;padding:4px 8px}.kaa-q a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.kaa.karte .kaa-z{background:#0F5C3B;box-shadow:0 8px 26px rgba(0,30,15,.28)}
+.kaa-p{margin:0;font-size:16px;line-height:1.45}
 /* Training */
 .tpl-big{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%;border-radius:var(--r-lg);padding:17px 18px}
 .tpl-big b{font-size:17px}.tpl-big>span{font-size:13.5px;color:var(--muted)}
@@ -1353,6 +1410,12 @@ const ICO={
   copy:ic('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5v-2a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/>'),
   bell:ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>'),
   moon:ic('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  // Kaaba-Kompass
+  kompass:ic('<circle cx="12" cy="12" r="8.8"/><path d="M15.9 8.1l-2.3 5.5-5.5 2.3 2.3-5.5z" fill="currentColor" stroke-width="1.2"/>'),
+  karte:ic('<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/>'),
+  magnet:ic('<path d="M5 4.5v7a7 7 0 0 0 14 0v-7h-4.500v7a2.5 2.5 0 0 1-5 0v-7zM5 8.5h4.500M14.5 8.5H19"/>'),
+  acht:ic('<path d="M12 12c-2-2.6-3.5-3.8-5.2-3.8a3.8 3.8 0 1 0 0 7.6c1.7 0 3.2-1.2 5.2-3.8s3.5-3.8 5.2-3.8a3.8 3.8 0 1 1 0 7.6c-1.7 0-3.2-1.2-5.2-3.8z"/>'),
+  auto:ic('<path d="M4 16.5v-4l2-5.5h12l2 5.5v4zM4 12.5h16M6.5 16.5V19M17.5 16.5V19M7.5 14.5h.01M16.5 14.5h.01"/>'),
   sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>'),
   user:ic('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'),
   box:ic('<path d="M4 8.5h16V18a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18zM3 4.5h18v4H3zM9.5 12.5h5"/>'),
@@ -1583,7 +1646,7 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wam',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wam',':wkasten',':mit',':karte'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
     lokalDa=false;for(const k of rest)if(dSyn(k))offenMerken(k)} // jetzt ist Platz: Offenes ganz aufschreiben, die Hauptkopie gibt es nicht mehr
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
@@ -2146,6 +2209,42 @@ function kErkenne(seq,mo){const L=seq.length,K=seq.filter(x=>x!==null).length,ou
 // Plan übernehmen: m beginnt am Tag d. gilt = ab wann (der erste Plan füllt auch den laufenden Monat davor)
 function kSetzen(m,d,gilt,n){const von=gilt||[d,today()].sort()[0].slice(0,8)+'01';KAL.p=KAL.p.filter(p=>p.ab<von);KAL.p.push({ab:von,m:m.length?kDreh(m,kNr(von)-kNr(d)):[],n:n||''})}
 function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o.push(id)}
+/* Kaaba-Kompass, Rechnen: ohne Bildschirm und ohne Netz (geprüft in dev/tests/gebet/kompass.mjs).
+   Alles in Grad; Richtungen ab geografisch Nord im Uhrzeigersinn. */
+const KAABA=[21.422487,39.826206],GRAD=Math.PI/180,gUm=x=>((x%360)+360)%360,gAb=(a,b)=>gUm(a-b+180)-180; // gAb: wie weit a rechts von b liegt, −180 bis 180
+function km(a,b,c,d){const r=GRAD,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+// Richtung von [a,b] nach [c,d] auf dem kürzesten Weg (Großkreis)
+function peil(a,b,c,d){const p=a*GRAD,q=c*GRAD,l=(d-b)*GRAD;return gUm(Math.atan2(Math.sin(l)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(l))/GRAD)}
+const kaabaVon=(la,lo)=>peil(la,lo,...KAABA);
+// Stand der Sonne: h = Höhe über dem Horizont, az = Richtung (auf etwa 0,02° genau)
+function sonneBei(ms,la,lo){const n=ms/864e5+2440587.5-2451545,L=(280.46+.9856474*n)%360,g=(357.528+.9856003*n)*GRAD,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*GRAD,e=(23.439-4e-7*n)*GRAD;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),h=(((18.697374558+24.06570982441908*n)%24)*15+lo)*GRAD-ra,p=la*GRAD;
+  return {h:Math.asin(Math.sin(p)*Math.sin(de)+Math.cos(p)*Math.cos(de)*Math.cos(h))/GRAD,az:gUm(Math.atan2(-Math.sin(h),Math.tan(de)*Math.cos(p)-Math.sin(p)*Math.cos(h))/GRAD)}}
+const RAND=-.833; // so tief steht die Sonne beim Auf- und Untergang (Brechung und halbe Scheibe)
+// der nächste Auf- oder Untergang ab ms, auf die Minute; 0 = in den nächsten 26 Stunden keiner
+function sonneWende(ms,la,lo){const da=t=>sonneBei(t,la,lo).h>RAND,a=da(ms);let t=ms;for(let i=0;i<104;i++,t+=9e5)if(da(t+9e5)!==a){for(let k=1;k<15;k++)if(da(t+k*6e4)!==a)return t+k*6e4;return t+9e5}return 0}
+/* Missweisung: so weit zeigt eine Kompassnadel rechts vom geografischen Norden. World Magnetic Model 2025 von NOAA und BGS (gemeinfrei),
+   Grad 1 bis 12, je Zeile g, h und ihre jährliche Änderung in Zehntel nT. Gilt bis Ende 2029, danach neu erzeugen (dev/kompass/daten.cjs). */
+const WMM=`-293518 0 120 0 -14108 45454 97 -215 -25566 0 -116 0 29511 -31336 -52 -277 16493 -8151 -80 -121 13610 0 -13 0 -24041 -566 -42 40 12438 2375 4 -3 4536 -5495 -156 -41 8950 0 -16 0 7995 2786 -24 -11 557 -1339 -60 41 -2811 2120 56 16 121 -3756 -70 -44 -2332 0 6 0 3689 454 14 -5 1872 2202 0 22 -1387 -1229 6 4 -1420 430 22 17 209 1061 9 19 644 0 -2 0 638 -184 -4 3 769 168 9 -16 -1157 488 12 -4 -409 -598 -9 9 149 109 3 7 -607 727 9 9 795 0 0 0 -770 -489 -1 6 -88 -144 -1 5 593 -10 5 -8 158 234 -1 0 25 -74 -8 -10 -111 -251 -8 6 142 -23 8 -2 232 0 -1 0 108 71 2 -2 -175 -126 0 5 20 114 5 -4 -217 -97 -1 4 169 127 3 -5 150 7 2 -6 -168 -52 0 3 9 39 2 2 46 0 0 0 78 -248 -1 -3 30 122 1 3 -2 83 3 -3 -25 -33 -3 3 -131 -52 0 2 24 72 3 -1 86 -6 -1 -2 -87 8 1 4 -129 100 -1 1 -13 0 1 0 -64 33 0 0 2 0 1 0 20 24 1 -2 -10 53 0 1 -6 -91 -3 -1 -9 4 0 1 15 -42 -1 0 9 -38 -1 -1 -27 9 0 2 -39 -91 0 0 29 0 0 0 -15 0 0 0 -25 29 0 1 24 -6 0 0 -6 2 0 1 -1 5 -1 0 -6 -3 0 0 -1 -12 0 1 11 -17 -1 0 -10 -29 -1 0 -2 -18 -1 0 26 -23 -1 0 -20 0 0 0 -2 -13 0 0 3 7 0 0 12 10 0 -1 -13 -14 0 1 6 0 0 0 6 6 1 0 5 -1 0 0 -1 8 0 0 -4 1 0 0 -2 -10 -1 0 -13 1 0 0 -7 2 -1 -1`.split(' ').map(x=>x/10);
+function missweisung(la,lo,ms){const jahr=(ms-Date.UTC(2025,0,1))/31557600000,A=6378.137,B=6356.7523142,f=la*GRAD,s=Math.sin(f),c=Math.cos(f),N=A*A/Math.hypot(A*c,B*s),x=N*c,z=N*B*B/A/A*s,r=Math.hypot(x,z),u=Math.atan2(z,x),st=Math.max(1e-9,Math.cos(u)),ct=Math.sin(u);
+  const P=[[1]],Q=[[0]];let X=0,Y=0,Z=0,i=0; // P = Legendre nach Schmidt, Q = Ableitung
+  for(let n=1;n<=12;n++){P[n]=[];Q[n]=[];const k=(6371.2/r)**(n+2);
+    for(let m=0;m<=n;m++){
+      if(m===n){const w=n>1?Math.sqrt((2*n-1)/(2*n)):1;P[n][n]=w*st*P[n-1][n-1];Q[n][n]=w*(st*Q[n-1][n-1]+ct*P[n-1][n-1])}
+      else{const w=Math.sqrt(n*n-m*m),v=Math.sqrt((n-1)*(n-1)-m*m),p2=n>1&&m<=n-2?P[n-2][m]:0,q2=n>1&&m<=n-2?Q[n-2][m]:0;P[n][m]=((2*n-1)*ct*P[n-1][m]-v*p2)/w;Q[n][m]=((2*n-1)*(ct*Q[n-1][m]-st*P[n-1][m])-v*q2)/w}
+      const g=WMM[i]+WMM[i+2]*jahr,h=WMM[i+1]+WMM[i+3]*jahr,cm=Math.cos(m*lo*GRAD),sm=Math.sin(m*lo*GRAD);i+=4;
+      X+=k*(g*cm+h*sm)*Q[n][m];Y+=k*m*(g*sm-h*cm)*P[n][m]/st;Z-=k*(n+1)*(g*cm+h*sm)*P[n][m]}}
+  return Math.atan2(Y,X*Math.cos(u-f)-Z*Math.sin(u-f))/GRAD}
+/* Umrisse der Länder (Natural Earth 1:110 Mio., gemeinfrei), auf Zehntelgrad vereinfacht: je Ring der erste Punkt mit vier Zeichen, dann je Punkt zwei Zeichen für den Schritt. */
+const LANDZ='NEES,hmlgqltfjA1S7[dy20uxp OLEtymnmcnmuhllv2vyo l/F!0n9srelfntjjhrd(qv pEF9smyusmqlbaulanhZdjhqZuotvy@#6!xv pUGWxgrxunsiyn7slbireUimptmrvynwfuruxtr4V.uq3i ofH?moexb60m a(I?tVonnwonredCcCZjcwj%r5vrv1m,u29u42szupz8 l2I;tjxtyi0C)czXusulsssf!YsiqevijHlgjmcPnZkmfqWecwrvchMykwm3bvtvoxljho17pxcemiiuqwf1ssM1QnQmXilhEpXfcrayqwxtr1e]d)vmmzyji9x+rjux#1}035rzxzuhvsmvtvvorx34up0v3f2pow29!uqvitws.f2tvlghlZ)d(cxty)o3w,uttlxa jiJZhpvz9z4qUg jTJtpkbocrqu#p hwJ69ptu8muj5o2kfmfvNsBxovhqx02p2m m0J.Ticwrt4psvslwqyxpwwrsi kJKJtiivcqjqsw ktKcta1ky11wzq;f:f2gsk6ktlhpsjzkwfwqqm5iimVwX!dvckriinashygsondquyxti9Pzb0jkoyiv8tptbqmwhsmv9v6m jqK2igjoHqojzhwu8uqllsdg0donzeqkknmtvygmotrujwr0jnrQkomttzo0mqnx2?zx!m2q0x j@Kzpilrpjulnpmwn3syturkwp hUJ*fqV7a%Z%j6K;pv%n:L1q#Wmi0mvexpvj i3K61hepnahjlRptfmmweuemmvbrp3g1pzrzwxxnyssy6u]^uqwh5kpmjqsljmkhxh j2Lmrenhm0mltinmewnxtvkunmlrjks12xtlytsvxqpyyl egLQhomyo4u6xl0Yog jeL5gdkxuwrwwqokyz jtL?teitthlnqxnrowwpqukyzp jDM1wntttcoikmqa0q3lrdivmwomjwcruwntpmlwo4umu* MqM*+n7gmmTrmjgwboktru7nutlykr h(M3ilitpz6xwqsm L5NKum0r8dzopn5mimOqxvgtkzkqRwmsusgrdihq2z5u jCNKlilypywzyyvn kyOlsnkkmtiiktv1wouv W#O[madvcvsv WAPWwjpdhnmto8 lcO*mislljdmYpcfjtqyBj0ijaklluszktmx0t%8!t1o08xl!4x2o2uw1svcqihg l5P0xoxusfcnhgaxlffqo0vx1rw% GxQJUtd0fsny+l OjQfjhxtwonn(mnjxsvelifrsyosehkqxvgsMqptwumsyw065zvq l2Qf1Zbtkczfqjiwkjo.sxr4kzr4zvmuvs UMQvYkcry1l0#2zr0kljsj UyRYfg#roihh0p0dxpza2opkknulhlHpklUq50zsasnu1tkvsx5pswjwesntuuntklq0kvu0yy LCSJslvs.hql5nhnbtkuSgmvdpyvv7 TVSRoj1jdjEhBv0uUv8sqtVswx6r5j5w3n6v AASq+h*hpkxnny,o!hglapphmoMwovUqltsueovlkmdldr!aojYsFiMcmmcxQiluhlcsbZrm1opcgpmiumZkmfbonfchj%j%v4zwqu6t,5+5y5epkhQfi3QmRayjFnqxbsdlMrJnHVGU6pvk0owv1p4frhiglOXVJNckkqkvTcngUfpk0k1YqemlQjr3l0ysjylsmokuvwrzgtKgvvouywkvQagpllwkyoqlyo1x6mrkcoXY0l7PqikoyhmakpSGOZfpklmtkmSjmflqnxtuctYgihoj7S5cuXpZCLmwtxaxh6huhqsyhqhAxqwY*XukrVxbjpV6e*p2a9okovx:mwr1d^Yeett3ozi2stksjyg#hqogdtpmXoqillcjNRqmXjnitVmhqZkpmitnhnihhzZ^l9h4m,l,ckjrd2uuntX1g5SpRoBwm3lrYkK4c%lpjtnmkryT4gpixfs2wooeuk%r)(qbuj9k1ddXjopdfnnjgnqmNioiQhhjLjkkbph+r6Y,Y8q3k1gwk3Y*lqt4gXb(7E6Uoi4fwIzkzV{Hqmkn4dvq=y;ypcbEYQfdHQbWdhfVlerkwnoZ3TtDjckkVhQUpjzapWNatlmVSOXZSfKqMhczn3tsqxb(b(m*l*R{o4w(4)r3i5twd[L_0}d7cneoa!aqTiSiQvIiU5U4lvn1a!Y3p4h114u!o!izrzxyt0zyx887zr#8o3v4)507]k]4^r0u#o1vxoqlzslltjphklrlwqwj]ivh?f0xnytu4w4otm7ntn3q)j#xxotlsu6nyv4:r2nvuubrjkbpivfromjogwfqd5vykv1z5rux9p)z7q:f#r2vrvowS3S3xsyylu4xBgqk5oomSjkssugt1wnsasqugpfaipoehfugznooepeinwereoxklpkqlvooyfmo0iqlhstlkpuhjqiuk5Z!r4H8ixnzkrnmntsvirinqitl*Vyqtnno+domcwmkxmpllplimpu1j0Y2bva2n0dvSdXtbnpehjdofZukifjojjTqgilrkzSqr4jux#o8mu4x:p/ovws!Y6bupx3s7nn2zl(yty%xz5)w0oxvj5q0uw#wniwmdgth0oqm6v6j@1#lsv4to6vwzuyiyqt4gspw+u#p1vgvQnQmazs0mzuw_9pucvZngjskGZjc7ehffnhQerkieqX@kwWedocvj?-3,2%7#6%0%0^u5y]s:jdn1k0t|g|gymqjflanQtQt6jrb#lrukvxt)kytkx(09mvxiwvwjw-mvlepqkxn6ssw-x-xypgk2p|y1k2wfwwu.m*j*jxvfyeruuk18zxzxs,oskgixntjoc1kSV1p5w20kvuxfrovy0dy8xoxvrvkmg1plx7u#q8khzp0;s:riw2w.u-tts@p%v9q2z)u7ncn(psl_s/holUlTk,mzsvj#v;osl}prx]p6kvkkm2i6m006m7t9mxt7piz4u/o/o/ozk+i/r/qympi2n@r?r8h2tixvu+p+p a3PXvjynipjcte6j5o6vq8ittxjqsz0nyug1iopin7etg50pqx7rszoxYrHcggzhpj KjSvqg3y2jnj0j76r1.o3lrlikxlplXjcpftbYejcpimpkfodigflW5pzZ4s/g.g,opitgxf5gytv1l5jw6u74pxjzex21i)xt,mzs)d8qtVzoxk5w65;Jmj%f(kui1lreLgehKqKqijdmQTys63#y5rzlhkwX3l7s01qjxmUiUieijrpz8yPornLfkjpjtluqpttopnFj8qVpnntpojjikwufiesxluoyrgjrxnwTjiPdUVqc2LnZiqlxe!sxove0gldyOpmpuhgojqjwUqOcihtbiH6L9e)w2wv7;vtjieodlspWlkyo:t6jsgkK6Vyo8y-g1ys2wv5r62xnnklptglluiuqtym12upuuutjxpxi!q3lwv)rintl6lri6kwjql4i:o1m2euqyTvorjiitn8pqgyw.gvlok2t9l5q-X6numvYmZGBnSnSlZgdpghlokQmMbhgmOYTaebUfkdraukwpl3hojxmplhdblLpsXknfohumnrgxnvutkZhmbhqiknj0j0omhekkeditfwkdrdkohmpH6mxtwlwp7u01ybtzyt72mv#jtndksw=vwm#urz)z(p@w3u:u:p6o5gvpuU4T4myrtZ;Y:b1uul06!ovmlkvr1tsv72wptursyvry1mtq+jyowsshxlphivkhnowmpoufqjtpxc0plktqzorssW8urotgpPxU7dwXlI3H3W6ovtrrzj4S)huqyN+h%iuhsra:HzSvqyhkknwX3p3O7vquzd0Y?e0VwX.X-s7nyw,i,6ovhttl6O4YukzswdvoyexqvbxozdykzRrJ3PwcpLzfosjFiovv01tntIXxlhiVjnmblnlKiKi/52r.6x3bpkmkvnnmvamrzkudobxpwju565qyu5toulsxuWlUrctZ0[zyqpl#qF9cuwv8q2vtv0u^v5w5nym#rpo6o[p@p[k@j#x5p:xxmxstv(g4xri6v2p_i)p3lcl8o[t0k1vguwu#r8i1r7l:sowzs6mqhwyyqv0T0r12x(k4fhl H4S|lm(t3l2vzmyhvuj0zr#lzZ@gpmapwmnnTsSrLnLnkvUsey*s)sPrOqlu(uJt51,w K;S}yjzy+v7fok/x[grl9t0j=izhYl_h5h5qnjZeO4dppk-dwgnjE0+YSvSvevttN0qnNohuxx_snt65ouXzVtxsO1TlFuFtiu0ucqn0yz0u+t JWTE/qtngl6mohZmB2qt#pfx KIS^fifrkyqvvv0s{obh G]S)QlluTw!8gw?r_o#jFgdj l,TWiiQpPpWxvw3s JpThymldPrqvaqpx IeTcum9sslklFnFnot#vUpTpcs(3;l:lczzu0p b1S7ErnuYtpv0spw!yhs)ynv-w-w@t@txmGkFkLgLXsh J]Tl:nznnm8l|r{q0mtmjoEpEoVsUsl1guKvuu HkTqpjimUnUncs7y#w XFT#;jRmliholieqVwztbtWziy-tvn4qut5r X?T-!nbkNpUtTsfu:t gvT3SrRqZuixds)v(v%j#i K-T#2mKgYpVrfvrtytMtkv4x0rms(r3k=m M|UL)p)p8nqoNmNl%qChZiOoNn4pjoylUkUj9oqoPkMrNrMrpv8slx=mdxZs+wttcumw@o6uNqNqYuU0:u/u(myw:s R*UP;m:mXmNpNpNp@r:n9tymfl]u]t/owmTlTlKp(pWdqe2kKm9lshfq3hUp2mmnOo3jqmWuln,itiZoWztkek|pPiPiBmScUjIlhjqjlkaiuigYcpbzWqhvj0Z2j6czuxju025tw2Qketpxuv/oQzYs1zQ#duquPwGqGqNz(s(sAsTuru^v]vuuPt.w.wmv(s:r:r1n+v/n.mSvru?w@q3t@r';
+let LANDM=['',''];
+// Rund um die Stadt gezeichnet, abstandstreu: Jede Richtung auf der Scheibe ist die echte. Die Stadt liegt in der Mitte, die Kaaba auf dem Rand (Halbmesser 100).
+function landBild(la,lo){const key=la+','+lo;if(LANDM[0]===key)return LANDM[1];
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#%()*+,-./:;=?@[]^_{|}~',H=(A.length-1)>>1,V={};for(let i=0;i<A.length;i++)V[A[i]]=i;
+  const D=km(la,lo,...KAABA),p=(x,y)=>{const r=Math.min(170,km(la,lo,y/10,x/10)/D*100),b=peil(la,lo,y/10,x/10)*GRAD;return [r*Math.sin(b),-r*Math.cos(b),r]};let s='';
+  for(const z of LANDZ.split(' ')){const v=i=>V[z[i]];let x=v(0)*A.length+v(1)-1800,y=v(2)*A.length+v(3)-900;const L=[p(x,y)];for(let i=4;i<z.length;i+=2){x+=v(i)-H;y+=v(i+1)-H;L.push(p(x,y))}
+    if(L.some(q=>q[2]<104))s+='M'+L.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'}
+  LANDM=[key,s];return s}
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
@@ -2165,7 +2264,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const c=e.cloneNode();c.removeAttribute('id');c.classList.add('alt');c.dataset.tone=alt;e.before(c);
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
-function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact,.kaa')));view.append(b,...K.filter(e=>e.matches('.eact,.kaa')))}
 // Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
 const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 // Lässt sich eine Seite nicht zeichnen, bleibt der Rest von Sabrly bedienbar. Der Fehler selbst geht nicht unter: render() meldet ihn der Konsole.
@@ -2174,7 +2273,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
-  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
+  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();kaHoeren();return}
   UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
@@ -2182,7 +2281,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();kaHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
   const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
@@ -2572,7 +2671,7 @@ function loadCity(id){if(!id)return;id=+id;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
     if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
 let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
-function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
+function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id);kaHolen()}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
   const b=z.days[addDays(d,1)]||a;return {s:a+'|'+b.slice(0,4),c:c.id}}
@@ -2616,7 +2715,7 @@ function sunPath(pd,d){const R=15,Y=PY.map(y=>y+R),P=[[0,Y[0]+4],...Y.map((y,i)=
 function fajrFrueh(d){const n=addDays(d,1);if(d!==today()||n>kalTag())return null;const pn=prayerDay(n);return pn&&nowMin(n)>=pn.z.F?{n,tk:pn.items[0].tk,it:pn.items[0]}:null}
 function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kalTag();const nf=fajrFrueh(d),h=prayerHead(nf?nf.n:d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
-  return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
+  return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}${d===today()?`<button type="button" class="kn" data-a="kaaba" aria-label="Kaaba-Kompass">${ICO.kompass}</button>`:''}</div>
     <div class="pcols">${sunPath(pd,d)}${pd.items.map(x=>{const neu=nf&&x.i===0,it=neu?nf.it:x,dt=neu?nf.n:d,i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk; // läuft schon das nächste Fajr, meint der Kreis dieses
       return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${esc(pd.x.id)}" data-d="${dt}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
     ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
@@ -2649,7 +2748,6 @@ function loadOrte(){if(ORTE)return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
     for(const c of j.countries)for(const s of c.states)for(const x of s.cities)L.push({id:x[0],name:x[1],state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(x[1])});
     ORTE=L;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
 const pnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const fullVal=x=>x.freq==='daily'&&x.labels?.length?x.labels.map((_,i)=>i):tgt(x);
 function stepVal(x,d){
   if(x.freq==='daily'&&x.labels?.length){const r=hraw(x,d),a=Array.isArray(r)?[...r]:[];const nx=x.labels.findIndex((_,i)=>!a.includes(i));return nx<0?[]:[...a,nx].sort((p,q)=>p-q)}
@@ -4438,6 +4536,158 @@ Object.assign(ACT,{
 HAPTIC.add('pnsc');
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.sabrly==='link')pnLink()});
 setInterval(()=>{if(!document.hidden)pnBald(700,0)},18e5);
+/* Kaaba-Kompass: Seiten „kaaba“ (Kompass), „kaabas“ (mit der Sonne) und „kaabak“ (Straßenkarte). Gerechnet wird in kompass-daten.js.
+   Grundsatz: nie überzeugt falsch. Gezeigt wird nur, was der Sensor als gültig meldet, immer mit seiner Genauigkeit; darüber hinaus eine Warnung und was hilft.
+   iPhone: webkitCompassHeading zeigt magnetisch Nord (darum + missweisung), webkitCompassAccuracy −1 heißt ungültig. Andere Handys: deviceorientationabsolute, ohne Angabe der Genauigkeit. */
+const KAFREI=20,KANAH=50; // so viel Grad Abweichung sind beim Gebet erlaubt; näher als so viele km an der Kaaba reicht die Stadt als Standort nicht
+// erl: '' | frage | ja | nein | ohne · hd = wohin die obere Kante zeigt (geografisch, geglättet), roh = zuletzt gemessen, g = Genauigkeit, ung = Sensor meldet sich als ungültig, kipp = Neigung, z = letzte Meldung
+const KO={erl:'',hd:null,roh:0,g:null,ung:0,kipp:0,z:0,seit:0,an:0,takt:0,l:'',raf:0,dt:0,re:1,o:null};
+
+/* --- Ort: die eingestellte Stadt (unterwegs die dortige). Ihre Lage steht in orte.json und bleibt danach auf dem Gerät, damit der Kompass ohne Netz rechnet --- */
+const kaMerk=(id,v)=>{try{if(v)localStorage.setItem('sabrly-ort:'+id,JSON.stringify(v));else{const p=JSON.parse(localStorage.getItem('sabrly-ort:'+id)||'null');return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?p:null}}catch(e){}return null};
+function kaOrt(){const c=cityFor(today());if(!c)return null;const x=ORTE&&ORTE.find(o=>o.id===+c.id&&o.lat!=null),p=x?[x.lat,x.lon]:kaMerk(c.id);if(!p)return {id:c.id,n:c.name,la:null};
+  return {id:c.id,n:c.name,la:p[0],lo:p[1],q:kaabaVon(...p),km:Math.round(km(...p,...KAABA)),d:p[0]>47.2&&p[0]<55.1&&p[1]>5.8&&p[1]<15.1}} // d = in Deutschland, nur dort gibt es die Straßenkarte
+const kaGeholt=new Set();
+function kaHolen(neu){const P=PS();if(!P.on)return;const L=[P.city,P.travel].filter(c=>c&&!kaMerk(c.id)&&(neu||!kaGeholt.has(c.id)));if(!L.length)return;for(const c of L)kaGeholt.add(c.id);
+  loadOrte().then(()=>{for(const c of L){const o=ORTE.find(o=>o.id===+c.id);if(o&&o.lat!=null)kaMerk(c.id,[o.lat,o.lon])}KO.o=null;kaMalen()}).catch(()=>{for(const c of L)kaGeholt.delete(c.id);if(neu)toast('Das hat nicht geklappt. Bist du online?')})}
+const kaAn=()=>!!(PS().on&&prayerHabit()&&cityFor(today()));
+
+/* --- Sensor --- */
+// iOS fragt nur direkt im Tipp und bei jedem Start der App neu; nach „Nicht erlauben“ erst wieder, wenn Sabrly ganz geschlossen war
+function kaFragen(){if(KO.erl==='ja'||KO.erl==='frage')return;const D=window.DeviceOrientationEvent;if(!D){KO.erl='ohne';return}
+  if(typeof D.requestPermission!=='function'){KO.erl='ja';return}
+  KO.erl='frage';let p;try{p=D.requestPermission()}catch(e){p=Promise.reject(e)}
+  Promise.resolve(p).then(r=>{KO.erl=r==='granted'?'ja':'nein'},()=>{KO.erl=''}).then(kaHoeren)}
+const kaQuer=()=>{const w=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:0;return w!==0};
+function kaEv(e){let h,g=null;if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading;g=e.webkitCompassAccuracy;if(!(h>=0&&g>=0))h=null}
+  else if((e.type==='deviceorientationabsolute'||e.absolute===true)&&typeof e.alpha==='number')h=360-e.alpha;else return;
+  KO.z=Date.now();KO.kipp=Math.max(Math.abs(e.beta||0),Math.abs(e.gamma||0));const o=KO.o||(KO.o=kaOrt());if(!o||o.la==null)return;
+  if(h==null){KO.ung=1;KO.hd=null;kaMalen();return}
+  KO.ung=0;KO.g=g==null?null:Math.max(5,g);KO.roh=gUm(h+missweisung(o.la,o.lo,NOW())); // unter 5° ist kein Handy
+  if(KO.hd==null||RM()){KO.hd=KO.roh;kaMalen()}else if(!KO.raf){KO.dt=performance.now();KO.raf=requestAnimationFrame(kaLauf)}}
+function kaLauf(t){KO.raf=0;if(KO.hd==null||!KO.an)return;const r=gAb(KO.roh,KO.hd);if(Math.abs(r)<.05)KO.hd=KO.roh;else{KO.hd=gUm(KO.hd+r*(1-Math.exp(-Math.min(64,Math.max(1,t-KO.dt))/70)));KO.raf=requestAnimationFrame(kaLauf)}KO.dt=t;kaMalen()}
+// läuft nur, solange die Seite offen und zu sehen ist. render() ruft das nach jedem Zeichnen auf
+function kaHoeren(){const p=MODE!=='auth'&&UI.page?UI.page.t:'',hier=(p==='kaaba'||p==='kaabas')&&!document.hidden,an=hier&&p==='kaaba'&&KO.erl==='ja';
+  if(an!==!!KO.an){KO.an=an?1:0;for(const t of ['deviceorientation','deviceorientationabsolute'])window[an?'addEventListener':'removeEventListener'](t,kaEv);KO.hd=null;KO.ung=0;KO.l='';KO.seit=Date.now();if(!an&&KO.raf){cancelAnimationFrame(KO.raf);KO.raf=0}}
+  if(hier!==!!KO.takt){if(hier)KO.takt=setInterval(kaTakt,700);else{clearInterval(KO.takt);KO.takt=0}}
+  KO.o=null;if(hier)kaMalen();if(p==='kaabak')kkAn();else kkAus()}
+function kaTakt(){if(KO.an&&KO.hd!=null&&Date.now()-KO.z>3000){KO.hd=null;KO.seit=Date.now()}KO.o=null;kaMalen()} // schweigt der Sensor, gilt seine letzte Richtung nicht weiter
+document.addEventListener('visibilitychange',kaHoeren);window.addEventListener('resize',()=>{const K=$('#kaa');if(K){K._r=0;kaMalen();kkMalen()}});
+function kaLage(o){if(!o||o.la==null)return 'ort';if(o.km<KANAH)return 'nah';if(!KO.erl)return 'frag';if(KO.erl==='nein'||KO.erl==='ohne')return KO.erl;
+  if(KO.hd==null)return KO.ung?'warn':KO.erl==='ja'&&Date.now()-KO.seit>2500?'ohne':'start';
+  if(kaQuer())return 'quer';if(KO.kipp>(KO.l==='flach'?40:50))return 'flach';if(KO.g>(KO.l==='warn'?KAFREI-2:KAFREI))return 'warn';
+  return Math.abs(gAb(o.q,KO.hd))<=(KO.l==='da'?5:3)?'da':'sucht'}
+
+/* --- Bild --- */
+const KAABAB=(b,s)=>`<path d="M-10.5 -7.500L0 -11.5 10.5 -7.500V8L0 12.5-10.5 8Z" fill="#14110C"/><path d="M-10.5 -3.600L0 -.2 10.5 -3.600V-.6L0 2.9-10.5 -.6Z" fill="${b}"/>${s?'<path d="M0 -4.200V12.5" stroke="#fff" stroke-opacity=".16" stroke-width=".9"/>':''}`;
+const kaKopf=(t,r)=>`<div class="kaa-h"><button type="button" data-a="back" aria-label="Zurück">${ICO.left}</button><h1>${t}</h1>${r||'<span></span>'}</div>`;
+const kaZeile=(i,b,s,a)=>`<${a?`button type="button" data-a="${a}"`:'div'} class="kaa-z">${ICO[i]}<div><b>${b}</b><span>${s}</span></div>${a?ICO.right:''}</${a?'button':'div'}>`;
+const kaKnopf=(a,i,t)=>`<button type="button" class="kaa-b" data-a="${a}">${i?ICO[i]:''}${t}</button>`;
+// Zifferblatt: Land, Ring und Linie drehen sich als Ganzes, Buchstaben, Sonne und Kaaba bleiben dabei aufrecht
+const kaScheibe=()=>`<div class="kaa-s" role="img" aria-label="Kompass"><i class="kaa-zg"></i><div class="kaa-dr"><svg class="kaa-la" viewBox="-150 -150 300 300"></svg><svg class="kaa-ri" viewBox="-150 -150 300 300"></svg></div>
+  ${[['N',0],['O',90],['S',180],['W',270]].map(([n,w])=>`<b class="kaa-m${w?'':' n'}" data-w="${w}">${n}</b>`).join('')}
+  <span class="kaa-m kaa-so" hidden><svg viewBox="-17 -17 34 34">${Array.from({length:8},(_,i)=>`<path d="M0 -10.500V-14" transform="rotate(${i*45})" stroke="#FFF2B8" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<circle r="7.5" fill="#FFF2B8"/></svg></span>
+  <span class="kaa-m kaa-ka"><svg viewBox="-21 -21 42 42">${KAABAB('var(--kg)',1)}</svg></span></div>`;
+function kaLand(o){return `<defs><clipPath id="kaC"><circle r="107"/></clipPath><radialGradient id="kaM"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#001A10" stop-opacity=".34"/></radialGradient></defs>
+  <circle r="107" fill="url(#kaM)"/><g clip-path="url(#kaC)"><path d="${landBild(o.la,o.lo)}" transform="scale(1.07)" fill="#fff" fill-opacity=".17" stroke="#fff" stroke-opacity=".3" stroke-width=".5"/></g>`}
+// x = {q, da, matt, keil (halbe Breite in Grad), frei (erlaubten Bereich zeigen), linie}
+function kaRing(x){const P=(r,a)=>(r*Math.sin(a*GRAD)).toFixed(2)+' '+(-r*Math.cos(a*GRAD)).toFixed(2),gold=x.matt?'#FFC98E':'#FFD566',q=x.q;let t='';
+  for(let a=0;a<360;a+=5){if(a%90<=5||a%90>=85)continue;const l=a%30===0?9:a%10===0?6:3.5;t+=`<path d="M${P(130,a)}L${P(130-l,a)}" stroke="#fff" stroke-opacity="${a%30===0?.9:.45}" stroke-width="${a%30===0?1.8:1}"/>`}
+  const [ex,ey]=P(109,q).split(' '),keil=(r,w)=>`M0 0L${P(r,q-w)}A${r} ${r} 0 ${w>90?1:0} 1 ${P(r,q+w)}Z`;
+  return `<defs><linearGradient id="kaL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${ex}" y2="${ey}"><stop stop-color="${gold}" stop-opacity=".35"/><stop offset="1" stop-color="${gold}"/></linearGradient></defs>
+  <circle r="130" fill="none" stroke="${x.da?gold:'#fff'}" stroke-opacity="${x.da?1:.32}" stroke-width="${x.da?5:1.2}" stroke-dasharray="180.2 24" stroke-dashoffset="-12"/>${t}
+  ${x.frei&&!x.da?`<path d="M${P(130,q-KAFREI)}A130 130 0 0 1 ${P(130,q+KAFREI)}" fill="none" stroke="${gold}" stroke-opacity=".62" stroke-width="4.5" stroke-linecap="round"/>`:''}
+  ${x.keil?`<path d="${keil(107,Math.min(170,x.keil))}" fill="${gold}" fill-opacity="${x.matt?.3:.2}"${x.matt?` stroke="${gold}" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 4"`:''}/>`:''}
+  ${x.linie?`<path d="M0 0L${ex} ${ey}" stroke="url(#kaL)" stroke-width="${x.da?5:3.2}" stroke-linecap="round"/>`:''}<circle r="5.5" fill="#fff"/><circle r="2.6" fill="#0F5C3B"/>`}
+const kaHilfe=()=>`<ul>${[['magnet','Hülle mit Magnet abnehmen'],['auto','Weg von Metall, Auto, Lautsprecher'],['acht','iPhone langsam in einer Acht bewegen']].map(([i,t])=>`<li>${ICO[i]}${t}</li>`).join('')}</ul>`;
+const kaUhr=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// was unter dem Zifferblatt und am unteren Rand steht
+function kaWorte(l,o,s){const grad=o&&o.q!=null?Math.round(o.q)%360:0,ort=o&&o.q!=null?`${esc(o.n)} · Kaaba bei ${grad}° · ${o.km.toLocaleString('de-DE')} km`:'',T=(t,u,v,r='')=>`<span class="t">${t}</span>${u?`<span class="u">${u}</span>`:''}${v?`<span class="v">${v}</span>`:''}${r}`,nord=`Auf der Karte ist Norden oben, die Kaaba liegt bei ${grad}°.`;
+  const zeile=s.da?kaZeile('sun','Mit der Sonne gegenprüfen','Steht sie auf dem Ring dort, wo sie wirklich steht?','kasonne'):kaZeile('sun','Mit der Sonne gegenprüfen',s.wende?`Geht wieder ab ${kaUhr(s.wende)} Uhr`:'Geht, sobald sie wieder scheint','kasonne');
+  const knopf=s.da?kaKnopf('kasonne','sun','Mit der Sonne finden'):o&&o.d?kaKnopf('kakarte','karte','Auf der Straßenkarte finden'):zeile,G=KO.g==null?0:Math.round(KO.g),a=o&&o.q!=null&&KO.hd!=null?gAb(o.q,KO.hd):0,b=Math.round(Math.abs(a));
+  if(b<170)KO.re=a<0?-1:1;
+  switch(l){
+    case 'ort':return [T('Wo liegt deine Stadt?','',`Sabrly muss einmal nachsehen, wo ${esc(o?o.n:'sie')} liegt. Dafür braucht es kurz Netz, danach nie wieder.`),kaKnopf('kaneu','','Nochmal versuchen')];
+    case 'nah':return [T('Du bist in Mekka','','So nah an der Kaaba kommt es darauf an, wo genau du stehst, und das weiß Sabrly nicht.'),''];
+    case 'frag':return [T('Kompass einschalten','',`Das iPhone fragt gleich, ob Sabrly die Ausrichtung nutzen darf. ${nord}`),kaKnopf('kafrag','','Einschalten')];
+    case 'nein':return [T('Der Kompass ist aus','',`<span class="g">Das iPhone darf Sabrly die Ausrichtung nicht geben. Schließ Sabrly ganz, öffne es neu und tippe auf „Erlauben“.</span>${nord}`),knopf];
+    case 'ohne':return [T('Kein Kompass','',`<span class="g">Dieses Gerät sagt Sabrly nicht, wohin es zeigt.</span>${nord}`),knopf];
+    case 'start':return [T('Einen Moment','',ort),zeile];
+    case 'quer':return [T('Hochkant halten','Nur dann stimmt die Richtung',ort),zeile];
+    case 'flach':return [T('Flach halten','Nur dann stimmt die Richtung',ort),zeile];
+    case 'warn':return [T('Kompass ungenau',KO.hd==null?'Zeigt gerade keine verlässliche Richtung':`Kann um ${G}° falsch sein`,'',kaHilfe()),knopf];
+    case 'da':return [T('Hier ist die Richtung',G?`auf etwa ${G}° genau`:'Wie genau, sagt dein Handy nicht',ort),zeile];
+    case 'sucht':return [`<span class="z">${b}°</span><span class="u">nach ${KO.re<0?'links':'rechts'} drehen</span><span class="v e">${!G?'Wie genau, sagt dein Handy nicht':b+G<=KAFREI?'<b>Schon im erlaubten Bereich</b>':`Auf etwa ${G}° genau`}</span><span class="v">${ort}</span>`,zeile];
+    case 'sonne':return [T('Obere Kante zur Sonne',Math.abs(gAb(s.az,o.q))<4?'Genau dort liegt gerade auch die Kaaba':'Dann zeigt die goldene Linie zur Kaaba','iPhone flach halten, Stift an die obere Kante stellen: Sein Schatten muss gerade nach unten über das Display fallen.'),
+      kaZeile('clock',`Sonnenstand ${kaUhr(NOW())} Uhr, ${esc(o.n)}`,`${s.wende?`Untergang ${kaUhr(s.wende)} Uhr. `:''}Braucht weder Sensor noch Netz.`)];
+    case 'hoch':return [T('Die Sonne steht zu hoch','','So steil fällt kaum ein Schatten. Versuch es in ein, zwei Stunden noch einmal.'),''];
+    default:return [T('Die Sonne ist weg','',s.wende?`Ab ${kaUhr(s.wende)} Uhr zeigt sie dir wieder die Richtung.`:'Sobald sie wieder scheint, zeigt sie dir die Richtung.'),o&&o.d?kaKnopf('kakarte','karte','Auf der Straßenkarte finden'):'']}}
+const kaSetz=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+function kaMalen(){const K=$('#kaa');if(!K||!UI.page||UI.page.t==='kaabak')return;const nurSonne=UI.page.t==='kaabas',o=KO.o||(KO.o=kaOrt()),da=!!o&&o.la!=null,ms=NOW(),s=da?sonneBei(ms,o.la,o.lo):{h:-9,az:0};
+  s.da=s.h>RAND;if(da&&(K._w==null||ms>=K._w||Math.abs(ms-K._m)>9e5)){K._w=sonneWende(ms,o.la,o.lo)||Infinity;K._m=ms}s.wende=K._w===Infinity?0:K._w;
+  let l=kaLage(o);if(nurSonne&&l!=='ort'&&l!=='nah')l=!s.da?'nacht':s.h>75?'hoch':'sonne';KO.l=l;
+  const [t,f]=kaWorte(l,o,s),lebt=['sucht','da','warn','quer','flach'].includes(l)&&KO.hd!=null,hd=l==='sonne'?s.az:lebt?KO.hd:0,matt=l==='warn',ohne=l==='ort'||l==='nah';
+  if(K.className!=='kaa '+l)K.className='kaa '+l;const E=c=>K.querySelector('.kaa-'+c);kaSetz(E('t'),t);kaSetz(E('f'),f);if(K._l!==l){K._l=l;E('t').setAttribute('aria-live',l==='sucht'?'off':'polite')}
+  const D=E('s');D.classList.toggle('leer',ohne);D.setAttribute('aria-label',da?`Die Kaaba liegt von ${o.n} aus bei ${Math.round(o.q)%360}°`:'Kompass');if(!da)return;
+  const L=E('la'),ok=o.la+','+o.lo;if(L._o!==ok){L._o=ok;L.innerHTML=kaLand(o)}
+  const x={q:+o.q.toFixed(1),da:l==='da',matt,keil:lebt&&l!=='quer'&&l!=='flach'?Math.round(KO.g||15):0,frei:l==='sucht',linie:!(matt&&KO.hd!=null)},xs=Object.values(x).join();if(K._x!==xs){K._x=xs;E('ri').innerHTML=kaRing(x)}
+  const r=K._r||(K._r=D.offsetWidth*130/300),setz=(e,w)=>{e.style.transform=`rotate(${(w-hd).toFixed(2)}deg) translateY(${-r.toFixed(1)}px) rotate(${(hd-w).toFixed(2)}deg)`};E('dr').style.transform=`rotate(${(-hd).toFixed(2)}deg)`;
+  const so=E('so');so.hidden=!s.da;setz(so,s.az);setz(E('ka'),o.q);
+  K.querySelectorAll('[data-w]').forEach(e=>{const w=+e.dataset.w;e.hidden=Math.abs(gAb(w,o.q))<15||s.da&&Math.abs(gAb(w,s.az))<13;setz(e,w)})}
+const kaSeite=(t,r)=>`<div class="kaa start" id="kaa">${kaKopf(t,r)}${kaScheibe()}<div class="kaa-t"></div><div class="kaa-f"></div></div>`;
+const kaWeg=()=>{UI.page=null;UI.stack=[];return ({habits:vHabits}[UI.tab]||vHeute)()};
+function pKaaba(){if(!kaAn())return kaWeg();const o=kaOrt();return kaSeite('Kaaba',o.d?`<button type="button" data-a="kakarte" aria-label="Straßenkarte">${ICO.karte}</button>`:'')}
+function pKaabaS(){return kaAn()?kaSeite('Mit der Sonne'):kaWeg()}
+
+/* --- Straßenkarte: basemap.de, Dienst von Bund und Ländern. Kostenlos, ohne Schlüssel, nur Deutschland, Quellenvermerk ist Pflicht (CC BY 4.0).
+   Geladen wird erst nach dem Ja (je Konto und Gerät) und ohne Herkunft (no-referrer; kein crossOrigin, sonst schickt der Browser die Adresse der App als Origin mit; Cookies für fremde Seiten sperrt Safari von sich aus). Der Dienst sieht die IP-Adresse und den Ausschnitt; ein Standort vom Handy wird nie abgefragt.
+   Wohin die Karte geschoben wurde, bleibt nur bis zum Schließen der App im Speicher. --- */
+const KKURL=(z,x,y)=>`https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/${z}/${y}/${x}.png`;
+const KK={id:0,x:0,y:0,z:16.5,F:new Map(),bild:new Map(),da:0,weg:0,ab:null}; // x, y = Mitte der Welt von 0 bis 1 (Web Mercator), z = Zoom, F = Finger
+const kkX=lo=>lo/360+.5,kkY=la=>.5-Math.asinh(Math.tan(la*GRAD))/2/Math.PI,kkLa=y=>Math.atan(Math.sinh((.5-y)*2*Math.PI))/GRAD,kkLo=x=>(x-.5)*360;
+function pKaabaK(){const o=kaAn()&&kaOrt();if(!o||!o.d||!wLok(':karte')){UI.page={t:'kaaba'};return pKaaba()}
+  if(KK.id!==o.id){Object.assign(KK,{id:o.id,x:kkX(o.lo),y:kkY(o.la),z:16.5})}KK.da=KK.weg=0;
+  return `<div class="kaa karte" id="kaa"><div class="kaa-k" id="kkarte"><div class="kaa-kb"></div><svg class="kaa-kl" aria-hidden="true"></svg></div>${kaKopf('',`<div class="kaa-zo"><button type="button" data-a="kkzoom" data-v="1" aria-label="Näher">${ICO.plus}</button><button type="button" data-a="kkzoom" data-v="-1" aria-label="Weiter weg">${ICO.minus}</button></div>`)}
+    <div class="kaa-f"><span class="kaa-q">© GeoBasis-DE / <a href="https://www.bkg.bund.de" target="_blank" rel="noopener noreferrer">BKG</a> ${new Date(NOW()).getFullYear()} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span><div id="kktext">${kaZeile('karte','Schieb dein Zuhause unter das Kreuz','Die Linie zeigt, über welche Straßen es zur Kaaba geht. Funktioniert ohne Kompass.')}</div></div></div>`}
+// Mitte des Kreuzes: zwischen Kopf und Hinweis unten
+const kkMitte=e=>{const f=$('.kaa-f',e.parentElement),u=f?f.getBoundingClientRect().top-e.getBoundingClientRect().top:e.clientHeight;return [e.clientWidth/2,Math.round((u+90)/2)]};
+function kkMalen(){const e=$('#kkarte');if(!e)return;const W=e.clientWidth,H=e.clientHeight,[cx,cy]=kkMitte(e);if(!W)return;
+  const zi=Math.max(6,Math.min(19,Math.round(KK.z+.3))),n=2**zi,g=256*2**(KK.z-zi),b=e.firstElementChild,noetig=new Set(),ox=cx-KK.x*n*g,oy=cy-KK.y*n*g; // g = Kante einer Kachel auf dem Schirm, etwas kleiner als 256: schärfer
+  for(let y=Math.floor(-oy/g);y<=Math.floor((H-oy)/g);y++)for(let x=Math.floor(-ox/g);x<=Math.floor((W-ox)/g);x++){const k=zi+'/'+x+'/'+y;noetig.add(k);if(KK.bild.has(k))continue;
+    const i=new Image();i.alt='';i.draggable=false;i.referrerPolicy='no-referrer';i.decoding='async';i._k=[zi,x,y];
+    i.onload=()=>{i._da=1;i.classList.add('da');KK.da++;kkMelden();if(!e._auf)e._auf=setTimeout(()=>{e._auf=0;kkMalen()},RM()?0:240)};i.onerror=()=>{KK.weg++;KK.bild.delete(k);i.remove();kkMelden()};i.src=KKURL(zi,x,y);KK.bild.set(k,i);b.append(i)}
+  const fertig=[...noetig].every(k=>KK.bild.get(k)?._da);
+  for(const [k,i] of KK.bild){const [z,x,y]=i._k,s=256*2**(KK.z-z),N=2**z,X=cx-KK.x*N*s+x*s,Y=cy-KK.y*N*s+y*s;
+    if(!noetig.has(k)&&(z===zi||fertig||!i._da||X>W||Y>H||X+s<0||Y+s<0)){KK.bild.delete(k);i.onload=i.onerror=null;i.removeAttribute('src');i.remove();continue} // andere Stufen bleiben, bis die neue da ist
+    i.style.cssText=`width:${(s+.5).toFixed(2)}px;transform:translate(${X.toFixed(2)}px,${Y.toFixed(2)}px);z-index:${z===zi?2:1}`}
+  // Linie und Kaaba: Web Mercator ist winkeltreu, darum liegt sie unter der echten Richtung
+  const q=kaabaVon(kkLa(KK.y),kkLo(KK.x)),s=Math.sin(q*GRAD),c=-Math.cos(q*GRAD),unten=(cy-45)*2,L=W+H,rand=[s>0?(W-44-cx)/s:s<0?(44-cx)/s:1e9,c>0?(unten-cy-6)/c:c<0?(130-cy)/c:1e9],t=Math.max(60,Math.min(...rand));
+  kaSetz(e.lastElementChild,`<g transform="translate(${cx} ${cy})"><path d="M0 0L${(s*L).toFixed(1)} ${(c*L).toFixed(1)}" stroke="#fff" stroke-opacity=".9" stroke-width="10"/><path d="M0 0L${(s*L).toFixed(1)} ${(c*L).toFixed(1)}" stroke="#C98300" stroke-width="5.5"/><path d="M0 -16V-26M16 0H26M0 16V26M-16 0H-26" stroke="#0F5C3B" stroke-width="2.5" stroke-linecap="round"/><circle r="11" fill="#fff" stroke="#0F5C3B" stroke-width="4"/><g transform="translate(${(s*t).toFixed(1)} ${(c*t).toFixed(1)})"><circle r="19" fill="#F2B530"/><g transform="scale(.92)">${KAABAB('#F2B530')}</g></g></g>`)}
+function kkMelden(){const e=$('#kktext');if(!e)return;const aus=KK.weg>2&&!KK.da;kaSetz(e,aus?kaZeile('karte','Die Karte lädt gerade nicht','Bist du online? Der Kompass und die Sonne funktionieren auch ohne Netz.','kkwieder'):kaZeile('karte','Schieb dein Zuhause unter das Kreuz','Die Linie zeigt, über welche Straßen es zur Kaaba geht. Funktioniert ohne Kompass.'))}
+const kkSetz=(x,y,z)=>{KK.z=Math.max(6,Math.min(18.7,z));KK.x=Math.max(kkX(5.6),Math.min(kkX(15.3),x));KK.y=Math.max(kkY(55.2),Math.min(kkY(47.1),y))};
+// Schieben mit einem Finger, Zoomen mit zweien. Die Stelle unter den Fingern bleibt unter den Fingern
+function kkAn(){const e=$('#kkarte');if(!e||e._an)return;e._an=1;KK.F.clear();KK.bild.clear();cancelAnimationFrame(KK.ab);KK.ab=0;kkMalen();
+  const lage=()=>{const P=[...KK.F.values()],r=e.getBoundingClientRect(),m=[0,1].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length);return {x:m[0]-r.left,y:m[1]-r.top,a:P.length>1?Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]):0}};
+  let v=null,L=null;const bald=()=>{if(!KK.ab)KK.ab=requestAnimationFrame(()=>{KK.ab=0;kkMalen()})};
+  e.addEventListener('pointerdown',x=>{if(KK.F.size>1)return;KK.F.set(x.pointerId,[x.clientX,x.clientY]);try{e.setPointerCapture(x.pointerId)}catch(f){}L=lage()});
+  e.addEventListener('pointermove',x=>{if(!KK.F.has(x.pointerId)||!L)return;KK.F.set(x.pointerId,[x.clientX,x.clientY]);v=lage();const [cx,cy]=kkMitte(e),A=256*2**KK.z,wx=KK.x+(L.x-cx)/A,wy=KK.y+(L.y-cy)/A,z=Math.max(6,Math.min(18.7,KK.z+(L.a&&v.a?Math.log2(v.a/L.a):0))),B=256*2**z;kkSetz(wx-(v.x-cx)/B,wy-(v.y-cy)/B,z);L=v;bald()});
+  const los=x=>{KK.F.delete(x.pointerId);L=KK.F.size?lage():null};e.addEventListener('pointerup',los);e.addEventListener('pointercancel',los);
+  e.addEventListener('wheel',x=>{x.preventDefault();kkSetz(KK.x,KK.y,KK.z-Math.sign(x.deltaY)*.25);bald()},{passive:false})}
+function kkAus(){if(KK.bild.size&&!$('#kkarte')){KK.bild.clear();KK.F.clear()}}
+window.addEventListener('online',()=>{if($('#kkarte')&&KK.weg){KK.weg=0;kkMalen()}});
+
+Object.assign(PAGES,{kaaba:pKaaba,kaabas:pKaabaS,kaabak:pKaabaK});
+Object.assign(ACT,{
+  kaaba:()=>{kaFragen();kaHolen(1);go({t:'kaaba'})},
+  kafrag:()=>{kaFragen();kaHoeren()},
+  kaneu:()=>kaHolen(1),
+  kasonne:()=>go({t:'kaabas'}),
+  kakarte:()=>{const o=kaOrt();if(wLok(':karte')){go({t:'kaabak'});return}
+    sheet(`<h3>Straßenkarte laden?</h3><p class="kaa-p">Die Karte kommt kostenlos von basemap.de, dem Kartendienst von Bund und Ländern. Er sieht deine IP-Adresse und welchen Ausschnitt du anschaust. Deinen Standort vom iPhone bekommt er nicht: Die Karte beginnt in der Stadtmitte von ${esc(o.n)}.</p>
+      <button type="button" class="btn pri" data-a="kkja">Karte laden</button><button type="button" class="btn" data-a="shclose">Lieber nicht</button>`)},
+  kkja:()=>{wLok(':karte','1');sheet('');go({t:'kaabak'})},
+  kkzoom:el=>{kkSetz(KK.x,KK.y,KK.z+ +el.dataset.v);kkMalen()},
+  kkwieder:()=>{KK.weg=0;KK.da=0;kkMelden();kkMalen()}});
 /* ---------- Profilbild: Foto wählen, rund zuschneiden, klein speichern ----------
    PIC (in store.js) ist ein fertiges JPEG als data:-Adresse, 320×320, etwa 15–30 KB. Es liegt in einem eigenen Dokument
    (Firestore `pic`, lokal `…:pic`), damit nicht bei jedem Haken das Bild mitgeschrieben wird. */
