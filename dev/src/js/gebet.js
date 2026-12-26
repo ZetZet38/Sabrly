@@ -97,10 +97,11 @@ function prayerLock(d,i){const P=PS();if(!P.on||!P.since||d<P.since)return '';co
   return nowMin(d)<s?`${pLabel(i)} beginnt um ${hm(s)}.`:''}
 // Liste aller Orte (gebetszeiten/orte.json)
 let ORTE=null,ORTEP=null;
-function loadOrte(){if(ORTE)return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
+// ORTE.neu: Liste mit den geprüften Lagen ("lage":2). Die alte aus dem Zwischenspeicher reicht zum Suchen, aber nicht für den Kompass; mit neu wird dann noch einmal geladen
+function loadOrte(neu){if(ORTE&&(ORTE.neu||!neu))return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
   ORTEP=fetch('gebetszeiten/orte.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const L=[];
     for(const c of j.countries)for(const s of c.states)for(const x of s.cities)L.push({id:x[0],name:x[1],state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(x[1])});
-    ORTE=L;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
+    L.neu=j.lage>=2;ORTE=L;ORTEP=null;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
 const pnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const fullVal=x=>x.freq==='daily'&&x.labels?.length?x.labels.map((_,i)=>i):tgt(x);
 function stepVal(x,d){

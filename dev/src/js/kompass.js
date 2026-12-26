@@ -7,11 +7,11 @@ const KO={erl:'',hd:null,roh:0,g:null,ung:0,kipp:0,z:0,seit:0,an:0,takt:0,l:'',r
 
 /* --- Ort: die eingestellte Stadt (unterwegs die dortige). Ihre Lage steht in orte.json und bleibt danach auf dem Gerät, damit der Kompass ohne Netz rechnet --- */
 const kaMerk=(id,v)=>{try{if(v)localStorage.setItem('sabrly-ort:'+id,JSON.stringify(v));else{const p=JSON.parse(localStorage.getItem('sabrly-ort:'+id)||'null');return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?p:null}}catch(e){}return null};
-function kaOrt(){const c=cityFor(today());if(!c)return null;const x=ORTE&&ORTE.find(o=>o.id===+c.id&&o.lat!=null),p=x?[x.lat,x.lon]:kaMerk(c.id);if(!p)return {id:c.id,n:c.name,la:null};
+function kaOrt(){const c=cityFor(today());if(!c)return null;const x=ORTE&&ORTE.neu&&ORTE.find(o=>o.id===+c.id&&o.lat!=null),p=x?[x.lat,x.lon]:kaMerk(c.id);if(!p)return {id:c.id,n:c.name,la:null};
   return {id:c.id,n:c.name,la:p[0],lo:p[1],q:kaabaVon(...p),km:Math.round(km(...p,...KAABA)),d:p[0]>47.2&&p[0]<55.1&&p[1]>5.8&&p[1]<15.1}} // d = in Deutschland, nur dort gibt es die Straßenkarte
 const kaGeholt=new Set();
 function kaHolen(neu){const P=PS();if(!P.on)return;const L=[P.city,P.travel].filter(c=>c&&!kaMerk(c.id)&&(neu||!kaGeholt.has(c.id)));if(!L.length)return;for(const c of L)kaGeholt.add(c.id);
-  loadOrte().then(()=>{for(const c of L){const o=ORTE.find(o=>o.id===+c.id);if(o&&o.lat!=null)kaMerk(c.id,[o.lat,o.lon])}KO.o=null;kaMalen()}).catch(()=>{for(const c of L)kaGeholt.delete(c.id);if(neu)toast('Das hat nicht geklappt. Bist du online?')})}
+  loadOrte(1).then(()=>{if(!ORTE.neu)throw 0;for(const c of L){const o=ORTE.find(o=>o.id===+c.id);if(o&&o.lat!=null)kaMerk(c.id,[o.lat,o.lon])}KO.o=null;kaMalen()}).catch(()=>{for(const c of L)kaGeholt.delete(c.id);if(neu)toast('Das hat nicht geklappt. Bist du online?')})}
 const kaAn=()=>!!(PS().on&&prayerHabit()&&cityFor(today()));
 
 /* --- Sensor --- */
@@ -77,7 +77,7 @@ function kaWorte(l,o,s){const grad=o&&o.q!=null?Math.round(o.q)%360:0,ort=o&&o.q
     case 'start':return [T('Einen Moment','',ort),zeile];
     case 'quer':return [T('Hochkant halten','Nur dann stimmt die Richtung',ort),zeile];
     case 'flach':return [T('Flach halten','Nur dann stimmt die Richtung',ort),zeile];
-    case 'warn':return [T('Kompass ungenau',KO.hd==null?'Zeigt gerade keine verlässliche Richtung':`Kann um ${G}° falsch sein`,'',kaHilfe()),knopf];
+    case 'warn':return [T('Kompass ungenau',KO.hd==null?'Zeigt gerade keine verlässliche Richtung':`Kann um ${G}° falsch sein`,KO.hd==null?`Norden ist oben, die Kaaba bei ${grad}°`:'',kaHilfe()),knopf];
     case 'da':return [T('Hier ist die Richtung',G?`auf etwa ${G}° genau`:'Wie genau, sagt dein Handy nicht',ort),zeile];
     case 'sucht':return [`<span class="z">${b}°</span><span class="u">nach ${KO.re<0?'links':'rechts'} drehen</span><span class="v e">${!G?'Wie genau, sagt dein Handy nicht':b+G<=KAFREI?'<b>Schon im erlaubten Bereich</b>':`Auf etwa ${G}° genau`}</span><span class="v">${ort}</span>`,zeile];
     case 'sonne':return [T('Obere Kante zur Sonne',Math.abs(gAb(s.az,o.q))<4?'Genau dort liegt gerade auch die Kaaba':'Dann zeigt die goldene Linie zur Kaaba','iPhone flach halten, Stift an die obere Kante stellen: Sein Schatten muss gerade nach unten über das Display fallen.'),
@@ -89,7 +89,7 @@ function kaMalen(){const K=$('#kaa');if(!K||!UI.page||UI.page.t==='kaabak')retur
   s.da=s.h>RAND;if(da&&(K._w==null||ms>=K._w||Math.abs(ms-K._m)>9e5)){K._w=sonneWende(ms,o.la,o.lo)||Infinity;K._m=ms}s.wende=K._w===Infinity?0:K._w;
   let l=kaLage(o);if(nurSonne&&l!=='ort'&&l!=='nah')l=!s.da?'nacht':s.h>75?'hoch':'sonne';KO.l=l;
   const [t,f]=kaWorte(l,o,s),lebt=['sucht','da','warn','quer','flach'].includes(l)&&KO.hd!=null,hd=l==='sonne'?s.az:lebt?KO.hd:0,matt=l==='warn',ohne=l==='ort'||l==='nah';
-  if(K.className!=='kaa '+l)K.className='kaa '+l;const E=c=>K.querySelector('.kaa-'+c);kaSetz(E('t'),t);kaSetz(E('f'),f);if(K._l!==l){K._l=l;E('t').setAttribute('aria-live',l==='sucht'?'off':'polite')}
+  const kl='kaa '+l+(matt&&!lebt?' fest':'');if(K.className!==kl)K.className=kl;const E=c=>K.querySelector('.kaa-'+c);kaSetz(E('t'),t);kaSetz(E('f'),f);if(K._l!==l){K._l=l;E('t').setAttribute('aria-live',l==='sucht'?'off':'polite')}
   const D=E('s');D.classList.toggle('leer',ohne);D.setAttribute('aria-label',da?`Die Kaaba liegt von ${o.n} aus bei ${Math.round(o.q)%360}°`:'Kompass');if(!da)return;
   const L=E('la'),ok=o.la+','+o.lo;if(L._o!==ok){L._o=ok;L.innerHTML=kaLand(o)}
   const x={q:+o.q.toFixed(1),da:l==='da',matt,keil:lebt&&l!=='quer'&&l!=='flach'?Math.round(KO.g||15):0,frei:l==='sucht',linie:!(matt&&KO.hd!=null)},xs=Object.values(x).join();if(K._x!==xs){K._x=xs;E('ri').innerHTML=kaRing(x)}

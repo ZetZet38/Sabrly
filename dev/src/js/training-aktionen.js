@@ -164,7 +164,7 @@ Object.assign(ACT,{
   daydel:el=>{const T=TR(),i=T.days.findIndex(x=>x.id===UI.page.id);if(i<0)return;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
     const [D]=T.days.splice(i,1);touch('state');back();toast(`„${D.name}“ gelöscht`,()=>{const L=TR().days;L.splice(Math.min(i,L.length),0,D);touch('state');render()})},
-  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,K=kxVon(D.blocks[i]);if(K){go({t:'kxe',id:K.id,day:D.id,bid:D.blocks[i].id,x:clone(K)});return}go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
+  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,K=kxVon(D.blocks[i]);if(K){go({t:'kxe',id:K.id,day:D.id,bid:D.blocks[i].id,b:kxLib(K.id)&&clone(K),x:clone(K)});return}go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
   blkemomnew:()=>{const D=TDAY(UI.page.id);go({t:'blk',day:D.id,i:null,b:newEmom()})},
   blkkxnew:()=>{const o={m:'add',day:UI.page.id};go(KX().length?{t:'kxs',...o}:{t:'kxe',id:null,x:kxNeu(),...o})},
   blkmv:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,j=i+ +el.dataset.dir;if(!D||j<0||j>=D.blocks.length)return;[D.blocks[i],D.blocks[j]]=[D.blocks[j],D.blocks[i]];ssClean(D.blocks);touch('state');render()},

@@ -4,7 +4,7 @@
 
 - `state`: Habits, Einstellungen (`settings.dayStart`, `nudge:{on,at}` = tägliche Erinnerung in Minuten, `weekNotify`, `revSeen`, `tabs` = eigene Reihenfolge der Leiste …), `training`. Wird beim Laden normalisiert
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
-  **Neue Dinge aus dem Training gehören nach `settings`** (wie `settings.kx`, siehe `training.md`): Eine noch offene alte App normalisiert `training` und schreibt es ohne sie zurück; `settings` und die Monatsdokumente lässt sie heil.
+  **Neue Dinge aus dem Training gehören nach `settings`** (wie `settings.kx`, siehe `training.md`): Eine noch offene alte App normalisiert `training` und schreibt es ohne sie zurück; `settings` und die Monatsdokumente lässt sie heil, nur eine Einheit, die sie selbst bearbeitet, schreibt sie mit den Feldern, die sie kennt.
   `settings.qaus:true` = Sätze und Verse ausgeblendet (fehlt = an), gefragt wird nur in `pickQuote()`.
   Habit: `created` = zählt ab diesem Tag. Wer davor abhakt, zieht `created` vor, `c0` merkt sich dann das echte Datum (`cAb`).
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),

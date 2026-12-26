@@ -3,7 +3,8 @@
    Er liegt bei den Einstellungen und nicht in S.training, weil eine ältere App dort nur wegwirft, was sie nicht kennt, und die Einstellungen heil lässt.
    Im Trainingstag und in der gespeicherten Einheit hat er die Form eines EMOM, damit eine ältere App ihn zeigt und behält:
    Baustein {k:'emom',id:'kx:<Komplex>:<Zufall>',v:60,n,it (höchstens 6),note} ist nur Verweis und Kopie, es zählt die Bibliothek (kxVon). kxSichern hält die Kopien frisch.
-   Einheit {b:'kx:…',em:{v:60,n,it:[{e,r,k,s?}],ok},kx:{id,n,kb,kg,rest,t?}} behält Gewicht, Übungen und Runden von damals (kxEin). t = Sekunden seit Beginn je Runde. */
+   Einheit {b:'kx:…',em:{v:60,n,it:[{e,r,k,s?}],ok},kx:{id,n,kb,kg,rest,t?}} behält Gewicht, Übungen und Runden von damals (kxEin). t = Sekunden seit Beginn je Runde.
+   Bearbeitet eine ältere App die Einheit, bleiben davon nur b und em ohne s. Darum steht in b noch einmal, wie viele Kettlebells es waren und welche Übungen je Seite zählten (kxSpur): 'kx:<Komplex>:<Zufall>~2.1.4'. */
 const KXKG=[4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,36,40,44,48],KXU=12,KXRD=30;
 // Farben der Wettkampf-Kettlebells, andere Gewichte in Eisen
 const KXF={8:'#E0569B',12:'#2377D1',16:'#F0B51E',20:'#7A55C7',24:'#23905A',28:'#E56A1C',32:'#CC2F45'},kxFarbe=g=>KXF[g]||'#59635E';
@@ -18,16 +19,22 @@ function kxVon(b){if(!b||b.k!=='emom')return null;if(b.kx)return {...b.kx,rd:b.n
   const it=(b.it||[]).map(t=>({e:t.e,r:t.r})),z=String(b.note||'');return normKx([{id,n:(/„(.+?)“/.exec(z)||[])[1],kb:/ 2 × /.test(z)?2:1,kg:Math.max(0,...(b.it||[]).map(t=>+t.k||0)),rd:b.n,it}])[0]}
 // Komplex in einer gespeicherten Einheit: so, wie er damals war
 function kxEin(x){if(!x||!x.em)return null;const q=x.kx||null,id=q?q.id:kxKenn(x.b);if(!q&&!id)return null;const K=kxLib(id)||{},it=x.em.it||[];
-  return {id,n:String(q&&q.n||K.n||'Komplex'),kb:+(q||K).kb===2?2:1,kg:+(q&&q.kg)||Math.max(0,...it.map(t=>+t.k||0))||K.kg||0,rest:clampI((q||K).rest,0,1800,90),it,rd:+x.em.n||0,ok:x.em.ok.filter(Boolean).length,t:q&&Array.isArray(q.t)?q.t:[]}}
+  const m=q?null:/~([12])((?:\.\d+)*)$/.exec(x.b),se=m?m[2].split('.').slice(1).map(Number):[];
+  return {id,n:String(q&&q.n||K.n||'Komplex'),kb:+(m?m[1]:(q||K).kb)===2?2:1,kg:+(q&&q.kg)||Math.max(0,...it.map(t=>+t.k||0))||K.kg||0,rest:clampI((q||K).rest,0,1800,90),it:se.length?it.map((t,j)=>se.includes(j)?{...t,s:1}:t):it,rd:+x.em.n||0,ok:x.em.ok.filter(Boolean).length,t:q&&Array.isArray(q.t)?q.t:[]}}
+const kxSpur=x=>`${String(x.b||'kx:'+x.kx.id).replace(/~[\d.]*$/,'')}~${[x.kx.kb===2?2:1,...x.its.flatMap((t,j)=>t.s?[j]:[])].join('.')}`;
 const kxIts=K=>K.it.map(t=>({e:t.e,r:t.r,k:EXD(t.e).t==='bw'?0:K.kg,...(t.s?{s:1}:{})}));
 const kxBau=(K,id)=>({k:'emom',id:id||`kx:${K.id}:${newId()}`,v:60,n:K.rd,it:kxIts(K).slice(0,6).map(t=>({e:t.e,r:Math.min(200,t.r),k:t.k})),note:kxGlatt(`Komplex „${K.n}“ mit ${kxG(K)}: alle Übungen nacheinander sind eine Runde`)});
 function kxItem(K,b){const L=kxHist(K.id)[0];return {k:'emom',b:b||`kx:${K.id}:w-${newId()}`,kx:{id:K.id,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest},v:60,n:K.rd,its:kxIts(K),ok:Array(K.rd).fill(false),tt:[],r:0,run:false,end:0,left:null,note:'',last:L?{kb:L.kb,kg:L.kg,ok:L.ok}:null}}
-// geänderter Komplex im laufenden Training: Was schon abgehakt ist, bleibt
-function kxAuf(x,K){x.kx={...x.kx,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest};x.its=kxIts(K);x.n=Math.max(K.rd,x.ok.lastIndexOf(true)+1);x.ok=Array.from({length:x.n},(_,k)=>!!x.ok[k]);x.r=kxOffen(x)}
+// geänderter Komplex im laufenden Training: gilt für alle Runden (rd = wie viele es jetzt sind), was schon abgehakt ist, bleibt
+function kxAuf(x,K,rd){x.kx={...x.kx,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest};x.its=kxIts(K);x.n=Math.max(rd,x.ok.lastIndexOf(true)+1);x.ok=Array.from({length:x.n},(_,k)=>!!x.ok[k]);x.r=kxOffen(x)}
+// … oder erst für die offenen: Die geschafften behalten Gewicht und Übungen, der Rest steht als eigene Karte darunter
+function kxTeilen(i,K,rd){const x=UI.w.it[i],F=x.ok.flatMap((o,k)=>o?[k]:[]),rest=rd-F.length;x.kx.n=K.n;x.tt=F.map(k=>x.tt&&x.tt[k]!=null?x.tt[k]:null);x.ok=F.map(()=>true);x.n=x.r=F.length;
+  if(rest>0){const y=kxItem(K);y.n=rest;y.ok=Array(rest).fill(false);UI.w.it.splice(i+1,0,y)}}
+const kxAnders=(x,K)=>x.kx.kb!==K.kb||x.kx.kg!==K.kg||!gleich(x.its,kxIts(K));
 const kxOffen=x=>{const k=x.ok.findIndex(o=>!o);return k<0?x.n:k}; // erste offene Runde
-function kxSichern(K){const L=KX().slice(),i=L.findIndex(k=>k.id===K.id);if(i<0)L.push(K);else L[i]=K;S.settings.kx=L;TR().days.forEach(D=>D.blocks.forEach((b,j)=>{if(kxKenn(b.id)===K.id)D.blocks[j]=kxBau(K,b.id)}));touch('state')}
-// alle Einheiten mit diesem Komplex, neueste zuerst
-function kxHist(id){const L=[];for(const {d,s} of allSess('tr'))for(const x of s.x||[]){const k=x.em&&(x.kx||x.b)?kxEin(x):null;if(k&&k.id===id&&k.ok)L.push({d,s:s.id,...k})}return L}
+function kxSichern(K){const L=KX().slice(),i=L.findIndex(k=>k.id===K.id);if(i<0)L.push(K);else L[i]=K;S.settings.kx=L;TR()?.days.forEach(D=>D.blocks.forEach((b,j)=>{if(kxKenn(b.id)===K.id)D.blocks[j]=kxBau(K,b.id)}));touch('state')}
+// alle Einheiten mit diesem Komplex, neueste zuerst. Wurde mittendrin das Gewicht gewechselt, steht eine zweimal da
+function kxHist(id){const L=[];for(const {d,s} of allSess('tr'))for(const x of (s.x||[]).slice().reverse()){const k=x.em&&(x.kx||x.b)?kxEin(x):null;if(k&&k.id===id&&k.ok)L.push({d,s:s.id,...k})}return L}
 
 /* --- Texte und Zahlen --- */
 // mit festen Leerzeichen, damit eine Zahl nie allein am Zeilenende steht. Für Texte zum Kopieren: kxGlatt
@@ -72,15 +79,17 @@ function pKxe(){const f=UI.page,x=f.x,n=kxWdh(x.it),stp=(k,v,t)=>`<div class="st
   <section class="sec"><div class="sec-h"><h2>Eine Runde</h2>${n?`<span class="cnt">${n} Wdh.</span>`:''}</div>
     ${x.it.length?`<div class="list flat kxu" style="--li:0px">${x.it.map((t,i)=>{const D=EXD(t.e),z=kxZu(t);return `<div class="kxz"><input inputmode="numeric" value="${+t.r}" data-kx="r" data-i="${i}" aria-label="${D.t==='time'?'Sekunden':'Wiederholungen'} ${esc(kxN(t.e))}" enterkeyhint="done"><button type="button" class="n" data-a="kxopt" data-i="${i}" aria-label="${esc(kxN(t.e))} einstellen"><b>${esc(kxN(t.e))}</b><small class="${t.s?'an':''}">${z||'mit Gewicht'}</small></button><span class="tmv"><button type="button" data-a="kxmv" data-i="${i}" data-dir="-1" aria-label="Nach oben" ${i?'':'disabled'}>${ICO.up}</button><button type="button" data-a="kxmv" data-i="${i}" data-dir="1" aria-label="Nach unten" ${i<x.it.length-1?'':'disabled'}>${ICO.down}</button></span></div>`}).join('')}</div>`:''}
     ${x.it.length<KXU?`<button type="button" class="btn${x.it.length?'':' pri'}" data-a="tpick" data-m="kxit">${ICO.plus}Übung</button>`:''}</section>
-  ${f.nur?'<span class="hint">Gilt nur für dieses Training.</span>':f.id&&kxLib(f.id)?`<div class="stack" style="gap:10px">${f.bid?'<button type="button" class="btn" data-a="kxraus">Aus dem Tag entfernen</button>':''}<button type="button" class="btn danger" data-a="kxdel">Komplex löschen</button></div>`:''}`}
+  ${f.nur?'<span class="hint">Gilt nur für dieses Training.</span>':f.bid||f.id&&kxLib(f.id)?`<div class="stack" style="gap:10px">${f.bid?'<button type="button" class="btn" data-a="kxraus">Aus dem Tag entfernen</button>':''}${kxLib(f.id)?'<button type="button" class="btn danger" data-a="kxdel">Komplex löschen</button>':''}</div>`:''}`}
+// ohne render(), damit ein offenes Blatt offen bleibt und ein Tipp auf einen Knopf, der gerade das Feld verlässt, nicht verloren geht: nur die Stellen neu schreiben, die sich geändert haben
+function kxFrisch(...Q){const n=document.createElement('template');n.innerHTML=pKxe();for(const q of Q){const a=$('#view '+q),b=n.content.querySelector(q);if(a&&b&&!a.isEqualNode(b))a.replaceWith(b)}}
 function kxOpt(i){const x=UI.page.x,t=x.it[i];if(!t)return;UI.page.oi=i;const D=EXD(t.e);
   sheet(`<div class="psh"><h3>${esc(kxN(t.e))}</h3><span class="muted">Übung ${i+1} von ${x.it.length}</span></div><div class="list set flat"><div class="srow"><span class="sx">${D.t==='time'?'Sekunden':'Wiederholungen'} je Seite</span>${swBtn(t.s,'kxseite','Je Seite')}</div></div>
     <button type="button" class="opt" data-a="kxtausch"><span class="tx"><b>Übung tauschen</b></span>${ICO.right}</button><button type="button" class="btn danger" data-a="kxweg">Aus dem Komplex entfernen</button>`)}
 // Verlauf: jede Säule eine Einheit, jeder Punkt eine Runde, die Farbe ist das Gewicht
-function pKxd(){const id=UI.page.id,H=kxHist(id),K=kxLib(id),n=(K||H[0]||{}).n||'Komplex',C=H.slice(0,8).reverse(),mx=Math.max(1,...C.map(h=>h.ok)),ab=Math.min(25,140/mx),p=Math.max(2,Math.min(21,ab*.84)),beide=new Set(C.map(h=>h.kb)).size>1,ein=h=>beide&&h.kb===1?' ein':'',LG=[...new Map(C.map(h=>[kxG(h),h])).values()].slice(-3);
+function pKxd(){const id=UI.page.id,H=kxHist(id),nE=new Set(H.map(h=>h.s)).size,K=kxLib(id),n=(K||H[0]||{}).n||'Komplex',C=H.slice(0,8).reverse(),mx=Math.max(1,...C.map(h=>h.ok)),ab=Math.min(25,140/mx),p=Math.max(2,Math.min(21,ab*.84)),beide=new Set(C.map(h=>h.kb)).size>1,ein=h=>beide&&h.kb===1?' ein':'',LG=[...new Map(C.map(h=>[kxG(h),h])).values()].slice(-3);
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${esc(n)}</h2>${K?`<button type="button" class="r txtbtn sec2" data-a="kxedit" data-id="${esc(id)}">Ändern</button>`:'<span></span>'}</div>`;
   if(!H.length)return h+`<div class="card glass empty">${ICO.kb}<b>Noch nie gemacht</b><span class="muted">Nach dem ersten Training siehst du hier Gewicht und Runden.</span></div>`;
-  h+=`<div class="card glass"><div class="kpis kxk"><div class="kpi"><b>${H[0].kb===2?'2 × ':''}${fk(H[0].kg)}<small> kg</small></b><span>Zuletzt</span></div><div class="kpi"><b>${H[0].ok}</b><span>${H[0].ok===1?'Runde':'Runden'}</span></div><div class="kpi"><b>${H.length}</b><span>${H.length===1?'Einheit':'Einheiten'}</span></div></div></div>`;
+  h+=`<div class="card glass"><div class="kpis kxk"><div class="kpi"><b>${H[0].kb===2?'2 × ':''}${fk(H[0].kg)}<small> kg</small></b><span>Zuletzt</span></div><div class="kpi"><b>${H[0].ok}</b><span>${H[0].ok===1?'Runde':'Runden'}</span></div><div class="kpi"><b>${nE}</b><span>${nE===1?'Einheit':'Einheiten'}</span></div></div></div>`;
   if(C.length>1)h+=`<div class="card glass stack" style="gap:14px"><div class="row between"><span class="label">Runden je Einheit</span><span class="kxle">${LG.map(k=>`<span class="${ein(k)}" style="--kb:${kxFarbe(k.kg)}"><i></i>${kxG(k)}</span>`).join('')}</span></div>
     <div class="kxch" role="img" aria-label="${C.map(k=>`${fmtShort(k.d)}: ${kxG(k)}, ${kxR(k.ok)}`).join('; ')}" style="--p:${p.toFixed(1)}px;--ab:${(ab-p).toFixed(1)}px">${C.map(k=>{const d=pdate(k.d);return `<div class="${ein(k)}" style="--kb:${kxFarbe(k.kg)}"><em>${d.getDate()}.${d.getMonth()+1}.</em>${'<i></i>'.repeat(k.ok)}</div>`}).join('')}</div></div>`;
   return h+`<div class="card glass stack" style="gap:0"><span class="label" style="margin-bottom:4px">Letzte Einheiten</span>${H.slice(0,12).map(k=>`<button type="button" class="kxv" data-a="wview" data-d="${k.d}" data-id="${esc(k.s)}"><span>${fmtShort(k.d)}</span><span class="r">${kxKbs(k,26)}<b>${kxG(k)} · ${kxR(k.ok)}</b></span></button>`).join('')}</div>`}
@@ -88,8 +97,8 @@ function pKxd(){const id=UI.page.id,H=kxHist(id),K=kxLib(id),n=(K||H[0]||{}).n||
 /* --- Eingaben und Aktionen --- */
 function kxInput(el,commit){const P=UI.page,x=P&&P.t==='kxe'&&P.x,k=el.dataset.kx;if(!x)return true;
   if(k==='n')x.n=el.value.slice(0,24);
-  else if(k==='kg'){const v=pnum(el.value);if(v>0)x.kg=Math.max(1,Math.min(200,Math.round(v*4)/4));el.style.width=Math.max(2,el.value.length)+'ch';if(commit)render()}
-  else{const t=x.it[+el.dataset.i];if(t){t.r=clampI(el.value,1,999,t.r);if(commit)render()}}
+  else{const t=k==='kg'?x:x.it[+el.dataset.i],f=k==='kg'?'kg':'r',v=pnum(el.value);if(!t)return true;if(el._v==null)el._v=t[f]; // leer oder Unsinn: Es gilt, was vor dem Tippen da stand
+    t[f]=!(v>0)?el._v:f==='kg'?Math.max(1,Math.min(200,Math.round(v*4)/4)):clampI(v,1,999,el._v);if(commit){el._v=null;el.value=f==='kg'?fk(x.kg):t.r}if(f==='kg')el.style.width=Math.max(2,el.value.length)+'ch';kxFrisch(f==='kg'?'.kxsegm':'.sec .cnt')}
   return true}
 const kxNeu=()=>{const L=KX()[KX().length-1];return {n:'',kb:L?L.kb:2,kg:L?L.kg:16,rd:5,rest:90,it:[]}};
 function kxOeffne(){const f=UI.page;if(f.m!=='add'&&f.m!=='wadd')return;back();const o={m:f.m,day:f.m==='add'?f.day:null};go(KX().length?{t:'kxs',...o}:{t:'kxe',id:null,x:kxNeu(),...o})}
@@ -107,29 +116,31 @@ Object.assign(ACT,{
   kxplus:el=>{const x=curW(el);if(!x||x.n>=60)return;x.n++;x.ok.push(false);x.r=kxOffen(x);wPersist();render()},
   kxminus:el=>{const x=curW(el);if(!x||x.n<2||x.ok[x.n-1])return;x.n--;x.ok.pop();if(x.tt)x.tt.length=Math.min(x.tt.length,x.n);x.r=kxOffen(x);sheet('');wPersist();render()},
   // Stift im Training: den Komplex selbst ändern, beim Bearbeiten einer alten Einheit nur diese
-  kxset:el=>{const i=+el.dataset.i,x=curW(el);if(!x||!x.kx)return;const K=!UI.w.edit&&kxLib(x.kx.id);go({t:'kxe',id:K?K.id:null,wi:i,nur:K?0:1,x:clone(K||normKx([kxVon(x)])[0])})},
+  kxset:el=>{const i=+el.dataset.i,x=curW(el);if(!x||!x.kx)return;const K=!UI.w.edit&&kxLib(x.kx.id);go({t:'kxe',id:K?K.id:null,wi:i,nur:K?0:1,b:K?clone(K):null,x:clone(K||normKx([kxVon(x)])[0])})},
   kxd:el=>{sheet('');go({t:'kxd',id:el.dataset.id})},
-  kxedit:el=>{const K=kxLib(el.dataset.id);if(K)go({t:'kxe',id:K.id,x:clone(K)})},
+  kxedit:el=>{const K=kxLib(el.dataset.id);if(K)go({t:'kxe',id:K.id,b:clone(K),x:clone(K)})},
   kxneu:()=>{const f=UI.page;go({t:'kxe',id:null,x:kxNeu(),...(f.t==='kxs'?{m:f.m,day:f.day}:{})})},
   kxnimm:el=>{const K=kxLib(el.dataset.id);if(K)kxDazu(K,UI.page)},
   kxkb:el=>{const x=UI.page.x,n=+el.dataset.v;if(x.kb===n)return;x.it.forEach(t=>{const v=kxSeite(t.e,x.kb),z=kxSeite(t.e,n);if(v!==z&&!!t.s===v){if(z)t.s=1;else delete t.s}});x.kb=n;render()},
   kxst:el=>{const x=UI.page.x,d=+el.dataset.dir;if(el.dataset.k==='rd')x.rd=Math.max(1,Math.min(KXRD,x.rd+d));else x.kg=d>0?KXKG.find(g=>g>x.kg)||Math.min(200,x.kg+4):x.kg>52?x.kg-4:KXKG.slice().reverse().find(g=>g<x.kg)||x.kg;render()},
   kxopt:el=>kxOpt(+el.dataset.i),
-  kxseite:el=>{const t=UI.page.x.it[UI.page.oi];if(!t)return;if(t.s)delete t.s;else t.s=1;el.classList.toggle('on',!!t.s);el.setAttribute('aria-checked',!!t.s);
-    // render() schlösse das Blatt: dahinter nur die zwei Stellen neu schreiben, die sich ändern
-    const n=document.createElement('template');n.innerHTML=pKxe();for(const q of [`.kxz:nth-child(${UI.page.oi+1}) small`,'.sec .cnt']){const a=$('#view '+q),b=n.content.querySelector(q);if(a&&b)a.replaceWith(b)}},
+  kxseite:el=>{const t=UI.page.x.it[UI.page.oi];if(!t)return;if(t.s)delete t.s;else t.s=1;el.classList.toggle('on',!!t.s);el.setAttribute('aria-checked',!!t.s);kxFrisch(`.kxz:nth-child(${UI.page.oi+1}) small`,'.sec .cnt')},
   kxtausch:()=>{const i=UI.page.oi;sheet('');go({t:'pick',m:'kxit',i,q:'',mu:''})},
   kxweg:()=>{const x=UI.page.x,i=UI.page.oi,[t]=x.it.splice(i,1);sheet('');render();toast(`${kxN(t.e)} entfernt`,()=>{x.it.splice(Math.min(i,x.it.length),0,t);render()})},
   kxmv:el=>{const L=UI.page.x.it,i=+el.dataset.i,j=i+ +el.dataset.dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];render()},
-  kxsave:()=>{const f=UI.page,n=f.x.n.trim();if(!n&&!f.nur){toast('Gib dem Komplex einen Namen.');$('#kx-n')?.focus();return}if(!f.x.it.length){toast('Füge mindestens eine Übung hinzu.');return}
-    const K=normKx([{...f.x,n,id:f.id||f.x.id||'k-'+newId()}])[0],x=f.wi!=null&&UI.w?UI.w.it[f.wi]:null;
-    if(x&&x.kx&&x.kx.id===K.id){if(f.nur)K.rd=x.n;kxAuf(x,K);wPersist()}
-    if(!f.nur)kxSichern(K);if(f.m)kxDazu(K,f);else{back();toast(f.nur||f.id?'Gesichert':`„${n}“ angelegt`)}},
+  kxsave:el=>{const f=UI.page,n=f.x.n.trim();if(!n&&!f.nur){toast('Gib dem Komplex einen Namen.');$('#kx-n')?.focus();return}if(!f.x.it.length){toast('Füge mindestens eine Übung hinzu.');return}
+    if(!f.id&&!f.nur&&KX().length>=60){toast('Mehr als 60 Komplexe gehen nicht.');return}
+    let K=normKx([{...f.x,n,id:f.id||f.x.id||'k-'+newId()}])[0];const x=f.wi!=null&&UI.w?UI.w.it[f.wi]:null,L=f.b&&kxLib(K.id),v=el.dataset.v;
+    if(L&&!gleich(L,f.b)){const M=normKx([m3(f.b,K,L)])[0];if(M.it.length)K=M} // das andere Gerät hat ihn geändert, während die Seite offen war: beides gilt
+    if(x&&x.kx&&x.kx.id===K.id){const F=x.ok.filter(Boolean).length,rd=f.b&&K.rd!==f.b.rd?K.rd:x.n;
+      if(!f.nur&&F&&kxAnders(x,K)&&!v){sheet(`<div class="psh"><h3>Ab wann gilt das?</h3><span class="muted">${F===1?'1 Runde ist':F+' Runden sind'} schon geschafft.</span></div><button type="button" class="btn pri" data-a="kxsave" data-v="ab">Ab ${rd>F?'der nächsten Runde':'dem nächsten Training'}</button><button type="button" class="btn" data-a="kxsave" data-v="alle">Auch für die geschafften</button>`);return}
+      sheet('');if(v==='ab')kxTeilen(f.wi,K,rd);else kxAuf(x,K,rd);wPersist()}
+    if(!f.nur)kxSichern(K);if(f.m)kxDazu(K,f);else{back();if(v==='ab'&&UI.w&&UI.w.it[f.wi+1]?.kx?.id===K.id)wZeig(f.wi+1);toast(f.nur||f.id?'Gesichert':`„${n}“ angelegt`)}},
   kxraus:()=>{const f=UI.page,D=TDAY(f.day),i=D?D.blocks.findIndex(b=>b.id===f.bid):-1;if(i<0){back();return}const [b]=D.blocks.splice(i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{const L=TDAY(D.id)?.blocks;if(!L)return;L.splice(Math.min(i,L.length),0,b);touch('state');render()})},
-  kxdel:el=>{const id=UI.page.id,i=KX().findIndex(k=>k.id===id);if(i<0){back();return}const inTag=TR().days.filter(D=>D.blocks.some(b=>kxKenn(b.id)===id)).length;
+  kxdel:el=>{const id=UI.page.id,i=KX().findIndex(k=>k.id===id);if(i<0){back();return}const inTag=(TR()?.days||[]).filter(D=>D.blocks.some(b=>kxKenn(b.id)===id)).length;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent=inTag?`Steht in ${inTag===1?'einem Trainingstag':inTag+' Trainingstagen'}. Wirklich löschen?`:'Wirklich löschen?';return}
     const L=KX().slice(),[K]=L.splice(i,1),weg=[];if(L.length)S.settings.kx=L;else delete S.settings.kx;
-    TR().days.forEach(D=>{for(let j=D.blocks.length-1;j>=0;j--)if(kxKenn(D.blocks[j].id)===id)weg.unshift({d:D.id,j,b:D.blocks.splice(j,1)[0]});ssClean(D.blocks)});
+    TR()?.days.forEach(D=>{for(let j=D.blocks.length-1;j>=0;j--)if(kxKenn(D.blocks[j].id)===id)weg.unshift({d:D.id,j,b:D.blocks.splice(j,1)[0]});ssClean(D.blocks)});
     touch('state');UI.stack=UI.stack.filter(p=>!(p&&p.t==='kxd'&&p.id===id));back();
     toast(`„${K.n}“ gelöscht`,()=>{const L=KX().filter(k=>k.id!==id);L.splice(Math.min(i,L.length),0,K);S.settings.kx=L;for(const w of weg){const D=TDAY(w.d);if(D&&!D.blocks.some(b=>b.id===w.b.id))D.blocks.splice(Math.min(w.j,D.blocks.length),0,w.b)}touch('state');render()})}});
 ['kxok','kxdot'].forEach(a=>HAPTIC.add(a));

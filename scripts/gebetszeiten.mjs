@@ -2,7 +2,7 @@
 // Läuft täglich als GitHub Action (.github/workflows/gebetszeiten.yml). Ohne Abhängigkeiten, Node 20+.
 //
 // Ausgabe:
-//   gebetszeiten/orte.json    { countries: [{ id, name, states: [{ id, name, cities: [[id, name, lat, lon], …] }] }] }
+//   gebetszeiten/orte.json    { lage, countries: [{ id, name, states: [{ id, name, cities: [[id, name, lat, lon], …] }] }] }
 //   gebetszeiten/z/<id>.json  { id, name, region, country, checked, days: { 'YYYY-MM-DD': 'HHMMHHMMHHMMHHMMHHMMHHMM' } }
 //                             (imsak, sonnenaufgang, dhuhr, asr, maghrib, isha – Ortszeit der Stadt)
 //
@@ -126,7 +126,7 @@ async function main() {
   }
   if (!countries.some(c => c.id === 13)) throw new Error('Keine deutschen Städte gefunden – Abbruch, nichts wird überschrieben.');
   console.log('Ohne Koordinaten:', noCoords);
-  const old = await readJson('gebetszeiten/orte.json', null), orte = { countries };
+  const old = await readJson('gebetszeiten/orte.json', null), orte = { lage: 2, countries }; // lage: Stand der Koordinaten, ältere Listen nimmt der Kompass nicht (kompass.js)
   if (!old || JSON.stringify(old) !== JSON.stringify(orte)) await writeFile('gebetszeiten/orte.json', JSON.stringify(orte));
 
   const today = iso(new Date()), cut = iso(new Date(Date.now() - KEEP_DAYS * 864e5)), need = iso(new Date(Date.now() + AHEAD * 864e5));

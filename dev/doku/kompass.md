@@ -4,10 +4,10 @@ Seiten `kaaba` (Kompass), `kaabas` (mit der Sonne), `kaabak` (Straßenkarte). Sy
 
 ## Regeln
 
-- **Nie überzeugt falsch.** Gezeigt wird nur, was der Sensor als gültig meldet, immer mit seiner Genauigkeit. Sonst sagt die Seite, was los ist und was hilft (`kaLage`): keine Erlaubnis, kein Sensor, ungültig, über 20° ungenau, geneigt, quer gehalten, Stadt unbekannt, Stadt keine 50 km von der Kaaba entfernt.
+- **Nie überzeugt falsch.** Gezeigt wird nur, was der Sensor als gültig meldet, immer mit seiner Genauigkeit. Sonst sagt die Seite, was los ist und was hilft (`kaLage`): keine Erlaubnis, kein Sensor, ungültig, über 20° ungenau, geneigt, quer gehalten, Stadt unbekannt, Stadt keine 50 km von der Kaaba entfernt. Der weiße Zeiger oben ist nur da, wenn sich die Karte wirklich mitdreht; liegt sie fest, steht dabei, dass Norden oben ist.
   Schweigt der Sensor 3 s, verschwindet die Richtung.
 - **Erlaubt sind 20° nach links und rechts** (`KAFREI`, Vorgabe von Zeynel): als Bogen auf dem Ring und als „Schon im erlaubten Bereich“. Angezeigt wird trotzdem so genau wie möglich.
-- **Ort** ist die eingestellte Stadt, unterwegs die dortige, nie der Standort des iPhones. Ein paar Kilometer ändern die Richtung in Deutschland um weniger als 0,1°. Die Lage kommt aus `gebetszeiten/orte.json` und bleibt je Stadt unter `sabrly-ort:<Stadt>` auf dem Gerät, danach geht alles ohne Netz.
+- **Ort** ist die eingestellte Stadt, unterwegs die dortige, nie der Standort des iPhones. Ein paar Kilometer ändern die Richtung in Deutschland um weniger als 0,1°. Die Lage kommt aus `gebetszeiten/orte.json` und bleibt je Stadt unter `sabrly-ort:<Stadt>` auf dem Gerät, danach geht alles ohne Netz. Gemerkt wird nur aus einer Liste mit `"lage":2` (`ORTE.neu`): Der Service Worker liefert bei schwachem Netz noch die alte mit falschen Lagen. Werden Lagen berichtigt, `lage` in `scripts/gebetszeiten.mjs`, `orte.json` und `loadOrte` hochzählen und die gemerkten verwerfen.
 
 ## Rechnen (`kompass-daten.js`, ohne Bildschirm und Netz)
 
