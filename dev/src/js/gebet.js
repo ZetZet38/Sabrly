@@ -152,6 +152,7 @@ const ACT={
   qadd:()=>{const t=(UI.qDraft.t||'').trim();if(!t){toast(UI.qType==='vers'?'Gib zuerst den Vers ein.':'Gib zuerst einen Satz ein.');$('#q-text')?.focus();return}
     S.quotes.push({id:'q-'+newId(),type:UI.qType,t:t.slice(0,400),src:UI.qType==='vers'?(UI.qDraft.src||'').trim().slice(0,60):''});UI.qDraft={t:'',src:''};touch('state',200);render();toast(UI.qType==='vers'?'Vers hinzugefügt':'Satz hinzugefügt')},
   qsug:el=>{const t=QSUG[+el.dataset.i];if(!t||S.quotes.some(q=>q.t===t))return;S.quotes.push({id:'q-'+newId(),type:'satz',t,src:''});touch('state',200);render()},
+  qan:()=>{if(S.settings.qaus)delete S.settings.qaus;else S.settings.qaus=true;touch('state',200);render()},
   qdel:el=>{const i=S.quotes.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [q]=S.quotes.splice(i,1);touch('state');render();
     toast('Gelöscht',()=>{S.quotes.splice(Math.min(i,S.quotes.length),0,q);touch('state');render()})},
   ndel:el=>{const d=el.dataset.d,e=dayEnsure(d);if(!Array.isArray(e.n))return;const idx=e.n.findIndex(x=>x.id===el.dataset.id);if(idx<0)return;const [n]=e.n.splice(idx,1);if(!e.n.length)delete e.n;touch(mkey(d));render();
@@ -249,7 +250,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     L.push([el,getComputedStyle(el).position==='static'])});
   for(const [el,frei] of L){if(frei)el.classList.add('hsw-host');
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)}}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
+const HAPTIC=new Set(['asubmit','qdel','qan','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};

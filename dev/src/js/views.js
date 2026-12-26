@@ -140,7 +140,8 @@ function quoteAnim(){const q=document.querySelector('.quote');if(!q)return;const
   const A=(n,f,o)=>{if(!n)return;const a=n.animate(f,{fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)',...o});a.currentTime=el},L=q.querySelectorAll('.ql i');
   L.forEach(i=>A(i,[{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:120}));A(q.querySelector('.ql svg'),[{opacity:0,transform:'rotate(-90deg) scale(.4)'},{opacity:1,transform:'none'}],{duration:700,delay:60});
   W.forEach((w,i)=>A(w,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:560,delay:300+i*dt}));A(q.querySelector('.qs'),[{opacity:0},{opacity:1}],{duration:500,delay:420+W.length*dt})}
-function pickQuote(d){const n=S.quotes.length;if(!n)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
+// ausgeblendet (settings.qaus) heißt überall: Heute und Widgets fragen nur hier. In Mitteilungen stehen keine
+function pickQuote(d){const n=S.quotes.length;if(!n||S.settings.qaus)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
 // Wie viele geplante Tage in Folge fehlt ein täglicher Habit (bis gestern)? last = zuletzt erledigt
 function missedRun(x,t){let n=0,d=addDays(t,-1);for(let i=0;i<400&&d>=x.created;i++,d=addDays(d,-1)){if(!scheduled(x,d))continue;if(isDone(x,d))return {n,last:d};n++}return {n,last:null}}
 // Was ist liegen geblieben? Steht direkt am Habit und zählt weiter, bis er abgehakt ist – auch am 3., 10. oder 40. Tag.

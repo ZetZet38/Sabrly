@@ -324,6 +324,16 @@ await step('v7 sätze & situationen',async()=>{
   setg('squote');const did=S.quotes[0].id;click(`[data-a="qdel"][data-id="${did}"]`);await wait(500);
   ok('quote deleted',!S.quotes.find(x=>x.id===did)&&!cloud('state').quotes.find(x=>x.id===did));
   click('#toast [data-a="undo"]');await wait(500);ok('quote restored',!!S.quotes.find(x=>x.id===did));
+  // ein Schalter blendet Sätze und Verse überall aus, gespeichert bleiben sie
+  UI.page={t:'mehr'};render();const sqz=()=>q('[data-v="squote"] .sv').textContent;ok('Einstellungen zeigen die Zahl der Sprüche',sqz()===String(S.quotes.length));
+  setg('squote');const sch=()=>q('[data-a="qan"]');ok('Schalter ist von Anfang an an',!!sch()&&sch().getAttribute('aria-checked')==='true'&&!('qaus' in S.settings));
+  const vorher=JSON.stringify(S.quotes);sch().click();await wait(400);
+  ok('Schalter aus: im Konto, die Liste bleibt',sch().getAttribute('aria-checked')==='false'&&cloud('state').settings.qaus===true&&JSON.stringify(cloud('state').quotes)===vorher&&qa('.qlist li').length===S.quotes.length);
+  UI.page={t:'mehr'};render();ok('Einstellungen zeigen „Aus“',sqz()==='Aus');
+  UI.page=null;UI.stack=[];click('#tab-heute');ok('Heute ohne Spruch',!q('.quote')&&pickQuote(t)===null);
+  ok('Auszug für die Widgets ohne Spruch, mit Kennzeichen',(()=>{const o=JSON.parse(wAuszug());return !Object.keys(o.q).length&&o.qa===1})());
+  ok('eine andere Fassung lässt den Schalter stehen',normalize(cloud('state')).settings.qaus===true&&!('qaus' in normalize({settings:{qaus:0}}).settings));
+  setg('squote');sch().click();await wait(400);ok('wieder an: wie vorher',!('qaus' in cloud('state').settings)&&!!pickQuote(t)&&!('qa' in JSON.parse(wAuszug())));
   // liegen geblieben: der Hinweis zählt weiter und verschwindet erst nach dem Abhaken
   UI.page=null;UI.stack=[];click('#tab-heute');
   const keep=clone(S.habits),lk=clone(LOGS),X=normHabit({id:'h-x',name:'Dehnen',freq:'daily',target:1,created:addDays(t,-60)});

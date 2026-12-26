@@ -43,7 +43,7 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d),s=schichtKl(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
       else if(s){K.d[d]='~'+s;K.a['~'+s]={n:KSTD[s].n,k:s,c:KSTD[s].c,y:'FSN'.indexOf(s)}}else if(Object.keys(wkOf(weekStart(d))?.s||{}).length)K.d[d]='';else if(kHat()&&KAL.p[0]?.ab>d){K.d[d]='~';K.a['~']={n:'Kein Plan',k:'?',c:'t'}}
       if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
-  for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
+  for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}if(S.settings.qaus)o.qa=1; // ausgeblendet: Das Widget sagt dann, wo man sie wieder einschaltet
   if(ernOn()){const T=eSum(eList(t)),zz=d=>{const Z=eZiel(d)||{};return [Z.k??null,Z.p??null,Z.c??null,Z.f??null]};o.e={d:t,z:zz(t),s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)};
     if(ERN.z?.tr)o.e.f=Object.fromEntries(Array.from({length:13},(_,i)=>[addDays(t,i+1),zz(addDays(t,i+1))])); // eigene Ziele an Trainingstagen: auch die der nächsten Tage, falls Sabrly so lange zu bleibt
     // Wasser: Stand, Ziel, Glasgröße. i = Gläser vom Widget, die schon drin sind (0 = wieder gelöscht), damit das Widget sie nicht doppelt zählt
