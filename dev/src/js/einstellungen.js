@@ -18,7 +18,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${srow('mosque','var(--i-g)','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
     ${srow('bell','var(--i-r)','Mitteilungen',pnWert(),'data-a="spage" data-v="snotif"')}
     ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
-    ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
+    ${srow('book','var(--i-y)','Sätze und Verse',S.settings.qaus?'Aus':S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
     ${srow('cal','#07747C','Kalender',kOn()?'An':'Aus','data-a="spage" data-v="skal"','Schichtplan, Urlaub, Termine')}
     ${TR()?srow('gym','var(--i-o)','Training','','data-a="tset"'):''}
@@ -50,13 +50,15 @@ function pSPlan(){const pd=S.plan.days||{},n=Object.values(pd).reduce((a,b)=>a+b
     <div class="btns"><button type="button" class="btn pri" data-a="planapply">Übernehmen</button>${n?'<button type="button" class="btn danger" data-a="planclear">Leeren</button>':''}</div></div>
   ${n?`<div class="card glass">${[0,1,2,3,4,5,6].filter(i=>pd[i]?.length).map(i=>`<div class="pday"><b>${DN[i]}</b><ul>${pd[i].map(it=>`<li>${it.t?`<span class="num">${esc(it.t)}</span>`:''}${esc(it.x)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}`}
 function pSQuote(){const Q=S.quotes,isV=UI.qType==='vers',dr=UI.qDraft,sugs=QSUG.filter(x=>!Q.some(q=>q.t===x));
+  const aus=!!S.settings.qaus;
   return `${topbar('Sätze und Verse')}
-  ${Q.length?`<div class="card glass" style="padding:6px 16px"><ul class="qlist">${Q.map(q=>`<li><span class="qbody">${esc(q.t)}${q.src?`<small>${esc(q.src)}</small>`:''}</span><button type="button" class="nx" data-a="qdel" data-id="${esc(q.id)}" aria-label="Löschen">${ICO.x}</button></li>`).join('')}</ul></div>`:`<span class="hint" style="text-align:center">Jeden Tag steht einer davon auf Heute.</span>`}
+  <div class="list set flat"><div class="srow"><span class="sx">Anzeigen<small>${aus?'Überall aus, auf allen deinen Geräten':'Auf Heute und im Widget „Spruch“'}</small></span>${swBtn(!aus,'qan','Sätze und Verse anzeigen')}</div></div>
+  <div class="qteil${aus?' blass':''}">${Q.length?`<div class="card glass" style="padding:6px 16px"><ul class="qlist">${Q.map(q=>`<li><span class="qbody">${esc(q.t)}${q.src?`<small>${esc(q.src)}</small>`:''}</span><button type="button" class="nx" data-a="qdel" data-id="${esc(q.id)}" aria-label="Löschen">${ICO.x}</button></li>`).join('')}</ul></div>`:`<span class="hint" style="text-align:center">Jeden Tag steht einer davon auf Heute.</span>`}
   <div class="card glass stack" style="gap:12px"><div class="seg"><button type="button" class="${isV?'':'on'}" data-a="qtype" data-v="satz">Satz</button><button type="button" class="${isV?'on':''}" data-a="qtype" data-v="vers">Vers</button></div>
     <input class="tinput" id="q-text" data-qd="t" value="${esc(dr.t)}" placeholder="${isV?'Vers eingeben':'Dein Satz'}" aria-label="${isV?'Vers':'Satz'}" maxlength="400" autocomplete="off" enterkeyhint="done">
     ${isV?`<input class="tinput" id="q-src" data-qd="src" value="${esc(dr.src)}" placeholder="Quelle, z. B. Sure 94:5–6" aria-label="Quelle" maxlength="60" autocomplete="off" enterkeyhint="done">`:''}
     <button type="button" class="btn pri" data-a="qadd">${isV?'Vers hinzufügen':'Satz hinzufügen'}</button></div>
-  ${sugs.length?`<section class="sec"><h2>Vorschläge</h2><div class="card glass" style="padding:4px 16px"><div class="sugs">${sugs.map(x=>`<button type="button" class="sug" data-a="qsug" data-i="${QSUG.indexOf(x)}"><span>${esc(x)}</span><b>${ICO.plus}</b></button>`).join('')}</div></div></section>`:''}`}
+  ${sugs.length?`<section class="sec"><h2>Vorschläge</h2><div class="card glass" style="padding:4px 16px"><div class="sugs">${sugs.map(x=>`<button type="button" class="sug" data-a="qsug" data-i="${QSUG.indexOf(x)}"><span>${esc(x)}</span><b>${ICO.plus}</b></button>`).join('')}</div></div></section>`:''}</div>`}
 function pSGebet(){const P=PS(),x=prayerHabit(),t=today(),L=S.habits.filter(h=>!h.archived&&h.freq==='daily'&&h.labels&&h.labels.length===5);
   const tr=P.travel&&P.travel.until>=t?P.travel:null,tz=P.on?timesFor(t):null,z=tz&&pzParse(tz.s);
   return `${topbar('Gebet')}

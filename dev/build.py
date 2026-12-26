@@ -3,8 +3,8 @@
 import hashlib,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 SRC=os.path.join(HERE,'src')
-CSS=['app','training','week','essen','kalender','bars']
-JS=['symbole','core','store','abgleich','essen-daten','kalender-daten','views','bewegung','gebet','uebungen','training','training-seiten','laufen','training-aktionen','rueckblick','einstellungen','widgets','mitteilungen','foto','scanner','essen','kalender','wasser','bedienung']
+CSS=['app','kompass','training','komplexe','week','essen','kalender','bars']
+JS=['symbole','core','store','abgleich','essen-daten','kalender-daten','kompass-daten','views','bewegung','gebet','uebungen','training','training-seiten','laufen','training-aktionen','komplexe','rueckblick','einstellungen','widgets','mitteilungen','kompass','foto','scanner','essen','kalender','wasser','bedienung']
 read=lambda *p:open(os.path.join(SRC,*p),encoding='utf-8').read()
 s=read('shell.html')
 for mark,text in [('/*{{css}}*/',''.join(read('css',n+'.css') for n in CSS)),('/*{{js}}*/',''.join(read('js',n+'.js') for n in JS))]:

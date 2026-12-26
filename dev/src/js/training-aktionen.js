@@ -106,14 +106,15 @@ Object.assign(ACT,{
   // ⋯ auf einer Übung: Supersatz verbinden/trennen, Übung entfernen
   wmore:el=>{const W=UI.w,i=+el.dataset.i,x=W&&W.it[i];if(!x)return;UI.ssPerm=false;const r=ssRun(W.it,i),ex=x.k==='ex';
     const C=ex&&!r?W.it.map((y,j)=>({y,j})).filter(({y,j})=>j!==i&&y.k==='ex'&&!ssRun(W.it,j)):[],inPlan=ex&&!!blockOf(W.day,x.b);
-    sheet(`<h3>${esc(ex?EXD(x.e).n:'EMOM')}</h3>
+    sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
+      ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
       ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
       ${r||C.length?'<span class="hint">Supersatz: abwechselnd je ein Satz, die Pause startet erst, wenn beide Übungen dran waren.</span>':''}
-      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':wFrei(W)?'Übung entfernen':'Übung für heute entfernen'}</button>`)},
+      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':(x.kx?'Komplex':x.k==='emom'?'EMOM':'Übung')+(wFrei(W)?' entfernen':' für heute entfernen')}</button>`)},
   ssperm:el=>{UI.ssPerm=!UI.ssPerm;el.classList.toggle('on',UI.ssPerm);el.setAttribute('aria-checked',UI.ssPerm)},
   wsson:el=>{const W=UI.w,i=+el.dataset.i,j=+el.dataset.j;if(!W||!W.it[i]||!W.it[j])return;const a=Math.min(i,j),b=Math.max(i,j),id='ss-'+newId();
     const [y]=W.it.splice(b,1);W.it.splice(a+1,0,y);W.it[a].ss=id;W.it[a+1].ss=id;ssClean(W.it);UI.wno=null;
@@ -122,7 +123,7 @@ Object.assign(ACT,{
   wssoff:el=>{const W=UI.w,i=+el.dataset.i,r=W&&ssRun(W.it,i);if(!r)return;const X=r.map(j=>W.it[j]);
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
   wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const ss=W.it.map(y=>[y,y.ss]),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
-    toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
+    toast(`${x.k==='ex'?EXD(x.e).n:x.kx?x.kx.n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
   wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${esc(id)}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
@@ -149,6 +150,7 @@ Object.assign(ACT,{
     if(UI.page&&UI.page.t==='pick'){UI.page.q=n;render()}toast(f.id?'Übung gesichert':`„${n}“ angelegt`)},
   cexdel:el=>{const id=UI.page.id,used=TR().days.some(D=>D.blocks.some(b=>b.e===id||(b.it||[]).some(t=>t.e===id)));
     if(used){toast('Die Übung steckt noch in einem Trainingstag. Nimm sie dort zuerst raus.');return}
+    if(KX().some(K=>K.it.some(t=>t.e===id))){toast('Die Übung steckt noch in einem Komplex. Nimm sie dort zuerst raus.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
     const old=TR().ex[id];delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast('Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
   daynew:()=>{const T=TR();if(T.days.length>=14){toast('Höchstens 14 Trainingstage.');return}
@@ -162,8 +164,9 @@ Object.assign(ACT,{
   daydel:el=>{const T=TR(),i=T.days.findIndex(x=>x.id===UI.page.id);if(i<0)return;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
     const [D]=T.days.splice(i,1);touch('state');back();toast(`„${D.name}“ gelöscht`,()=>{const L=TR().days;L.splice(Math.min(i,L.length),0,D);touch('state');render()})},
-  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i;go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
+  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,K=kxVon(D.blocks[i]);if(K){go({t:'kxe',id:K.id,day:D.id,bid:D.blocks[i].id,b:kxLib(K.id)&&clone(K),x:clone(K)});return}go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
   blkemomnew:()=>{const D=TDAY(UI.page.id);go({t:'blk',day:D.id,i:null,b:newEmom()})},
+  blkkxnew:()=>{const o={m:'add',day:UI.page.id};go(KX().length?{t:'kxs',...o}:{t:'kxe',id:null,x:kxNeu(),...o})},
   blkmv:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,j=i+ +el.dataset.dir;if(!D||j<0||j>=D.blocks.length)return;[D.blocks[i],D.blocks[j]]=[D.blocks[j],D.blocks[i]];ssClean(D.blocks);touch('state');render()},
   blkss:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,a=D&&D.blocks[i],b=D&&D.blocks[i+1];if(!a||!b||a.k==='emom'||b.k==='emom')return;
     if(a.ss&&a.ss===b.ss){const id='ss-'+newId();for(let k=i+1;k<D.blocks.length&&D.blocks[k].ss===a.ss;k++)D.blocks[k].ss=id;ssClean(D.blocks);toast('Supersatz getrennt')}

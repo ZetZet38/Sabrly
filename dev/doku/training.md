@@ -3,7 +3,15 @@
 - `days:[{id,name,sub,col,blocks}]`, `ex` (eigene Übungen), `weeks:{Montag:{d:{0..6:[ids]}, s:{0..6:'F'|'S'|'N'}}}` (Plan + Schicht),
   `habit`/`rhabit` (Habit für Training/Lauf, automatisch abhaken), `hr` (Pulsgrenze locker), `snd`, `wake`.
 - Baustein: `{k:'ex',id,e,p:[{k,r}],lo,hi,rest,note}` oder EMOM `{k:'emom',id,v,n,it:[{e,r,k}],note}`.
-  EMOM hinzufügen: Auswahlseite `pick` (Modus `add` = Trainingstag, `wadd` = nur heute) zeigt „EMOM“ oben (`pkemom` → `newEmom()` → Seite `blk`, gespeichert erst mit „Sichern“).
+- **Komplex** (seit 26.12.2026, Kopf von `komplexe.js`): mehrere Übungen in fester Reihenfolge mit derselben Kettlebell (1 oder 2, ein Gewicht), einmal durch = eine Runde. Bibliothek `S.settings.kx=[{id,n,kb,kg,rd,rest,it:[{i,e,r,s?}]}]` (`s:1` = je Seite), geprüft von `normKx`. Ein Komplex steht nur dort, Ändern gilt in jedem Trainingstag.
+  - **Warum bei den Einstellungen:** Eine noch offene alte App wirft in `S.training` weg, was sie nicht kennt, in `settings` nicht. Im Tag steht darum ein EMOM-Baustein (`id` = `kx:<Komplex>:<Zufall>`, höchstens 6 Übungen, Name und Gewicht in `note`) als Verweis und Kopie, in der Einheit `{b:'kx:…',em:{…},kx:{id,n,kb,kg,rest,t?}}`.
+    Immer über `kxVon(b)` (Baustein) und `kxEin(x)` (Einheit) lesen, nie selbst in `em` rechnen: Beim EMOM ist jede Runde eine Übung, beim Komplex alle. `kxSichern(K)` speichert und hält die Kopien frisch.
+    Bearbeitet eine alte App eine Einheit, bleiben nur `b` und `em` ohne `s`. Darum hängt `kxSpur` beim Speichern an `b` an, wie viele Kettlebells es waren und welche Übungen je Seite zählten (`…~2.1.4`).
+  - **Stift im laufenden Training:** Sind schon Runden geschafft und ändern sich Gewicht oder Übungen, fragt die App. „Ab der nächsten Runde“ teilt in zwei Karten (`kxTeilen`), so bleiben Tonnen und Verlauf richtig. Angehängte Runden bleiben.
+  - Seite „Komplex“: Hat das andere Gerät ihn geändert, während sie offen war, führt `kxsave` mit `m3` zusammen (`UI.page.b` = Stand beim Öffnen). Beim Tippen nie `render()`, sondern `kxFrisch(…)`, sonst geht der Tipp auf „Sichern“ verloren.
+  - Seiten `kxs` (Bibliothek, Auswahl), `kxe` (anlegen, ändern; `nur` = nur diese Einheit), `kxd` (Verlauf: Punkt = Runde, Farbe = Gewicht). Im Training `kxKarte`, Zustand `x.kx`, `x.r` = erste offene Runde, `x.tt` = Zeit je Runde. Tonnen = Runden × Wiederholungen × Gewicht (`kxVol`, Körpergewicht zählt nicht), Wochensätze: jede Runde ein Satz je Übung.
+  - `LIB`: `kb` = Gruppe „Kettlebell“, `ea` = einarmig (mit einer Kettlebell von selbst je Seite), `kn` = kurzer Name im Komplex. Eine eigene Übung, die in einem Komplex steckt, lässt sich nicht löschen.
+- EMOM hinzufügen: Auswahlseite `pick` (Modus `add` = Trainingstag, `wadd` = nur heute) zeigt „EMOM“ oben (`pkemom` → `newEmom()` → Seite `blk`, gespeichert erst mit „Sichern“).
 - Session pro Tag: `tr:[{id,day,n,st,en,lt?,feel,x:[{b,e,s:[{k,r,q?,t?}]} | {b,em:{v,n,it,ok}}]}]`. `q` = RIR 0–4 (4 = „4+“), fehlt, wenn nicht gewählt.
   `t` = Sekunden seit Start `st`, gesetzt beim Abhaken (nicht beim Nachtragen/Bearbeiten; Abhaken zurücknehmen löscht es). `lt:1` = nachgetragen (Minuten geschätzt).
 - Aufwärmen: `tr[].wu:{m?,t:['rad'|'band'|'mob'|'sets']}` – `m` = Minuten von Trainingsstart bis zum ersten abgehakten Arbeitssatz **oder EMOM-Beginn** (`wFs`/`emBegun`, `UI.w.fs`, nur für heute;

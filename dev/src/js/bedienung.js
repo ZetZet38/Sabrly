@@ -45,8 +45,8 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);e
 
 /* ---------- events ---------- */
 // Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
-// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
-const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“, Runde abhaken).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel','kxdel','kxok','kxdot']);
 let TIPP=null;
 function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
   if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht
@@ -86,7 +86,8 @@ function trInput(el,commit){const P=UI.page;
   if(el.dataset.ws&&UI.w){const x=UI.w.it[+el.dataset.i],q=x&&x.sets[+el.dataset.j];if(q){const v=String(el.value).trim();q[el.dataset.ws]=v===''?null:el.dataset.ws==='k'?pnum(v):clampI(v,0,9999,null)}wPersistSoon();return true}
   if(el.dataset.tw){const v=twVal(el.value);if(v==null)return true;const b=el.parentElement.querySelector('b');if(b)b.textContent=msx(v);const k=el.dataset.tw;
     if(k==='rest'&&UI.w){const x=UI.w.it[+el.dataset.i];if(x){x.rest=v;wPersistSoon();if(commit){const bl=blockOf(UI.w.day,x.b);if(bl&&bl.e===x.e&&bl.rest!==v){bl.rest=v;touch('state')}if(!ssRun(UI.w.it,+el.dataset.i)&&exPause(x.e,v,UI.w.day))toast(exPauseTxt(x.e,v))}}}
-    else if(k==='bv'&&P&&P.b)P.b.v=Math.max(10,v);else if(k==='brest'&&P&&P.b)P.b.rest=v;return true}
+    else if(k==='bv'&&P&&P.b)P.b.v=Math.max(10,v);else if(k==='brest'&&P&&P.b)P.b.rest=v;else if(k==='kxrest'&&P&&P.t==='kxe')P.x.rest=v;return true}
+  if(el.dataset.kx)return kxInput(el,commit);
   if(el.dataset.bk&&P&&P.b){const k=el.dataset.bk,v=el.value,b=P.b;if(k==='n'){b.n=clampI(v,1,60,10);if(commit)render()}else if(k==='note')b.note=v;else if(k==='k'){const n=pnum(v);b.p.forEach(x=>x.k=n)}else b[k]=clampI(v,1,999,b[k]);return true}
   if(el.dataset.bp&&P&&P.b&&P.b.p){const x=P.b.p[+el.dataset.j];if(x){const v=String(el.value).trim();x[el.dataset.bp]=el.dataset.bp==='k'?(v===''?null:pnum(v)):clampI(v,0,999,x.r)}return true}
   if(el.dataset.bi&&P&&P.b){const x=P.b.it[+el.dataset.i];if(x)x[el.dataset.bi]=el.dataset.bi==='k'?(pnum(el.value)||0):clampI(el.value,1,200,6);return true}

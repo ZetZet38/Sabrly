@@ -8,7 +8,7 @@
 
 const VERLAUF = { linear: [{ light: "#0A4A2B", dark: "#062C1A" }, { light: "#12703F", dark: "#0B4427" }, { light: "#1A7D44", dark: "#125932" }], from: "top", to: "bottom" };
 // Aus dem Auszug bleibt nur, was dieses Widget braucht: die Sprüche und die letzten Tage für die Rose
-const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, Object.keys(a.d).sort().slice(-8)[0] ?? ""), ...roseKurz(a), t: [], q: a.q }), noetig = ["ph", 1];
+const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, Object.keys(a.d).sort().slice(-8)[0] ?? ""), ...roseKurz(a), t: [], q: a.q, qa: a.qa }), noetig = ["ph", 1];
 // Der Spruch von heute. Reichen die vorgemerkten 14 Tage nicht, beginnen sie von vorn
 const spruch = (ctx, n) => { const q = ctx.state.a.q, L = Object.keys(q).sort(), s = q[isoOf(n)] ?? q[L[((n % L.length) + L.length) % L.length]]; return s ?? null; };
 // Größte Schrift, mit der der Spruch in w × h Punkte passt. Serifen sind schmal: etwa 0,47 der Schriftgröße je Zeichen
@@ -28,7 +28,7 @@ widget = {
   render(ctx) {
     const f = ctx.family, W = ctx.width - 40, H = ctx.height - 40, root = { containerBackground: VERLAUF, tint: GOLD, color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL }, luft = Spacer({ minLength: 0 });
     if (ctx.state.st !== "da") return anfang(ctx, root, W, START);
-    const D = ctx.state.a && wandTag(ctx), q = ctx.state.a && spruch(ctx, D.n); if (!q) return VStack(root, luft, t(ctx.state.a ? "Noch kein Spruch" : "Noch keine Daten", 17, "semibold"), g(ctx.state.a ? "In Sabrly unter „Sätze und Verse“ eintragen" : "Öffne Sabrly einmal", 13, { color: INK, lineLimit: 3 }), luft, leise("Aktualisieren", "neu"));
+    const D = ctx.state.a && wandTag(ctx), q = ctx.state.a && spruch(ctx, D.n); if (!q) return VStack(root, luft, t(!ctx.state.a ? "Noch keine Daten" : ctx.state.a.qa ? "Ausgeblendet" : "Noch kein Spruch", 17, "semibold"), g(!ctx.state.a ? "Öffne Sabrly einmal" : ctx.state.a.qa ? "In Sabrly unter „Sätze und Verse“ wieder einschalten" : "In Sabrly unter „Sätze und Verse“ eintragen", 13, { color: INK, lineLimit: 3 }), luft, leise("Aktualisieren", "neu"));
     const quelle = o => (q.s ? g(q.s, f === "small" ? 13 : 15, { minScale: 0.7, color: "#FFFFFFE6", ...o }) : null), qh = q.s ? 20 : 0;
     if (f === "small") return VStack(root, luft, satzbild(q.t, W, H - qh, [28, 20, 17, 15, 13]), luft, q.s ? quelle() : null);
     if (f === "medium") return VStack(root, luft, satzbild(q.t, W, H - qh, [34, 28, 20, 17, 15, 13]), luft, quelle());

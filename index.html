@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="82ba5572d1">
+<meta name="fassung" content="57d1b8bfab">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -290,6 +290,7 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 .quote .qt.m{font-size:32px;line-height:1.09}
 .quote .qt.l{font-size:24px;line-height:1.19;letter-spacing:-.007em}
 .quote .qs{font-size:14px;font-weight:650;color:#FFD566;margin-top:-2px}
+.qteil{display:flex;flex-direction:column;gap:inherit}.qteil.blass{opacity:.5}
 .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .qlist li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .qlist li:last-child{border-bottom:0}
@@ -739,6 +740,65 @@ html.zu :is(.wrap,.tabbar,#wbar){visibility:hidden}
 .feier .ft{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;animation:ein .4s 1s ease-out both}
 .feier .ft b{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1.05;letter-spacing:-.01em}
 .feier .ft span{font-size:15px;font-weight:550;color:rgba(255,255,255,.94)}
+/* Kaaba-Kompass: liegt als eigene Fläche über Kopf und Blatt, damit die Farbe den ganzen Schirm trägt */
+.pray-h .r{margin-left:auto}
+.pray-h .kn{flex:none;position:relative;align-self:center;width:28px;height:28px;margin:-5px -2px -5px -2px;border-radius:50%;display:grid;place-items:center;color:var(--py);background:rgba(255,255,255,.13)}
+.pray-h .kn::before{content:"";position:absolute;inset:-9px}.pray-h .kn svg{width:19px;height:19px}
+.wrap>.kaa{position:fixed;inset:0;z-index:18;color:#fff;--kg:#F2B530;--gold:#FFD566;overflow:hidden auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:var(--oben) max(18px,calc((100vw - 460px)/2)) calc(var(--sab) + 10px);
+  background:radial-gradient(90% 46% at 100% 6%,#7FB23A 0%,transparent 72%),radial-gradient(110% 60% at 88% 34%,#2C9150 0%,transparent 74%),radial-gradient(90% 60% at 0% 100%,#0A3D2B 0%,transparent 80%),#0F5C3B}
+html[data-theme="dark"] .wrap>.kaa{background:radial-gradient(90% 44% at 100% 4%,#3D7A33 0%,transparent 72%),radial-gradient(110% 60% at 88% 34%,#17613A 0%,transparent 74%),radial-gradient(90% 60% at 0% 100%,#04231A 0%,transparent 80%),#0A3B27}
+/* getroffen: Gold steigt auf */
+.wrap>.kaa::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(90% 46% at 100% 6%,#D9B32E 0%,transparent 72%),radial-gradient(110% 62% at 84% 36%,#5E9A3C 0%,transparent 76%),radial-gradient(90% 60% at 0% 100%,#0A3D2B 0%,transparent 80%),#14663F}
+html[data-theme="dark"] .wrap>.kaa::before{background:radial-gradient(90% 46% at 100% 6%,#A68318 0%,transparent 72%),radial-gradient(110% 62% at 84% 36%,#3F7330 0%,transparent 76%),radial-gradient(90% 60% at 0% 100%,#04231A 0%,transparent 80%),#0D4A2E}
+.wrap>.kaa.da::before{opacity:1}html[data-motion="an"] .kaa::before{transition:opacity .35s}
+.wrap.enter>.kaa,.wrap.push>.kaa{animation:ein .3s ease-out}
+.kaa-h{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:56px;position:relative;z-index:3}
+.kaa-h h1{margin:0;font-family:var(--serif);font-weight:400;font-size:23px;text-align:center;line-height:1.1}
+.kaa-h button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;position:relative}.kaa-h button::before{content:"";position:absolute;inset:-4px}
+.kaa-h svg{width:20px;height:20px}.kaa-h>:last-child{justify-self:end}
+/* Zifferblatt */
+.kaa-s{flex:none;position:relative;width:min(346px,100%,46vh);aspect-ratio:1;margin:22px auto 0}
+.kaa-s.leer{display:none}
+.kaa-dr{position:absolute;inset:0;will-change:transform}.kaa-dr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.kaa-zg{position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:0;height:0;border:9px solid transparent;border-top:13px solid #fff;border-bottom:0;z-index:2}
+.kaa:is(.nein,.ohne,.frag,.start,.nacht,.hoch,.ort,.fest) .kaa-zg{display:none} /* ohne Zeiger liegt die Karte fest, Norden oben */
+.kaa-m{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:50%;will-change:transform;font-weight:650;font-size:17px;line-height:1;color:rgba(255,255,255,.82)}
+.kaa-m[hidden]{display:none}.kaa-m.n{font-size:21px;color:#fff}
+.kaa-so{width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(15,92,59,.92)}.kaa-so svg{width:100%;height:100%}
+.kaa-ka{width:49px;height:49px;margin:-24.5px 0 0 -24.5px;background:var(--gold);z-index:1}.kaa-ka svg{width:100%;height:100%}
+.kaa.warn{--kg:#D8B98C}.kaa.warn .kaa-ka{background:#5C6B50}
+.kaa:is(.quer,.flach) .kaa-s{opacity:.45}
+/* Text darunter */
+.kaa-t{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:14px 0 12px}
+.kaa-t .z{font-family:var(--num);font-weight:600;font-size:88px;line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums;padding-left:.28em}
+.kaa-t .t{font-family:var(--serif);font-size:43px;line-height:1.02;letter-spacing:-.012em;text-wrap:balance}
+.kaa-t .u{font-size:18px;font-weight:600;margin-top:4px}
+.kaa-t .v{font-size:14.5px;color:rgba(255,255,255,.86);margin-top:3px;max-width:32ch;line-height:1.4;text-wrap:pretty}
+.kaa-t .v.e{margin-top:7px;max-width:none}.kaa-t .v b{font-weight:650;color:var(--gold)}.kaa-t .v .g{display:block;font-size:16px;color:#fff;margin:3px 0 6px}
+.kaa:is(.warn,.nein,.ohne) .kaa-t .t{color:#FFD9B0}
+.kaa-t ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left;font-size:16px;font-weight:550}
+.kaa-t li{display:flex;gap:11px;align-items:center}.kaa-t li svg{width:21px;height:21px;color:var(--gold);flex:none}
+.kaa-f{flex:none;display:flex;flex-direction:column;gap:9px}
+.kaa-z{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:10px 14px;border-radius:20px;background:rgba(0,26,16,.3);text-align:left;font-size:14.5px;line-height:1.35;color:#fff}
+.kaa-z b{display:block;font-size:15.5px;font-weight:650}.kaa-z span{color:rgba(255,255,255,.84);text-wrap:pretty}.kaa-z>div{flex:1;min-width:0}
+.kaa-z>svg{width:22px;height:22px;flex:none;color:var(--gold)}.kaa-z>div+svg{width:18px;color:#fff;opacity:.7}
+.kaa-b{width:100%;min-height:52px;border-radius:17px;background:#fff;color:#0F5C3B;font-weight:700;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:9px}.kaa-b svg{width:21px;height:21px}
+@media(max-height:700px){.kaa-s{margin-top:18px}.kaa-t{padding:6px 0 10px}.kaa-t .z{font-size:64px}.kaa-t .t{font-size:34px}.kaa-t .u{font-size:16.5px}.kaa-t ul{gap:6px;margin-top:8px;font-size:15px}}
+/* läuft nebenher ein Training, liegt seine Leiste unten (bars.css) */
+body.wlauf .wrap>.kaa{padding-bottom:calc(78px + var(--wbu))}body.wlauf .kaa-s{width:min(346px,100%,38vh);margin-top:18px}body.wlauf .kaa-t{padding:8px 0 10px}
+/* Straßenkarte */
+.wrap>.kaa.karte,html[data-theme="dark"] .wrap>.kaa.karte{background:#EEF0EA;overflow:hidden}
+.kaa-k{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kaa-k::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--sat) + 26px);background:linear-gradient(rgba(6,34,22,.55) 25%,transparent);pointer-events:none;z-index:1} /* die Uhr von iOS ist weiß */
+.kaa-kb{position:absolute;inset:0;z-index:0}.kaa-kb img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;opacity:0;pointer-events:none}.kaa-kb img.da{opacity:1}html[data-motion="an"] .kaa-kb img{transition:opacity .2s}
+html[data-theme="dark"] .kaa-kb{filter:brightness(.82)}
+.kaa-kl{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.kaa.karte .kaa-h{align-items:start;padding-top:8px;pointer-events:none}.kaa.karte .kaa-h button{pointer-events:auto;background:#fff;color:#0F5C3B;box-shadow:0 3px 12px rgba(0,30,15,.22)}
+.kaa-zo{display:flex;flex-direction:column;gap:10px}
+.kaa.karte .kaa-f{margin-top:auto;position:relative;z-index:2;pointer-events:none}.kaa-f #kktext>button,.kaa-q{pointer-events:auto}
+.kaa-q{align-self:flex-start;font-size:11.5px;color:#26382F;background:rgba(255,255,255,.88);border-radius:7px;padding:4px 8px}.kaa-q a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.kaa.karte .kaa-z{background:#0F5C3B;box-shadow:0 8px 26px rgba(0,30,15,.28)}
+.kaa-p{margin:0;font-size:16px;line-height:1.45}
 /* Training */
 .tpl-big{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%;border-radius:var(--r-lg);padding:17px 18px}
 .tpl-big b{font-size:17px}.tpl-big>span{font-size:13.5px;color:var(--muted)}
@@ -1028,6 +1088,54 @@ body:has(.trest) .wrap{padding-bottom:70px}
 /* Ende des Trainings beim letzten Satz (Abschluss) */
 .wbis{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}.wbis .link{flex:none;font-size:14px}
 .fent{margin:-4px 3px 2px;font-size:16px;line-height:1.42}
+/* ---------- Komplexe (komplexe.js) ---------- */
+.kbs,.tlrow .kbw .kbs{display:flex;flex-direction:row;align-items:flex-end;gap:2px}.kbs svg{display:block;flex:none}
+.kbs text{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-anchor:middle}
+.kxc{gap:14px}.kxc .tib{width:40px;height:40px}
+.kxh{display:flex;align-items:center;gap:15px}
+.kxh .g{font-family:var(--num);font-size:34px;font-weight:600;line-height:1.05}.kxh .g small{font-size:20px;color:var(--muted);font-weight:600}
+.kxl{display:flex;flex-direction:column}
+.kxl button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;text-align:left}
+.kxl button+button{border-top:1px solid var(--line)}
+.kxl b{font-family:var(--num);font-size:29px;font-weight:600;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.kxl span{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.kxl small{font-size:13px;color:var(--muted);text-align:right}
+.kxr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kxr button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 20px/1 var(--num);background:var(--fill);color:var(--muted)}
+.kxr button svg{width:22px;height:22px}
+.kxr .on{background:var(--ok-2);color:#fff}
+.kxr .jetzt{background:none;box-shadow:inset 0 0 0 2.5px var(--accent-t);color:var(--accent-t)}
+.kxr .plus{background:none;box-shadow:inset 0 0 0 1.5px var(--faint)}.kxr .plus svg{width:18px}
+.btn.kxgo{min-height:58px;font-size:18px}
+/* Liste */
+.kbw{flex:none;width:68px;display:grid;place-items:center;font-style:normal}
+.tbrow .kxt{flex-direction:row;align-items:center;gap:13px}.kxt i{flex:none;font-style:normal}.tbrow .kxt>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;color:var(--fg)}.kxt small{font-size:13px;color:var(--muted)}
+.emopt.kx .si{background:color-mix(in srgb,var(--c-r) var(--tint),transparent);color:var(--c-r)}
+/* anlegen und ändern */
+.kxsegm{display:flex;gap:10px}
+.kxsegm button{flex:1;min-width:0;min-height:92px;border-radius:18px;background:var(--fill);display:grid;place-items:center}
+.kxsegm .on{box-shadow:inset 0 0 0 2.5px var(--accent-t);background:color-mix(in srgb,var(--accent-t) var(--tint),var(--card))}
+.kxe .cbtn{width:40px;height:40px}
+.kxkg{display:inline-flex;align-items:baseline;gap:3px}.kxkg small{font-size:15px}
+.kxkg input{background:none;border:0;outline:none;padding:4px 0;margin:-4px 0;font:inherit;color:inherit;text-align:right;min-width:0}
+.kxz{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px 9px 12px}
+.kxz+.kxz{border-top:1px solid var(--line)}
+.kxz input{width:100%;min-width:0;background:var(--fill);border:0;outline:none;border-radius:13px;min-height:46px;text-align:center;font:600 24px/1 var(--num);color:var(--fg)}
+.kxz .n{text-align:left;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.kxz .n b{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.kxz .n small{font-size:13px;color:var(--muted)}.kxz .n .an{color:var(--accent-t);font-weight:650}
+.kxz .tmv button{width:40px;height:40px}
+/* Verlauf */
+.kpis.kxk{grid-template-columns:auto auto auto}
+.kxle{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:13px;color:var(--muted)}.kxle span{display:flex;align-items:center;gap:6px}
+.kxle i{width:11px;height:11px;border-radius:50%;background:var(--kb)}
+.kxch{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;height:168px}
+.kxch div{display:flex;flex-direction:column-reverse;align-items:center;gap:var(--ab);flex:0 1 48px}
+.kxch i{width:var(--p);height:var(--p);border-radius:50%;background:var(--kb)}
+.kxch em{font:600 13px/1 var(--num);color:var(--muted);margin-top:6px}
+.kxch .ein i,.kxle .ein i{background:none;box-shadow:inset 0 0 0 max(1px,calc(var(--p,11px)*.18)) var(--kb)}
+.kxv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:center;min-height:48px;padding:6px 0;text-align:left}
+.kxv+.kxv{border-top:1px solid var(--line)}
+.kxv .r{display:flex;align-items:center;gap:11px;margin-left:auto}.kxv b{font:600 18px/1.1 var(--num)}
+@media (max-width:374px){.kxr{gap:7px}.kxr button{width:42px;height:42px}.kxz{grid-template-columns:54px minmax(0,1fr) auto;gap:9px}.kxz .tmv{gap:3px}.kpis.kxk>*{padding:2px 8px}.kpis.kxk>:first-child{padding-left:0}.kxk .kpi b{font-size:27px}}
 .wrev{gap:16px!important;position:relative}
 .wrev h3{margin:0;font-family:var(--serif);font-size:27px;font-weight:400;letter-spacing:-.012em;line-height:1.05}
 .wrk{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:0}
@@ -1344,6 +1452,7 @@ const ICO={
   gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5l1.6 1.3-1.9 3.3-2-.8a7.6 7.6 0 0 1-2.4 1.4l-.4 2.1h-3.8l-.4-2.1a7.6 7.6 0 0 1-2.4-1.4l-2 .8-1.9-3.3 1.6-1.3a7.6 7.6 0 0 1 0-3l-1.6-1.3 1.9-3.3 2 .8a7.6 7.6 0 0 1 2.4-1.4l.4-2.1h3.8l.4 2.1a7.6 7.6 0 0 1 2.4 1.4l2-.8 1.9 3.3-1.6 1.3a7.6 7.6 0 0 1 0 3z"/>','stroke-width="1.8"'),
   run:ic('<circle cx="15" cy="4.3" r="1.9" fill="currentColor" stroke="none"/><path d="M8 9l3.5-2 3 2.5L12 14l3 2.5-1 4.5M14.5 9.5L17 12h2.5M11 15.5L9 18.5H5"/>'),
   gym:ic('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>','stroke-width="2.2"'),
+  kb:ic('<path d="M8.3 9.8C6.3 5.6 8 3 12 3s5.7 2.6 3.7 6.8"/><path d="M12 7.8a7 7 0 0 1 5.2 11.8c-.5.6-1 .9-1.9.9H8.7c-.9 0-1.4-.3-1.9-.9A7 7 0 0 1 12 7.8z"/>'),
   timer:ic('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/>'),
   clock:ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'),
   cal:ic('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
@@ -1352,6 +1461,12 @@ const ICO={
   copy:ic('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 8.5v-2a3 3 0 0 0-3-3h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h2"/>'),
   bell:ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/>'),
   moon:ic('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  // Kaaba-Kompass
+  kompass:ic('<circle cx="12" cy="12" r="8.8"/><path d="M15.9 8.1l-2.3 5.5-5.5 2.3 2.3-5.5z" fill="currentColor" stroke-width="1.2"/>'),
+  karte:ic('<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/>'),
+  magnet:ic('<path d="M5 4.5v7a7 7 0 0 0 14 0v-7h-4.500v7a2.5 2.5 0 0 1-5 0v-7zM5 8.5h4.500M14.5 8.5H19"/>'),
+  acht:ic('<path d="M12 12c-2-2.6-3.5-3.8-5.2-3.8a3.8 3.8 0 1 0 0 7.6c1.7 0 3.2-1.2 5.2-3.8s3.5-3.8 5.2-3.8a3.8 3.8 0 1 1 0 7.6c-1.7 0-3.2-1.2-5.2-3.8z"/>'),
+  auto:ic('<path d="M4 16.5v-4l2-5.5h12l2 5.5v4zM4 12.5h16M6.5 16.5V19M17.5 16.5V19M7.5 14.5h.01M16.5 14.5h.01"/>'),
   sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>'),
   user:ic('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'),
   box:ic('<path d="M4 8.5h16V18a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18zM3 4.5h18v4H3zM9.5 12.5h5"/>'),
@@ -1437,6 +1552,8 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
+  const kx=normKx(out.settings.kx);if(kx.length)out.settings.kx=kx;else delete out.settings.kx; // Komplexe
+  if(out.settings.qaus!==true)delete out.settings.qaus; // Sätze und Verse ausgeblendet; fehlt es, sind sie an
   out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
 // kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
@@ -1581,7 +1698,7 @@ function enterAccount(u){
   UI.auth=null;UI.fromGuest=false;startCloud();UI.page=null;UI.stack=[];render('enter')}
 // Abgemeldet: Auf dem Gerät bleibt nichts, außer was das Konto noch nicht hat (Offenes und ein laufendes Training). Das kommt dazu, sobald man sich wieder anmeldet.
 function leaveAccount(){const old=USER,rest=new Set(pendingKeys()),eRest=eOffen.size>0;stopCloud();pnLeeren(1);
-  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wam',':wkasten',':mit'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
+  if(old){for(const k of [...OFFEN])if(!rest.has(k))offenWeg(k);try{for(const x of ['',':pic',...(eRest?[]:[':ern']),':kal',':ernsich',':wid',':wein',':wam',':wkasten',':mit',':karte'])localStorage.removeItem(LSK_BASE+old.uid+x)}catch(e){}
     lokalDa=false;for(const k of rest)if(dSyn(k))offenMerken(k)} // jetzt ist Platz: Offenes ganz aufschreiben, die Hauptkopie gibt es nicht mehr
   clearTimeout(lsT);USER=null;resetRev();S=defaultState();LOGS={};ernLeeren();KAL=kalLeer();setPic('',true);setLast(null);SYNC='local'}
 // Auch der Zwischenspeicher der Datenbank verlässt das Gerät. Das geht nur mit einem Neustart; ein Hinweis auf der Anmeldeseite übersteht ihn.
@@ -1693,7 +1810,7 @@ const listRein=(x,F)=>{for(const f of F){const L=x[f];if(L!==undefined&&!(Array.
 // Dasselbe in Einheiten: Übungen mit Sätzen (tr), Läufe mit Intervallen und Werten der Uhr (run). Die Ansichten gehen diese Listen Eintrag für Eintrag durch
 function einheitRein(f,x){
   if(f==='tr'){listRein(x,['x']);if(!x.x)return;if(x.x.some(y=>y.em&&!istO(y.em)))x.x=x.x.filter(y=>!y.em||istO(y.em));
-    for(const y of x.x){listRein(y,['s','ws']);const E=y.em;if(!E)continue;for(const k of ['it','ok'])if(!Array.isArray(E[k]))E[k]=[];listRein(E,['it']);if(!(E.n>=0&&E.n<=60))E.n=E.ok.length}}
+    for(const y of x.x){listRein(y,['s','ws']);if(y.kx&&!istO(y.kx))delete y.kx;const E=y.em;if(!E)continue;for(const k of ['it','ok'])if(!Array.isArray(E[k]))E[k]=[];listRein(E,['it']);if(!(E.n>=0&&E.n<=60))E.n=E.ok.length}}
   else{const g=istO(x.g)?x.g:{};listRein(g,['km','seg','lap']);for(const [o,k] of [[x,'iv'],[g,'ivx']])if(o[k]&&!istO(o[k]))delete o[k];else if(o[k]){o[k].r??=[];listRein(o[k],['r'])}}}
 function tagRein(D){const o={};for(const [d,e] of Object.entries(istO(D)?D:{})){if(!istO(e)||!/^\d{4}-\d\d-\d\d$/.test(d))continue;for(const f of ['n','tr','run','ga'])if(Array.isArray(e[f])){if(!e[f].every(istO))e[f]=e[f].filter(istO);if(f==='tr'||f==='run')for(const x of e[f])einheitRein(f,x)}o[d]=e}return o}
 const dNorm=(k,x)=>{if(k==='state')return normalize(x);if(k==='kal')return normKal(x);x=clone(x)||{};return k==='pic'?{img:picOk(x.img)}:{...x,days:tagRein(x.days)}};
@@ -2144,6 +2261,42 @@ function kErkenne(seq,mo){const L=seq.length,K=seq.filter(x=>x!==null).length,ou
 // Plan übernehmen: m beginnt am Tag d. gilt = ab wann (der erste Plan füllt auch den laufenden Monat davor)
 function kSetzen(m,d,gilt,n){const von=gilt||[d,today()].sort()[0].slice(0,8)+'01';KAL.p=KAL.p.filter(p=>p.ab<von);KAL.p.push({ab:von,m:m.length?kDreh(m,kNr(von)-kNr(d)):[],n:n||''})}
 function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o.push(id)}
+/* Kaaba-Kompass, Rechnen: ohne Bildschirm und ohne Netz (geprüft in dev/tests/gebet/kompass.mjs).
+   Alles in Grad; Richtungen ab geografisch Nord im Uhrzeigersinn. */
+const KAABA=[21.422487,39.826206],GRAD=Math.PI/180,gUm=x=>((x%360)+360)%360,gAb=(a,b)=>gUm(a-b+180)-180; // gAb: wie weit a rechts von b liegt, −180 bis 180
+function km(a,b,c,d){const r=GRAD,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+// Richtung von [a,b] nach [c,d] auf dem kürzesten Weg (Großkreis)
+function peil(a,b,c,d){const p=a*GRAD,q=c*GRAD,l=(d-b)*GRAD;return gUm(Math.atan2(Math.sin(l)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(l))/GRAD)}
+const kaabaVon=(la,lo)=>peil(la,lo,...KAABA);
+// Stand der Sonne: h = Höhe über dem Horizont, az = Richtung (auf etwa 0,02° genau)
+function sonneBei(ms,la,lo){const n=ms/864e5+2440587.5-2451545,L=(280.46+.9856474*n)%360,g=(357.528+.9856003*n)*GRAD,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*GRAD,e=(23.439-4e-7*n)*GRAD;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),h=(((18.697374558+24.06570982441908*n)%24)*15+lo)*GRAD-ra,p=la*GRAD;
+  return {h:Math.asin(Math.sin(p)*Math.sin(de)+Math.cos(p)*Math.cos(de)*Math.cos(h))/GRAD,az:gUm(Math.atan2(-Math.sin(h),Math.tan(de)*Math.cos(p)-Math.sin(p)*Math.cos(h))/GRAD)}}
+const RAND=-.833; // so tief steht die Sonne beim Auf- und Untergang (Brechung und halbe Scheibe)
+// der nächste Auf- oder Untergang ab ms, auf die Minute; 0 = in den nächsten 26 Stunden keiner
+function sonneWende(ms,la,lo){const da=t=>sonneBei(t,la,lo).h>RAND,a=da(ms);let t=ms;for(let i=0;i<104;i++,t+=9e5)if(da(t+9e5)!==a){for(let k=1;k<15;k++)if(da(t+k*6e4)!==a)return t+k*6e4;return t+9e5}return 0}
+/* Missweisung: so weit zeigt eine Kompassnadel rechts vom geografischen Norden. World Magnetic Model 2025 von NOAA und BGS (gemeinfrei),
+   Grad 1 bis 12, je Zeile g, h und ihre jährliche Änderung in Zehntel nT. Gilt bis Ende 2029, danach neu erzeugen (dev/kompass/daten.cjs). */
+const WMM=`-293518 0 120 0 -14108 45454 97 -215 -25566 0 -116 0 29511 -31336 -52 -277 16493 -8151 -80 -121 13610 0 -13 0 -24041 -566 -42 40 12438 2375 4 -3 4536 -5495 -156 -41 8950 0 -16 0 7995 2786 -24 -11 557 -1339 -60 41 -2811 2120 56 16 121 -3756 -70 -44 -2332 0 6 0 3689 454 14 -5 1872 2202 0 22 -1387 -1229 6 4 -1420 430 22 17 209 1061 9 19 644 0 -2 0 638 -184 -4 3 769 168 9 -16 -1157 488 12 -4 -409 -598 -9 9 149 109 3 7 -607 727 9 9 795 0 0 0 -770 -489 -1 6 -88 -144 -1 5 593 -10 5 -8 158 234 -1 0 25 -74 -8 -10 -111 -251 -8 6 142 -23 8 -2 232 0 -1 0 108 71 2 -2 -175 -126 0 5 20 114 5 -4 -217 -97 -1 4 169 127 3 -5 150 7 2 -6 -168 -52 0 3 9 39 2 2 46 0 0 0 78 -248 -1 -3 30 122 1 3 -2 83 3 -3 -25 -33 -3 3 -131 -52 0 2 24 72 3 -1 86 -6 -1 -2 -87 8 1 4 -129 100 -1 1 -13 0 1 0 -64 33 0 0 2 0 1 0 20 24 1 -2 -10 53 0 1 -6 -91 -3 -1 -9 4 0 1 15 -42 -1 0 9 -38 -1 -1 -27 9 0 2 -39 -91 0 0 29 0 0 0 -15 0 0 0 -25 29 0 1 24 -6 0 0 -6 2 0 1 -1 5 -1 0 -6 -3 0 0 -1 -12 0 1 11 -17 -1 0 -10 -29 -1 0 -2 -18 -1 0 26 -23 -1 0 -20 0 0 0 -2 -13 0 0 3 7 0 0 12 10 0 -1 -13 -14 0 1 6 0 0 0 6 6 1 0 5 -1 0 0 -1 8 0 0 -4 1 0 0 -2 -10 -1 0 -13 1 0 0 -7 2 -1 -1`.split(' ').map(x=>x/10);
+function missweisung(la,lo,ms){const jahr=(ms-Date.UTC(2025,0,1))/31557600000,A=6378.137,B=6356.7523142,f=la*GRAD,s=Math.sin(f),c=Math.cos(f),N=A*A/Math.hypot(A*c,B*s),x=N*c,z=N*B*B/A/A*s,r=Math.hypot(x,z),u=Math.atan2(z,x),st=Math.max(1e-9,Math.cos(u)),ct=Math.sin(u);
+  const P=[[1]],Q=[[0]];let X=0,Y=0,Z=0,i=0; // P = Legendre nach Schmidt, Q = Ableitung
+  for(let n=1;n<=12;n++){P[n]=[];Q[n]=[];const k=(6371.2/r)**(n+2);
+    for(let m=0;m<=n;m++){
+      if(m===n){const w=n>1?Math.sqrt((2*n-1)/(2*n)):1;P[n][n]=w*st*P[n-1][n-1];Q[n][n]=w*(st*Q[n-1][n-1]+ct*P[n-1][n-1])}
+      else{const w=Math.sqrt(n*n-m*m),v=Math.sqrt((n-1)*(n-1)-m*m),p2=n>1&&m<=n-2?P[n-2][m]:0,q2=n>1&&m<=n-2?Q[n-2][m]:0;P[n][m]=((2*n-1)*ct*P[n-1][m]-v*p2)/w;Q[n][m]=((2*n-1)*(ct*Q[n-1][m]-st*P[n-1][m])-v*q2)/w}
+      const g=WMM[i]+WMM[i+2]*jahr,h=WMM[i+1]+WMM[i+3]*jahr,cm=Math.cos(m*lo*GRAD),sm=Math.sin(m*lo*GRAD);i+=4;
+      X+=k*(g*cm+h*sm)*Q[n][m];Y+=k*m*(g*sm-h*cm)*P[n][m]/st;Z-=k*(n+1)*(g*cm+h*sm)*P[n][m]}}
+  return Math.atan2(Y,X*Math.cos(u-f)-Z*Math.sin(u-f))/GRAD}
+/* Umrisse der Länder (Natural Earth 1:110 Mio., gemeinfrei), auf Zehntelgrad vereinfacht: je Ring der erste Punkt mit vier Zeichen, dann je Punkt zwei Zeichen für den Schritt. */
+const LANDZ='NEES,hmlgqltfjA1S7[dy20uxp OLEtymnmcnmuhllv2vyo l/F!0n9srelfntjjhrd(qv pEF9smyusmqlbaulanhZdjhqZuotvy@#6!xv pUGWxgrxunsiyn7slbireUimptmrvynwfuruxtr4V.uq3i ofH?moexb60m a(I?tVonnwonredCcCZjcwj%r5vrv1m,u29u42szupz8 l2I;tjxtyi0C)czXusulsssf!YsiqevijHlgjmcPnZkmfqWecwrvchMykwm3bvtvoxljho17pxcemiiuqwf1ssM1QnQmXilhEpXfcrayqwxtr1e]d)vmmzyji9x+rjux#1}035rzxzuhvsmvtvvorx34up0v3f2pow29!uqvitws.f2tvlghlZ)d(cxty)o3w,uttlxa jiJZhpvz9z4qUg jTJtpkbocrqu#p hwJ69ptu8muj5o2kfmfvNsBxovhqx02p2m m0J.Ticwrt4psvslwqyxpwwrsi kJKJtiivcqjqsw ktKcta1ky11wzq;f:f2gsk6ktlhpsjzkwfwqqm5iimVwX!dvckriinashygsondquyxti9Pzb0jkoyiv8tptbqmwhsmv9v6m jqK2igjoHqojzhwu8uqllsdg0donzeqkknmtvygmotrujwr0jnrQkomttzo0mqnx2?zx!m2q0x j@Kzpilrpjulnpmwn3syturkwp hUJ*fqV7a%Z%j6K;pv%n:L1q#Wmi0mvexpvj i3K61hepnahjlRptfmmweuemmvbrp3g1pzrzwxxnyssy6u]^uqwh5kpmjqsljmkhxh j2Lmrenhm0mltinmewnxtvkunmlrjks12xtlytsvxqpyyl egLQhomyo4u6xl0Yog jeL5gdkxuwrwwqokyz jtL?teitthlnqxnrowwpqukyzp jDM1wntttcoikmqa0q3lrdivmwomjwcruwntpmlwo4umu* MqM*+n7gmmTrmjgwboktru7nutlykr h(M3ilitpz6xwqsm L5NKum0r8dzopn5mimOqxvgtkzkqRwmsusgrdihq2z5u jCNKlilypywzyyvn kyOlsnkkmtiiktv1wouv W#O[madvcvsv WAPWwjpdhnmto8 lcO*mislljdmYpcfjtqyBj0ijaklluszktmx0t%8!t1o08xl!4x2o2uw1svcqihg l5P0xoxusfcnhgaxlffqo0vx1rw% GxQJUtd0fsny+l OjQfjhxtwonn(mnjxsvelifrsyosehkqxvgsMqptwumsyw065zvq l2Qf1Zbtkczfqjiwkjo.sxr4kzr4zvmuvs UMQvYkcry1l0#2zr0kljsj UyRYfg#roihh0p0dxpza2opkknulhlHpklUq50zsasnu1tkvsx5pswjwesntuuntklq0kvu0yy LCSJslvs.hql5nhnbtkuSgmvdpyvv7 TVSRoj1jdjEhBv0uUv8sqtVswx6r5j5w3n6v AASq+h*hpkxnny,o!hglapphmoMwovUqltsueovlkmdldr!aojYsFiMcmmcxQiluhlcsbZrm1opcgpmiumZkmfbonfchj%j%v4zwqu6t,5+5y5epkhQfi3QmRayjFnqxbsdlMrJnHVGU6pvk0owv1p4frhiglOXVJNckkqkvTcngUfpk0k1YqemlQjr3l0ysjylsmokuvwrzgtKgvvouywkvQagpllwkyoqlyo1x6mrkcoXY0l7PqikoyhmakpSGOZfpklmtkmSjmflqnxtuctYgihoj7S5cuXpZCLmwtxaxh6huhqsyhqhAxqwY*XukrVxbjpV6e*p2a9okovx:mwr1d^Yeett3ozi2stksjyg#hqogdtpmXoqillcjNRqmXjnitVmhqZkpmitnhnihhzZ^l9h4m,l,ckjrd2uuntX1g5SpRoBwm3lrYkK4c%lpjtnmkryT4gpixfs2wooeuk%r)(qbuj9k1ddXjopdfnnjgnqmNioiQhhjLjkkbph+r6Y,Y8q3k1gwk3Y*lqt4gXb(7E6Uoi4fwIzkzV{Hqmkn4dvq=y;ypcbEYQfdHQbWdhfVlerkwnoZ3TtDjckkVhQUpjzapWNatlmVSOXZSfKqMhczn3tsqxb(b(m*l*R{o4w(4)r3i5twd[L_0}d7cneoa!aqTiSiQvIiU5U4lvn1a!Y3p4h114u!o!izrzxyt0zyx887zr#8o3v4)507]k]4^r0u#o1vxoqlzslltjphklrlwqwj]ivh?f0xnytu4w4otm7ntn3q)j#xxotlsu6nyv4:r2nvuubrjkbpivfromjogwfqd5vykv1z5rux9p)z7q:f#r2vrvowS3S3xsyylu4xBgqk5oomSjkssugt1wnsasqugpfaipoehfugznooepeinwereoxklpkqlvooyfmo0iqlhstlkpuhjqiuk5Z!r4H8ixnzkrnmntsvirinqitl*Vyqtnno+domcwmkxmpllplimpu1j0Y2bva2n0dvSdXtbnpehjdofZukifjojjTqgilrkzSqr4jux#o8mu4x:p/ovws!Y6bupx3s7nn2zl(yty%xz5)w0oxvj5q0uw#wniwmdgth0oqm6v6j@1#lsv4to6vwzuyiyqt4gspw+u#p1vgvQnQmazs0mzuw_9pucvZngjskGZjc7ehffnhQerkieqX@kwWedocvj?-3,2%7#6%0%0^u5y]s:jdn1k0t|g|gymqjflanQtQt6jrb#lrukvxt)kytkx(09mvxiwvwjw-mvlepqkxn6ssw-x-xypgk2p|y1k2wfwwu.m*j*jxvfyeruuk18zxzxs,oskgixntjoc1kSV1p5w20kvuxfrovy0dy8xoxvrvkmg1plx7u#q8khzp0;s:riw2w.u-tts@p%v9q2z)u7ncn(psl_s/holUlTk,mzsvj#v;osl}prx]p6kvkkm2i6m006m7t9mxt7piz4u/o/o/ozk+i/r/qympi2n@r?r8h2tixvu+p+p a3PXvjynipjcte6j5o6vq8ittxjqsz0nyug1iopin7etg50pqx7rszoxYrHcggzhpj KjSvqg3y2jnj0j76r1.o3lrlikxlplXjcpftbYejcpimpkfodigflW5pzZ4s/g.g,opitgxf5gytv1l5jw6u74pxjzex21i)xt,mzs)d8qtVzoxk5w65;Jmj%f(kui1lreLgehKqKqijdmQTys63#y5rzlhkwX3l7s01qjxmUiUieijrpz8yPornLfkjpjtluqpttopnFj8qVpnntpojjikwufiesxluoyrgjrxnwTjiPdUVqc2LnZiqlxe!sxove0gldyOpmpuhgojqjwUqOcihtbiH6L9e)w2wv7;vtjieodlspWlkyo:t6jsgkK6Vyo8y-g1ys2wv5r62xnnklptglluiuqtym12upuuutjxpxi!q3lwv)rintl6lri6kwjql4i:o1m2euqyTvorjiitn8pqgyw.gvlok2t9l5q-X6numvYmZGBnSnSlZgdpghlokQmMbhgmOYTaebUfkdraukwpl3hojxmplhdblLpsXknfohumnrgxnvutkZhmbhqiknj0j0omhekkeditfwkdrdkohmpH6mxtwlwp7u01ybtzyt72mv#jtndksw=vwm#urz)z(p@w3u:u:p6o5gvpuU4T4myrtZ;Y:b1uul06!ovmlkvr1tsv72wptursyvry1mtq+jyowsshxlphivkhnowmpoufqjtpxc0plktqzorssW8urotgpPxU7dwXlI3H3W6ovtrrzj4S)huqyN+h%iuhsra:HzSvqyhkknwX3p3O7vquzd0Y?e0VwX.X-s7nyw,i,6ovhttl6O4YukzswdvoyexqvbxozdykzRrJ3PwcpLzfosjFiovv01tntIXxlhiVjnmblnlKiKi/52r.6x3bpkmkvnnmvamrzkudobxpwju565qyu5toulsxuWlUrctZ0[zyqpl#qF9cuwv8q2vtv0u^v5w5nym#rpo6o[p@p[k@j#x5p:xxmxstv(g4xri6v2p_i)p3lcl8o[t0k1vguwu#r8i1r7l:sowzs6mqhwyyqv0T0r12x(k4fhl H4S|lm(t3l2vzmyhvuj0zr#lzZ@gpmapwmnnTsSrLnLnkvUsey*s)sPrOqlu(uJt51,w K;S}yjzy+v7fok/x[grl9t0j=izhYl_h5h5qnjZeO4dppk-dwgnjE0+YSvSvevttN0qnNohuxx_snt65ouXzVtxsO1TlFuFtiu0ucqn0yz0u+t JWTE/qtngl6mohZmB2qt#pfx KIS^fifrkyqvvv0s{obh G]S)QlluTw!8gw?r_o#jFgdj l,TWiiQpPpWxvw3s JpThymldPrqvaqpx IeTcum9sslklFnFnot#vUpTpcs(3;l:lczzu0p b1S7ErnuYtpv0spw!yhs)ynv-w-w@t@txmGkFkLgLXsh J]Tl:nznnm8l|r{q0mtmjoEpEoVsUsl1guKvuu HkTqpjimUnUncs7y#w XFT#;jRmliholieqVwztbtWziy-tvn4qut5r X?T-!nbkNpUtTsfu:t gvT3SrRqZuixds)v(v%j#i K-T#2mKgYpVrfvrtytMtkv4x0rms(r3k=m M|UL)p)p8nqoNmNl%qChZiOoNn4pjoylUkUj9oqoPkMrNrMrpv8slx=mdxZs+wttcumw@o6uNqNqYuU0:u/u(myw:s R*UP;m:mXmNpNpNp@r:n9tymfl]u]t/owmTlTlKp(pWdqe2kKm9lshfq3hUp2mmnOo3jqmWuln,itiZoWztkek|pPiPiBmScUjIlhjqjlkaiuigYcpbzWqhvj0Z2j6czuxju025tw2Qketpxuv/oQzYs1zQ#duquPwGqGqNz(s(sAsTuru^v]vuuPt.w.wmv(s:r:r1n+v/n.mSvru?w@q3t@r';
+let LANDM=['',''];
+// Rund um die Stadt gezeichnet, abstandstreu: Jede Richtung auf der Scheibe ist die echte. Die Stadt liegt in der Mitte, die Kaaba auf dem Rand (Halbmesser 100).
+function landBild(la,lo){const key=la+','+lo;if(LANDM[0]===key)return LANDM[1];
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#%()*+,-./:;=?@[]^_{|}~',H=(A.length-1)>>1,V={};for(let i=0;i<A.length;i++)V[A[i]]=i;
+  const D=km(la,lo,...KAABA),p=(x,y)=>{const r=Math.min(170,km(la,lo,y/10,x/10)/D*100),b=peil(la,lo,y/10,x/10)*GRAD;return [r*Math.sin(b),-r*Math.cos(b),r]};let s='';
+  for(const z of LANDZ.split(' ')){const v=i=>V[z[i]];let x=v(0)*A.length+v(1)-1800,y=v(2)*A.length+v(3)-900;const L=[p(x,y)];for(let i=4;i<z.length;i+=2){x+=v(i)-H;y+=v(i+1)-H;L.push(p(x,y))}
+    if(L.some(q=>q[2]<104))s+='M'+L.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'}
+  LANDM=[key,s];return s}
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
@@ -2152,7 +2305,7 @@ function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||
 const nachholen=()=>{if(pendingRender)renderIdle()};
 document.addEventListener('focusout',()=>setTimeout(nachholen,0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
-const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
+const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist','kxs','kxe','kxd'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
 function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
 function setTone(){const t=toneOf(),h=document.documentElement,o=h.dataset.tone;if(o===t)return;h.dataset.tone=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TONE[t];if(o)farbwelle(o)}
 // Farbwechsel: die neue Farbe steigt vom angetippten Punkt aus auf, darunter liegt bis dahin eine Kopie in der alten Farbe.
@@ -2163,7 +2316,7 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const c=e.cloneNode();c.removeAttribute('id');c.classList.add('alt');c.dataset.tone=alt;e.before(c);
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
-function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact,.kaa')));view.append(b,...K.filter(e=>e.matches('.eact,.kaa')))}
 // Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
 const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
 // Lässt sich eine Seite nicht zeichnen, bleibt der Rest von Sabrly bedienbar. Der Fehler selbst geht nicht unter: render() meldet ihn der Konsole.
@@ -2172,7 +2325,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
-  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
+  if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();kaHoeren();return}
   UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
@@ -2180,7 +2333,7 @@ function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.cl
   for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
-  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
+  document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();kaHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
   const kr=$('.kkr');if(kr){kr.scrollLeft=UI.kkx||0;kr.onscroll=()=>{UI.kkx=kr.scrollLeft}}
   document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',t.dataset.t===UI.tab);t.setAttribute('aria-current',t.dataset.t===UI.tab?'page':'false')});
 }
@@ -2286,7 +2439,8 @@ function quoteAnim(){const q=document.querySelector('.quote');if(!q)return;const
   const A=(n,f,o)=>{if(!n)return;const a=n.animate(f,{fill:'backwards',easing:'cubic-bezier(.2,.7,.2,1)',...o});a.currentTime=el},L=q.querySelectorAll('.ql i');
   L.forEach(i=>A(i,[{transform:'scaleX(0)'},{transform:'none'}],{duration:800,delay:120}));A(q.querySelector('.ql svg'),[{opacity:0,transform:'rotate(-90deg) scale(.4)'},{opacity:1,transform:'none'}],{duration:700,delay:60});
   W.forEach((w,i)=>A(w,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:560,delay:300+i*dt}));A(q.querySelector('.qs'),[{opacity:0},{opacity:1}],{duration:500,delay:420+W.length*dt})}
-function pickQuote(d){const n=S.quotes.length;if(!n)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
+// ausgeblendet (settings.qaus) heißt überall: Heute und Widgets fragen nur hier. In Mitteilungen stehen keine
+function pickQuote(d){const n=S.quotes.length;if(!n||S.settings.qaus)return null;return S.quotes[(dayHash(d)+(UI.qOff[d]||0))%n]}
 // Wie viele geplante Tage in Folge fehlt ein täglicher Habit (bis gestern)? last = zuletzt erledigt
 function missedRun(x,t){let n=0,d=addDays(t,-1);for(let i=0;i<400&&d>=x.created;i++,d=addDays(d,-1)){if(!scheduled(x,d))continue;if(isDone(x,d))return {n,last:d};n++}return {n,last:null}}
 // Was ist liegen geblieben? Steht direkt am Habit und zählt weiter, bis er abgehakt ist – auch am 3., 10. oder 40. Tag.
@@ -2569,7 +2723,7 @@ function loadCity(id){if(!id)return;id=+id;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
     if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
 let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
-function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
+function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id);kaHolen()}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
   const b=z.days[addDays(d,1)]||a;return {s:a+'|'+b.slice(0,4),c:c.id}}
@@ -2613,7 +2767,7 @@ function sunPath(pd,d){const R=15,Y=PY.map(y=>y+R),P=[[0,Y[0]+4],...Y.map((y,i)=
 function fajrFrueh(d){const n=addDays(d,1);if(d!==today()||n>kalTag())return null;const pn=prayerDay(n);return pn&&nowMin(n)>=pn.z.F?{n,tk:pn.items[0].tk,it:pn.items[0]}:null}
 function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kalTag();const nf=fajrFrueh(d),h=prayerHead(nf?nf.n:d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
-  return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
+  return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}${d===today()?`<button type="button" class="kn" data-a="kaaba" aria-label="Kaaba-Kompass">${ICO.kompass}</button>`:''}</div>
     <div class="pcols">${sunPath(pd,d)}${pd.items.map(x=>{const neu=nf&&x.i===0,it=neu?nf.it:x,dt=neu?nf.n:d,i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk; // läuft schon das nächste Fajr, meint der Kreis dieses
       return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${esc(pd.x.id)}" data-d="${dt}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
     ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
@@ -2641,12 +2795,12 @@ function prayerLock(d,i){const P=PS();if(!P.on||!P.since||d<P.since)return '';co
   return nowMin(d)<s?`${pLabel(i)} beginnt um ${hm(s)}.`:''}
 // Liste aller Orte (gebetszeiten/orte.json)
 let ORTE=null,ORTEP=null;
-function loadOrte(){if(ORTE)return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
+// ORTE.neu: Liste mit den geprüften Lagen ("lage":2). Die alte aus dem Zwischenspeicher reicht zum Suchen, aber nicht für den Kompass; mit neu wird dann noch einmal geladen
+function loadOrte(neu){if(ORTE&&(ORTE.neu||!neu))return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
   ORTEP=fetch('gebetszeiten/orte.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const L=[];
     for(const c of j.countries)for(const s of c.states)for(const x of s.cities)L.push({id:x[0],name:x[1],state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(x[1])});
-    ORTE=L;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
+    L.neu=j.lage>=2;ORTE=L;ORTEP=null;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
 const pnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function km(a,b,c,d){const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const fullVal=x=>x.freq==='daily'&&x.labels?.length?x.labels.map((_,i)=>i):tgt(x);
 function stepVal(x,d){
   if(x.freq==='daily'&&x.labels?.length){const r=hraw(x,d),a=Array.isArray(r)?[...r]:[];const nx=x.labels.findIndex((_,i)=>!a.includes(i));return nx<0?[]:[...a,nx].sort((p,q)=>p-q)}
@@ -2696,6 +2850,7 @@ const ACT={
   qadd:()=>{const t=(UI.qDraft.t||'').trim();if(!t){toast(UI.qType==='vers'?'Gib zuerst den Vers ein.':'Gib zuerst einen Satz ein.');$('#q-text')?.focus();return}
     S.quotes.push({id:'q-'+newId(),type:UI.qType,t:t.slice(0,400),src:UI.qType==='vers'?(UI.qDraft.src||'').trim().slice(0,60):''});UI.qDraft={t:'',src:''};touch('state',200);render();toast(UI.qType==='vers'?'Vers hinzugefügt':'Satz hinzugefügt')},
   qsug:el=>{const t=QSUG[+el.dataset.i];if(!t||S.quotes.some(q=>q.t===t))return;S.quotes.push({id:'q-'+newId(),type:'satz',t,src:''});touch('state',200);render()},
+  qan:()=>{if(S.settings.qaus)delete S.settings.qaus;else S.settings.qaus=true;touch('state',200);render()},
   qdel:el=>{const i=S.quotes.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [q]=S.quotes.splice(i,1);touch('state');render();
     toast('Gelöscht',()=>{S.quotes.splice(Math.min(i,S.quotes.length),0,q);touch('state');render()})},
   ndel:el=>{const d=el.dataset.d,e=dayEnsure(d);if(!Array.isArray(e.n))return;const idx=e.n.findIndex(x=>x.id===el.dataset.id);if(idx<0)return;const [n]=e.n.splice(idx,1);if(!e.n.length)delete e.n;touch(mkey(d));render();
@@ -2793,7 +2948,7 @@ function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.u
     L.push([el,getComputedStyle(el).position==='static'])});
   for(const [el,frei] of L){if(frei)el.classList.add('hsw-host');
     const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)}}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
+const HAPTIC=new Set(['asubmit','qdel','qan','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
@@ -2866,7 +3021,7 @@ setInterval(()=>{if(UI.page||UI.tab!=='heute'||document.hidden||lp)return;const 
 
 /* ---------- Training: Übungsbibliothek ----------
    t: kg = Gewicht × Wdh. · bw = Körpergewicht + Zusatzgewicht · time = Gewicht × Sekunden
-   sd: je Seite · du: zwei Hanteln (Gewicht je Hand) · i: Steigerung in kg · m: Muskelgruppen (Anteil)
+   sd: je Seite · ea: einarmig, mit zwei Kettlebells also nicht je Seite · kb: steht bei Komplexen unter „Kettlebell“ · kn: Name im Komplex · du: zwei Hanteln (Gewicht je Hand) · i: Steigerung in kg · m: Muskelgruppen (Anteil)
    tp: Ausführung · er: typischer Fehler · al: Alternativen (gleiches Muster) */
 const MUS=['Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Core'];
 const LIB={
@@ -2905,7 +3060,7 @@ const LIB={
  hammer:{n:'Hammer-Curls',t:'kg',du:1,m:{Bizeps:1},i:1,tp:['Neutraler Griff, Daumen oben','Ellbogen fix','Kontrolliert ablassen'],er:'Die Schultern ziehen mit.',al:['khcurls','kcurls','szcurls']},
  szcurls:{n:'SZ-Curls',t:'kg',m:{Bizeps:1},i:2.5,tp:['Schulterbreiter Griff','Ellbogen fix an der Seite','Oben anspannen, langsam runter'],er:'Die Hüfte schiebt nach vorn.',al:['curls','khcurls','kcurls']},
  squat:{n:'Kniebeuge',t:'kg',m:{Beine:1,Core:.3},i:2.5,tp:['Stange auf dem oberen Rücken, Bauch fest','Knie in Richtung Fußspitzen','So tief, wie der Rücken gerade bleibt'],er:'Die Knie fallen nach innen.',al:['goblet','beinpresse','bulgarian']},
- goblet:{n:'Goblet Squat',t:'kg',m:{Beine:1,Core:.3},i:2,tp:['Kettlebell oder Hantel vor der Brust','Ellbogen zwischen die Knie','Aufrecht bleiben'],er:'Die Fersen heben ab.',al:['squat','beinpresse','bulgarian']},
+ goblet:{n:'Goblet Squat',kn:'Goblet Squats',kb:1,t:'kg',m:{Beine:1,Core:.3},i:2,tp:['Kettlebell oder Hantel vor der Brust','Ellbogen zwischen die Knie','Aufrecht bleiben'],er:'Die Fersen heben ab.',al:['squat','beinpresse','bulgarian']},
  beinpresse:{n:'Beinpresse',t:'kg',m:{Beine:1},i:10,tp:['Füße schulterbreit, mittig auf der Platte','Tief, solange der Po am Polster bleibt','Knie oben nicht durchdrücken'],er:'Der Po rollt unten vom Polster.',al:['squat','goblet','bulgarian']},
  rdl:{n:'Rumänisches Kreuzheben',t:'kg',m:{Beine:1,Rücken:.5},i:2.5,tp:['Knie leicht gebeugt, Hüfte nach hinten schieben','Stange nah an den Beinen','Bis zur Dehnung hinten, Rücken gerade'],er:'Runder Rücken.',al:['kreuzheben','hipthrust','beinbeuger']},
  kreuzheben:{n:'Kreuzheben',t:'kg',m:{Beine:1,Rücken:1,Core:.5},i:5,tp:['Stange über Fußmitte, Schienbein nah','Brust raus, Rücken gerade, Lat fest','Aus den Beinen drücken, Hüfte zum Schluss strecken'],er:'Mit rundem Rücken ziehen.',al:['rdl','swings','hipthrust']},
@@ -2916,9 +3071,19 @@ const LIB={
  beinstrecker:{n:'Beinstrecker (Maschine)',t:'kg',m:{Beine:1},i:5,tp:['Rücken an die Lehne','Oben 1 s halten','Langsam ablassen'],er:'Mit Schwung kicken.',al:['beinpresse','goblet','squat']},
  hipthrust:{n:'Hip Thrust',t:'kg',m:{Beine:1},i:5,tp:['Oberer Rücken auf der Bank, Kinn zur Brust','Aus den Fersen drücken, oben den Po anspannen','Rippen unten, kein Hohlkreuz'],er:'Hohlkreuz statt Hüftstreckung.',al:['rdl','swings','beinbeuger']},
  waden:{n:'Wadenheben',t:'kg',m:{Beine:.5},i:5,tp:['Ganz tief in die Dehnung','Oben 1 s halten','Ohne Wippen'],er:'Nur die halbe Bewegung.',al:[]},
- swings:{n:'Kettlebell Swings',t:'kg',m:{Beine:1,Core:.5,Rücken:.5},i:4,tp:['Aus der Hüfte schnappen, nicht aus den Armen heben','Rücken neutral, oben den Po fest anspannen','Glocke fällt zurück, Hüfte erst spät beugen'],er:'Kniebeuge statt Hüftbeuge – die Kraft muss aus der Hüftstreckung kommen.',al:['kreuzheben','hipthrust','rdl']},
- carry:{n:'Suitcase Carry',t:'time',sd:1,m:{Core:1},i:4,tp:['Aufrecht gehen, nicht zur Glocke kippen','Schulter auf der Seite der Glocke runterziehen','Ruhige, kurze Schritte'],er:'Zur schweren Seite hängen – genau das soll der Core verhindern.',al:['farmers','pallof','plank']},
- farmers:{n:"Farmer's Walk",t:'time',du:1,m:{Core:1,Rücken:.3},i:4,tp:['Aufrecht, Schultern unten','Kurze, schnelle Schritte','Griff fest'],er:'Die Schultern hängen nach vorn.',al:['carry','plank']},
+ swings:{n:'Kettlebell Swings',kb:1,t:'kg',m:{Beine:1,Core:.5,Rücken:.5},i:4,tp:['Aus der Hüfte schnappen, nicht aus den Armen heben','Rücken neutral, oben den Po fest anspannen','Glocke fällt zurück, Hüfte erst spät beugen'],er:'Kniebeuge statt Hüftbeuge – die Kraft muss aus der Hüftstreckung kommen.',al:['kreuzheben','hipthrust','rdl']},
+ kbclean:{n:'Kettlebell Cleans',kb:1,t:'kg',sd:1,ea:1,m:{Beine:1,Rücken:.5,Bizeps:.3},i:4,tp:['Schwung aus der Hüfte wie beim Swing','Ellbogen nah am Körper, Glocke eng führen','Um die Hand drehen, weich an der Schulter ablegen'],er:'Die Glocke schlägt auf den Unterarm – sie macht einen zu großen Bogen.',al:['swings','kbhigh','kbsnatch']},
+ kbpress:{n:'Kettlebell Shoulder Press',kb:1,t:'kg',sd:1,ea:1,m:{Schultern:1,Trizeps:.5,Core:.3},i:4,tp:['Start an der Schulter, Handgelenk gerade','Po und Bauch fest, Rippen unten','Senkrecht hoch, Arm oben am Ohr'],er:'Ins Hohlkreuz ausweichen.',al:['schulterkh','landmine','ohp']},
+ kbfront:{n:'Kettlebell Front Squats',kb:1,t:'kg',m:{Beine:1,Core:.5},i:4,tp:['Glocken an den Schultern, Ellbogen nah am Körper','Aufrecht nach unten, Knie in Richtung Fußspitzen','Aus der ganzen Sohle hochdrücken'],er:'Der Oberkörper kippt nach vorn.',al:['goblet','squat','kbthruster']},
+ kbrow:{n:'Kettlebell Rows',kb:1,t:'kg',sd:1,ea:1,m:{Rücken:1,Bizeps:.5},i:4,tp:['Hüfte nach hinten, Rücken gerade','Ellbogen zur Hüfte ziehen','Unten ganz strecken, ohne zu drehen'],er:'Mit dem Oberkörper Schwung holen.',al:['tbar','kabelrudern','latzug']},
+ kbsnatch:{n:'Kettlebell Snatches',kb:1,t:'kg',sd:1,ea:1,m:{Beine:1,Schultern:.5,Rücken:.5},i:4,tp:['Kräftiger Schwung aus der Hüfte','Glocke nah am Körper hochführen','Oben durchstoßen, der Arm ist gestreckt'],er:'Mit dem Arm heben statt aus der Hüfte.',al:['kbclean','kbhigh','swings']},
+ kbhigh:{n:'Kettlebell High Pulls',kb:1,t:'kg',m:{Beine:1,Schultern:.5,Rücken:.5},i:4,tp:['Beginnt wie ein Swing','Ellbogen hoch und nach hinten ziehen','Glocke auf Brusthöhe, Handgelenk gerade'],er:'Nur mit den Schultern hochreißen.',al:['swings','kbclean','facepull']},
+ kbthruster:{n:'Kettlebell Thruster',kb:1,t:'kg',m:{Beine:1,Schultern:1,Trizeps:.5},i:4,tp:['Front Squat mit den Glocken an den Schultern','Den Schwung von unten mit in das Drücken nehmen','Oben Arme gestreckt, Bauch fest'],er:'Pause zwischen Hocke und Drücken – dann geht der Schwung verloren.',al:['kbfront','kbpress','goblet']},
+ kblunge:{n:'Kettlebell Reverse Lunges',kb:1,t:'kg',sd:1,m:{Beine:1,Core:.3},i:4,tp:['Großer Schritt nach hinten','Hinteres Knie knapp über den Boden','Aus der vorderen Ferse hochdrücken'],er:'Das vordere Knie fällt nach innen.',al:['ausfall','bulgarian','stepups']},
+ kbdead:{n:'Kettlebell Deadlifts',kb:1,t:'kg',m:{Beine:1,Rücken:.5,Core:.3},i:4,tp:['Glocke zwischen den Füßen','Hüfte nach hinten, Rücken gerade','Boden wegdrücken, oben den Po anspannen'],er:'Mit rundem Rücken heben.',al:['kreuzheben','rdl','swings']},
+ kbtgu:{n:'Turkish Get-up',kb:1,t:'kg',sd:1,m:{Core:1,Schultern:.5,Beine:.5},i:4,tp:['Arm senkrecht, der Blick bleibt bei der Glocke','Über Ellbogen und Hand aufstützen, dann das Bein durchziehen','Langsam aufstehen, denselben Weg zurück'],er:'Zu schnell – jede Stellung kurz halten.',al:['carry','landmine','pallof']},
+ carry:{n:'Suitcase Carry',kb:1,t:'time',sd:1,ea:1,m:{Core:1},i:4,tp:['Aufrecht gehen, nicht zur Glocke kippen','Schulter auf der Seite der Glocke runterziehen','Ruhige, kurze Schritte'],er:'Zur schweren Seite hängen – genau das soll der Core verhindern.',al:['farmers','pallof','plank']},
+ farmers:{n:"Farmer's Walk",kb:1,t:'time',du:1,m:{Core:1,Rücken:.3},i:4,tp:['Aufrecht, Schultern unten','Kurze, schnelle Schritte','Griff fest'],er:'Die Schultern hängen nach vorn.',al:['carry','plank']},
  lrot:{n:'Landmine Rotation',t:'kg',sd:1,m:{Core:1},i:5,tp:['Aus Hüfte und Füßen drehen, Arme lang','Die Stange bewusst abbremsen','Der Blick folgt der Stange'],er:'Nur aus den Armen drehen.',al:['holzhacker','pallof','carry']},
  pallof:{n:'Pallof Press',t:'kg',sd:1,m:{Core:1},i:2.5,tp:['Seitlich zum Kabel, Griff vor der Brust','Arme gerade nach vorn drücken, nicht mitdrehen','2 s halten'],er:'Die Hüfte dreht mit.',al:['lrot','holzhacker','carry']},
  holzhacker:{n:'Kabel-Holzhacker',t:'kg',sd:1,m:{Core:1},i:2.5,tp:['Aus Hüfte und Füßen drehen','Arme lang','Kontrolliert zurück'],er:'Nur aus den Armen ziehen.',al:['lrot','pallof']},
@@ -2930,7 +3095,7 @@ const LIB={
 
 /* ---------- Training: Datenmodell ----------
    S.training: {days:[{id,name,sub,col,blocks}], ex:{eigene Übungen}, weeks:{Montag:{d:{0..6:[ids]},s:{0..6:'F'|'S'|'N'}}}, habit, rhabit, hr}
-   Baustein: {k:'ex',id,e,p:[{k,r}],lo,hi,rest,note,ss?} (ss = Supersatz-Kennung, gilt nur für direkt aufeinanderfolgende Bausteine) oder {k:'emom',id,v(Sek.),n(Runden),it:[{e,r,k}],note}
+   Baustein: {k:'ex',id,e,p:[{k,r}],lo,hi,rest,note,ss?} (ss = Supersatz-Kennung, gilt nur für direkt aufeinanderfolgende Bausteine) oder {k:'emom',id,v(Sek.),n(Runden),it:[{e,r,k}],note} (id „kx:…“ = Komplex, siehe komplexe.js)
    Pro Tag in LOGS: tr:[{id,day,n,st,en,feel,wu?:{m?,t:[…]},x:[{b,e,s:[{k,r,q?}],ws?:[{k,r}],nq?:[Index],n?:Text,ss?,pa?,lo?,hi?} | {b,em:{v,n,it,ok}}]}]  (ws = Aufwärmsätze, zählen nirgends mit; wu = Aufwärmen: Minuten bis zum 1. Arbeitssatz + was gemacht wurde; nq/n = Notiz zur Übung; pa = geplante Pause, lo/hi = Bereich, wenn die Übung nicht im Plan des Tages steht), run:[{id,t,dur,km,hr,max,iv,g}]
    Garmin (vom Widget): run[].g = Werte der Uhr (km-Splits, Zonen …), ga:[{id,k:'str'|'oth',n,st,ts,dur,hr,max,kcal,te,z}], gdel:[gelöschte Garmin-IDs]
    Firestore kennt keine Arrays in Arrays – darum überall Objekte in Listen. */
@@ -3046,7 +3211,7 @@ function allSess(kind){const out=[];for(const k of Object.keys(LOGS).sort().reve
 const itemName=id=>RUNK[id]?RUNK[id].n:(TDAY(id)?.name||'Training');
 const itemCol=id=>TCOL[RUNK[id]?RUNK[id].col:(TDAY(id)?.col||'g')];
 const shortName=n=>n.length>6?n.slice(0,5)+'.':n;
-function dayMin(D){let s=0;D.blocks.forEach((b,i)=>{const r=ssRun(D.blocks,i),mid=r&&i!==r[r.length-1];s+=(b.k==='emom'?b.n*b.v:b.p.length*((mid?15:b.rest)+60))+(r&&i!==r[0]?30:120)});return Math.max(5,Math.round(s/300)*5)}
+function dayMin(D){let s=0;D.blocks.forEach((b,i)=>{const r=ssRun(D.blocks,i),mid=r&&i!==r[r.length-1];const K=kxVon(b);s+=(K?K.rd*(kxSek(K.it)+K.rest):b.k==='emom'?b.n*b.v:b.p.length*((mid?15:b.rest)+60))+(r&&i!==r[0]?30:120)});return Math.max(5,Math.round(s/300)*5)}
 const ICLINK=ICO.link.replace('class="ic"','class="ic iclink"');
 /* ---------- Supersätze: direkt aufeinanderfolgende Übungen mit gleichem ss ---------- */
 // Indizes des Supersatzes, zu dem L[i] gehört (mindestens 2 hintereinander), sonst null – für Bausteine, Trainingsmodus und gespeicherte Einheiten
@@ -3105,8 +3270,8 @@ function tickHabit(d,kind){const x=trHabit(kind);if(!x||d>today()||isDone(x,d))r
 function muscleWeek(ws){const done={},plan={};MUS.forEach(m=>{done[m]=0;plan[m]=0});
   const add=(o,e,n)=>{for(const [m,f] of Object.entries(EXD(e).m||{}))if(o[m]!=null)o[m]+=n*f};
   for(let i=0;i<7;i++){const d=addDays(ws,i);
-    for(const s of sessOf(d))for(const x of s.x||[]){if(x.em){x.em.ok.forEach((ok,k)=>{if(ok&&x.em.it.length)add(done,x.em.it[k%x.em.it.length].e,1)})}else add(done,x.e,(x.s||[]).length)}
-    for(const id of planDay(ws,i)){const D=TDAY(id);if(!D)continue;for(const b of D.blocks){if(b.k==='emom')b.it.forEach((t,k)=>add(plan,t.e,Math.ceil((b.n-k)/b.it.length)));else add(plan,b.e,b.p.length)}}}
+    for(const s of sessOf(d))for(const x of s.x||[]){const K=kxEin(x);if(K)K.it.forEach(t=>add(done,t.e,K.ok));else if(x.em){x.em.ok.forEach((ok,k)=>{if(ok&&x.em.it.length)add(done,x.em.it[k%x.em.it.length].e,1)})}else add(done,x.e,(x.s||[]).length)}
+    for(const id of planDay(ws,i)){const D=TDAY(id);if(!D)continue;for(const b of D.blocks){const K=kxVon(b);if(K)K.it.forEach(t=>add(plan,t.e,K.rd));else if(b.k==='emom')b.it.forEach((t,k)=>add(plan,t.e,Math.ceil((b.n-k)/b.it.length)));else add(plan,b.e,b.p.length)}}}
   return {done,plan}}
 const MRANGE={Brust:[10,20],Rücken:[10,20],Schultern:[8,16],Bizeps:[6,14],Trizeps:[6,14],Beine:[10,20],Core:[6,12]};
 
@@ -3166,8 +3331,8 @@ function pTHist(){const f=UI.page.f||'',A=histAll(),L=A.filter(x=>!f||(f==='run'
 function runRow(d,r){const T=TR();
   return swipeRow(`<button type="button" class="trow" data-a="runedit" data-d="${d}" data-id="${esc(r.id)}"><span class="si" style="--c:${TCOL[r.t==='iv'?'o':'b']}">${ICO.run}</span><span class="tt"><b>${r.t==='iv'?'Intervalle':'Lauf'}${r.t!=='iv'&&r.hr&&T&&r.hr<T.hr?' · locker':''}</b><span>${fmtShort(d)} · ${esc(runLine(r))}</span></span>${ICO.right}</button>`,
     sa('sa-del','rundelq',`data-d="${d}" data-id="${esc(r.id)}"`,IC.del,'Löschen')+sa('sa-edit','runedit',`data-d="${d}" data-id="${esc(r.id)}"`,IC.edit,'Ändern'))}
-function sessRow(d,s){const D=TDAY(s.day),sets=(s.x||[]).reduce((n,x)=>n+(x.em?x.em.ok.filter(Boolean).length:(x.s||[]).length),0),mins=s.en&&s.st?Math.round((s.en-s.st)/60000):0,gx=gaPair(d).bySess.get(s.id);
-  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)} · ${sets} Sätze${mins>0&&mins<400?' · '+mins+' min':''}${gx&&gx.hr?' · Ø '+esc(gx.hr):''}</span></span>${ICO.right}</button>`,
+function sessRow(d,s){const D=TDAY(s.day),KK=(s.x||[]).map(kxEin).filter(Boolean),sets=(s.x||[]).reduce((n,x)=>n+(kxEin(x)?0:x.em?x.em.ok.filter(Boolean).length:(x.s||[]).length),0),mins=s.en&&s.st?Math.round((s.en-s.st)/60000):0,gx=gaPair(d).bySess.get(s.id);
+  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)}${sets||!KK.length?` · ${sets} ${sets===1?'Satz':'Sätze'}`:''}${KK.length?` · ${KK.length===1?kxG(KK[0])+' · ':''}${kxR(KK.reduce((n,k)=>n+k.ok,0))}`:''}${mins>0&&mins<400&&!KK.length?' · '+mins+' min':''}${gx&&gx.hr&&!KK.length?' · Ø '+esc(gx.hr):''}</span></span>${ICO.right}</button>`,
     sa('sa-del','wdel',`data-d="${d}" data-id="${esc(s.id)}"`,IC.del,'Löschen')+sa('sa-edit','wedit',`data-d="${d}" data-id="${esc(s.id)}"`,IC.edit,'Ändern'))}
 function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),lbl=sel===t?'Heute':dayTitle(sel);let h='';
   const ses=sessOf(sel),runs=runsOf(sel),usedS=new Set(),usedR=new Set(),GP=gaPair(sel),gm=s=>{const x=s&&GP.bySess.get(s.id);return x?`<span class="meta gmeta">Garmin: ${esc(gaMeta(x))}${x.te!=null?' · TE '+fk(x.te):''}</span>`:''};
@@ -3176,7 +3341,7 @@ function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),l
         ${r?`<button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="runnew" data-d="${sel}" data-k="${iv?'iv':'easy'}">Lauf eintragen</button>`:'<span class="pill">geplant</span>'}</div>`;continue}
     const D=TDAY(id),s=ses.find(x=>x.day===id&&!usedS.has(x.id));if(s)usedS.add(s.id);const run=UI.w&&!UI.w.edit&&UI.w.d===sel&&UI.w.day===id;
     h+=`<div class="thero tap" style="--c:${TCOL[D.col]}" data-a="dayed" data-id="${esc(id)}" role="button" tabindex="0" aria-label="${esc(D.name)} bearbeiten"><span class="label">${esc(lbl)}</span><h3>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</h3><span class="meta">${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span>
-      <div class="exl">${D.blocks.map(b=>`<span>${esc(b.k==='emom'?'EMOM '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}<small>${b.k==='emom'?b.n+' Runden':`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}`}</small></span>`).join('')}</div>${gm(s)}
+      <div class="exl">${D.blocks.map(b=>{const K=kxVon(b);return `<span>${esc(K?K.n:b.k==='emom'?'EMOM '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}<small>${K?`${kxG(K)} · ${kxR(K.rd)}`:b.k==='emom'?b.n+' Runden':`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}`}</small></span>`}).join('')}</div>${gm(s)}
       ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${esc(id)}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
   for(const s of ses)if(!usedS.has(s.id))h+=`<div class="thero${TDAY(s.day)?' tap':''}" style="--c:${TCOL[TDAY(s.day)?.col||'g']}"${TDAY(s.day)?` data-a="dayed" data-id="${esc(s.day)}" role="button" tabindex="0"`:''}><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${esc(s.n)}</h3>${gm(s)}<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button></div>`;
   for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
@@ -3214,7 +3379,7 @@ const wNo=(x,j)=>x.sets.slice(0,j).filter(s=>!s.w).length;   // Index unter den 
 // Zeit bis zum ersten abgehakten Arbeitssatz (oder EMOM-Start) = Aufwärmzeit
 const emBegun=x=>x.k==='emom'&&(x.run||x.r>0||x.left!=null||x.ok.some(Boolean));
 function wFs(W){if(W.edit)return;const any=W.it.some(x=>x.k==='ex'?x.sets.some(wDone):emBegun(x));if(any&&!W.fs)W.fs=NOW();else if(!any)W.fs=null}
-function wItemFromBlock(b,skip){if(b.k==='emom')return {k:'emom',b:b.id,v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note};
+function wItemFromBlock(b,skip){const K=kxVon(b);if(K)return kxItem(K,b.id);if(b.k==='emom')return {k:'emom',b:b.id,v:b.v,n:b.n,its:clone(b.it),ok:Array(b.n).fill(false),r:0,run:false,end:0,left:null,note:b.note};
   const L=lastFor(b.id,b.e,skip),src=j=>(L?(L.x.s[j]||L.x.s[L.x.s.length-1]):null)||b.p[j]||b.p[b.p.length-1]||{k:null,r:b.lo};
   return {k:'ex',b:b.id,e:b.e,orig:b.e,sets:b.p.map((_,j)=>({k:src(j).k,r:src(j).r,done:false})),rest:b.rest,lo:b.lo,hi:b.hi,note:b.note,last:L?L.x.s:null,lf:L?L.f:null,plat:plateau(b.id,b.e),nq:[],nt:'',ln:L?noteTxt(L.x.nq,L.x.n):'',...(b.ss?{ss:b.ss}:{})}}
 function wStart(dayId,d){const D=TDAY(dayId);if(!D)return;if(!D.blocks.length){toast('Dieser Tag hat noch keine Übungen.');go({t:'dayed',id:dayId});return}
@@ -3223,13 +3388,14 @@ function wStart(dayId,d){const D=TDAY(dayId);if(!D)return;if(!D.blocks.length){t
    day ist leer (''), jede Übung kommt mit ihrem Stand dazu. Gespeichert heißt es nach den Muskeln („Rücken & Bizeps“). */
 const wFrei=W=>!!W&&W.day==='';
 function wStartFrei(d){UI.w={d,day:'',n:'Freies Training',st:NOW(),edit:null,lt:d<today()?1:0,feel:null,wt:[],wm:null,fs:null,it:[]};UI.rest=null;UI.wy=0;wPersist();acUnlock();wakeOn();go({t:'work'});ACT.waddex()}
-function wName(W){if(!wFrei(W))return W.n;const S2={};for(const x of W.it)for(const [e,n] of x.k==='emom'?x.its.map((t,k)=>[t.e,x.ok.filter((o,r)=>o&&r%x.its.length===k).length]):[[x.e,x.sets.filter(wDone).length]])for(const [m,v] of Object.entries(EXD(e).m||{}))if(v>=1)S2[m]=(S2[m]||0)+n; // nur Hauptmuskeln
+function wName(W){if(!wFrei(W))return W.n;const k0=W.it.length?W.it[0].kx:null;if(k0&&W.it.every(x=>x.kx&&x.kx.id===k0.id))return k0.n;const S2={};for(const x of W.it)for(const [e,n] of x.kx?x.its.map(t=>[t.e,x.ok.filter(Boolean).length]):x.k==='emom'?x.its.map((t,k)=>[t.e,x.ok.filter((o,r)=>o&&r%x.its.length===k).length]):[[x.e,x.sets.filter(wDone).length]])for(const [m,v] of Object.entries(EXD(e).m||{}))if(v>=1)S2[m]=(S2[m]||0)+n; // nur Hauptmuskeln
   const L=MUS.filter(m=>S2[m]>0).sort((a,b)=>S2[b]-S2[a]),K=MUS.filter(m=>L.length&&S2[m]>=S2[L[0]]*.4);if(!K.length)return 'Freies Training';
   if(K.length>2&&K.includes('Beine'))return 'Ganzkörper';if(K.length>3)return 'Oberkörper';return K.length<2?K[0]:K.slice(0,-1).join(', ')+' & '+K[K.length-1]}
 // eine Übung im Training unter die Kopfzeile holen
 function wZeig(i){const c=document.querySelector(`.wrap [data-a="wmore"][data-i="${i}"]`)?.closest('.tss,.texc'),k=$('.wrap>.ptopbar');if(c)window.scrollTo(0,Math.max(0,window.scrollY+c.getBoundingClientRect().top-(k?k.offsetHeight+(parseFloat(getComputedStyle(k).top)||0):0)-14))}
 // gespeichertes Training als Arbeitszustand (zum Ändern und für die Zusammenfassung); t = Sekunden seit Start
 function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en:s.en||null,edit:edit?s.id:null,lt:s.lt?1:0,feel:s.feel??null,wt:s.wu&&Array.isArray(s.wu.t)?s.wu.t.slice():[],wm:s.wu&&s.wu.m!=null?s.wu.m:null,fs:null,it:ssClean((s.x||[]).map(x=>{const b0=blockOf(s.day,x.b),b=b0&&(b0.k==='emom'||b0.e===x.e||x.lo==null)?b0:null;
+    const K=kxEin(x);if(K){const o={k:'emom',b:x.b||'kx:'+K.id,kx:{id:K.id,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest},v:60,n:x.em.n,its:clone(K.it),ok:Array.from({length:x.em.n},(_,k)=>!!x.em.ok[k]),tt:K.t.slice(),run:false,end:0,left:null,note:'',last:null};o.r=kxOffen(o);return o}
     if(x.em)return {k:'emom',b:x.b,v:x.em.v,n:x.em.n,its:clone(x.em.it),ok:x.em.ok.slice(),r:x.em.n,run:false,end:0,left:null,note:''};
     return {k:'ex',b:x.b,e:x.e,orig:x.e,sets:[...(x.ws||[]).map(q=>({k:q.k,r:q.r,done:true,w:1})),...(x.s||[]).map(q=>({k:q.k,r:q.r,done:true,...(q.q!=null?{q:q.q}:{}),...(q.t!=null?{t:q.t}:{})}))],rest:x.pa!=null?x.pa:b?b.rest:90,nb:!b&&x.pa==null,...(x.pa==null?{np:1}:{}),lo:b?b.lo:x.lo||8,hi:b?b.hi:x.hi||12,note:'',last:null,nq:Array.isArray(x.nq)?x.nq.slice():[],nt:x.n||'',ln:'',...(x.ss?{ss:x.ss}:{})}}))}}
 function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFromSess(d,s,true);UI.rest=null;UI.wy=0;go({t:'work'})}
@@ -3262,7 +3428,7 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
     ${notePanel(x,i)}
     <div class="texf"><span class="row" style="gap:20px"><button type="button" class="link" data-a="waddset" data-i="${i}">+ Satz</button>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
   return h}
-function emomCard(x,i,cur,ed){const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
+function emomCard(x,i,cur,ed){if(x.kx)return kxKarte(x,i,cur,ed);const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
   const left=x.run?Math.max(0,Math.ceil((x.end-NOW())/1000)):(x.left??x.v),names=its.map(t=>EXD(t.e).n).join(' / ');
   let h=`<div class="texc glass${cur?' cur':''}"><div class="texh"><span class="nm">EMOM <small>${esc(names)}</small></span><button type="button" class="tib" data-a="wemset" data-i="${i}" aria-label="EMOM einstellen">${ICO.pen}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Entfernen">${ICO.more}</button></div>
     <span class="tlast">Alle ${msx(x.v)} min · ${+x.n} Runden · ${its.map(t=>`${esc(t.r)} ${esc(EXD(t.e).n)}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}</span>${x.note&&!ed?`<span class="tnote">${esc(x.note)}</span>`:''}`;
@@ -3282,7 +3448,7 @@ function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()
     if(r){h+=`<div class="tss" role="group" aria-label="Supersatz">${ssHead(W,r,cur,ed)}${r.map(j=>exCard(W.it[j],j,j===cur,ed,r)).join('')}</div>`;i=r[r.length-1];continue}
     h+=x.k==='ex'?exCard(x,i,i===cur,ed):emomCard(x,i,i===cur,ed)}
   const fr=wFrei(W);if(!W.it.length)h+=`<span class="hint" style="text-align:center">${fr?'Such dir die erste Übung aus.':'Keine Übungen mehr. Füge eine für heute hinzu.'}</span>`;
-  h+=`<button type="button" class="btn${fr&&!ed?' pri':''}" data-a="waddex">${ICO.plus}${!fr?'Übung oder EMOM für heute':ed?'Übung oder EMOM':W.it.length?'Nächste Übung':'Übung aussuchen'}</button>`;
+  h+=`<button type="button" class="btn${fr&&!ed?' pri':''}" data-a="waddex">${ICO.plus}${!fr||ed?'Übung, EMOM oder Komplex':W.it.length?'Nächste Übung':'Übung aussuchen'}</button>`;
   h+=ed?`<button type="button" class="btn danger" data-a="wdel" data-d="${W.d}" data-id="${esc(W.edit)}">Training löschen</button>`:`<button type="button" class="btn${fr?'':' pri'}" data-a="wfinish"${fr&&!W.it.length?' hidden':''}>Training beenden</button><button type="button" class="btn danger" data-a="wcancel">Training verwerfen</button>`;
   return h}
 /* ---------- Supersatz im Trainingsmodus ---------- */
@@ -3309,19 +3475,19 @@ const SREP=3,SSET=5;
 function setDur(x,s){const D=EXD(x.e),r=Math.max(0,+s.r||0);return Math.round((D.t==='time'?r:r*SREP)*(D.sd?2:1)+SSET)}
 // {lead,span,rest,wech,long,by:Map(Übung→{n,dur,rest,plan})} – null, wenn weniger als 2 Sätze eine Zeit haben.
 // lead/rest/wech = ohne Satzdauer (geschätzt), span/dur = echte Zeit zwischen den Haken
-function wTimes(W){const L=[];W.it.forEach((x,i)=>{if(x.k!=='ex')return;for(const s of x.sets)if(wDone(s)&&s.t!=null&&Number.isFinite(+s.t))L.push({i,t:+s.t,sd:setDur(x,s)})});
+function wTimes(W){const L=[];W.it.forEach((x,i)=>{if(x.kx)(x.tt||[]).forEach((t,k)=>{if(t!=null&&x.ok[k]&&Number.isFinite(+t))L.push({i,t:+t,sd:Math.round(kxSek(x.its))})});if(x.k!=='ex')return;for(const s of x.sets)if(wDone(s)&&s.t!=null&&Number.isFinite(+s.t))L.push({i,t:+s.t,sd:setDur(x,s)})});
   if(L.length<2)return null;L.sort((a,b)=>a.t-b.t);
   const by=new Map(),P=[],C=[];let long=0;const net=(g,c)=>Math.max(0,g-c.sd);
-  L.forEach((c,k)=>{let o=by.get(c.i);const r=ssRun(W.it,c.i);if(!o){const x=W.it[c.i];o={n:0,dur:0,rest:[],plan:x.nb?null:r?W.it[r[r.length-1]].rest:x.rest};by.set(c.i,o)}o.n++;if(!k)return;const g=c.t-L[k-1].t,pi=L[k-1].i;o.dur+=g;
-    if(g>TCAP){long++;return}if(pi===c.i||(r&&r.includes(pi)&&r.indexOf(c.i)<r.indexOf(pi))){o.rest.push(net(g,c));P.push(net(g,c))}else if(r&&r.includes(pi)){/* Wechsel im Supersatz */}else C.push(net(g,c))});
+  L.forEach((c,k)=>{let o=by.get(c.i);const r=ssRun(W.it,c.i);if(!o){const x=W.it[c.i];o={n:0,dur:0,rest:[],plan:x.nb?null:x.kx?x.kx.rest:r?W.it[r[r.length-1]].rest:x.rest};by.set(c.i,o)}o.n++;if(!k)return;const g=c.t-L[k-1].t,pi=L[k-1].i;o.dur+=g;
+    if(g>TCAP){long++;return}if(pi===c.i||(W.it[pi].kx&&W.it[c.i].kx&&W.it[pi].kx.id===W.it[c.i].kx.id)||(r&&r.includes(pi)&&r.indexOf(c.i)<r.indexOf(pi))){o.rest.push(net(g,c));P.push(net(g,c))}else if(r&&r.includes(pi)){/* Wechsel im Supersatz */}else C.push(net(g,c))});
   for(const o of by.values())o.rest=avgS(o.rest);
   return {lead:net(L[0].t,L[0]),span:L[L.length-1].t-L[0].t,rest:avgS(P),wech:avgS(C),long,by}}
-function timesCard(W){const T=wTimes(W);if(!T)return '';
-  const rows=[['Bis zum ersten Satz',msx(T.lead)],...(T.rest!=null?[['Pause zwischen Sätzen Ø',msx(T.rest)]]:[]),...(T.wech!=null?[['Wechsel zur nächsten Übung Ø',msx(T.wech)]]:[]),['Erster bis letzter Satz',msx(T.span)]];
-  const ex=[...T.by].map(([i,o])=>`<div><span>${esc(EXD(W.it[i].e).n)}</span><b>${msx(o.dur)}</b>${o.rest!=null?`<em>Pause Ø ${msx(o.rest)}${o.plan?' · geplant '+msx(o.plan):''}</em>`:''}</div>`).join('');
+function timesCard(W){const T=wTimes(W);if(!T)return '';const rd=[...T.by.keys()].every(i=>W.it[i].kx);
+  const rows=[[rd?'Bis zur ersten Runde':'Bis zum ersten Satz',msx(T.lead)],...(T.rest!=null?[[rd?'Pause zwischen Runden Ø':'Pause zwischen Sätzen Ø',msx(T.rest)]]:[]),...(T.wech!=null?[['Wechsel zur nächsten Übung Ø',msx(T.wech)]]:[]),[rd?'Erste bis letzte Runde':'Erster bis letzter Satz',msx(T.span)]];
+  const nm=x=>x.kx?x.kx.n+(W.it.filter(y=>y.kx&&y.kx.id===x.kx.id).length>1?' · '+kxG(x.kx):''):EXD(x.e).n,ex=[...T.by].map(([i,o])=>`<div><span>${esc(nm(W.it[i]))}</span><b>${msx(o.dur)}</b>${o.rest!=null?`<em>Pause Ø ${msx(o.rest)}${o.plan?' · geplant '+msx(o.plan):''}</em>`:''}</div>`).join('');
   return `<div class="card glass stack" style="gap:10px"><span class="label">Zeiten</span><div class="tnxt">${rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>${ex?`<div class="tnxt tex tsep">${ex}</div>`:''}
-    <span class="hint">Gemessen beim Abhaken, die geschätzte Satzdauer ist abgezogen.${T.long?` ${T.long} Lücke${T.long>1?'n':''} über 15 min ${T.long>1?'zählen':'zählt'} nicht mit.`:''}</span></div>`}
-function wStats(W){let sets=0,vol=0;for(const x of W.it){if(x.k==='emom'){sets+=x.ok.filter(Boolean).length;continue}for(const s of x.sets)if(wDone(s)){sets++;vol+=(+s.k||0)*(EXD(x.e).t==='time'?0:(+s.r||0))*(EXD(x.e).du?2:1)}}return {sets,vol}}
+    <span class="hint">Gemessen beim Abhaken, die geschätzte ${rd?'Rundendauer':'Satzdauer'} ist abgezogen.${T.long?` ${T.long} Lücke${T.long>1?'n':''} über 15 min ${T.long>1?'zählen':'zählt'} nicht mit.`:''}</span></div>`}
+function wStats(W){let sets=0,vol=0;const M=W.it.filter(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean)),nur=M.length>0&&M.every(x=>x.kx);for(const x of W.it){if(x.k==='emom'){const n=x.ok.filter(Boolean).length;sets+=n;if(x.kx)vol+=n*kxVol(x.its,x.kx.kb);continue}for(const s of x.sets)if(wDone(s)){sets++;vol+=(+s.k||0)*(EXD(x.e).t==='time'?0:(+s.r||0))*(EXD(x.e).du?2:1)}}return {sets,vol,txt:nur?(sets===1?'Runde':'Runden'):'Sätze'}}
 function wPRs(W,bef){const out=[];for(const x of W.it){if(x.k!=='ex')continue;const D=EXD(x.e),S2=x.sets.filter(wDone);if(!S2.length||D.t==='time')continue;const t=topOf(S2);if(!t||!t.k)continue;
     const H=histFor(x.e,null,bef);if(!H.length)continue;let best=null;for(const h of H){const b=topOf(h.s);if(!best||b.k>best.k||(b.k===best.k&&b.r>best.r))best=b}
     if(t.k>best.k||(t.k===best.k&&t.r>best.r))out.push(`${D.n} ${fk(t.k)} kg × ${t.r}`)}return out}
@@ -3333,7 +3499,7 @@ function pWDone(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining(
   const st=wStats(W),mins=wMins(W),pr=wPRs(W),hb=trHabit('tr');
   const N=wNext(W),NT=wNotes(W),wu=wuTxt(W.edit||W.lt?0:Math.round(((W.fs||NOW())-W.st)/60000),W.wt);
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${esc(wName(W))}</h2><button type="button" class="r txtbtn pri" data-a="wsave">Speichern</button></div>
-   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins}</b><span>${W.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>Sätze</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div>${wRuhe(W)?`<div class="wbis"><span>${W.bj?'Gezählt bis jetzt':`Gezählt bis zum letzten Satz um ${uhrz(wLetzt(W))}`}</span><button type="button" class="link" data-a="wbis">${W.bj?'Bis zum letzten Satz':'Bis jetzt zählen'}</button></div>`:''}</div>
+   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins}</b><span>${W.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>${st.txt}</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div>${wRuhe(W)?`<div class="wbis"><span>${W.bj?'Gezählt bis jetzt':`Gezählt bis zum letzten Satz um ${uhrz(wLetzt(W))}`}</span><button type="button" class="link" data-a="wbis">${W.bj?'Bis zum letzten Satz':'Bis jetzt zählen'}</button></div>`:''}</div>
    ${prCard(pr,pr.length>1?'Neue Bestwerte':'Neuer Bestwert')}
    ${timesCard(W)}
    <div class="card glass stack" style="gap:10px"><span class="label">Wie schwer war's?</span><div class="seg">${['Leicht','Okay','Hart'].map((t,i)=>`<button type="button" class="${W.feel===i?'on':''}" data-a="wfeel" data-v="${i}">${t}</button>`).join('')}</div>
@@ -3348,11 +3514,11 @@ function pWSum(){const f=UI.page,s=sessOf(f.d).find(x=>x.id===f.id);if(!s){UI.pa
   const wu=s.wu?wuTxt(s.wu.m,s.wu.t):'';
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${esc(s.n||'Training')}</h2><button type="button" class="r txtbtn pri" data-a="wedit" data-d="${f.d}" data-id="${esc(s.id)}">Bearbeiten</button></div>
    <span class="hint" style="text-align:center;margin-top:-10px">${fmtLong(f.d)}${s.feel!=null?' · Gefühl: '+['leicht','okay','hart'][s.feel]:''}</span>
-   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins>0&&mins<400?mins:'–'}</b><span>${s.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>Sätze</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div></div>
+   <div class="card glass"><div class="kpis"><div class="kpi"><b>${mins>0&&mins<400?mins:'–'}</b><span>${s.lt?'Minuten, geschätzt':'Minuten'}</span></div><div class="kpi"><b>${st.sets}</b><span>${st.txt}</span></div><div class="kpi"><b>${fk(Math.round(st.vol/100)/10)}</b><span>Tonnen</span></div></div></div>
    ${prCard(pr,pr.length>1?'Bestwerte':'Bestwert')}
    ${timesCard(W)}
    ${wu?`<div class="card glass stack" style="gap:6px"><span class="label">Aufwärmen</span><span style="font-size:14.5px">${esc(wu)}</span></div>`:''}
-   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${+x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`).join('')}</div></div>
+   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>{const K=kxEin(x);return K?`<div><span>${esc(K.n)}</span><b>${kxG(K)} · ${kxR(K.ok)}</b><em>${esc(kxListe(K.it).join('\u00a0· '))}</em></div>`:x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${+x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`}).join('')}</div></div>
    ${gx?`<div class="card glass stack" style="gap:10px"><span class="label">Garmin${gx.st?' · '+esc(gx.st):''}</span><span>${esc(gaMeta(gx))}${gx.te!=null?' · TE '+fk(gx.te):''}</span>${zoneBar(gx.z)}</div>`:''}
    ${N.length?`<div class="card glass stack" style="gap:10px"><span class="label">Vorschlag fürs nächste Mal</span><div class="tnxt tsg">${N.map(([n,v])=>`<div><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`:''}
    <button type="button" class="btn" data-a="copysess" data-d="${f.d}" data-id="${esc(s.id)}">${ICO.copy}Für Claude kopieren</button>`}
@@ -3360,7 +3526,7 @@ function wSave(){const W=UI.w;if(!W)return;
   const x=W.it.map(it=>it.k==='ex'?{b:it.b,e:it.e,s:it.sets.filter(wDone).map(s=>({k:pnum(s.k)||0,r:clampI(s.r,0,9999,0),...(s.q!=null?{q:clampI(s.q,0,4,0)}:{}),...(s.t!=null?{t:clampI(s.t,0,86400,0)}:{})})),
       ...(it.sets.some(s=>s.done&&s.w)?{ws:it.sets.filter(s=>s.done&&s.w).map(s=>({k:pnum(s.k)||0,r:clampI(s.r,0,9999,0)}))}:{}),
       ...((it.nq&&it.nq.length)||String(it.nt||'').trim()?{nq:(it.nq||[]).filter(i=>NQ[i]),n:String(it.nt||'').trim().slice(0,200)}:{}),...(it.ss?{ss:it.ss}:it.np?{}:{pa:clampI(it.rest,0,1800,90)}),...(blockOf(W.day,it.b)?.e===it.e||it.np?{}:{lo:it.lo,hi:it.hi})}
-    :{b:it.b,em:{v:it.v,n:it.n,it:it.its.map(t=>({e:t.e,r:t.r,k:+t.k||0})),ok:Array.from({length:it.n},(_,k)=>!!it.ok[k])}}).filter(o=>o.em?o.em.ok.some(Boolean):o.s.length);ssClean(x);
+    :{b:it.kx?kxSpur(it):it.b,em:{v:it.v,n:it.n,it:it.its.map(t=>({e:t.e,r:t.r,k:+t.k||0,...(it.kx&&t.s?{s:1}:{})})),ok:Array.from({length:it.n},(_,k)=>!!it.ok[k])},...(it.kx?{kx:{...it.kx,...((it.tt||[]).some(t=>t!=null)?{t:Array.from({length:it.n},(_,k)=>it.ok[k]&&it.tt[k]!=null?it.tt[k]:null)}:{})}}:{})}).filter(o=>o.em?o.em.ok.some(Boolean):o.s.length);ssClean(x);
   if(!x.length){toast('Hake mindestens einen Satz ab.');return false}
   const wm=W.edit?W.wm:(W.fs&&!W.lt?Math.max(0,Math.round((W.fs-W.st)/60000)):null),wt=(W.wt||[]).filter(k=>WUK[k]);
   const sess={id:W.edit||'s-'+newId(),day:W.day,n:wName(W),st:W.st,en:W.edit?(W.en||W.st):W.st+wMins(W)*60000,...(W.lt?{lt:1}:{}),feel:W.feel??null,...(wm!=null||wt.length?{wu:{...(wm!=null?{m:wm}:{}),t:wt}}:{}),x};
@@ -3369,7 +3535,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];if(!$('#toast')._undo)toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];if(!$('#toast')._undo)toast(!x?'Pause vorbei':x.kx?'Pause vorbei – nächste Runde':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -3387,10 +3553,11 @@ setInterval(()=>{if(!UI.w||UI.w.edit)return;const onW=UI.page&&UI.page.t==='work
 const wLaeuft=()=>MODE!=='auth'&&!!UI.w&&!UI.w.edit;
 const wOffen=()=>wLaeuft()&&!!UI.page&&UI.page.t==='work';
 function wbAn(){if(!wLaeuft())return false;const p=UI.page&&UI.page.t;if(!p)return !(UI.kk&&UI.tab==='kalender');
-  return !['work','wdone','sleiste'].includes(p)&&!(['pick','cex','blk'].includes(p)&&UI.stack.some(q=>q&&q.t==='work'))}
+  return !['work','wdone','sleiste'].includes(p)&&!(['pick','cex','blk','kxs','kxe'].includes(p)&&UI.stack.some(q=>q&&q.t==='work'))}
 // {n,s,z,l,p}: Übung, Satz, Zeit, was die Zeit ist, verstrichener Anteil der Pause (wird von rechts dunkel)
 function wbInfo(){const W=UI.w,x=W.it[wCur(W)],R=UI.rest;let n=W.n,s=wFrei(W)?(W.it.length?'Nächste Übung aussuchen':'Erste Übung aussuchen'):W.it.length?'Alle Sätze erledigt':'',z=msx((NOW()-W.st)/1000),l='Dauer',p=0;
-  if(x&&x.k==='emom'){n='EMOM';s=`Runde ${Math.min(x.n,x.r+1)} von ${x.n}`;if(x.run){z=msx(Math.max(0,Math.ceil((x.end-NOW())/1000)));l='Runde'}}
+  if(x&&x.kx){n=x.kx.n;s=`Runde ${x.r+1} von ${x.n} · ${kxG(x.kx)}`}
+  else if(x&&x.k==='emom'){n='EMOM';s=`Runde ${Math.min(x.n,x.r+1)} von ${x.n}`;if(x.run){z=msx(Math.max(0,Math.ceil((x.end-NOW())/1000)));l='Runde'}}
   else if(x){const D=EXD(x.e),j=x.sets.findIndex(q=>!q.done),q=x.sets[j],kg=q.k?(D.t==='bw'?'+':'')+fk(q.k)+' kg × ':'';n=D.n;
     s=(q.w?'Aufwärmsatz':`Satz ${wNo(x,j)+1} von ${x.sets.filter(t=>!t.w).length}`)+(q.r?` · ${kg}${q.r}${D.t==='time'?' s':kg?'':' Wdh.'}`:'')}
   if(R){const left=Math.max(0,(R.end-NOW())/1000);z=msx(Math.ceil(left));l='Pause';p=Math.max(0,1-left/R.total)}
@@ -3470,6 +3637,7 @@ function pExl(){const T=TR(),own=Object.entries(T.ex);
   for(const D of T.days){const ex=D.blocks.filter(b=>b.k==='ex');if(!ex.length)continue;
     h+=`<section class="sec"><div class="sec-h"><h2>${esc(D.name)}</h2></div><div class="list" style="--li:16px">${ex.map(b=>{const L=lastFor(b.id,b.e);
       return `<button type="button" class="tlrow" data-a="exd" data-e="${esc(b.e)}"><span><b>${esc(EXD(b.e).n)}</b><small>${L?fmtShort(L.d)+' · '+esc(setsTxt(L.x.s,b.e)):'noch keine Einheit'}</small></span>${ICO.right}</button>`}).join('')}</div></section>`}
+  h+=`<section class="sec"><div class="sec-h"><h2>Komplexe</h2><button type="button" class="link" data-a="kxneu">Anlegen</button></div>${KX().length?`<div class="list" style="--li:98px">${KX().map(K=>kxReihe(K,'kxd')).join('')}</div>`:'<span class="hint">Mehrere Kettlebell-Übungen am Stück sind eine Runde.</span>'}</section>`;
   h+=`<section class="sec"><div class="sec-h"><h2>Eigene Übungen</h2><button type="button" class="link" data-a="cexnew">Anlegen</button></div>${own.length?`<div class="list" style="--li:16px">${own.map(([id,D])=>`<button type="button" class="tlrow" data-a="exd" data-e="${esc(id)}"><span><b>${esc(D.n)}</b><small>${esc(Object.keys(D.m).join(', ')||'eigene Übung')}</small></span>${ICO.right}</button>`).join('')}</div>`:'<span class="hint">Fehlt dir eine Übung? Leg sie selbst an.</span>'}</section>`;
   return h}
 function pExd(){const e=UI.page.e,D=EXD(e),H=histFor(e).slice(0,12);
@@ -3483,14 +3651,15 @@ function pExd(){const e=UI.page.e,D=EXD(e),H=histFor(e).slice(0,12);
     h+=`<div class="card glass stack" style="gap:2px"><span class="label" style="margin-bottom:6px">Letzte Einheiten</span>${H.slice(0,8).map(x=>`<div class="row between tlh"><span>${fmtShort(x.d)}${x.n?`<small>${esc(x.n)}</small>`:''}</span><span class="num">${esc(setsTxt(x.s,e))}</span></div>`).join('')}</div>`}
   if(D.own)h+=`<button type="button" class="btn" data-a="cexedit" data-e="${esc(e)}">Eigene Übung bearbeiten</button>`;
   return h}
-// Auswahl aus Bibliothek + eigenen Übungen. m: view | add | blkex | blkemom | swap | wadd
-// „EMOM“ steht beim Hinzufügen ganz oben und ist über die Suche zu finden
-const EMQ=['emom','every minute on the minute','jede minute','zirkel','takt'];
+// Auswahl aus Bibliothek + eigenen Übungen. m: view | add | blkex | blkemom | swap | wadd | kxit (Übung im Komplex)
+// „EMOM“ und „Komplex“ stehen beim Hinzufügen ganz oben und sind über die Suche zu finden
+const EMQ=['emom','every minute on the minute','jede minute','zirkel','takt'],KXQ=['komplex','complex','kettlebell','zirkel','runden'];
 function pickHTML(f){const T=TR(),q=pnorm(f.q||'').trim(),mu=f.mu||'';
   const all=[...Object.entries(T.ex).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
   const L=all.filter(({D})=>(!mu||(D.m&&D.m[mu]>=1))&&(!q||pnorm(D.n).includes(q))).sort((a,b)=>(!!b.D.own-!!a.D.own)||a.D.n.localeCompare(b.D.n,'de'));
-  const neu=f.m==='add'||f.m==='wadd',em=neu&&(q?EMQ.some(t=>t.includes(q)):!mu),li=h=>`<div class="list" style="--li:16px">${h}</div>`;
-  const emh=em?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'';
+  const neu=f.m==='add'||f.m==='wadd',e1=neu&&(q?EMQ.some(t=>t.includes(q)):!mu),k1=neu&&(q?KXQ.some(t=>t.includes(q)):!mu),em=e1||k1,li=h=>`<div class="list" style="--li:16px">${h}</div>`;
+  const emh=(e1?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'')+(k1?`<button type="button" class="trow emopt kx" data-a="pkkx"><span class="si">${ICO.kb}</span><span class="tt"><b>Komplex</b><span>Mehrere Kettlebell-Übungen am Stück, das ist eine Runde</span></span>${ICO.right}</button>`:'');
+  if(f.m==='kxit'&&!q&&!mu){const G=[['Kettlebell',L.filter(x=>x.D.kb).sort((a,b)=>(a.D.t==='time')-(b.D.t==='time'))],['Körpergewicht',L.filter(x=>x.D.t==='bw')],['Alle anderen',L.filter(x=>!x.D.kb&&x.D.t!=='bw')]];return G.filter(([,X])=>X.length).map(([n,X])=>`<div class="gh">${n}</div>${li(pickList(X))}`).join('')}
   if(!neu)return li(pickList(L));
   // beim Hinzufügen: was du zuletzt gemacht hast, steht mit Stand ganz oben
   const Z=pickStand(),da=new Set(f.m==='wadd'&&UI.w?UI.w.it.filter(x=>x.k==='ex').map(x=>x.e):[]),R=L.filter(x=>Z.has(x.id)&&!da.has(x.id)).sort((a,b)=>Z.get(a.id).i-Z.get(b.id).i);
@@ -3501,14 +3670,14 @@ function pickHTML(f){const T=TR(),q=pnorm(f.q||'').trim(),mu=f.mu||'';
 function pickStand(){const M=new Map();for(const {d,s} of allSess('tr'))for(const x of (s.x||[]).slice().reverse())if(x&&x.e&&!M.has(x.e)&&Array.isArray(x.s)&&x.s.length){const D=EXD(x.e),t=topOf(x.s),z=pdate(d),R=D.t==='time'?' s':'';
   M.set(x.e,{i:M.size,t:`${t.k?`${D.t==='bw'?'+':''}${fk(t.k)} kg × ${t.r}${R}`:`${t.r}${R||' Wdh.'}`} · ${z.getDate()}. ${MS[z.getMonth()]}`})}return M}
 function pPick(){const f=UI.page,mu=f.mu||'';
-  const title={view:'Alle Übungen',add:'Hinzufügen',blkex:'Übung wählen',blkemom:'Übung für EMOM',swap:'Übung tauschen',wadd:!wFrei(UI.w)?'Für heute':UI.w.it.length?'Nächste Übung':'Erste Übung'}[f.m]||'Übungen';
+  const title={view:'Alle Übungen',add:'Hinzufügen',blkex:'Übung wählen',blkemom:'Übung für EMOM',swap:'Übung tauschen',kxit:f.i!=null?'Übung tauschen':'Übung im Komplex',wadd:!wFrei(UI.w)?'Für heute':UI.w.it.length?'Nächste Übung':'Erste Übung'}[f.m]||'Übungen';
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${title}</h2><button type="button" class="r txtbtn sec2" data-a="cexnew">Eigene</button></div>
-  <input class="tinput" id="pk-q" data-pk="q" value="${esc(f.q||'')}" placeholder="${f.m==='add'||f.m==='wadd'?'Suchen, z. B. Rudern oder EMOM':'Suchen, z. B. Rudern'}" aria-label="Übung suchen" autocomplete="off" enterkeyhint="search">
+  <input class="tinput" id="pk-q" data-pk="q" value="${esc(f.q||'')}" placeholder="${f.m==='add'||f.m==='wadd'?'Suchen, z. B. Rudern oder EMOM':f.m==='kxit'?'Suchen, z. B. Clean':'Suchen, z. B. Rudern'}" aria-label="Übung suchen" autocomplete="off" enterkeyhint="search">
   <div class="tchips">${['',...MUS].map(m=>`<button type="button" class="${mu===m?'on':''}" data-a="pkmu" data-v="${m}">${m||'Alle'}</button>`).join('')}</div>
   <div id="pk-list">${pickHTML(f)}</div>`}
 function pickList(L,em,Z,da){return L.length?L.map(({id,D})=>`<button type="button" class="tlrow" data-a="pkset" data-e="${esc(id)}"><span><b>${esc(D.n)}${D.own?' <em class="town">eigene</em>':''}</b><small>${da&&da.has(id)?'<em class="town">schon dabei</em> ':''}${esc(Z&&Z.has(id)?Z.get(id).t:[Object.keys(D.m||{}).filter(k=>D.m[k]>=1).join(', '),D.t==='bw'?'Körpergewicht':D.t==='time'?'auf Zeit':'',D.sd?'je Seite':''].filter(Boolean).join(' · '))}</small></span>${ICO.right}</button>`).join(''):em?'':'<span class="hint" style="display:block;padding:16px">Nichts gefunden. Über „Eigene“ legst du die Übung selbst an.</span>'}
 // neuer EMOM: Vorgabe ist der zuletzt eingerichtete, sonst Klimmzüge und Dips
-function newEmom(){for(const D of (TR().days||[]).slice().reverse())for(const b of D.blocks.slice().reverse())if(b.k==='emom')return normBlock({k:'emom',v:b.v,n:b.n,it:clone(b.it)});
+function newEmom(){for(const D of (TR().days||[]).slice().reverse())for(const b of D.blocks.slice().reverse())if(b.k==='emom'&&!kxKenn(b.id))return normBlock({k:'emom',v:b.v,n:b.n,it:clone(b.it)});
   return normBlock({k:'emom',v:60,n:10,it:[{e:'chinup',r:6,k:0},{e:'dips',r:6,k:0}]})}
 function pickEmom(){const f=UI.page;if(f.m!=='add'&&f.m!=='wadd')return;back();go({t:'blk',day:f.m==='add'?f.day:null,i:null,wnew:f.m==='wadd',b:newEmom()})}
 function pickApply(e){const f=UI.page,m=f.m;
@@ -3517,6 +3686,7 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='add'){const D=TDAY(f.day);if(!D)return;D.blocks.push(exNeu(e));touch('state');render();toast(exDaTxt(e,'hinzugefügt'));return}
   if(m==='blkex'&&P&&P.t==='blk'){const z=e!==P.b.e&&exStand(e,P.b.id);P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
   if(m==='blkemom'&&P&&P.t==='blk'){if(f.i!=null&&P.b.it[f.i]){P.b.it[f.i].e=e;render();return}if(P.b.it.length>=6){toast('Höchstens 6 Übungen pro EMOM.');return}P.b.it.push({e,r:6,k:0});render();return}
+  if(m==='kxit'&&P&&P.t==='kxe'){kxUebung(e,f.i);return}
   if(m==='swap'&&UI.w){const x=UI.w.it[f.i];if(!x)return;swapTo(x,e,f.perm);render();return}
   if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast(exDaTxt(e,'für heute hinzugefügt'))}}
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
@@ -3545,7 +3715,7 @@ function pCex(){const f=UI.page,d=f.x;
 /* ---------- Seiten: Trainingstage ---------- */
 function pDays(){const T=TR();
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Trainingstage</h2><button type="button" class="r txtbtn pri" data-a="daynew">Neuer Tag</button></div>
-  ${T.days.length?'<div class="list">'+T.days.map(D=>`<button type="button" class="tdaycard" data-a="dayed" data-id="${esc(D.id)}" style="--c:${TCOL[D.col]}"><span class="si">${ICO.gym}</span><span class="tx"><b>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</b><span>${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span><small>${esc(D.blocks.map(b=>b.k==='emom'?'EMOM':EXD(b.e).n).join(' · '))}</small></span>${ICO.right}</button>`).join('')+'</div>'
+  ${T.days.length?'<div class="list">'+T.days.map(D=>`<button type="button" class="tdaycard" data-a="dayed" data-id="${esc(D.id)}" style="--c:${TCOL[D.col]}"><span class="si">${ICO.gym}</span><span class="tx"><b>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</b><span>${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span><small>${esc(D.blocks.map(b=>{const K=kxVon(b);return K?K.n:b.k==='emom'?'EMOM':EXD(b.e).n}).join(' · '))}</small></span>${ICO.right}</button>`).join('')+'</div>'
     :`<div class="card glass empty">${ICO.gym}<b>Noch keine Trainingstage</b><span class="muted">Ein Tag ist eine Vorlage, zum Beispiel Push oder Oberkörper.</span></div>`}
   <button type="button" class="link quiet" data-a="tresetup" style="align-self:center">Andere Vorlage wählen</button>`}
 function pDayEd(){const D=TDAY(UI.page.id);if(!D){UI.page=null;UI.stack=[];return vTraining()}
@@ -3554,10 +3724,10 @@ function pDayEd(){const D=TDAY(UI.page.id);if(!D){UI.page=null;UI.stack=[];retur
   <div class="fgroup"><label class="label" for="dy-s">Zusatz</label><input class="tinput" id="dy-s" data-dy="sub" value="${esc(D.sub)}" placeholder="Optional" maxlength="30" autocomplete="off" enterkeyhint="done" style="font-size:17px"></div></div>
   <div class="tcols" role="group" aria-label="Farbe">${Object.entries(TCOL).map(([k,c])=>`<button type="button" class="${D.col===k?'on':''}" style="--c:${c}" data-a="daycol" data-v="${k}" aria-label="Farbe ${k}"></button>`).join('')}</div></div>
   <section class="sec"><div class="sec-h"><h2>Übungen</h2><span class="cnt">ca. ${dayMin(D)} min</span></div>
-  ${D.blocks.length?D.blocks.map((b,i)=>`<div class="tbrow glass"><button type="button" class="tt" data-a="blked" data-i="${i}"><b>${esc(b.k==='emom'?'EMOM · '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}</b><span>${b.k==='emom'?`Alle ${msx(b.v)} · ${b.n} Runden`:`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}${EXD(b.e).t==='time'?' s':''} · Pause ${msx(b.rest)}`}${b.note?' · '+esc(b.note):''}</span></button>
-    <span class="tmv"><button type="button" data-a="blkmv" data-i="${i}" data-dir="-1" aria-label="Nach oben" ${i?'':'disabled'}>${ICO.up}</button><button type="button" data-a="blkmv" data-i="${i}" data-dir="1" aria-label="Nach unten" ${i<D.blocks.length-1?'':'disabled'}>${ICO.down}</button></span></div>${ssLink(D.blocks,i)}`).join(''):`<div class="card glass empty">${ICO.gym}<b>Noch leer</b><span class="muted">Füge Übungen oder einen EMOM hinzu.</span></div>`}
+  ${D.blocks.length?D.blocks.map((b,i)=>{const K=kxVon(b);return `<div class="tbrow glass">${K?`<button type="button" class="tt kxt" data-a="blked" data-i="${i}"><i>${kxKbs(K,38)}</i><span><b>${esc(K.n)}</b><small>${kxR(K.rd)} · Pause ${msx(K.rest)}</small></span></button>`:`<button type="button" class="tt" data-a="blked" data-i="${i}"><b>${esc(b.k==='emom'?'EMOM · '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}</b><span>${b.k==='emom'?`Alle ${msx(b.v)} · ${b.n} Runden`:`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}${EXD(b.e).t==='time'?' s':''} · Pause ${msx(b.rest)}`}${b.note?' · '+esc(b.note):''}</span></button>`}
+    <span class="tmv"><button type="button" data-a="blkmv" data-i="${i}" data-dir="-1" aria-label="Nach oben" ${i?'':'disabled'}>${ICO.up}</button><button type="button" data-a="blkmv" data-i="${i}" data-dir="1" aria-label="Nach unten" ${i<D.blocks.length-1?'':'disabled'}>${ICO.down}</button></span></div>${ssLink(D.blocks,i)}`}).join(''):`<div class="card glass empty">${ICO.gym}<b>Noch leer</b><span class="muted">Füge Übungen, einen EMOM oder einen Komplex hinzu.</span></div>`}
   ${D.blocks.filter(b=>b.k==='ex').length>1?'<span class="hint">Die Kette verbindet zwei Übungen zum Supersatz: abwechselnd, Pause erst nach beiden.</span>':''}
-  <div class="btns"><button type="button" class="btn pri" data-a="tpick" data-m="add">${ICO.plus}Übung</button><button type="button" class="btn" data-a="blkemomnew">${ICO.timer}EMOM</button></div></section>
+  <button type="button" class="btn pri" data-a="tpick" data-m="add">${ICO.plus}Übung</button><div class="btns"><button type="button" class="btn" data-a="blkemomnew">${ICO.timer}EMOM</button><button type="button" class="btn" data-a="blkkxnew">${ICO.kb}Komplex</button></div></section>
   <button type="button" class="btn danger" data-a="daydel">Tag löschen</button>`}
 // Verbinder zwischen Baustein i und i+1 (nur zwei normale Übungen)
 function ssLink(B,i){const a=B[i],b=B[i+1];if(!a||!b||a.k==='emom'||b.k==='emom')return '';const on=!!a.ss&&a.ss===b.ss;
@@ -3591,7 +3761,7 @@ function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X
 /* ---------- Seite: Woche planen ---------- */
 function wkEnsure(ws){const T=TR();if(!T.weeks[ws])T.weeks[ws]={d:{},s:{}};return T.weeks[ws]}
 function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{},s:{}},hard=id=>!!TDAY(id)||id==='@I',kal=kHat(),kc=d=>(kBand(kTag(d))||{c:''}).c,kn=d=>{const T=kTag(d);return T.u?KABW[T.u]:T.s?kArt(T.s).n:'frei'};
-  const legDay=id=>{const D=TDAY(id);return !!D&&D.blocks.some(b=>b.k==='ex'&&(EXD(b.e).m?.Beine||0)>=1)};
+  const legDay=id=>{const D=TDAY(id);return !!D&&D.blocks.some(b=>b.k==='ex'?(EXD(b.e).m?.Beine||0)>=1:(kxVon(b)?.it||[]).some(t=>(EXD(t.e).m?.Beine||0)>=1))};
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Woche planen</h2><span></span></div>
   <div class="seg">${[tw,addDays(tw,7)].map((x,i)=>`<button type="button" class="${ws===x?'on':''}" data-a="pws" data-v="${x}">${i?'Nächste':'Diese'} · KW ${kw(x)}</button>`).join('')}</div>
   <div class="btns"><button type="button" class="btn" data-a="tplancopy" data-ws="${ws}">Wie Vorwoche</button><button type="button" class="btn" data-a="pclear">Leeren</button></div><div class="list" style="--li:16px">`;
@@ -3800,14 +3970,15 @@ Object.assign(ACT,{
   // ⋯ auf einer Übung: Supersatz verbinden/trennen, Übung entfernen
   wmore:el=>{const W=UI.w,i=+el.dataset.i,x=W&&W.it[i];if(!x)return;UI.ssPerm=false;const r=ssRun(W.it,i),ex=x.k==='ex';
     const C=ex&&!r?W.it.map((y,j)=>({y,j})).filter(({y,j})=>j!==i&&y.k==='ex'&&!ssRun(W.it,j)):[],inPlan=ex&&!!blockOf(W.day,x.b);
-    sheet(`<h3>${esc(ex?EXD(x.e).n:'EMOM')}</h3>
+    sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
+      ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
       ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
       ${r||C.length?'<span class="hint">Supersatz: abwechselnd je ein Satz, die Pause startet erst, wenn beide Übungen dran waren.</span>':''}
-      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':wFrei(W)?'Übung entfernen':'Übung für heute entfernen'}</button>`)},
+      <button type="button" class="btn danger" data-a="wdelex" data-i="${i}">${W.edit?'Aus diesem Training entfernen':(x.kx?'Komplex':x.k==='emom'?'EMOM':'Übung')+(wFrei(W)?' entfernen':' für heute entfernen')}</button>`)},
   ssperm:el=>{UI.ssPerm=!UI.ssPerm;el.classList.toggle('on',UI.ssPerm);el.setAttribute('aria-checked',UI.ssPerm)},
   wsson:el=>{const W=UI.w,i=+el.dataset.i,j=+el.dataset.j;if(!W||!W.it[i]||!W.it[j])return;const a=Math.min(i,j),b=Math.max(i,j),id='ss-'+newId();
     const [y]=W.it.splice(b,1);W.it.splice(a+1,0,y);W.it[a].ss=id;W.it[a+1].ss=id;ssClean(W.it);UI.wno=null;
@@ -3816,7 +3987,7 @@ Object.assign(ACT,{
   wssoff:el=>{const W=UI.w,i=+el.dataset.i,r=W&&ssRun(W.it,i);if(!r)return;const X=r.map(j=>W.it[j]);
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
   wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const ss=W.it.map(y=>[y,y.ss]),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
-    toast(`${x.k==='ex'?EXD(x.e).n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
+    toast(`${x.k==='ex'?EXD(x.e).n:x.kx?x.kx.n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
   wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${esc(id)}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
@@ -3843,6 +4014,7 @@ Object.assign(ACT,{
     if(UI.page&&UI.page.t==='pick'){UI.page.q=n;render()}toast(f.id?'Übung gesichert':`„${n}“ angelegt`)},
   cexdel:el=>{const id=UI.page.id,used=TR().days.some(D=>D.blocks.some(b=>b.e===id||(b.it||[]).some(t=>t.e===id)));
     if(used){toast('Die Übung steckt noch in einem Trainingstag. Nimm sie dort zuerst raus.');return}
+    if(KX().some(K=>K.it.some(t=>t.e===id))){toast('Die Übung steckt noch in einem Komplex. Nimm sie dort zuerst raus.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
     const old=TR().ex[id];delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast('Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
   daynew:()=>{const T=TR();if(T.days.length>=14){toast('Höchstens 14 Trainingstage.');return}
@@ -3856,8 +4028,9 @@ Object.assign(ACT,{
   daydel:el=>{const T=TR(),i=T.days.findIndex(x=>x.id===UI.page.id);if(i<0)return;
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
     const [D]=T.days.splice(i,1);touch('state');back();toast(`„${D.name}“ gelöscht`,()=>{const L=TR().days;L.splice(Math.min(i,L.length),0,D);touch('state');render()})},
-  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i;go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
+  blked:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,K=kxVon(D.blocks[i]);if(K){go({t:'kxe',id:K.id,day:D.id,bid:D.blocks[i].id,b:kxLib(K.id)&&clone(K),x:clone(K)});return}go({t:'blk',day:D.id,i,b:clone(D.blocks[i])})},
   blkemomnew:()=>{const D=TDAY(UI.page.id);go({t:'blk',day:D.id,i:null,b:newEmom()})},
+  blkkxnew:()=>{const o={m:'add',day:UI.page.id};go(KX().length?{t:'kxs',...o}:{t:'kxe',id:null,x:kxNeu(),...o})},
   blkmv:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,j=i+ +el.dataset.dir;if(!D||j<0||j>=D.blocks.length)return;[D.blocks[i],D.blocks[j]]=[D.blocks[j],D.blocks[i]];ssClean(D.blocks);touch('state');render()},
   blkss:el=>{const D=TDAY(UI.page.id),i=+el.dataset.i,a=D&&D.blocks[i],b=D&&D.blocks[i+1];if(!a||!b||a.k==='emom'||b.k==='emom')return;
     if(a.ss&&a.ss===b.ss){const id='ss-'+newId();for(let k=i+1;k<D.blocks.length&&D.blocks[k].ss===a.ss;k++)D.blocks[k].ss=id;ssClean(D.blocks);toast('Supersatz getrennt')}
@@ -3909,6 +4082,152 @@ document.addEventListener('pointerup',hsEnd);document.addEventListener('pointerc
 ACT.hsort=()=>{UI.hsort=!UI.hsort;render()};
 
 
+/* ---------- Komplexe: mehrere Übungen am Stück mit derselben Kettlebell, einmal durch = eine Runde ----------
+   Bibliothek: S.settings.kx=[{id,n,kb 1|2,kg je Kettlebell,rd Runden,rest Pause in Sek.,it:[{i,e,r,s?}]}] (s:1 = je Seite). Ein Komplex steht nur dort, Ändern gilt darum in jedem Trainingstag.
+   Er liegt bei den Einstellungen und nicht in S.training, weil eine ältere App dort nur wegwirft, was sie nicht kennt, und die Einstellungen heil lässt.
+   Im Trainingstag und in der gespeicherten Einheit hat er die Form eines EMOM, damit eine ältere App ihn zeigt und behält:
+   Baustein {k:'emom',id:'kx:<Komplex>:<Zufall>',v:60,n,it (höchstens 6),note} ist nur Verweis und Kopie, es zählt die Bibliothek (kxVon). kxSichern hält die Kopien frisch.
+   Einheit {b:'kx:…',em:{v:60,n,it:[{e,r,k,s?}],ok},kx:{id,n,kb,kg,rest,t?}} behält Gewicht, Übungen und Runden von damals (kxEin). t = Sekunden seit Beginn je Runde.
+   Bearbeitet eine ältere App die Einheit, bleiben davon nur b und em ohne s. Darum steht in b noch einmal, wie viele Kettlebells es waren und welche Übungen je Seite zählten (kxSpur): 'kx:<Komplex>:<Zufall>~2.1.4'. */
+const KXKG=[4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,36,40,44,48],KXU=12,KXRD=30;
+// Farben der Wettkampf-Kettlebells, andere Gewichte in Eisen
+const KXF={8:'#E0569B',12:'#2377D1',16:'#F0B51E',20:'#7A55C7',24:'#23905A',28:'#E56A1C',32:'#CC2F45'},kxFarbe=g=>KXF[g]||'#59635E';
+function normKx(L){const ids=new Set();return (Array.isArray(L)?L:[]).filter(x=>istO(x)).slice(0,60).map((x,i)=>{const us=new Set();
+  return {...x,id:String(x.id||'').replace(/[^\w-]/g,'').slice(0,24)||ohneId('k-',i),n:String(x.n||'Komplex').slice(0,24),kb:+x.kb===1?1:2,kg:Math.max(1,Math.min(200,Math.round((pnum(x.kg)||16)*4)/4)),rd:clampI(x.rd,1,KXRD,5),rest:clampI(x.rest,0,1800,90),
+    it:(Array.isArray(x.it)?x.it:[]).filter(t=>istO(t)&&t.e).slice(0,KXU).map((t,j)=>{let u=String(t.i||'')||ohneId('u-',j);if(us.has(u))u=ohneId(u,j);us.add(u);const o={...t,i:u,e:String(t.e),r:clampI(t.r,1,999,5)};if(t.s)o.s=1;else delete o.s;return o})}})
+  .filter(k=>!ids.has(k.id)&&ids.add(k.id))}
+const KX=()=>S.settings.kx||[],kxLib=id=>KX().find(k=>k.id===id)||null;
+const kxKenn=v=>{const m=/^kx:([\w-]+)/.exec(String(v||''));return m?m[1]:null};
+// Komplex zu einem Baustein oder einer Übung im laufenden Training, sonst null. Fehlt er in der Bibliothek, zählt die Kopie
+function kxVon(b){if(!b||b.k!=='emom')return null;if(b.kx)return {...b.kx,rd:b.n,it:b.its};const id=kxKenn(b.id);if(!id)return null;const K=kxLib(id);if(K)return K;
+  const it=(b.it||[]).map(t=>({e:t.e,r:t.r})),z=String(b.note||'');return normKx([{id,n:(/„(.+?)“/.exec(z)||[])[1],kb:/ 2 × /.test(z)?2:1,kg:Math.max(0,...(b.it||[]).map(t=>+t.k||0)),rd:b.n,it}])[0]}
+// Komplex in einer gespeicherten Einheit: so, wie er damals war
+function kxEin(x){if(!x||!x.em)return null;const q=x.kx||null,id=q?q.id:kxKenn(x.b);if(!q&&!id)return null;const K=kxLib(id)||{},it=x.em.it||[];
+  const m=q?null:/~([12])((?:\.\d+)*)$/.exec(x.b),se=m?m[2].split('.').slice(1).map(Number):[];
+  return {id,n:String(q&&q.n||K.n||'Komplex'),kb:+(m?m[1]:(q||K).kb)===2?2:1,kg:+(q&&q.kg)||Math.max(0,...it.map(t=>+t.k||0))||K.kg||0,rest:clampI((q||K).rest,0,1800,90),it:se.length?it.map((t,j)=>se.includes(j)?{...t,s:1}:t):it,rd:+x.em.n||0,ok:x.em.ok.filter(Boolean).length,t:q&&Array.isArray(q.t)?q.t:[]}}
+const kxSpur=x=>`${String(x.b||'kx:'+x.kx.id).replace(/~[\d.]*$/,'')}~${[x.kx.kb===2?2:1,...x.its.flatMap((t,j)=>t.s?[j]:[])].join('.')}`;
+const kxIts=K=>K.it.map(t=>({e:t.e,r:t.r,k:EXD(t.e).t==='bw'?0:K.kg,...(t.s?{s:1}:{})}));
+const kxBau=(K,id)=>({k:'emom',id:id||`kx:${K.id}:${newId()}`,v:60,n:K.rd,it:kxIts(K).slice(0,6).map(t=>({e:t.e,r:Math.min(200,t.r),k:t.k})),note:kxGlatt(`Komplex „${K.n}“ mit ${kxG(K)}: alle Übungen nacheinander sind eine Runde`)});
+function kxItem(K,b){const L=kxHist(K.id)[0];return {k:'emom',b:b||`kx:${K.id}:w-${newId()}`,kx:{id:K.id,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest},v:60,n:K.rd,its:kxIts(K),ok:Array(K.rd).fill(false),tt:[],r:0,run:false,end:0,left:null,note:'',last:L?{kb:L.kb,kg:L.kg,ok:L.ok}:null}}
+// geänderter Komplex im laufenden Training: gilt für alle Runden (rd = wie viele es jetzt sind), was schon abgehakt ist, bleibt
+function kxAuf(x,K,rd){x.kx={...x.kx,n:K.n,kb:K.kb,kg:K.kg,rest:K.rest};x.its=kxIts(K);x.n=Math.max(rd,x.ok.lastIndexOf(true)+1);x.ok=Array.from({length:x.n},(_,k)=>!!x.ok[k]);x.r=kxOffen(x)}
+// … oder erst für die offenen: Die geschafften behalten Gewicht und Übungen, der Rest steht als eigene Karte darunter
+function kxTeilen(i,K,rd){const x=UI.w.it[i],F=x.ok.flatMap((o,k)=>o?[k]:[]),rest=rd-F.length;x.kx.n=K.n;x.tt=F.map(k=>x.tt&&x.tt[k]!=null?x.tt[k]:null);x.ok=F.map(()=>true);x.n=x.r=F.length;
+  if(rest>0){const y=kxItem(K);y.n=rest;y.ok=Array(rest).fill(false);UI.w.it.splice(i+1,0,y)}}
+const kxAnders=(x,K)=>x.kx.kb!==K.kb||x.kx.kg!==K.kg||!gleich(x.its,kxIts(K));
+const kxOffen=x=>{const k=x.ok.findIndex(o=>!o);return k<0?x.n:k}; // erste offene Runde
+function kxSichern(K){const L=KX().slice(),i=L.findIndex(k=>k.id===K.id);if(i<0)L.push(K);else L[i]=K;S.settings.kx=L;TR()?.days.forEach(D=>D.blocks.forEach((b,j)=>{if(kxKenn(b.id)===K.id)D.blocks[j]=kxBau(K,b.id)}));touch('state')}
+// alle Einheiten mit diesem Komplex, neueste zuerst. Wurde mittendrin das Gewicht gewechselt, steht eine zweimal da
+function kxHist(id){const L=[];for(const {d,s} of allSess('tr'))for(const x of (s.x||[]).slice().reverse()){const k=x.em&&(x.kx||x.b)?kxEin(x):null;if(k&&k.id===id&&k.ok)L.push({d,s:s.id,...k})}return L}
+
+/* --- Texte und Zahlen --- */
+// mit festen Leerzeichen, damit eine Zahl nie allein am Zeilenende steht. Für Texte zum Kopieren: kxGlatt
+const kxG=K=>`${K.kb===2?'2\u00a0×\u00a0':''}${fk(K.kg)}\u00a0kg`,kxR=n=>`${n}\u00a0${n===1?'Runde':'Runden'}`,kxGlatt=t=>t.replace(/\u00a0/g,' ');
+const kxN=e=>EXD(e).kn||EXD(e).n.replace(/^Kettlebell /,'');
+const kxZu=t=>{const D=EXD(t.e),L=[D.t==='bw'?'Körpergewicht':'',D.t==='time'?'Sekunden':'',t.s?'je Seite':''].filter(Boolean);return L.join(' · ')};
+const kxListe=(it,bw)=>it.map(t=>{const D=EXD(t.e);return `${t.r}${D.t==='time'?'\u00a0s':''}\u00a0${kxN(t.e)}${[bw&&D.t==='bw'?'Körpergewicht':'',t.s?'je Seite':''].filter(Boolean).map((z,i,A)=>(i?'':' (')+z+(i<A.length-1?', ':')')).join('')}`});
+const kxWdh=it=>it.reduce((n,t)=>n+(EXD(t.e).t==='time'?0:t.r*(t.s?2:1)),0);
+const kxSek=it=>it.reduce((n,t)=>n+(EXD(t.e).t==='time'?t.r:t.r*2.5)*(t.s?2:1)+2,0); // geschätzte Dauer einer Runde
+const kxVol=(it,kb)=>it.reduce((n,t)=>n+(EXD(t.e).t==='time'?0:(+t.k||0)*kb*t.r*(t.s?2:1)),0);
+// „je Seite“ als Vorgabe: einarmige Übungen nur mit einer Kettlebell
+const kxSeite=(e,kb)=>{const D=EXD(e);return !!D.sd&&!(kb===2&&D.ea)};
+function kxKb(g,h){const t=fk(g);return `<svg width="${(h*.84).toFixed(1)}" height="${h}" viewBox="0 0 42 50" aria-hidden="true"><path d="M11.5 21C7 10 11 4.5 21 4.5S35 10 30.5 21" fill="none" stroke="${kxFarbe(g)}" stroke-width="6"/><path d="M21 13.5a18 18 0 0 1 13.5 30.2c-1.3 1.6-2.7 2.3-4.7 2.3H12.2c-2 0-3.400-.7-4.700-2.300A18 18 0 0 1 21 13.500z" fill="${kxFarbe(g)}"/><text x="21" y="${t.length>2?36.3:37.3}" font-size="${t.length>3?11:t.length>2?14:18}" fill="${+g===16?'#2A2000':'#fff'}">${t}</text></svg>`}
+const kxKbs=(K,h)=>`<span class="kbs">${kxKb(K.kg,h).repeat(K.kb)}</span>`;
+
+/* --- im laufenden Training --- */
+function kxKarte(x,i,cur,ed){const K=x.kx,n=x.ok.filter(Boolean).length,L=x.last,fin=x.r>=x.n;
+  return `<div class="texc glass kxc${cur?' cur':''}"><div class="texh"><button type="button" class="nm" data-a="kxd" data-id="${esc(K.id)}">${esc(K.n)}</button><button type="button" class="tib" data-a="kxset" data-i="${i}" aria-label="Komplex ändern">${ICO.pen}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Verlauf, Entfernen">${ICO.more}</button></div>
+    <div class="kxh">${kxKbs(K,62)}<div><div class="g">${K.kb===2?'2 × ':''}${fk(K.kg)} <small>kg</small></div>${ed?'':`<span class="tlast">${L?`Zuletzt ${kxG(L)} · ${kxR(L.ok)}`:'Noch nie gemacht'}</span>`}</div></div>
+    <div class="kxl">${x.its.map(t=>`<button type="button" data-a="exinfo" data-e="${esc(t.e)}" aria-label="${esc(kxGlatt(kxListe([t],1)[0]))}, Ausführung zeigen"><b>${+t.r}</b><span>${esc(kxN(t.e))}</span><small>${kxZu(t)}</small></button>`).join('')}</div>
+    <div class="kxr" role="group" aria-label="Runden">${Array.from({length:x.n},(_,k)=>`<button type="button" class="${x.ok[k]?'on':k===x.r&&!ed?'jetzt':''}" data-a="kxdot" data-i="${i}" data-k="${k}" aria-pressed="${!!x.ok[k]}" aria-label="Runde ${k+1}">${x.ok[k]?CHECK:k+1}</button>`).join('')}${x.n<60?`<button type="button" class="plus" data-a="kxplus" data-i="${i}" aria-label="Runde anhängen">${ICO.plus}</button>`:''}</div>
+    ${ed?`<span class="hint">${n} von ${kxR(x.n)} · antippen zum Ändern</span>`:fin?`<span class="hint">${kxR(n)} geschafft. Mit + kommt eine dazu.</span>`:`<button type="button" class="btn pri kxgo" data-a="kxok" data-i="${i}">${ICO.check}Runde ${x.r+1} geschafft</button>`}</div>`}
+function kxHaken(i,k){const W=UI.w,x=W&&W.it[i];if(!x||!x.kx||k>=x.n)return;const an=!x.ok[k],echt=an&&!W.edit&&!W.lt;x.ok[k]=an;x.tt=Array.from({length:x.n},(_,j)=>x.tt&&x.tt[j]!=null?x.tt[j]:null);x.tt[k]=echt?Math.max(0,Math.round((NOW()-W.st)/1000)):null;x.r=kxOffen(x);
+  if(an&&!W.edit){W.la=NOW();delete W.bj;acUnlock();wakeOn()}UI.rest=echt&&x.kx.rest>0?{end:NOW()+x.kx.rest*1000,total:x.kx.rest}:null;const fs=W.fs;wFs(W);if(echt&&!fs&&W.fs)W.fs=Math.max(W.st,Math.round(W.fs-kxSek(x.its)*1000));wPersist();render();if(echt)kxSicht(i)} // Aufwärmen endet mit dem Beginn der ersten Runde
+// die Pausenleiste soll den Knopf für die nächste Runde nicht verdecken
+function kxSicht(i){const b=document.querySelector(`[data-a="kxok"][data-i="${i}"]`),r=$('#restbar .trest');if(!b||!r)return;const d=b.getBoundingClientRect().bottom+14-r.getBoundingClientRect().top;if(d>0)window.scrollBy({top:d,behavior:RM()?'auto':'smooth'})}
+
+/* --- Seiten --- */
+const kxReihe=(K,a,at='')=>{const L=kxHist(K.id)[0];return `<button type="button" class="tlrow kxw" data-a="${a}" data-id="${esc(K.id)}"${at}><i class="kbw">${kxKbs(K,38)}</i><span><b>${esc(K.n)}</b><small>${K.it.length} ${K.it.length===1?'Übung':'Übungen'} · ${kxR(K.rd)}</small><small>${L?'Zuletzt '+fmtShort(L.d):'Noch nie gemacht'}</small></span>${ICO.right}</button>`};
+function pKxs(){const L=KX();
+  return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Komplex</h2><button type="button" class="r txtbtn sec2" data-a="kxneu">Neu</button></div>
+  ${L.length?`<div class="list" style="--li:98px">${L.map(K=>kxReihe(K,'kxnimm')).join('')}</div><span class="hint">Ein Komplex gehört dir einmal. Änderst du ihn, gilt das in jedem Trainingstag. Alte Trainings bleiben, wie sie waren.</span>`
+    :`<div class="card glass empty">${ICO.kb}<b>Noch kein Komplex</b><span class="muted">Mehrere Kettlebell-Übungen am Stück sind eine Runde.</span></div><button type="button" class="btn pri" data-a="kxneu">Komplex anlegen</button>`}`}
+// anlegen und ändern. UI.page: x Entwurf, id (null = neu), m 'add'|'wadd' + day = danach dort hinzufügen, bid = geöffnet aus diesem Baustein, wi = aus dem laufenden Training, nur = gilt nur für diese Einheit
+function pKxe(){const f=UI.page,x=f.x,n=kxWdh(x.it),stp=(k,v,t)=>`<div class="stepper"><button type="button" class="cbtn" data-a="kxst" data-k="${k}" data-dir="-1" aria-label="${t} weniger">−</button>${v}<button type="button" class="cbtn" data-a="kxst" data-k="${k}" data-dir="1" aria-label="${t} mehr">+</button></div>`,g=fk(x.kg);
+  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>Komplex</h2><button type="button" class="r txtbtn pri" data-a="kxsave">Sichern</button></div>
+  <div class="card glass stack kxe" style="gap:14px">${f.nur?`<b style="font-size:17px">${esc(x.n)}</b>`:`<input class="tinput" id="kx-n" data-kx="n" value="${esc(x.n)}" placeholder="Name, z. B. Ganzkörper" aria-label="Name" maxlength="24" autocomplete="off" enterkeyhint="done" style="font-size:17px">`}
+    <div class="kxsegm" role="group" aria-label="Kettlebells">${[1,2].map(k=>`<button type="button" class="${x.kb===k?'on':''}" data-a="kxkb" data-v="${k}" aria-pressed="${x.kb===k}" aria-label="${k===1?'Eine Kettlebell':'Zwei Kettlebells'}">${kxKbs({kb:k,kg:x.kg},58)}</button>`).join('')}</div>
+    <div class="row between"><span>Gewicht je Kettlebell</span>${stp('kg',`<b class="kxkg"><input inputmode="decimal" data-kx="kg" value="${g}" style="width:${Math.max(2,g.length)}ch" aria-label="Gewicht je Kettlebell in kg" enterkeyhint="done"><small>kg</small></b>`,'Gewicht')}</div>
+    ${f.nur?'':`<div class="row between"><span>Runden</span>${stp('rd',`<b>${x.rd}</b>`,'Runden')}</div>`}
+    <div class="row between"><span>Pause nach jeder Runde</span>${twheel(x.rest,'data-tw="kxrest"','big')}</div></div>
+  <section class="sec"><div class="sec-h"><h2>Eine Runde</h2>${n?`<span class="cnt">${n} Wdh.</span>`:''}</div>
+    ${x.it.length?`<div class="list flat kxu" style="--li:0px">${x.it.map((t,i)=>{const D=EXD(t.e),z=kxZu(t);return `<div class="kxz"><input inputmode="numeric" value="${+t.r}" data-kx="r" data-i="${i}" aria-label="${D.t==='time'?'Sekunden':'Wiederholungen'} ${esc(kxN(t.e))}" enterkeyhint="done"><button type="button" class="n" data-a="kxopt" data-i="${i}" aria-label="${esc(kxN(t.e))} einstellen"><b>${esc(kxN(t.e))}</b><small class="${t.s?'an':''}">${z||'mit Gewicht'}</small></button><span class="tmv"><button type="button" data-a="kxmv" data-i="${i}" data-dir="-1" aria-label="Nach oben" ${i?'':'disabled'}>${ICO.up}</button><button type="button" data-a="kxmv" data-i="${i}" data-dir="1" aria-label="Nach unten" ${i<x.it.length-1?'':'disabled'}>${ICO.down}</button></span></div>`}).join('')}</div>`:''}
+    ${x.it.length<KXU?`<button type="button" class="btn${x.it.length?'':' pri'}" data-a="tpick" data-m="kxit">${ICO.plus}Übung</button>`:''}</section>
+  ${f.nur?'<span class="hint">Gilt nur für dieses Training.</span>':f.bid||f.id&&kxLib(f.id)?`<div class="stack" style="gap:10px">${f.bid?'<button type="button" class="btn" data-a="kxraus">Aus dem Tag entfernen</button>':''}${kxLib(f.id)?'<button type="button" class="btn danger" data-a="kxdel">Komplex löschen</button>':''}</div>`:''}`}
+// ohne render(), damit ein offenes Blatt offen bleibt und ein Tipp auf einen Knopf, der gerade das Feld verlässt, nicht verloren geht: nur die Stellen neu schreiben, die sich geändert haben
+function kxFrisch(...Q){const n=document.createElement('template');n.innerHTML=pKxe();for(const q of Q){const a=$('#view '+q),b=n.content.querySelector(q);if(a&&b&&!a.isEqualNode(b))a.replaceWith(b)}}
+function kxOpt(i){const x=UI.page.x,t=x.it[i];if(!t)return;UI.page.oi=i;const D=EXD(t.e);
+  sheet(`<div class="psh"><h3>${esc(kxN(t.e))}</h3><span class="muted">Übung ${i+1} von ${x.it.length}</span></div><div class="list set flat"><div class="srow"><span class="sx">${D.t==='time'?'Sekunden':'Wiederholungen'} je Seite</span>${swBtn(t.s,'kxseite','Je Seite')}</div></div>
+    <button type="button" class="opt" data-a="kxtausch"><span class="tx"><b>Übung tauschen</b></span>${ICO.right}</button><button type="button" class="btn danger" data-a="kxweg">Aus dem Komplex entfernen</button>`)}
+// Verlauf: jede Säule eine Einheit, jeder Punkt eine Runde, die Farbe ist das Gewicht
+function pKxd(){const id=UI.page.id,H=kxHist(id),nE=new Set(H.map(h=>h.s)).size,K=kxLib(id),n=(K||H[0]||{}).n||'Komplex',C=H.slice(0,8).reverse(),mx=Math.max(1,...C.map(h=>h.ok)),ab=Math.min(25,140/mx),p=Math.max(2,Math.min(21,ab*.84)),beide=new Set(C.map(h=>h.kb)).size>1,ein=h=>beide&&h.kb===1?' ein':'',LG=[...new Map(C.map(h=>[kxG(h),h])).values()].slice(-3);
+  let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>${esc(n)}</h2>${K?`<button type="button" class="r txtbtn sec2" data-a="kxedit" data-id="${esc(id)}">Ändern</button>`:'<span></span>'}</div>`;
+  if(!H.length)return h+`<div class="card glass empty">${ICO.kb}<b>Noch nie gemacht</b><span class="muted">Nach dem ersten Training siehst du hier Gewicht und Runden.</span></div>`;
+  h+=`<div class="card glass"><div class="kpis kxk"><div class="kpi"><b>${H[0].kb===2?'2 × ':''}${fk(H[0].kg)}<small> kg</small></b><span>Zuletzt</span></div><div class="kpi"><b>${H[0].ok}</b><span>${H[0].ok===1?'Runde':'Runden'}</span></div><div class="kpi"><b>${nE}</b><span>${nE===1?'Einheit':'Einheiten'}</span></div></div></div>`;
+  if(C.length>1)h+=`<div class="card glass stack" style="gap:14px"><div class="row between"><span class="label">Runden je Einheit</span><span class="kxle">${LG.map(k=>`<span class="${ein(k)}" style="--kb:${kxFarbe(k.kg)}"><i></i>${kxG(k)}</span>`).join('')}</span></div>
+    <div class="kxch" role="img" aria-label="${C.map(k=>`${fmtShort(k.d)}: ${kxG(k)}, ${kxR(k.ok)}`).join('; ')}" style="--p:${p.toFixed(1)}px;--ab:${(ab-p).toFixed(1)}px">${C.map(k=>{const d=pdate(k.d);return `<div class="${ein(k)}" style="--kb:${kxFarbe(k.kg)}"><em>${d.getDate()}.${d.getMonth()+1}.</em>${'<i></i>'.repeat(k.ok)}</div>`}).join('')}</div></div>`;
+  return h+`<div class="card glass stack" style="gap:0"><span class="label" style="margin-bottom:4px">Letzte Einheiten</span>${H.slice(0,12).map(k=>`<button type="button" class="kxv" data-a="wview" data-d="${k.d}" data-id="${esc(k.s)}"><span>${fmtShort(k.d)}</span><span class="r">${kxKbs(k,26)}<b>${kxG(k)} · ${kxR(k.ok)}</b></span></button>`).join('')}</div>`}
+
+/* --- Eingaben und Aktionen --- */
+function kxInput(el,commit){const P=UI.page,x=P&&P.t==='kxe'&&P.x,k=el.dataset.kx;if(!x)return true;
+  if(k==='n')x.n=el.value.slice(0,24);
+  else{const t=k==='kg'?x:x.it[+el.dataset.i],f=k==='kg'?'kg':'r',v=pnum(el.value);if(!t)return true;if(el._v==null)el._v=t[f]; // leer oder Unsinn: Es gilt, was vor dem Tippen da stand
+    t[f]=!(v>0)?el._v:f==='kg'?Math.max(1,Math.min(200,Math.round(v*4)/4)):clampI(v,1,999,el._v);if(commit){el._v=null;el.value=f==='kg'?fk(x.kg):t.r}if(f==='kg')el.style.width=Math.max(2,el.value.length)+'ch';kxFrisch(f==='kg'?'.kxsegm':'.sec .cnt')}
+  return true}
+const kxNeu=()=>{const L=KX()[KX().length-1];return {n:'',kb:L?L.kb:2,kg:L?L.kg:16,rd:5,rest:90,it:[]}};
+function kxOeffne(){const f=UI.page;if(f.m!=='add'&&f.m!=='wadd')return;back();const o={m:f.m,day:f.m==='add'?f.day:null};go(KX().length?{t:'kxs',...o}:{t:'kxe',id:null,x:kxNeu(),...o})}
+// Komplex in den Trainingstag oder ins laufende Training, danach zurück dorthin
+function kxDazu(K,f){UI.stack=UI.stack.filter(p=>!(p&&p.t==='kxs'));
+  if(f.m==='wadd'){if(!UI.w){back();return}UI.w.it.push(kxItem(K));wPersist();back();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast(`„${K.n}“ für heute hinzugefügt`);return}
+  const D=TDAY(f.day);if(D){D.blocks.push(kxBau(K));touch('state')}back();toast(D?`„${K.n}“ hinzugefügt`:'Diesen Trainingstag gibt es nicht mehr.')}
+function kxUebung(e,i){const x=UI.page.x,D=EXD(e),o=x.it[i],t=o||{i:newId(),r:0},alt=o&&EXD(o.e).t==='time';if(!o&&x.it.length>=KXU)return;
+  t.e=e;if(!t.r||alt!==(D.t==='time'))t.r=D.t==='time'?30:5;if(kxSeite(e,x.kb))t.s=1;else delete t.s;if(!o)x.it.push(t);render()}
+Object.assign(PAGES,{kxs:pKxs,kxe:pKxe,kxd:pKxd});
+Object.assign(ACT,{
+  pkkx:()=>kxOeffne(),
+  kxok:el=>{const x=curW(el);if(x&&x.kx&&x.r<x.n)kxHaken(+el.dataset.i,x.r)},
+  kxdot:el=>kxHaken(+el.dataset.i,+el.dataset.k),
+  kxplus:el=>{const x=curW(el);if(!x||x.n>=60)return;x.n++;x.ok.push(false);x.r=kxOffen(x);wPersist();render()},
+  kxminus:el=>{const x=curW(el);if(!x||x.n<2||x.ok[x.n-1])return;x.n--;x.ok.pop();if(x.tt)x.tt.length=Math.min(x.tt.length,x.n);x.r=kxOffen(x);sheet('');wPersist();render()},
+  // Stift im Training: den Komplex selbst ändern, beim Bearbeiten einer alten Einheit nur diese
+  kxset:el=>{const i=+el.dataset.i,x=curW(el);if(!x||!x.kx)return;const K=!UI.w.edit&&kxLib(x.kx.id);go({t:'kxe',id:K?K.id:null,wi:i,nur:K?0:1,b:K?clone(K):null,x:clone(K||normKx([kxVon(x)])[0])})},
+  kxd:el=>{sheet('');go({t:'kxd',id:el.dataset.id})},
+  kxedit:el=>{const K=kxLib(el.dataset.id);if(K)go({t:'kxe',id:K.id,b:clone(K),x:clone(K)})},
+  kxneu:()=>{const f=UI.page;go({t:'kxe',id:null,x:kxNeu(),...(f.t==='kxs'?{m:f.m,day:f.day}:{})})},
+  kxnimm:el=>{const K=kxLib(el.dataset.id);if(K)kxDazu(K,UI.page)},
+  kxkb:el=>{const x=UI.page.x,n=+el.dataset.v;if(x.kb===n)return;x.it.forEach(t=>{const v=kxSeite(t.e,x.kb),z=kxSeite(t.e,n);if(v!==z&&!!t.s===v){if(z)t.s=1;else delete t.s}});x.kb=n;render()},
+  kxst:el=>{const x=UI.page.x,d=+el.dataset.dir;if(el.dataset.k==='rd')x.rd=Math.max(1,Math.min(KXRD,x.rd+d));else x.kg=d>0?KXKG.find(g=>g>x.kg)||Math.min(200,x.kg+4):x.kg>52?x.kg-4:KXKG.slice().reverse().find(g=>g<x.kg)||x.kg;render()},
+  kxopt:el=>kxOpt(+el.dataset.i),
+  kxseite:el=>{const t=UI.page.x.it[UI.page.oi];if(!t)return;if(t.s)delete t.s;else t.s=1;el.classList.toggle('on',!!t.s);el.setAttribute('aria-checked',!!t.s);kxFrisch(`.kxz:nth-child(${UI.page.oi+1}) small`,'.sec .cnt')},
+  kxtausch:()=>{const i=UI.page.oi;sheet('');go({t:'pick',m:'kxit',i,q:'',mu:''})},
+  kxweg:()=>{const x=UI.page.x,i=UI.page.oi,[t]=x.it.splice(i,1);sheet('');render();toast(`${kxN(t.e)} entfernt`,()=>{x.it.splice(Math.min(i,x.it.length),0,t);render()})},
+  kxmv:el=>{const L=UI.page.x.it,i=+el.dataset.i,j=i+ +el.dataset.dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];render()},
+  kxsave:el=>{const f=UI.page,n=f.x.n.trim();if(!n&&!f.nur){toast('Gib dem Komplex einen Namen.');$('#kx-n')?.focus();return}if(!f.x.it.length){toast('Füge mindestens eine Übung hinzu.');return}
+    if(!f.id&&!f.nur&&KX().length>=60){toast('Mehr als 60 Komplexe gehen nicht.');return}
+    let K=normKx([{...f.x,n,id:f.id||f.x.id||'k-'+newId()}])[0];const x=f.wi!=null&&UI.w?UI.w.it[f.wi]:null,L=f.b&&kxLib(K.id),v=el.dataset.v;
+    if(L&&!gleich(L,f.b)){const M=normKx([m3(f.b,K,L)])[0];if(M.it.length)K=M} // das andere Gerät hat ihn geändert, während die Seite offen war: beides gilt
+    if(x&&x.kx&&x.kx.id===K.id){const F=x.ok.filter(Boolean).length,rd=f.b&&K.rd!==f.b.rd?K.rd:x.n;
+      if(!f.nur&&F&&kxAnders(x,K)&&!v){sheet(`<div class="psh"><h3>Ab wann gilt das?</h3><span class="muted">${F===1?'1 Runde ist':F+' Runden sind'} schon geschafft.</span></div><button type="button" class="btn pri" data-a="kxsave" data-v="ab">Ab ${rd>F?'der nächsten Runde':'dem nächsten Training'}</button><button type="button" class="btn" data-a="kxsave" data-v="alle">Auch für die geschafften</button>`);return}
+      sheet('');if(v==='ab')kxTeilen(f.wi,K,rd);else kxAuf(x,K,rd);wPersist()}
+    if(!f.nur)kxSichern(K);if(f.m)kxDazu(K,f);else{back();if(v==='ab'&&UI.w&&UI.w.it[f.wi+1]?.kx?.id===K.id)wZeig(f.wi+1);toast(f.nur||f.id?'Gesichert':`„${n}“ angelegt`)}},
+  kxraus:()=>{const f=UI.page,D=TDAY(f.day),i=D?D.blocks.findIndex(b=>b.id===f.bid):-1;if(i<0){back();return}const [b]=D.blocks.splice(i,1);ssClean(D.blocks);touch('state');back();toast('Entfernt',()=>{const L=TDAY(D.id)?.blocks;if(!L)return;L.splice(Math.min(i,L.length),0,b);touch('state');render()})},
+  kxdel:el=>{const id=UI.page.id,i=KX().findIndex(k=>k.id===id);if(i<0){back();return}const inTag=(TR()?.days||[]).filter(D=>D.blocks.some(b=>kxKenn(b.id)===id)).length;
+    if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent=inTag?`Steht in ${inTag===1?'einem Trainingstag':inTag+' Trainingstagen'}. Wirklich löschen?`:'Wirklich löschen?';return}
+    const L=KX().slice(),[K]=L.splice(i,1),weg=[];if(L.length)S.settings.kx=L;else delete S.settings.kx;
+    TR()?.days.forEach(D=>{for(let j=D.blocks.length-1;j>=0;j--)if(kxKenn(D.blocks[j].id)===id)weg.unshift({d:D.id,j,b:D.blocks.splice(j,1)[0]});ssClean(D.blocks)});
+    touch('state');UI.stack=UI.stack.filter(p=>!(p&&p.t==='kxd'&&p.id===id));back();
+    toast(`„${K.n}“ gelöscht`,()=>{const L=KX().filter(k=>k.id!==id);L.splice(Math.min(i,L.length),0,K);S.settings.kx=L;for(const w of weg){const D=TDAY(w.d);if(D&&!D.blocks.some(b=>b.id===w.b.id))D.blocks.splice(Math.min(w.j,D.blocks.length),0,w.b)}touch('state');render()})}});
+['kxok','kxdot'].forEach(a=>HAPTIC.add(a));
 /* ---------- Pausenende: Ton, kurzes Aufleuchten, Bildschirm bleibt an ----------
    Auf dem iPhone gilt Web Audio als Nebengeräusch: Es mischt sich unter laufende Musik, schweigt aber, wenn das iPhone stumm ist. Als „playback“ klingt es immer, hält dafür fremde Musik an.
    Das macht Sabrly nur mit dem Schalter „Auch bei stummem iPhone“ (T.laut), erst im Moment des Tons, und schließt danach den AudioContext: Erst dann läuft die Musik weiter.
@@ -3959,6 +4278,7 @@ function sessText(d,s){const W=wFromSess(d,s),TM=wTimes(W),mins=s.en&&s.st?Math.
   const wu=s.wu?wuTxt(s.wu.m,s.wu.t):'';if(wu)L.push('  Aufwärmen: '+wu);
   (s.x||[]).forEach((x,xi)=>{const b=blockOf(s.day,x.b),o=TM&&TM.by.get(xi),nt=noteTxt(x.nq,x.n),r=ssRun(s.x,xi);
     if(r&&xi===r[0])L.push(`  Supersatz (abwechselnd, Pause erst nach der Runde): ${r.map(j=>EXD(s.x[j].e).n).join(' + ')}`);
+    const K=kxEin(x);if(K){L.push(kxGlatt(`  Komplex „${K.n}“ mit ${kxG(K)}: ${K.ok}/${K.rd} Runden geschafft, je Runde ${kxListe(K.it,1).join(' / ')} · Pause ${msx(K.rest)}${o&&o.n>1?` · Zeit ${msx(o.dur)}${o.rest!=null?`, Pause Ø ${msx(o.rest)}`:''}`:''}`));return}
     if(x.em){const em=x.em;L.push(`  EMOM alle ${msx(em.v)} min, ${em.n} Runden (${em.it.map(t=>`${t.r} ${EXD(t.e).n}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}): ${em.ok.filter(Boolean).length}/${em.n} Runden geschafft`);return}
     L.push(`${r?'    ':'  '}${EXD(x.e).n}: ${setLine(x.e,x.s)}${b&&b.e===x.e?` (Ziel ${b.lo}${b.hi>b.lo?'–'+b.hi:''}${EXD(x.e).t==='time'?' s':''})`:''}${o&&o.n>1?` · Zeit ${msx(o.dur)}${o.rest!=null?`, Pause Ø ${msx(o.rest)}${o.plan?' (geplant '+msx(o.plan)+')':''}`:''}`:''}${Array.isArray(x.ws)&&x.ws.length?' · Aufwärmsätze: '+setLine(x.e,x.ws):''}${nt?' · Notiz: '+nt:''}`)});
   if(TM)L.push(`  Zeiten: bis erster Satz ${msx(TM.lead)} · erster bis letzter Satz ${msx(TM.span)}${TM.rest!=null?' · Pause Ø '+msx(TM.rest):''}${TM.wech!=null?' · Wechsel Ø '+msx(TM.wech):''}${TM.rest!=null||TM.wech!=null?' (Pausen ohne geschätzte Satzdauer)':''}${TM.long?' · '+TM.long+' Lücke(n) über 15 min nicht mitgezählt':''}`);
@@ -4039,7 +4359,7 @@ function pMehr(){const P=PS(),th=themeOf(),pn=Object.values(S.plan.days||{}).red
     ${srow('mosque','var(--i-g)','Gebet',P.on?(P.city?esc(P.city.name):'Stadt wählen'):'Aus','data-a="spage" data-v="sgebet"')}
     ${srow('bell','var(--i-r)','Mitteilungen',pnWert(),'data-a="spage" data-v="snotif"')}
     ${srow('kachel','var(--i-b)','Widgets',WID?'Verbunden':'','data-a="spage" data-v="swidget"')}
-    ${srow('book','var(--i-y)','Sätze und Verse',S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
+    ${srow('book','var(--i-y)','Sätze und Verse',S.settings.qaus?'Aus':S.quotes.length||'Keine','data-a="spage" data-v="squote"')}
     ${srow('bowl','color-mix(in srgb,var(--i-y) 70%,var(--i-o))','Ernährung',ernOn()?'An':'Aus','data-a="spage" data-v="sessen"')}
     ${srow('cal','#07747C','Kalender',kOn()?'An':'Aus','data-a="spage" data-v="skal"','Schichtplan, Urlaub, Termine')}
     ${TR()?srow('gym','var(--i-o)','Training','','data-a="tset"'):''}
@@ -4071,13 +4391,15 @@ function pSPlan(){const pd=S.plan.days||{},n=Object.values(pd).reduce((a,b)=>a+b
     <div class="btns"><button type="button" class="btn pri" data-a="planapply">Übernehmen</button>${n?'<button type="button" class="btn danger" data-a="planclear">Leeren</button>':''}</div></div>
   ${n?`<div class="card glass">${[0,1,2,3,4,5,6].filter(i=>pd[i]?.length).map(i=>`<div class="pday"><b>${DN[i]}</b><ul>${pd[i].map(it=>`<li>${it.t?`<span class="num">${esc(it.t)}</span>`:''}${esc(it.x)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}`}
 function pSQuote(){const Q=S.quotes,isV=UI.qType==='vers',dr=UI.qDraft,sugs=QSUG.filter(x=>!Q.some(q=>q.t===x));
+  const aus=!!S.settings.qaus;
   return `${topbar('Sätze und Verse')}
-  ${Q.length?`<div class="card glass" style="padding:6px 16px"><ul class="qlist">${Q.map(q=>`<li><span class="qbody">${esc(q.t)}${q.src?`<small>${esc(q.src)}</small>`:''}</span><button type="button" class="nx" data-a="qdel" data-id="${esc(q.id)}" aria-label="Löschen">${ICO.x}</button></li>`).join('')}</ul></div>`:`<span class="hint" style="text-align:center">Jeden Tag steht einer davon auf Heute.</span>`}
+  <div class="list set flat"><div class="srow"><span class="sx">Anzeigen<small>${aus?'Überall aus, auf allen deinen Geräten':'Auf Heute und im Widget „Spruch“'}</small></span>${swBtn(!aus,'qan','Sätze und Verse anzeigen')}</div></div>
+  <div class="qteil${aus?' blass':''}">${Q.length?`<div class="card glass" style="padding:6px 16px"><ul class="qlist">${Q.map(q=>`<li><span class="qbody">${esc(q.t)}${q.src?`<small>${esc(q.src)}</small>`:''}</span><button type="button" class="nx" data-a="qdel" data-id="${esc(q.id)}" aria-label="Löschen">${ICO.x}</button></li>`).join('')}</ul></div>`:`<span class="hint" style="text-align:center">Jeden Tag steht einer davon auf Heute.</span>`}
   <div class="card glass stack" style="gap:12px"><div class="seg"><button type="button" class="${isV?'':'on'}" data-a="qtype" data-v="satz">Satz</button><button type="button" class="${isV?'on':''}" data-a="qtype" data-v="vers">Vers</button></div>
     <input class="tinput" id="q-text" data-qd="t" value="${esc(dr.t)}" placeholder="${isV?'Vers eingeben':'Dein Satz'}" aria-label="${isV?'Vers':'Satz'}" maxlength="400" autocomplete="off" enterkeyhint="done">
     ${isV?`<input class="tinput" id="q-src" data-qd="src" value="${esc(dr.src)}" placeholder="Quelle, z. B. Sure 94:5–6" aria-label="Quelle" maxlength="60" autocomplete="off" enterkeyhint="done">`:''}
     <button type="button" class="btn pri" data-a="qadd">${isV?'Vers hinzufügen':'Satz hinzufügen'}</button></div>
-  ${sugs.length?`<section class="sec"><h2>Vorschläge</h2><div class="card glass" style="padding:4px 16px"><div class="sugs">${sugs.map(x=>`<button type="button" class="sug" data-a="qsug" data-i="${QSUG.indexOf(x)}"><span>${esc(x)}</span><b>${ICO.plus}</b></button>`).join('')}</div></div></section>`:''}`}
+  ${sugs.length?`<section class="sec"><h2>Vorschläge</h2><div class="card glass" style="padding:4px 16px"><div class="sugs">${sugs.map(x=>`<button type="button" class="sug" data-a="qsug" data-i="${QSUG.indexOf(x)}"><span>${esc(x)}</span><b>${ICO.plus}</b></button>`).join('')}</div></div></section>`:''}</div>`}
 function pSGebet(){const P=PS(),x=prayerHabit(),t=today(),L=S.habits.filter(h=>!h.archived&&h.freq==='daily'&&h.labels&&h.labels.length===5);
   const tr=P.travel&&P.travel.until>=t?P.travel:null,tz=P.on?timesFor(t):null,z=tz&&pzParse(tz.s);
   return `${topbar('Gebet')}
@@ -4145,7 +4467,7 @@ function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():
   if(kHat()||(kOn()&&Object.keys(KAL.e).length)){const K={a:{},d:{},e:{}};for(let d=addDays(ws,-1);d<=addDays(t,42);d=addDays(d,1)){const T=kTag(d),E=kTermine(d),s=schichtKl(d);if(kHat()&&(T.u||T.s!==null)){K.d[d]=T.u?'-'+T.u:T.s;if(T.s&&!T.u&&!K.a[T.s]){const a=kArt(T.s);K.a[T.s]={n:a.n,k:a.k,c:a.c,v:a.v||undefined,b:a.b||undefined}}}
       else if(s){K.d[d]='~'+s;K.a['~'+s]={n:KSTD[s].n,k:s,c:KSTD[s].c,y:'FSN'.indexOf(s)}}else if(Object.keys(wkOf(weekStart(d))?.s||{}).length)K.d[d]='';else if(kHat()&&KAL.p[0]?.ab>d){K.d[d]='~';K.a['~']={n:'Kein Plan',k:'?',c:'t'}}
       if(E.length)K.e[d]=E.slice(0,4).map(e=>({n:e.n.slice(0,40),v:e.d===d||e.r?e.v:undefined}))}o.k=K}
-  for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}
+  for(let i=0;i<14;i++){const d=addDays(t,i),q=pickQuote(d);if(q)o.q[d]={t:q.t.slice(0,240),s:q.src||undefined}}if(S.settings.qaus)o.qa=1; // ausgeblendet: Das Widget sagt dann, wo man sie wieder einschaltet
   if(ernOn()){const T=eSum(eList(t)),zz=d=>{const Z=eZiel(d)||{};return [Z.k??null,Z.p??null,Z.c??null,Z.f??null]};o.e={d:t,z:zz(t),s:[N_K,N_P,N_C,N_F].map(i=>{const v=T.n?eGes(T,i):0;return v===null?null:Math.round(v)}),m:[N_K,N_P,N_C,N_F].map(i=>T.unk[i]?1:0)};
     if(ERN.z?.tr)o.e.f=Object.fromEntries(Array.from({length:13},(_,i)=>[addDays(t,i+1),zz(addDays(t,i+1))])); // eigene Ziele an Trainingstagen: auch die der nächsten Tage, falls Sabrly so lange zu bleibt
     // Wasser: Stand, Ziel, Glasgröße. i = Gläser vom Widget, die schon drin sind (0 = wieder gelöscht), damit das Widget sie nicht doppelt zählt
@@ -4432,6 +4754,158 @@ Object.assign(ACT,{
 HAPTIC.add('pnsc');
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.sabrly==='link')pnLink()});
 setInterval(()=>{if(!document.hidden)pnBald(700,0)},18e5);
+/* Kaaba-Kompass: Seiten „kaaba“ (Kompass), „kaabas“ (mit der Sonne) und „kaabak“ (Straßenkarte). Gerechnet wird in kompass-daten.js.
+   Grundsatz: nie überzeugt falsch. Gezeigt wird nur, was der Sensor als gültig meldet, immer mit seiner Genauigkeit; darüber hinaus eine Warnung und was hilft.
+   iPhone: webkitCompassHeading zeigt magnetisch Nord (darum + missweisung), webkitCompassAccuracy −1 heißt ungültig. Andere Handys: deviceorientationabsolute, ohne Angabe der Genauigkeit. */
+const KAFREI=20,KANAH=50; // so viel Grad Abweichung sind beim Gebet erlaubt; näher als so viele km an der Kaaba reicht die Stadt als Standort nicht
+// erl: '' | frage | ja | nein | ohne · hd = wohin die obere Kante zeigt (geografisch, geglättet), roh = zuletzt gemessen, g = Genauigkeit, ung = Sensor meldet sich als ungültig, kipp = Neigung, z = letzte Meldung
+const KO={erl:'',hd:null,roh:0,g:null,ung:0,kipp:0,z:0,seit:0,an:0,takt:0,l:'',raf:0,dt:0,re:1,o:null};
+
+/* --- Ort: die eingestellte Stadt (unterwegs die dortige). Ihre Lage steht in orte.json und bleibt danach auf dem Gerät, damit der Kompass ohne Netz rechnet --- */
+const kaMerk=(id,v)=>{try{if(v)localStorage.setItem('sabrly-ort:'+id,JSON.stringify(v));else{const p=JSON.parse(localStorage.getItem('sabrly-ort:'+id)||'null');return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?p:null}}catch(e){}return null};
+function kaOrt(){const c=cityFor(today());if(!c)return null;const x=ORTE&&ORTE.neu&&ORTE.find(o=>o.id===+c.id&&o.lat!=null),p=x?[x.lat,x.lon]:kaMerk(c.id);if(!p)return {id:c.id,n:c.name,la:null};
+  return {id:c.id,n:c.name,la:p[0],lo:p[1],q:kaabaVon(...p),km:Math.round(km(...p,...KAABA)),d:p[0]>47.2&&p[0]<55.1&&p[1]>5.8&&p[1]<15.1}} // d = in Deutschland, nur dort gibt es die Straßenkarte
+const kaGeholt=new Set();
+function kaHolen(neu){const P=PS();if(!P.on)return;const L=[P.city,P.travel].filter(c=>c&&!kaMerk(c.id)&&(neu||!kaGeholt.has(c.id)));if(!L.length)return;for(const c of L)kaGeholt.add(c.id);
+  loadOrte(1).then(()=>{if(!ORTE.neu)throw 0;for(const c of L){const o=ORTE.find(o=>o.id===+c.id);if(o&&o.lat!=null)kaMerk(c.id,[o.lat,o.lon])}KO.o=null;kaMalen()}).catch(()=>{for(const c of L)kaGeholt.delete(c.id);if(neu)toast('Das hat nicht geklappt. Bist du online?')})}
+const kaAn=()=>!!(PS().on&&prayerHabit()&&cityFor(today()));
+
+/* --- Sensor --- */
+// iOS fragt nur direkt im Tipp und bei jedem Start der App neu; nach „Nicht erlauben“ erst wieder, wenn Sabrly ganz geschlossen war
+function kaFragen(){if(KO.erl==='ja'||KO.erl==='frage')return;const D=window.DeviceOrientationEvent;if(!D){KO.erl='ohne';return}
+  if(typeof D.requestPermission!=='function'){KO.erl='ja';return}
+  KO.erl='frage';let p;try{p=D.requestPermission()}catch(e){p=Promise.reject(e)}
+  Promise.resolve(p).then(r=>{KO.erl=r==='granted'?'ja':'nein'},()=>{KO.erl=''}).then(kaHoeren)}
+const kaQuer=()=>{const w=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:0;return w!==0};
+function kaEv(e){let h,g=null;if(typeof e.webkitCompassHeading==='number'){h=e.webkitCompassHeading;g=e.webkitCompassAccuracy;if(!(h>=0&&g>=0))h=null}
+  else if((e.type==='deviceorientationabsolute'||e.absolute===true)&&typeof e.alpha==='number')h=360-e.alpha;else return;
+  KO.z=Date.now();KO.kipp=Math.max(Math.abs(e.beta||0),Math.abs(e.gamma||0));const o=KO.o||(KO.o=kaOrt());if(!o||o.la==null)return;
+  if(h==null){KO.ung=1;KO.hd=null;kaMalen();return}
+  KO.ung=0;KO.g=g==null?null:Math.max(5,g);KO.roh=gUm(h+missweisung(o.la,o.lo,NOW())); // unter 5° ist kein Handy
+  if(KO.hd==null||RM()){KO.hd=KO.roh;kaMalen()}else if(!KO.raf){KO.dt=performance.now();KO.raf=requestAnimationFrame(kaLauf)}}
+function kaLauf(t){KO.raf=0;if(KO.hd==null||!KO.an)return;const r=gAb(KO.roh,KO.hd);if(Math.abs(r)<.05)KO.hd=KO.roh;else{KO.hd=gUm(KO.hd+r*(1-Math.exp(-Math.min(64,Math.max(1,t-KO.dt))/70)));KO.raf=requestAnimationFrame(kaLauf)}KO.dt=t;kaMalen()}
+// läuft nur, solange die Seite offen und zu sehen ist. render() ruft das nach jedem Zeichnen auf
+function kaHoeren(){const p=MODE!=='auth'&&UI.page?UI.page.t:'',hier=(p==='kaaba'||p==='kaabas')&&!document.hidden,an=hier&&p==='kaaba'&&KO.erl==='ja';
+  if(an!==!!KO.an){KO.an=an?1:0;for(const t of ['deviceorientation','deviceorientationabsolute'])window[an?'addEventListener':'removeEventListener'](t,kaEv);KO.hd=null;KO.ung=0;KO.l='';KO.seit=Date.now();if(!an&&KO.raf){cancelAnimationFrame(KO.raf);KO.raf=0}}
+  if(hier!==!!KO.takt){if(hier)KO.takt=setInterval(kaTakt,700);else{clearInterval(KO.takt);KO.takt=0}}
+  KO.o=null;if(hier)kaMalen();if(p==='kaabak')kkAn();else kkAus()}
+function kaTakt(){if(KO.an&&KO.hd!=null&&Date.now()-KO.z>3000){KO.hd=null;KO.seit=Date.now()}KO.o=null;kaMalen()} // schweigt der Sensor, gilt seine letzte Richtung nicht weiter
+document.addEventListener('visibilitychange',kaHoeren);window.addEventListener('resize',()=>{const K=$('#kaa');if(K){K._r=0;kaMalen();kkMalen()}});
+function kaLage(o){if(!o||o.la==null)return 'ort';if(o.km<KANAH)return 'nah';if(!KO.erl)return 'frag';if(KO.erl==='nein'||KO.erl==='ohne')return KO.erl;
+  if(KO.hd==null)return KO.ung?'warn':KO.erl==='ja'&&Date.now()-KO.seit>2500?'ohne':'start';
+  if(kaQuer())return 'quer';if(KO.kipp>(KO.l==='flach'?40:50))return 'flach';if(KO.g>(KO.l==='warn'?KAFREI-2:KAFREI))return 'warn';
+  return Math.abs(gAb(o.q,KO.hd))<=(KO.l==='da'?5:3)?'da':'sucht'}
+
+/* --- Bild --- */
+const KAABAB=(b,s)=>`<path d="M-10.5 -7.500L0 -11.5 10.5 -7.500V8L0 12.5-10.5 8Z" fill="#14110C"/><path d="M-10.5 -3.600L0 -.2 10.5 -3.600V-.6L0 2.9-10.5 -.6Z" fill="${b}"/>${s?'<path d="M0 -4.200V12.5" stroke="#fff" stroke-opacity=".16" stroke-width=".9"/>':''}`;
+const kaKopf=(t,r)=>`<div class="kaa-h"><button type="button" data-a="back" aria-label="Zurück">${ICO.left}</button><h1>${t}</h1>${r||'<span></span>'}</div>`;
+const kaZeile=(i,b,s,a)=>`<${a?`button type="button" data-a="${a}"`:'div'} class="kaa-z">${ICO[i]}<div><b>${b}</b><span>${s}</span></div>${a?ICO.right:''}</${a?'button':'div'}>`;
+const kaKnopf=(a,i,t)=>`<button type="button" class="kaa-b" data-a="${a}">${i?ICO[i]:''}${t}</button>`;
+// Zifferblatt: Land, Ring und Linie drehen sich als Ganzes, Buchstaben, Sonne und Kaaba bleiben dabei aufrecht
+const kaScheibe=()=>`<div class="kaa-s" role="img" aria-label="Kompass"><i class="kaa-zg"></i><div class="kaa-dr"><svg class="kaa-la" viewBox="-150 -150 300 300"></svg><svg class="kaa-ri" viewBox="-150 -150 300 300"></svg></div>
+  ${[['N',0],['O',90],['S',180],['W',270]].map(([n,w])=>`<b class="kaa-m${w?'':' n'}" data-w="${w}">${n}</b>`).join('')}
+  <span class="kaa-m kaa-so" hidden><svg viewBox="-17 -17 34 34">${Array.from({length:8},(_,i)=>`<path d="M0 -10.500V-14" transform="rotate(${i*45})" stroke="#FFF2B8" stroke-width="2.2" stroke-linecap="round"/>`).join('')}<circle r="7.5" fill="#FFF2B8"/></svg></span>
+  <span class="kaa-m kaa-ka"><svg viewBox="-21 -21 42 42">${KAABAB('var(--kg)',1)}</svg></span></div>`;
+function kaLand(o){return `<defs><clipPath id="kaC"><circle r="107"/></clipPath><radialGradient id="kaM"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#001A10" stop-opacity=".34"/></radialGradient></defs>
+  <circle r="107" fill="url(#kaM)"/><g clip-path="url(#kaC)"><path d="${landBild(o.la,o.lo)}" transform="scale(1.07)" fill="#fff" fill-opacity=".17" stroke="#fff" stroke-opacity=".3" stroke-width=".5"/></g>`}
+// x = {q, da, matt, keil (halbe Breite in Grad), frei (erlaubten Bereich zeigen), linie}
+function kaRing(x){const P=(r,a)=>(r*Math.sin(a*GRAD)).toFixed(2)+' '+(-r*Math.cos(a*GRAD)).toFixed(2),gold=x.matt?'#FFC98E':'#FFD566',q=x.q;let t='';
+  for(let a=0;a<360;a+=5){if(a%90<=5||a%90>=85)continue;const l=a%30===0?9:a%10===0?6:3.5;t+=`<path d="M${P(130,a)}L${P(130-l,a)}" stroke="#fff" stroke-opacity="${a%30===0?.9:.45}" stroke-width="${a%30===0?1.8:1}"/>`}
+  const [ex,ey]=P(109,q).split(' '),keil=(r,w)=>`M0 0L${P(r,q-w)}A${r} ${r} 0 ${w>90?1:0} 1 ${P(r,q+w)}Z`;
+  return `<defs><linearGradient id="kaL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${ex}" y2="${ey}"><stop stop-color="${gold}" stop-opacity=".35"/><stop offset="1" stop-color="${gold}"/></linearGradient></defs>
+  <circle r="130" fill="none" stroke="${x.da?gold:'#fff'}" stroke-opacity="${x.da?1:.32}" stroke-width="${x.da?5:1.2}" stroke-dasharray="180.2 24" stroke-dashoffset="-12"/>${t}
+  ${x.frei&&!x.da?`<path d="M${P(130,q-KAFREI)}A130 130 0 0 1 ${P(130,q+KAFREI)}" fill="none" stroke="${gold}" stroke-opacity=".62" stroke-width="4.5" stroke-linecap="round"/>`:''}
+  ${x.keil?`<path d="${keil(107,Math.min(170,x.keil))}" fill="${gold}" fill-opacity="${x.matt?.3:.2}"${x.matt?` stroke="${gold}" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="4 4"`:''}/>`:''}
+  ${x.linie?`<path d="M0 0L${ex} ${ey}" stroke="url(#kaL)" stroke-width="${x.da?5:3.2}" stroke-linecap="round"/>`:''}<circle r="5.5" fill="#fff"/><circle r="2.6" fill="#0F5C3B"/>`}
+const kaHilfe=()=>`<ul>${[['magnet','Hülle mit Magnet abnehmen'],['auto','Weg von Metall, Auto, Lautsprecher'],['acht','iPhone langsam in einer Acht bewegen']].map(([i,t])=>`<li>${ICO[i]}${t}</li>`).join('')}</ul>`;
+const kaUhr=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+// was unter dem Zifferblatt und am unteren Rand steht
+function kaWorte(l,o,s){const grad=o&&o.q!=null?Math.round(o.q)%360:0,ort=o&&o.q!=null?`${esc(o.n)} · Kaaba bei ${grad}° · ${o.km.toLocaleString('de-DE')} km`:'',T=(t,u,v,r='')=>`<span class="t">${t}</span>${u?`<span class="u">${u}</span>`:''}${v?`<span class="v">${v}</span>`:''}${r}`,nord=`Auf der Karte ist Norden oben, die Kaaba liegt bei ${grad}°.`;
+  const zeile=s.da?kaZeile('sun','Mit der Sonne gegenprüfen','Steht sie auf dem Ring dort, wo sie wirklich steht?','kasonne'):kaZeile('sun','Mit der Sonne gegenprüfen',s.wende?`Geht wieder ab ${kaUhr(s.wende)} Uhr`:'Geht, sobald sie wieder scheint','kasonne');
+  const knopf=s.da?kaKnopf('kasonne','sun','Mit der Sonne finden'):o&&o.d?kaKnopf('kakarte','karte','Auf der Straßenkarte finden'):zeile,G=KO.g==null?0:Math.round(KO.g),a=o&&o.q!=null&&KO.hd!=null?gAb(o.q,KO.hd):0,b=Math.round(Math.abs(a));
+  if(b<170)KO.re=a<0?-1:1;
+  switch(l){
+    case 'ort':return [T('Wo liegt deine Stadt?','',`Sabrly muss einmal nachsehen, wo ${esc(o?o.n:'sie')} liegt. Dafür braucht es kurz Netz, danach nie wieder.`),kaKnopf('kaneu','','Nochmal versuchen')];
+    case 'nah':return [T('Du bist in Mekka','','So nah an der Kaaba kommt es darauf an, wo genau du stehst, und das weiß Sabrly nicht.'),''];
+    case 'frag':return [T('Kompass einschalten','',`Das iPhone fragt gleich, ob Sabrly die Ausrichtung nutzen darf. ${nord}`),kaKnopf('kafrag','','Einschalten')];
+    case 'nein':return [T('Der Kompass ist aus','',`<span class="g">Das iPhone darf Sabrly die Ausrichtung nicht geben. Schließ Sabrly ganz, öffne es neu und tippe auf „Erlauben“.</span>${nord}`),knopf];
+    case 'ohne':return [T('Kein Kompass','',`<span class="g">Dieses Gerät sagt Sabrly nicht, wohin es zeigt.</span>${nord}`),knopf];
+    case 'start':return [T('Einen Moment','',ort),zeile];
+    case 'quer':return [T('Hochkant halten','Nur dann stimmt die Richtung',ort),zeile];
+    case 'flach':return [T('Flach halten','Nur dann stimmt die Richtung',ort),zeile];
+    case 'warn':return [T('Kompass ungenau',KO.hd==null?'Zeigt gerade keine verlässliche Richtung':`Kann um ${G}° falsch sein`,KO.hd==null?`Norden ist oben, die Kaaba bei ${grad}°`:'',kaHilfe()),knopf];
+    case 'da':return [T('Hier ist die Richtung',G?`auf etwa ${G}° genau`:'Wie genau, sagt dein Handy nicht',ort),zeile];
+    case 'sucht':return [`<span class="z">${b}°</span><span class="u">nach ${KO.re<0?'links':'rechts'} drehen</span><span class="v e">${!G?'Wie genau, sagt dein Handy nicht':b+G<=KAFREI?'<b>Schon im erlaubten Bereich</b>':`Auf etwa ${G}° genau`}</span><span class="v">${ort}</span>`,zeile];
+    case 'sonne':return [T('Obere Kante zur Sonne',Math.abs(gAb(s.az,o.q))<4?'Genau dort liegt gerade auch die Kaaba':'Dann zeigt die goldene Linie zur Kaaba','iPhone flach halten, Stift an die obere Kante stellen: Sein Schatten muss gerade nach unten über das Display fallen.'),
+      kaZeile('clock',`Sonnenstand ${kaUhr(NOW())} Uhr, ${esc(o.n)}`,`${s.wende?`Untergang ${kaUhr(s.wende)} Uhr. `:''}Braucht weder Sensor noch Netz.`)];
+    case 'hoch':return [T('Die Sonne steht zu hoch','','So steil fällt kaum ein Schatten. Versuch es in ein, zwei Stunden noch einmal.'),''];
+    default:return [T('Die Sonne ist weg','',s.wende?`Ab ${kaUhr(s.wende)} Uhr zeigt sie dir wieder die Richtung.`:'Sobald sie wieder scheint, zeigt sie dir die Richtung.'),o&&o.d?kaKnopf('kakarte','karte','Auf der Straßenkarte finden'):'']}}
+const kaSetz=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+function kaMalen(){const K=$('#kaa');if(!K||!UI.page||UI.page.t==='kaabak')return;const nurSonne=UI.page.t==='kaabas',o=KO.o||(KO.o=kaOrt()),da=!!o&&o.la!=null,ms=NOW(),s=da?sonneBei(ms,o.la,o.lo):{h:-9,az:0};
+  s.da=s.h>RAND;if(da&&(K._w==null||ms>=K._w||Math.abs(ms-K._m)>9e5)){K._w=sonneWende(ms,o.la,o.lo)||Infinity;K._m=ms}s.wende=K._w===Infinity?0:K._w;
+  let l=kaLage(o);if(nurSonne&&l!=='ort'&&l!=='nah')l=!s.da?'nacht':s.h>75?'hoch':'sonne';KO.l=l;
+  const [t,f]=kaWorte(l,o,s),lebt=['sucht','da','warn','quer','flach'].includes(l)&&KO.hd!=null,hd=l==='sonne'?s.az:lebt?KO.hd:0,matt=l==='warn',ohne=l==='ort'||l==='nah';
+  const kl='kaa '+l+(matt&&!lebt?' fest':'');if(K.className!==kl)K.className=kl;const E=c=>K.querySelector('.kaa-'+c);kaSetz(E('t'),t);kaSetz(E('f'),f);if(K._l!==l){K._l=l;E('t').setAttribute('aria-live',l==='sucht'?'off':'polite')}
+  const D=E('s');D.classList.toggle('leer',ohne);D.setAttribute('aria-label',da?`Die Kaaba liegt von ${o.n} aus bei ${Math.round(o.q)%360}°`:'Kompass');if(!da)return;
+  const L=E('la'),ok=o.la+','+o.lo;if(L._o!==ok){L._o=ok;L.innerHTML=kaLand(o)}
+  const x={q:+o.q.toFixed(1),da:l==='da',matt,keil:lebt&&l!=='quer'&&l!=='flach'?Math.round(KO.g||15):0,frei:l==='sucht',linie:!(matt&&KO.hd!=null)},xs=Object.values(x).join();if(K._x!==xs){K._x=xs;E('ri').innerHTML=kaRing(x)}
+  const r=K._r||(K._r=D.offsetWidth*130/300),setz=(e,w)=>{e.style.transform=`rotate(${(w-hd).toFixed(2)}deg) translateY(${-r.toFixed(1)}px) rotate(${(hd-w).toFixed(2)}deg)`};E('dr').style.transform=`rotate(${(-hd).toFixed(2)}deg)`;
+  const so=E('so');so.hidden=!s.da;setz(so,s.az);setz(E('ka'),o.q);
+  K.querySelectorAll('[data-w]').forEach(e=>{const w=+e.dataset.w;e.hidden=Math.abs(gAb(w,o.q))<15||s.da&&Math.abs(gAb(w,s.az))<13;setz(e,w)})}
+const kaSeite=(t,r)=>`<div class="kaa start" id="kaa">${kaKopf(t,r)}${kaScheibe()}<div class="kaa-t"></div><div class="kaa-f"></div></div>`;
+const kaWeg=()=>{UI.page=null;UI.stack=[];return ({habits:vHabits}[UI.tab]||vHeute)()};
+function pKaaba(){if(!kaAn())return kaWeg();const o=kaOrt();return kaSeite('Kaaba',o.d?`<button type="button" data-a="kakarte" aria-label="Straßenkarte">${ICO.karte}</button>`:'')}
+function pKaabaS(){return kaAn()?kaSeite('Mit der Sonne'):kaWeg()}
+
+/* --- Straßenkarte: basemap.de, Dienst von Bund und Ländern. Kostenlos, ohne Schlüssel, nur Deutschland, Quellenvermerk ist Pflicht (CC BY 4.0).
+   Geladen wird erst nach dem Ja (je Konto und Gerät) und ohne Herkunft (no-referrer; kein crossOrigin, sonst schickt der Browser die Adresse der App als Origin mit; Cookies für fremde Seiten sperrt Safari von sich aus). Der Dienst sieht die IP-Adresse und den Ausschnitt; ein Standort vom Handy wird nie abgefragt.
+   Wohin die Karte geschoben wurde, bleibt nur bis zum Schließen der App im Speicher. --- */
+const KKURL=(z,x,y)=>`https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/${z}/${y}/${x}.png`;
+const KK={id:0,x:0,y:0,z:16.5,F:new Map(),bild:new Map(),da:0,weg:0,ab:null}; // x, y = Mitte der Welt von 0 bis 1 (Web Mercator), z = Zoom, F = Finger
+const kkX=lo=>lo/360+.5,kkY=la=>.5-Math.asinh(Math.tan(la*GRAD))/2/Math.PI,kkLa=y=>Math.atan(Math.sinh((.5-y)*2*Math.PI))/GRAD,kkLo=x=>(x-.5)*360;
+function pKaabaK(){const o=kaAn()&&kaOrt();if(!o||!o.d||!wLok(':karte')){UI.page={t:'kaaba'};return pKaaba()}
+  if(KK.id!==o.id){Object.assign(KK,{id:o.id,x:kkX(o.lo),y:kkY(o.la),z:16.5})}KK.da=KK.weg=0;
+  return `<div class="kaa karte" id="kaa"><div class="kaa-k" id="kkarte"><div class="kaa-kb"></div><svg class="kaa-kl" aria-hidden="true"></svg></div>${kaKopf('',`<div class="kaa-zo"><button type="button" data-a="kkzoom" data-v="1" aria-label="Näher">${ICO.plus}</button><button type="button" data-a="kkzoom" data-v="-1" aria-label="Weiter weg">${ICO.minus}</button></div>`)}
+    <div class="kaa-f"><span class="kaa-q">© GeoBasis-DE / <a href="https://www.bkg.bund.de" target="_blank" rel="noopener noreferrer">BKG</a> ${new Date(NOW()).getFullYear()} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span><div id="kktext">${kaZeile('karte','Schieb dein Zuhause unter das Kreuz','Die Linie zeigt, über welche Straßen es zur Kaaba geht. Funktioniert ohne Kompass.')}</div></div></div>`}
+// Mitte des Kreuzes: zwischen Kopf und Hinweis unten
+const kkMitte=e=>{const f=$('.kaa-f',e.parentElement),u=f?f.getBoundingClientRect().top-e.getBoundingClientRect().top:e.clientHeight;return [e.clientWidth/2,Math.round((u+90)/2)]};
+function kkMalen(){const e=$('#kkarte');if(!e)return;const W=e.clientWidth,H=e.clientHeight,[cx,cy]=kkMitte(e);if(!W)return;
+  const zi=Math.max(6,Math.min(19,Math.round(KK.z+.3))),n=2**zi,g=256*2**(KK.z-zi),b=e.firstElementChild,noetig=new Set(),ox=cx-KK.x*n*g,oy=cy-KK.y*n*g; // g = Kante einer Kachel auf dem Schirm, etwas kleiner als 256: schärfer
+  for(let y=Math.floor(-oy/g);y<=Math.floor((H-oy)/g);y++)for(let x=Math.floor(-ox/g);x<=Math.floor((W-ox)/g);x++){const k=zi+'/'+x+'/'+y;noetig.add(k);if(KK.bild.has(k))continue;
+    const i=new Image();i.alt='';i.draggable=false;i.referrerPolicy='no-referrer';i.decoding='async';i._k=[zi,x,y];
+    i.onload=()=>{i._da=1;i.classList.add('da');KK.da++;kkMelden();if(!e._auf)e._auf=setTimeout(()=>{e._auf=0;kkMalen()},RM()?0:240)};i.onerror=()=>{KK.weg++;KK.bild.delete(k);i.remove();kkMelden()};i.src=KKURL(zi,x,y);KK.bild.set(k,i);b.append(i)}
+  const fertig=[...noetig].every(k=>KK.bild.get(k)?._da);
+  for(const [k,i] of KK.bild){const [z,x,y]=i._k,s=256*2**(KK.z-z),N=2**z,X=cx-KK.x*N*s+x*s,Y=cy-KK.y*N*s+y*s;
+    if(!noetig.has(k)&&(z===zi||fertig||!i._da||X>W||Y>H||X+s<0||Y+s<0)){KK.bild.delete(k);i.onload=i.onerror=null;i.removeAttribute('src');i.remove();continue} // andere Stufen bleiben, bis die neue da ist
+    i.style.cssText=`width:${(s+.5).toFixed(2)}px;transform:translate(${X.toFixed(2)}px,${Y.toFixed(2)}px);z-index:${z===zi?2:1}`}
+  // Linie und Kaaba: Web Mercator ist winkeltreu, darum liegt sie unter der echten Richtung
+  const q=kaabaVon(kkLa(KK.y),kkLo(KK.x)),s=Math.sin(q*GRAD),c=-Math.cos(q*GRAD),unten=(cy-45)*2,L=W+H,rand=[s>0?(W-44-cx)/s:s<0?(44-cx)/s:1e9,c>0?(unten-cy-6)/c:c<0?(130-cy)/c:1e9],t=Math.max(60,Math.min(...rand));
+  kaSetz(e.lastElementChild,`<g transform="translate(${cx} ${cy})"><path d="M0 0L${(s*L).toFixed(1)} ${(c*L).toFixed(1)}" stroke="#fff" stroke-opacity=".9" stroke-width="10"/><path d="M0 0L${(s*L).toFixed(1)} ${(c*L).toFixed(1)}" stroke="#C98300" stroke-width="5.5"/><path d="M0 -16V-26M16 0H26M0 16V26M-16 0H-26" stroke="#0F5C3B" stroke-width="2.5" stroke-linecap="round"/><circle r="11" fill="#fff" stroke="#0F5C3B" stroke-width="4"/><g transform="translate(${(s*t).toFixed(1)} ${(c*t).toFixed(1)})"><circle r="19" fill="#F2B530"/><g transform="scale(.92)">${KAABAB('#F2B530')}</g></g></g>`)}
+function kkMelden(){const e=$('#kktext');if(!e)return;const aus=KK.weg>2&&!KK.da;kaSetz(e,aus?kaZeile('karte','Die Karte lädt gerade nicht','Bist du online? Der Kompass und die Sonne funktionieren auch ohne Netz.','kkwieder'):kaZeile('karte','Schieb dein Zuhause unter das Kreuz','Die Linie zeigt, über welche Straßen es zur Kaaba geht. Funktioniert ohne Kompass.'))}
+const kkSetz=(x,y,z)=>{KK.z=Math.max(6,Math.min(18.7,z));KK.x=Math.max(kkX(5.6),Math.min(kkX(15.3),x));KK.y=Math.max(kkY(55.2),Math.min(kkY(47.1),y))};
+// Schieben mit einem Finger, Zoomen mit zweien. Die Stelle unter den Fingern bleibt unter den Fingern
+function kkAn(){const e=$('#kkarte');if(!e||e._an)return;e._an=1;KK.F.clear();KK.bild.clear();cancelAnimationFrame(KK.ab);KK.ab=0;kkMalen();
+  const lage=()=>{const P=[...KK.F.values()],r=e.getBoundingClientRect(),m=[0,1].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length);return {x:m[0]-r.left,y:m[1]-r.top,a:P.length>1?Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]):0}};
+  let v=null,L=null;const bald=()=>{if(!KK.ab)KK.ab=requestAnimationFrame(()=>{KK.ab=0;kkMalen()})};
+  e.addEventListener('pointerdown',x=>{if(KK.F.size>1)return;KK.F.set(x.pointerId,[x.clientX,x.clientY]);try{e.setPointerCapture(x.pointerId)}catch(f){}L=lage()});
+  e.addEventListener('pointermove',x=>{if(!KK.F.has(x.pointerId)||!L)return;KK.F.set(x.pointerId,[x.clientX,x.clientY]);v=lage();const [cx,cy]=kkMitte(e),A=256*2**KK.z,wx=KK.x+(L.x-cx)/A,wy=KK.y+(L.y-cy)/A,z=Math.max(6,Math.min(18.7,KK.z+(L.a&&v.a?Math.log2(v.a/L.a):0))),B=256*2**z;kkSetz(wx-(v.x-cx)/B,wy-(v.y-cy)/B,z);L=v;bald()});
+  const los=x=>{KK.F.delete(x.pointerId);L=KK.F.size?lage():null};e.addEventListener('pointerup',los);e.addEventListener('pointercancel',los);
+  e.addEventListener('wheel',x=>{x.preventDefault();kkSetz(KK.x,KK.y,KK.z-Math.sign(x.deltaY)*.25);bald()},{passive:false})}
+function kkAus(){if(KK.bild.size&&!$('#kkarte')){KK.bild.clear();KK.F.clear()}}
+window.addEventListener('online',()=>{if($('#kkarte')&&KK.weg){KK.weg=0;kkMalen()}});
+
+Object.assign(PAGES,{kaaba:pKaaba,kaabas:pKaabaS,kaabak:pKaabaK});
+Object.assign(ACT,{
+  kaaba:()=>{kaFragen();kaHolen(1);go({t:'kaaba'})},
+  kafrag:()=>{kaFragen();kaHoeren()},
+  kaneu:()=>kaHolen(1),
+  kasonne:()=>go({t:'kaabas'}),
+  kakarte:()=>{const o=kaOrt();if(wLok(':karte')){go({t:'kaabak'});return}
+    sheet(`<h3>Straßenkarte laden?</h3><p class="kaa-p">Die Karte kommt kostenlos von basemap.de, dem Kartendienst von Bund und Ländern. Er sieht deine IP-Adresse und welchen Ausschnitt du anschaust. Deinen Standort vom iPhone bekommt er nicht: Die Karte beginnt in der Stadtmitte von ${esc(o.n)}.</p>
+      <button type="button" class="btn pri" data-a="kkja">Karte laden</button><button type="button" class="btn" data-a="shclose">Lieber nicht</button>`)},
+  kkja:()=>{wLok(':karte','1');sheet('');go({t:'kaabak'})},
+  kkzoom:el=>{kkSetz(KK.x,KK.y,KK.z+ +el.dataset.v);kkMalen()},
+  kkwieder:()=>{KK.weg=0;KK.da=0;kkMelden();kkMalen()}});
 /* ---------- Profilbild: Foto wählen, rund zuschneiden, klein speichern ----------
    PIC (in store.js) ist ein fertiges JPEG als data:-Adresse, 320×320, etwa 15–30 KB. Es liegt in einem eigenen Dokument
    (Firestore `pic`, lokal `…:pic`), damit nicht bei jedem Haken das Bild mitgeschrieben wird. */
@@ -5263,8 +5737,8 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);e
 
 /* ---------- events ---------- */
 // Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
-// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
-const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“, Runde abhaken).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel','kxdel','kxok','kxdot']);
 let TIPP=null;
 function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
   if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht
@@ -5304,7 +5778,8 @@ function trInput(el,commit){const P=UI.page;
   if(el.dataset.ws&&UI.w){const x=UI.w.it[+el.dataset.i],q=x&&x.sets[+el.dataset.j];if(q){const v=String(el.value).trim();q[el.dataset.ws]=v===''?null:el.dataset.ws==='k'?pnum(v):clampI(v,0,9999,null)}wPersistSoon();return true}
   if(el.dataset.tw){const v=twVal(el.value);if(v==null)return true;const b=el.parentElement.querySelector('b');if(b)b.textContent=msx(v);const k=el.dataset.tw;
     if(k==='rest'&&UI.w){const x=UI.w.it[+el.dataset.i];if(x){x.rest=v;wPersistSoon();if(commit){const bl=blockOf(UI.w.day,x.b);if(bl&&bl.e===x.e&&bl.rest!==v){bl.rest=v;touch('state')}if(!ssRun(UI.w.it,+el.dataset.i)&&exPause(x.e,v,UI.w.day))toast(exPauseTxt(x.e,v))}}}
-    else if(k==='bv'&&P&&P.b)P.b.v=Math.max(10,v);else if(k==='brest'&&P&&P.b)P.b.rest=v;return true}
+    else if(k==='bv'&&P&&P.b)P.b.v=Math.max(10,v);else if(k==='brest'&&P&&P.b)P.b.rest=v;else if(k==='kxrest'&&P&&P.t==='kxe')P.x.rest=v;return true}
+  if(el.dataset.kx)return kxInput(el,commit);
   if(el.dataset.bk&&P&&P.b){const k=el.dataset.bk,v=el.value,b=P.b;if(k==='n'){b.n=clampI(v,1,60,10);if(commit)render()}else if(k==='note')b.note=v;else if(k==='k'){const n=pnum(v);b.p.forEach(x=>x.k=n)}else b[k]=clampI(v,1,999,b[k]);return true}
   if(el.dataset.bp&&P&&P.b&&P.b.p){const x=P.b.p[+el.dataset.j];if(x){const v=String(el.value).trim();x[el.dataset.bp]=el.dataset.bp==='k'?(v===''?null:pnum(v)):clampI(v,0,999,x.r)}return true}
   if(el.dataset.bi&&P&&P.b){const x=P.b.it[+el.dataset.i];if(x)x[el.dataset.bi]=el.dataset.bi==='k'?(pnum(el.value)||0):clampI(el.value,1,200,6);return true}

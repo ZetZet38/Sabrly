@@ -259,6 +259,7 @@ h2{font-size:27px;letter-spacing:-.01em;line-height:1.08}
 .quote .qt.m{font-size:32px;line-height:1.09}
 .quote .qt.l{font-size:24px;line-height:1.19;letter-spacing:-.007em}
 .quote .qs{font-size:14px;font-weight:650;color:#FFD566;margin-top:-2px}
+.qteil{display:flex;flex-direction:column;gap:inherit}.qteil.blass{opacity:.5}
 .qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .qlist li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .qlist li:last-child{border-bottom:0}

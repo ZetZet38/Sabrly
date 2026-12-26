@@ -139,6 +139,15 @@ Adhan-Mitteilungen kommen zu Gebetsbeginn, danach alle 15 Minuten, solange das G
 bis zum Ende des Zeitfensters (Fajr bis Sonnenaufgang, Asr bis 30 Min. vor Maghrib, Isha bis Mitternacht). Abhaken
 stoppt die Erinnerungen sofort. Laufen sie noch über Scriptable, geht das nur in der Mitteilung selbst, sonst erst beim nächsten Lauf des Skripts (siehe Mitteilungen).
 
+**Kaaba-Kompass:** Das kleine Symbol neben den Gebeten auf Heute öffnet ihn. Die Richtung kommt aus deiner eingestellten Stadt und geht auch ohne Netz. Beim ersten Mal fragt das iPhone nach „Bewegung und Ausrichtung“, nach einem Neustart von Sabrly eventuell wieder.
+Halte das iPhone flach. Der helle Bogen am Ring zeigt die erlaubten 20 Grad nach links und rechts. Ist der Sensor zu ungenau, warnt Sabrly und sagt, was hilft: Hülle mit Magnet abnehmen, weg von Metall und Auto, das iPhone langsam in einer Acht bewegen.
+**Gegenprobe:** „Mit der Sonne“ braucht keinen Sensor. Du richtest die obere Kante zur Sonne aus, der Pfeil zeigt zur Kaaba.
+**Straßenkarte:** Auf Wunsch zeigt eine Karte die Linie zur Kaaba über deine Straßen (nur Deutschland, kostenlos von basemap.de, dem Kartendienst von Bund und Ländern). Der Dienst sieht deine IP-Adresse und den Ausschnitt, den du anschaust, nicht den Standort deines iPhones. Er lädt erst, wenn du zustimmst.
+
+## Sätze und Verse
+
+Jeden Tag steht einer deiner Sätze oder Verse auf Heute und im Widget „Sabrly Spruch“. Eintragen und löschen: Einstellungen → Sätze und Verse. Dort blendet der Schalter „Anzeigen“ alle zusammen aus, auf all deinen Geräten und im Widget. Gelöscht wird dabei nichts.
+
 ## Ernährung
 
 Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter **Essen** und eine Zeile auf Heute. Beim ersten Einschalten legt Sabrly eine Kopie aller bisherigen Daten ab.
@@ -170,6 +179,9 @@ DOI 10.25826/Data20251217-134202-0, [CC BY 4.0](https://creativecommons.org/lice
 Beim ersten Öffnen eine Vorlage wählen (Push · Pull · Tag C, Push · Pull · Beine, Oberkörper · Unterkörper, Ganzkörper oder leer),
 danach ist alles änderbar: Trainingstage, Übungen aus der Bibliothek oder eigene, Sätze, Wiederholungsbereich, Pause (Zeitrad).
 **EMOM:** steht beim Hinzufügen einer Übung ganz oben und lässt sich suchen – im Trainingstag und im laufenden Training (nur für heute). Takt, Runden und Übungen sind frei.
+**Komplex:** mehrere Übungen am Stück mit derselben Kettlebell, einmal durch ist eine Runde. Anlegen: im Trainingstag auf „Komplex“ oder unter Übungen und Bestwerte. Name, eine oder zwei Kettlebells, Gewicht, Runden und Pause einstellen, dann die Übungen in deiner Reihenfolge.
+Antippen einer Übung in der Liste: Wiederholungen je Seite, tauschen, entfernen. Übungen mit Körpergewicht wie Liegestütze passen dazwischen. Im Training hakst du Runde für Runde ab, danach läuft die Pause; mit „+“ kommt eine Runde dazu.
+Ein Komplex lässt sich in jedem Trainingstag und im freien Training wiederverwenden. Änderst du ihn, gilt das überall; alte Trainings bleiben, wie sie waren. Der Verlauf zeigt je Einheit das Gewicht (Farbe) und die Runden (Punkte).
 **Freies Training:** Spontan im Gym? „Training starten“ (oder „Weiteres“ bzw. „Anderes Training“) → „Freies Training“. Du suchst dir eine Übung nach der anderen aus, ohne Trainingstag.
 Zuletzt Gemachtes steht oben, jede Übung bringt ihren Stand mit, die Pause läuft beim Aussuchen weiter. Gespeichert heißt es nach den Muskeln, z. B. „Rücken & Bizeps“.
 Auswahlblätter von unten schließt du mit einem Wisch nach unten.

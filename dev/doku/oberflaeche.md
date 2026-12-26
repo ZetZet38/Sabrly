@@ -33,8 +33,9 @@
   Der Inhalt beginnt `--luft` (16 px, seit 25.12.2026; bei 10 lag der Name noch leicht im Schleier) unter der Statusleiste (`--oben`). Die feste `#kappe` allein hilft nicht. Statusleisten-Stil `default` nicht nehmen: Er gilt erst nach neuem Hinzufügen zum Home-Bildschirm, dabei gingen Anmeldung und Mitteilungen verloren. Farbe prüfbar mit Test `rand`, der Schleier selbst nur auf dem iPhone.
 - **Farbwechsel** zwischen den Seiten: `farbwelle(alt)` legt Kopien in der alten Farbe darunter (`.alt[data-tone]`), die neue steigt vom angetippten Punkt auf (`TIP`). Darum gelten die Seitentöne für jedes Element mit `data-tone`. Bewegt wird nur beim Seitenwechsel, nie beim bloßen Neuzeichnen (`enter`/`push` werden sonst entfernt).
 - **Karten auf Heute** haben kräftigeren Rand und Schatten (Wunsch vom 22.12.2026): `.blatt:has(>#habits)` setzt `--edge` und `--shadow` neu, die übrigen Seiten bleiben beim feineren Standard.
+- Ebenen (z): `.kante` 14, `.kappe` 16, Kompass `.kaa` 18, Leiste 20, laufendes Training `#wbar` 21, Pausenleiste 35, Blatt 55, Fenster 56, Hinweis 60, Start 70.
 - Leiste unten: durchgehend schwarz in beiden Darstellungen, Seite endet darüber mit runden Ecken (`.tabbar::before`).
-- Heute von oben: `heuteTop(sel)` = `.top.weekbar` mit Avatar, Gruß (`h1`; andere Tage „Gestern“/Wochentag), Tagesring `.dring` (Tipp springt zu „Dein Tag“), 7 Tage als Ringe `.day .dc`, Spruch `.quote` sehr groß mit goldenem Stern davor und goldener Quelle, `quoteAnim()` schreibt ihn einmal je Spruch Wort für Wort hin; dann **Habits** `#habits` (Gebetskarte `#pray` zuerst,
+- Heute von oben: `heuteTop(sel)` = `.top.weekbar` mit Avatar, Gruß (`h1`; andere Tage „Gestern“/Wochentag), Tagesring `.dring` (Tipp springt zu „Dein Tag“), 7 Tage als Ringe `.day .dc`, Spruch `.quote` sehr groß mit goldenem Stern davor und goldener Quelle, `quoteAnim()` schreibt ihn einmal je Spruch Wort für Wort hin; dann **Habits** `#habits` (Gebetskarte `#pray` zuerst, darin das Symbol zum Kaaba-Kompass,
   dann je Habit eine Karte `.hrow`), Training, Aufgaben (`#f-quick`), Tagesplan nur wenn vorhanden, zuletzt „Dein Tag“ `#recap` mit der Fensterrose (`rose`, `ringRows`), Stimmung und Satz `#moodcard` (Notizfeld `#note-add` erst, wenn ein Satz da ist).
 - **Fensterrose** `rose(H,P,T,pc)` statt Ringen: innen goldener Stern = 5 Gebete, außen grüne Blätter = Habits (je Habit `ceil(10/N)` Blätter, damit es bei wenigen nicht leer wirkt), roter Rahmen = Trainings der Woche; ohne Gebet steht die Prozentzahl in der Mitte.
   `roseAnim()`: blüht jedes Mal auf, wenn sie beim Scrollen ins Bild kommt (Wunsch vom 25.12.2026), und schließt sich ungesehen; bleibt sie im Bild, blühen nur neu dazugekommene Felder (`.neu`). `.voll` = alles geschafft, goldener Schein.
@@ -50,6 +51,7 @@
 
 - **Klicks** laufen über `ACT[data-a]` in `bedienung.js`. `doppelt(el,e)`: Ein zweiter Tipp an derselben Stelle innerhalb von 400 ms zählt nur, wenn dort noch derselbe Knopf steht; Aktionen aus `EINMAL` (Löschen, „Nochmal tippen“) nie doppelt. Neue solche Aktionen dort eintragen. `click()` in Tests hat `detail` 0 und umgeht den Schutz, echte Tipps mit `touchscreen.tap`.
 - **Neu zeichnen von außen** (Abgleich, Tageswechsel) nur über `renderIdle()`: Es wartet, solange jemand tippt, wischt, ein Blatt offen ist oder eben abgehakte Aufgaben noch stehen (`ABW`), `nachholen()` holt es nach. Felder ohne eigenen Speicher stehen in `LOSE`, ihr Text übersteht das Neuzeichnen.
+- `render()` schließt jedes Blatt (`sheet('')`). Soll es nach einem Schalter offen bleiben, nur die betroffenen Stellen dahinter neu schreiben (Beispiel `kxseite`).
 - Tippflächen mindestens rund 40 px (per `::before` vergrößert), Test `bed`.
 
 ## iPhone und PWA

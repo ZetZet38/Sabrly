@@ -1,0 +1,48 @@
+/* ---------- Komplexe (komplexe.js) ---------- */
+.kbs,.tlrow .kbw .kbs{display:flex;flex-direction:row;align-items:flex-end;gap:2px}.kbs svg{display:block;flex:none}
+.kbs text{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-anchor:middle}
+.kxc{gap:14px}.kxc .tib{width:40px;height:40px}
+.kxh{display:flex;align-items:center;gap:15px}
+.kxh .g{font-family:var(--num);font-size:34px;font-weight:600;line-height:1.05}.kxh .g small{font-size:20px;color:var(--muted);font-weight:600}
+.kxl{display:flex;flex-direction:column}
+.kxl button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:44px;text-align:left}
+.kxl button+button{border-top:1px solid var(--line)}
+.kxl b{font-family:var(--num);font-size:29px;font-weight:600;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.kxl span{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.kxl small{font-size:13px;color:var(--muted);text-align:right}
+.kxr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kxr button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 20px/1 var(--num);background:var(--fill);color:var(--muted)}
+.kxr button svg{width:22px;height:22px}
+.kxr .on{background:var(--ok-2);color:#fff}
+.kxr .jetzt{background:none;box-shadow:inset 0 0 0 2.5px var(--accent-t);color:var(--accent-t)}
+.kxr .plus{background:none;box-shadow:inset 0 0 0 1.5px var(--faint)}.kxr .plus svg{width:18px}
+.btn.kxgo{min-height:58px;font-size:18px}
+/* Liste */
+.kbw{flex:none;width:68px;display:grid;place-items:center;font-style:normal}
+.tbrow .kxt{flex-direction:row;align-items:center;gap:13px}.kxt i{flex:none;font-style:normal}.tbrow .kxt>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;color:var(--fg)}.kxt small{font-size:13px;color:var(--muted)}
+.emopt.kx .si{background:color-mix(in srgb,var(--c-r) var(--tint),transparent);color:var(--c-r)}
+/* anlegen und ändern */
+.kxsegm{display:flex;gap:10px}
+.kxsegm button{flex:1;min-width:0;min-height:92px;border-radius:18px;background:var(--fill);display:grid;place-items:center}
+.kxsegm .on{box-shadow:inset 0 0 0 2.5px var(--accent-t);background:color-mix(in srgb,var(--accent-t) var(--tint),var(--card))}
+.kxe .cbtn{width:40px;height:40px}
+.kxkg{display:inline-flex;align-items:baseline;gap:3px}.kxkg small{font-size:15px}
+.kxkg input{background:none;border:0;outline:none;padding:4px 0;margin:-4px 0;font:inherit;color:inherit;text-align:right;min-width:0}
+.kxz{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px 9px 12px}
+.kxz+.kxz{border-top:1px solid var(--line)}
+.kxz input{width:100%;min-width:0;background:var(--fill);border:0;outline:none;border-radius:13px;min-height:46px;text-align:center;font:600 24px/1 var(--num);color:var(--fg)}
+.kxz .n{text-align:left;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.kxz .n b{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.kxz .n small{font-size:13px;color:var(--muted)}.kxz .n .an{color:var(--accent-t);font-weight:650}
+.kxz .tmv button{width:40px;height:40px}
+/* Verlauf */
+.kpis.kxk{grid-template-columns:auto auto auto}
+.kxle{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;font-size:13px;color:var(--muted)}.kxle span{display:flex;align-items:center;gap:6px}
+.kxle i{width:11px;height:11px;border-radius:50%;background:var(--kb)}
+.kxch{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;height:168px}
+.kxch div{display:flex;flex-direction:column-reverse;align-items:center;gap:var(--ab);flex:0 1 48px}
+.kxch i{width:var(--p);height:var(--p);border-radius:50%;background:var(--kb)}
+.kxch em{font:600 13px/1 var(--num);color:var(--muted);margin-top:6px}
+.kxch .ein i,.kxle .ein i{background:none;box-shadow:inset 0 0 0 max(1px,calc(var(--p,11px)*.18)) var(--kb)}
+.kxv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:center;min-height:48px;padding:6px 0;text-align:left}
+.kxv+.kxv{border-top:1px solid var(--line)}
+.kxv .r{display:flex;align-items:center;gap:11px;margin-left:auto}.kxv b{font:600 18px/1.1 var(--num)}
+@media (max-width:374px){.kxr{gap:7px}.kxr button{width:42px;height:42px}.kxz{grid-template-columns:54px minmax(0,1fr) auto;gap:9px}.kxz .tmv{gap:3px}.kpis.kxk>*{padding:2px 8px}.kpis.kxk>:first-child{padding-left:0}.kxk .kpi b{font-size:27px}}

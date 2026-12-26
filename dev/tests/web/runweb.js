@@ -2,17 +2,19 @@
 const { chromium } = require('playwright');
 // Manche Tests stellen die Uhr ein paar Minuten vor: kurz vor Mitternacht laufen sie darum in einer anderen Zeitzone
 const NACHT = new Date().getHours() >= 23;
+const KACHEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_bed.html', 30000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_bed.html', 30000], ['web_mit.html', 60000], ['web_kaa.html', 60000], ['web_kom.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
   // web_run wartet viel und rechnet wenig: Die Prüfungen am Bild (rand, zug, start) laufen daneben, sobald die übrigen Seiten fertig sind
   const seite = async ([p, to]) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: /web_(ern|wid|kal|mit)/.test(p) ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: /web_(ern|wid|kal|mit|kaa)/.test(p) ? 'Europe/Berlin' : NACHT ? 'America/New_York' : undefined }); const pg = await ctx.newPage();
     await pg.route(/\/(essen|scanner|gebetszeiten)\//, r => { const f = require('path').join(__dirname, '../../..', new URL(r.request().url()).pathname); require('fs').existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404 }); });
     // echtes Netz sperren (gstatic), damit auch der Weg ohne Konfiguration geprüft wird
     await pg.route(/gstatic|googleapis/, r => r.abort());
+    await pg.route(/geodatenzentrum/, r => r.fulfill({ contentType: 'image/png', body: KACHEL })); // Straßenkarte: nie das Original
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(base + p);
     try { await pg.waitForSelector('#results', { timeout: to, state: 'attached' }); } catch (e) { console.log('TIMEOUT', p, errs.join(' | ')); fails++; await ctx.close(); return; }
@@ -26,7 +28,7 @@ const NACHT = new Date().getHours() >= 23;
   if (!process.argv[2] || 'rand'.includes(process.argv[2])) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), pg = await ctx.newPage(), cdp = await ctx.newCDPSession(pg);
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
-    await pg.route(/gstatic|googleapis/, r => r.abort()); await pg.goto(base + 'web_shot.html'); await pg.waitForSelector('#view h1'); await pg.waitForTimeout(700); // Startanimation abwarten
+    await pg.route(/gstatic|googleapis/, r => r.abort()); await pg.route(/geodatenzentrum/, r => r.fulfill({ contentType: 'image/png', body: KACHEL })); await pg.goto(base + 'web_shot.html'); await pg.waitForSelector('#view h1'); await pg.waitForTimeout(700); // Startanimation abwarten
    
     const bad = await pg.evaluate(async () => {
       const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -83,7 +85,26 @@ const NACHT = new Date().getHours() >= 23;
       for (const x of ['heute', 'kalender', 'habits', 'essen', 'training', 'aufgaben']) { UI.page = null; UI.stack = []; UI.tab = x; render(); await raf(); pruef(x);
         if (x === 'heute') { const Z = $$('.hstats button'); if (Z.length < 2) out.push('Dein Tag fehlt'); for (const z of Z) if (text(z.querySelector('.lb').firstChild).right > z.querySelector('.v').getBoundingClientRect().left) out.push('Dein Tag: Zahl liegt auf „' + z.querySelector('.lb').firstChild.textContent + '“') } }
       for (const [x, p] of [['blk', { day: D.id, i: 0, b: bl }], ['blk', { day: D.id, i: null, b: newEmom() }], ['dayed', { id: D.id }], ['plan', { ws: weekStart(t) }], ['run', { od: null, r: runDraft(t, 'iv') }], ['tset'], ['habit', { id: S.habits[0].id }], ['tform', { id: null, title: '', prio: 'n', due: t, time: '09:30' }], ['mehr'], ['sgebet'], ['skal'], ['eziele', eZForm()], ['ein', { d: t, m: 'f', q: '', tab: 'z' }], ['efood', eForm({}, { d: t, m: 'f' })]]) { UI.tab = 'training'; UI.stack = []; UI.page = { t: x, ...p }; render(); await raf(); pruef(x) }
+      // Komplexe: lange Namen, krumme Gewichte, viele Runden
+      S.settings.kx = normKx([{ id: 'k1', n: 'Ganzkörper Donnerstag abends', kb: 2, kg: 16.5, rd: 12, it: ['swings', 'kbclean', 'kblunge', 'plank', 'liegestuetz', 'kbtgu'].map((e, j) => ({ i: 'u' + j, e, r: 110, s: 1 })) }, { id: 'k2', n: 'Kurz', kb: 1, kg: 24, rd: 5, it: [{ i: 'a', e: 'kbpress', r: 5 }] }]); const KM = S.settings.kx[0];
+      { const e = dayEnsure(addDays(t, -1)); e.tr = [16.5, 12, 32].map((kg, j) => ({ id: 'sx' + j, day: D.id, n: 'Kraft', st: NOW() - 9e7, en: NOW() - 87e6, x: [{ b: 'kx:k1:' + j, em: { v: 60, n: 14, it: kxIts({ ...KM, kg }), ok: Array(14).fill(true) }, kx: { id: 'k1', n: KM.n, kb: 2 - j % 2, kg, rest: 90 } }] })) }
+      D.blocks.push(kxBau(KM)); UI.w = { d: t, day: D.id, n: 'Ganzkörper Donnerstag', st: NOW(), edit: null, lt: 0, feel: null, wt: [], fs: null, it: [kxItem(KM), kxItem(S.settings.kx[1])] }; UI.w.it[0].ok[0] = true; UI.w.it[0].r = 1;
+      for (const [x, p] of [['kxs', { m: 'add', day: D.id }], ['kxe', { id: 'k1', x: clone(KM), day: D.id, bid: 'x' }], ['kxe', { id: null, x: kxNeu() }], ['kxd', { id: 'k1' }], ['kxd', { id: 'k2' }], ['work'], ['wdone'], ['wsum', { d: addDays(t, -1), id: 'sx0' }], ['dayed', { id: D.id }], ['exl'], ['thist', { f: '' }], ['pick', { m: 'kxit', q: '', mu: '' }]]) { UI.tab = 'training'; UI.stack = []; UI.page = { t: x, ...p }; render(); await raf(); pruef('Komplex ' + x);
+        for (const s of ['.kxr button', '.kxl button', '.kxz button', '.kxz input', '.kxv', '.kxsegm button', '.kxe .cbtn', '.kxc .tib']) for (const e of $$(s)) { const r = e.getBoundingClientRect(); if (Math.min(r.width, r.height) < 40) { out.push(`${x}: ${s} nur ${Math.round(r.width)} × ${Math.round(r.height)}`); break } }
+        for (const s of ['.kbs', '.kxh .g', '.kxz .n b', '.kxl span', '.kxl small', '.kxch em', '.kxv b', '.kxk b']) for (const e of $$(s)) { const c = e.closest('.card,.list,.texc,.tbrow'), r = e.getBoundingClientRect(); if (c && (r.right > c.getBoundingClientRect().right - 6 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')) { out.push(`${x}: ${s} „${e.textContent}“ ragt heraus`); break } } }
+      UI.w = null; UI.page = null;
       for (const f of [{ t: 'kwahl', d: t }, { t: 'kzeit', d: t, z: t, w: '-u' }, { t: 'kev', id: 'e-1', n: 'Zahnarzt', d: t, z: t, v: '09:30', b: '10:15', w: '60', r: '', c: 'p' }, { t: 'kart', art: 's', id: 'F', ...KAL.a.F }, { t: 'wasser', d: t, q: '' }, { t: 'wset', on: 1, ml: '250', z: '' }]) { UI.page = null; UI.tab = 'kalender'; render(); fenster({ ...f }); await raf(); pruef('Fenster ' + f.t); fenZu(1) }
+      // Kaaba-Kompass: eigene Fläche über dem ganzen Schirm. Kopf unter dem Schleier von iOS, nichts ragt heraus oder liegt übereinander, das Ende ist erreichbar
+      S.settings.prayer.city = { id: 11002, name: 'Berlin' }; localStorage.setItem('sabrly-ort:11002', '[52.52,13.4]'); localStorage.setItem(lsKey() + ':karte', '1'); UI.tab = 'heute';
+      for (const [x, erl, hd, g] of [['kaaba', 'ja', 100, 9], ['kaaba', 'ja', 136, 9], ['kaaba', 'ja', 90, 40], ['kaaba', 'ungültig'], ['kaaba', 'nein'], ['kaaba', 'ohne'], ['kaaba', ''], ['kaabas', 'ja'], ['kaabak', 'ja']]) { UI.page = { t: x }; KO.erl = erl === 'ungültig' ? 'ja' : erl; render(); if (erl === 'ungültig') { KO.hd = null; KO.ung = 1; kaMalen() } if (hd) { Object.assign(KO, { hd, roh: hd, g, z: Date.now() }); kaMalen() } await raf(); const n = `${x} ${erl} ${g || ''}`, K = document.querySelector('#kaa'); pruef(n);
+        const R = s => K.querySelector(s)?.getBoundingClientRect(), k = R('.kaa-h button'), a = R('.kaa-s'), c = R('.kaa-t'), d = R('.kaa-f'); if (k.top < 75) out.push(`${n}: Kopf bei ${Math.round(k.top)}`); if (getComputedStyle(K).overflowX !== 'hidden') out.push(`${n}: lässt sich seitlich schieben`);
+        if (a && (a.top < k.bottom || c.top < a.bottom || d.top < c.bottom - 1)) out.push(`${n}: liegt übereinander`); K.scrollTop = 1e6; const e = [...K.querySelectorAll('.kaa-f>*')].pop()?.getBoundingClientRect(); if (e && e.bottom > innerHeight - 34) out.push(`${n}: Ende bei ${Math.round(e.bottom)}`); if (innerHeight >= 844 && K.scrollHeight > innerHeight) out.push(`${n}: muss scrollen`);
+        for (const e of K.querySelectorAll('.kaa-t *,.kaa-f *')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < 0 || r.right > B)) { out.push(`${n}: „${e.textContent.trim().slice(0, 20)}“ ragt heraus`); break } } }
+      // läuft nebenher ein Training, verdeckt seine Leiste keinen Knopf
+      UI.w = { d: t, day: D.id, n: 'Kraft', st: NOW(), edit: null, lt: 0, feel: null, wt: [], fs: null, it: [kxItem(KM)] };
+      for (const [x, erl, hd, g] of [['kaaba', 'ja', 100, 9], ['kaaba', 'ja', 90, 40], ['kaaba', 'ungültig'], ['kaaba', 'nein'], ['kaaba', ''], ['kaabas', 'ja'], ['kaabak', 'ja']]) { UI.page = { t: x }; KO.erl = erl === 'ungültig' ? 'ja' : erl; render(); if (erl === 'ungültig') { KO.hd = null; KO.ung = 1; kaMalen() } if (hd) { Object.assign(KO, { hd, roh: hd, g, z: Date.now() }); kaMalen() } await raf(); const K = document.querySelector('#kaa'); K.scrollTop = 1e6; await raf();
+        if (!document.body.classList.contains('wlauf')) out.push('Leiste fehlt'); if (innerHeight >= 844 && K.scrollHeight > innerHeight) out.push(`${x} ${erl} mit laufendem Training: muss scrollen`); for (const e of K.querySelectorAll('.kaa-f button,.kaa-f .kaa-z,.kaa-q a')) { const r = e.getBoundingClientRect(), o = document.elementFromPoint(r.left + r.width / 2, r.bottom - 4); if (!o || !o.closest('#kaa')) out.push(`${x} ${erl} mit laufendem Training: „${e.textContent.trim().slice(0, 24)}“ liegt unter der Leiste`) } }
+      UI.w = null; UI.page = null; render();
       UI.tab = 'training'; UI.page = null; render(); wStart(D.id, t); UI.w.st = NOW() - 4e6; UI.w.er = 99; sheet(''); FEN && fenZu(1); render(); await raf(); pruef('Trainingsmodus'); const u = document.querySelector('#wtime'), k = document.querySelector('.ptopbar h2').getBoundingClientRect(), z = text(u); if (z.right > k.right + 1 || z.left < k.left - 1 || !z.width) out.push(`Trainingsmodus: Uhr ${Math.round(z.left)}–${Math.round(z.right)} liegt außerhalb der Kopfzeile ${Math.round(k.left)}–${Math.round(k.right)}`); wClear(); UI.page = null; render();
       return out })).map(x => w + ' px, ' + x)) }
     total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();

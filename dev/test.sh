@@ -16,6 +16,10 @@ node tests/claude-widget/vier.mjs >"$OUT/vier" 2>&1 & V=$!
 # Dienst für Mitteilungen in Cloudflares Laufzeit (Miniflare)
 D=""; if [ -d node_modules/miniflare ]; then node tests/server/run.mjs >"$OUT/dienst" 2>&1 & D=$!; fi
 
+# Gebet: Ortsliste gegen die Zeiten, Rechnen des Kompasses
+node tests/gebet/orte.mjs >"$OUT/orte" 2>&1 & GO=$!
+node tests/gebet/kompass.mjs >"$OUT/kompass" 2>&1 & GK=$!
+
 G=()
 if node -e "require.resolve('@garmin/fitsdk'); require.resolve('fflate')" 2>/dev/null || [ -d node_modules/@garmin/fitsdk ]; then
   for t in detect_test pace_test fit_test; do (cd tests/garmin && exec node "$t.mjs") >"$OUT/$t" 2>&1 & G+=("$t:$!"); done
@@ -37,6 +41,9 @@ grep -E '^FAIL' "$OUT/claude"; echo "Gebet: $(tail -1 "$OUT/claude")"; [ $C -eq 
 wait $V || fail=1; grep -E '^FAIL' "$OUT/vier"; echo "Heute, Schicht, Essen, Spruch: $(tail -1 "$OUT/vier")"
 echo "== Dienst für Mitteilungen"
 if [ -n "$D" ]; then wait $D || fail=1; grep -E '^FAIL' "$OUT/dienst"; tail -1 "$OUT/dienst"; else echo "übersprungen: erst 'npm install' in dev/ ausführen"; fail=1; fi
+echo "== Gebet"
+wait $GO || fail=1; grep -E '^FAIL' "$OUT/orte"; echo "Ortsliste: $(tail -1 "$OUT/orte")"
+wait $GK || fail=1; grep -E '^FAIL' "$OUT/kompass"; echo "Kompass: $(tail -1 "$OUT/kompass")"
 echo "== Garmin-Logik"
 if [ ${#G[@]} -eq 0 ]; then echo "übersprungen: erst 'npm install' in dev/ ausführen"; fail=1; fi
 for x in "${G[@]}"; do t=${x%%:*}; wait "${x##*:}"; r=$?; grep -E '^FAIL' "$OUT/$t"; echo "$t: $(tail -1 "$OUT/$t")"; [ $r -eq 0 ] || fail=1; done
