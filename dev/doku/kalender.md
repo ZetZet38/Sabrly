@@ -1,0 +1,17 @@
+# Schichtkalender und Termine (Kopf von `dev/src/js/kalender-daten.js`)
+
+- Eigenes Dokument `kal` = `{on,l,a,o,p,d,e,k}` (`k` = eigene Kurzwahlen `[{i,n,c,v?,b?}]`), `state` bleibt unberührt. Lokal in `KAL`, gesichert nur über `kSichern()`, gelesen nur über `normKal`. Gespeichert werden das **Muster** (ein Durchlauf) und Abweichungen (`d`), nie die Tage des Jahres.
+- Die zwei Schichtkalender, die Zeynel braucht, stehen in `KSYS` ganz oben (Gruppe „Schichtkalender 2027“): 4 Schichten/28 Tage (aus einem PDF, alle 365 Tage geprüft) und 5 Gruppen/35 Tage (vom Foto, nur Januar bis Juni sichtbar, das Muster läuft weiter). `gr` = um wie viele Tage die Gruppe später dran ist.
+  Repo ist öffentlich: nie Arbeitgeber oder Personen zu einem Plan schreiben. Die Namen der vier Gruppen im 28-Tage-Plan sind nicht bekannt, darum „Eine Woche später“ usw.
+- Rechnen: `kPlan(d)` = Plan (`null` = nichts bekannt, `''` = frei), `kTag(d)` = Plan samt Abweichung (`x` = „Zusatzschicht“, „Getauscht“ …), `kArbeit(d)`, `kTermine(d)`, `kWieLange(d)` = Satz im Kopf, `schichtKl(d)` = F/S/N für Training und Widgets. `kHat()` = Kalender an und mit Plan oder Schichten.
+- Mustererkennung `kErkenne(Q,mo)`: erst die bekannten Systeme an jeder Stelle, dann eigene Durchläufe; einzelne Ausreißer (`ab`) und Lücken (`null`) sind erlaubt, zu wenig Tage = kein Vorschlag.
+- Reiter `kalender` (nur wenn `KAL.on`), Ton `petrol` (türkis), Unterseiten `KAP` = `kplan, ksys, kheute, karts, skal`. Vorbild für die Bedienung ist Zeynels App „Supershift“, das Aussehen bleibt Sabrly.
+- **Kopf** `kKopf()` + `kHimmel()`: Lauf der Sonne über 14 Tage zum Schieben, Schichten leuchten zur echten Uhrzeit, Termine als Rauten, Sonne/Mond = jetzt; `himmelAnim` zeichnet ihn beim Öffnen einmal.
+- **Monat:** Zahlen und Bänder stehen je Woche auf **einer Linie** (kein Versatz je Schicht mehr, Wunsch vom 23.12.2026, Test prüft es). Darunter Einträge mit Namen: `kEintraege(d)` (Termine, Training, Aufgaben), `kZeilen` verteilt sie auf Zeilen, `kNamen` zeigt höchstens `KZ` = 3, dann „+n“.
+- **Kurzwahl** `UI.kk={v,alt}`: Leiste unten statt der Reiter (`body.kkurz`), Tipp auf Tage trägt ein, zweiter Tipp nimmt zurück, nach „Fertig“ ein „Rückgängig“ für alles.
+- **Blätter von unten** `sheet(html)`: herunterwischen wie ein iOS-Blatt (`BLZ`, Ende in `sheetZu(y,v)`), am Kopf immer, sonst wenn es ganz oben steht. Schließen durch die Person immer über `sheetZu()` (gleitet hinaus), Weiterschalten im Code über `sheet('')` (sofort).
+- **Kleine Fenster** `FEN` (`kwahl, kzeit, kev, kart` in `FENS`, gezeichnet in `#fenster`) statt ganzer Seiten: öffnen mit `fenster({t,…})`, schließen `fenZu()`, Eingaben über `data-ff` in `kF()`. Solange eines offen ist, gilt `editing()` (Sync zeichnet erst danach neu). Klassen im Fenster: `.feh .fel .fer .fei .fes .fef`.
+- Zeilen unter dem Monat und auf Heute sind `swipeRow`: links wischen = entfernen oder ändern, immer mit „Rückgängig“.
+- Trainingswoche: Mit Kalender zeigt `pPlan` dessen Schicht (`.tshift.k`, Tipp führt in den Kalender), `weeks[].s` gilt nur noch ohne Kalender und für Tage ohne Plan.
+- Termine erinnern über das Scriptable-Skript (`terminNotifs`, Kennung `sabrly-e-<id>-<tag>`, höchstens 8, 35 Tage voraus). `beginnt()` dort und `kEvAm` in der App müssen gleich rechnen (31. im kurzen Monat = letzter Tag).
+- `kNoch()` = laufende Nachtschicht von gestern, steht auch nach Mitternacht im Kopf. „Rückgängig“ immer über `kZurueck(alt)`.

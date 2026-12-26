@@ -6,11 +6,11 @@
 
 const SAFRAN = { light: "#C04D08", dark: "#6E2A06" }, BRAUN = "#5A1E02", SCHALE = [["Protein", "#FFF3DC", 4], ["Kohlenhydrate", "#FFD566", 4], ["Fett", "#FF9A45", 9]], BLAU = "#6CC0FF";
 // Aus dem Auszug bleibt nur, was dieses Widget braucht. aus: Ernährung ist in Sabrly abgeschaltet, u: Wasser (null = aus)
-const kurz = a => ({ ds: a.ds ?? 0, aus: !a.e, e: a.e ?? null, u: a.u ?? null });
-const jetzt = ctx => wand(ctx.now - (ctx.state.a?.ds ?? 0) * 60 * MIN, ctx.timeZone).n;
+const kurz = a => ({ ds: a.ds ?? 0, aus: !a.e, e: a.e ?? null, u: a.u ?? null }), noetig = ["g", 1];
+const jetzt = ctx => tagAb(ctx.now, ctx.state.a?.ds, ctx.timeZone).n;
 const zahl = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ".");
-// Der Tag von heute. Nach dem Tageswechsel ist noch nichts gegessen, bis Sabrly etwas anderes sagt. s = gegessen (null = unbekannt), z = Ziel (null = keins), m = Angaben fehlen
-const heute = ctx => { const e = ctx.state.a.e, neu = e.d !== isoOf(jetzt(ctx)); return { z: e.z, s: neu ? [0, 0, 0, 0] : e.s, m: neu ? [0, 0, 0, 0] : e.m }; };
+// Der Tag von heute. Nach dem Tageswechsel ist noch nichts gegessen, bis Sabrly etwas anderes sagt. s = gegessen (null = unbekannt), z = Ziel (null = keins), m = Angaben fehlen. e.f = Ziele der nächsten Tage, wenn für Trainingstage eigene gelten
+const heute = ctx => { const e = ctx.state.a.e, d = isoOf(jetzt(ctx)), neu = e.d !== d; return { z: (neu && e.f?.[d]) || e.z, s: neu ? [0, 0, 0, 0] : e.s, m: neu ? [0, 0, 0, 0] : e.m }; };
 // Was über Kalorien und Protein zu sagen ist: Kopf, Zahl, Protein. Fehlen Angaben, steht „höchstens“ oder „mind.“ dabei. Über dem Ziel nur der Stand, ohne Wertung
 const sagt = E => {
   const [s, p] = E.s, [z, zp] = E.z, r = z && s !== null ? Math.round(z - s) : null, rp = zp && p !== null ? Math.round(zp - p) : null, noch = r > 0;

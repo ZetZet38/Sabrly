@@ -3,7 +3,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src=open('../../../index.html',encoding='utf-8').read()
 mock=open('fbmock.js').read()
 def strip(s):
-    s=re.sub(r'<script src="https://www\.gstatic\.com/[^"]+"></script>\s*','',s)
+    s=re.sub(r'<script defer src="https://www\.gstatic\.com/[^"]+"></script>\s*','',s)
     return s.replace('<script src="config.js"></script>','')
 def inject(s,pre,tests):
     i=s.rfind('<script>');s=s[:i]+'<script>'+pre+mock+'</script>\n'+s[i:]
@@ -13,6 +13,7 @@ open('web_run.html','w').write(inject(strip(src),auth,open('web_tests.js').read(
 open('web_train.html','w').write(inject(strip(src),auth,open('web_train_tests.js').read()))
 open('web_shot.html','w').write(inject(strip(src),auth,''))
 open('web_ern.html','w').write(inject(strip(src),auth,open('web_ern_tests.js').read()))
+open('web_bed.html','w').write(inject(strip(src),auth,open('web_bed_tests.js').read()))
 open('web_wid.html','w').write(inject(strip(src),auth+open('fbrest.js').read(),open('web_wid_tests.js').read()))
 open('web_kal.html','w').write(inject(strip(src),auth,open('web_kal_tests.js').read()))
 open('web_mit.html','w').write(inject(strip(src),auth+open('pushmock.js').read(),open('web_mit_tests.js').read()))

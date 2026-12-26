@@ -27,7 +27,7 @@ export async function dienst({ port, vars } = {}) {
     outboundService: async r => {
       const u = new URL(r.url);
       if (u.hostname === 'www.googleapis.com') { P.google++; return new Response(JSON.stringify({ keys: [{ ...RSA.publicKey.export({ format: 'jwk' }), kid: KID, alg: 'RS256', use: 'sig' }] }), { headers: { 'cache-control': 'public, max-age=20000' } }); }
-      if (/push|fcm|notify/.test(u.hostname)) { const x = { url: r.url, h: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()), am: Date.now() }; P.post.push(x); return new Response('', { status: P.status(x) }); }
+      if (/push|fcm|notify/.test(u.hostname)) { const x = { url: r.url, h: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()), am: Date.now() }; P.post.push(x); return new Response('', { status: await P.status(x) }); }
       P.fremd.push(r.url); return new Response('', { status: 599 });
     },
   }));

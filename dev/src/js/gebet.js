@@ -1,5 +1,5 @@
 /* ---------- Gebet: Zeiten (Diyanet), Wertung nach Uhrzeit, goldener Ring ---------- */
-const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'],GOLD='var(--gold)';
+const PN=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
 // Moschee: e.pm = {Index:true}; kleines Kuppel-Symbol; in der Moschee gebetet = immer 100 %
 const MOSQ='<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7.6 0h.8v1.5h-.8zM8 1.6c0 1.3 4 2.2 4 5.9H4c0-3.7 4-4.6 4-5.9zM3.2 8h9.6v3.4H3.2zM.5 3.4l1-1.9 1 1.9v8H.5zM13.5 3.4l1-1.9 1 1.9v8h-2z"/></svg>';
 const PDEF={on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''};
@@ -23,7 +23,8 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{setTimeout(()=>{PTL[id]=0},3600e3)})}
+    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
+let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id)}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
@@ -50,7 +51,7 @@ function prayerDay(d){const P=PS();if(!P.on||!P.since||d<P.since)return null;con
 // Kopf der Gebetskarte: was jetzt zählt {n: Name, s: Zusatz, l: Beschriftung rechts, v: Restzeit}
 function prayerHead(d){const pd=prayerDay(d);if(!pd)return null;const nm=nowMin(d),z=pd.z,cur=pd.items.find(it=>it.st==='now');
   if(cur){const i=cur.i,n=pLabel(i),left=(to,s)=>({n,s,l:'noch',v:dur(to-nm),now:1});
-    if(i===0){const B1=z.S-40,B2=z.S-10;return nm<B1?{n,s:`Sonnenaufgang ${hm(z.S)}`,l:'beste Zeit ab',v:hm(B1),now:1}:nm<B2?left(B2,'Jetzt ist die beste Zeit'):left(z.S,`Sonnenaufgang ${hm(z.S)}`)}
+    if(i===0){const B1=z.S-40,B2=z.S-10,auf=(innerWidth<388?'Bis ':'Sonnenaufgang ')+hm(z.S);return nm<B1?{n,s:auf,l:'beste Zeit ab',v:hm(B1),now:1}:nm<B2?left(B2,'Jetzt ist die beste Zeit'):left(z.S,auf)} // auf schmalen iPhones fehlt für das lange Wort der Platz
     if(i===4){const N=z.M+(z.F2-z.M)/2,T=z.M+2*(z.F2-z.M)/3;return nm<N?left(N,`Am besten bis ${hm(N)}`):nm<T?left(T,`Noch bis ${hm(T)}`):{n,s:'Letztes Drittel der Nacht',l:'Fajr',v:hm(z.F2),now:1}}
     return left(cur.end,`Bis ${hm(cur.end)}`)}
   const nx=pd.items.find(it=>it.st==='wait');if(nx)return {n:pLabel(nx.i),s:`Beginnt um ${hm(nx.s)}`,l:'in',v:dur(nx.s-nm)};
@@ -64,15 +65,20 @@ function sunPath(pd,d){const R=15,Y=PY.map(y=>y+R),P=[[0,Y[0]+4],...Y.map((y,i)=
   if(nm>=T[4])u=90+10*Math.min(1,(nm-T[4])/Math.max(1,z.F2-T[4]));else if(nm>=T[0]){let i=0;while(i<3&&nm>=T[i+1])i++;u=10+20*(i+(nm-T[i])/(T[i+1]-T[i]))}
   const k=P.findIndex((p,i)=>i<P.length-1&&u<=P[i+1][0]),[y0,a,b,y1]=seg(Math.max(0,k)),x0=P[Math.max(0,k)][0],t=(u-x0)/(P[Math.max(0,k)+1][0]-x0),q=1-t,y=q*q*q*y0+3*q*q*t*a+3*q*t*t*b+t*t*t*y1,night=nm>=z.M||nm<z.S;
   return `<svg class="arc" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true"><clipPath id="pcl"><rect width="${u.toFixed(2)}" height="42"/></clipPath><path d="${path}" />${u?`<path d="${path}" clip-path="url(#pcl)"/>`:''}</svg>${u&&u<100&&d===today()?`<i class="sun${night?' moon':''}" style="left:${u.toFixed(2)}%;top:${y.toFixed(1)}px"></i>`:''}`}
-function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';const h=prayerHead(d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
+// Vor dem eingestellten Tagesbeginn kann schon das Fajr des nächsten Tages laufen: Es gehört auf die Karte von heute
+function fajrFrueh(d){const n=addDays(d,1);if(d!==today()||n>kalTag())return null;const pn=prayerDay(n);return pn&&nowMin(n)>=pn.z.F?{n,tk:pn.items[0].tk,it:pn.items[0]}:null}
+function prayerCard(d,fut){const pd=prayerDay(d);if(!pd)return '';fut=fut&&d>kalTag();const nf=fajrFrueh(d),h=prayerHead(nf?nf.n:d),c=cityFor(d),py=d===today()?prayerDay(addDays(d,-1)):null;
   const ring=sc=>{const C=2*Math.PI*15.5;return `<svg class="pr" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5"/><circle cx="17" cy="17" r="15.5" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-sc/100)).toFixed(1)}"/></svg>`};
   return `<div class="pray" id="pray" data-d="${d}"><div class="pray-h"><div class="l"><b>${esc(fut?'Gebetszeiten':h.n)}</b><span>${esc([fut?'':h.s,c&&(fut||!h.s||c!==PS().city)?c.name:''].filter(Boolean).join(' · '))}</span></div>${fut?'':`<div class="r"><span>${h.l}</span><b>${h.v.replace(/ (Min\.|h|%)$/,' <small>$1</small>')}</b></div>`}</div>
-    <div class="pcols">${sunPath(pd,d)}${pd.items.map(it=>{const i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk;
-      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${pd.x.id}" data-d="${d}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
-    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${pd.x.id}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}</div>`}
+    <div class="pcols">${sunPath(pd,d)}${pd.items.map(x=>{const neu=nf&&x.i===0,it=neu?nf.it:x,dt=neu?nf.n:d,i=it.i,l=pLabel(i),wait=it.st==='wait'&&!it.tk; // läuft schon das nächste Fajr, meint der Kreis dieses
+      return `<button type="button" class="chip${it.tk?' on':''}${wait?' plock':''}${it.st==='miss'?' pmiss':''}${it.st==='now'?' now':''}" data-a="${it.tk?'pdone':'lab'}" data-h="${esc(pd.x.id)}" data-d="${dt}" data-i="${i}" data-p="1"${wait?` data-from="${it.s}"`:''} aria-pressed="${it.tk}" aria-label="${esc(l)} ${hm(it.s)}${it.tk?', verrichtet, '+it.sc+' %':it.st==='miss'?', verpasst':''}${it.pm?', in der Moschee':''}" ${fut||wait?'disabled':''}><span class="pc" style="top:${PY[i]}px">${it.tk?ring(it.sc)+CHECK.replace('<svg','<svg class="ck"')+(it.pm?MOSQ.replace('<svg','<svg class="pm"'):'')+(it.ed?'<i class="pe">✎</i>':''):''}</span><span class="pn">${esc(l)}</span><span class="pt">${hm(it.s)}</span></button>`}).join('')}</div>
+    ${py&&py.items[4].st==='now'?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${addDays(d,-1)}" data-i="4">${ICO.check}${esc(pLabel(4))} von gestern abhaken</button>`:''}
+    ${nf&&!nf.tk?`<button type="button" class="link pyest" data-a="lab" data-h="${esc(pd.x.id)}" data-d="${nf.n}" data-i="0">${ICO.check}${esc(pLabel(0))} abhaken</button>`:''}</div>`}
+// Gebete zählen nach Kalendertag: Vor dem Tagesbeginn ist das laufende Fajr schon „Heute“
+const gTitel=d=>d===kalTag()?'Heute':dayTitle(d);
 // abgehaktes Gebet antippen: nur ansehen. Entfernen geht bewusst über das Blatt und lässt sich samt Uhrzeit zurückholen.
 function prayerSheet(d,i){const pd=prayerDay(d),it=pd&&pd.items[i];if(!it||!it.tk)return;const L=pLabel(i),A=`data-d="${d}" data-i="${i}"`;
-  sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[dayTitle(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
+  sheet(`<div class="psh"><h3>${esc(L)}</h3><span class="muted">${[gTitel(d),it.m!=null?`um ${hm(it.m)} gebetet`:'',it.pm?'in der Moschee':''].filter(Boolean).join(' · ')}</span></div>
     <div class="pshv"><b class="num">${it.sc}<small>%</small></b><span>${it.pm?'In der Moschee zählt immer voll':'pünktlich'}</span></div>
     <button type="button" class="opt" data-a="ptedit" ${A}><span class="tx"><b>Uhrzeit oder Moschee ändern</b></span>${ICO.right}</button>
     <button type="button" class="btn danger" data-a="premove" ${A}>Haken entfernen</button>`)}
@@ -103,13 +109,12 @@ function stepVal(x,d){
   if(x.freq==='daily'&&tgt(x)>1){const v=hv(x,d);return v>=tgt(x)?0:v+1}
   return hv(x,d)>=1?0:1}
 function flashSaved(name){const el=document.querySelector(`[data-saved="${name}"]`);if(!el)return;el.textContent='✓ Gespeichert';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600)}
-function habitForm(x){return x?{t:'hform',id:x.id,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
+function habitForm(x){return x?{t:'hform',id:x.id,seit:x.created,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
 const ACT={
   tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
-  wk:el=>weekSlide(+el.dataset.dir,null),
   pon:()=>{const P=PS();P.on=!P.on;if(P.on&&!P.since)P.since=today();touch('state');loadPrayerCities();if(P.on&&!P.city)go({t:'pcity',mode:'home',q:''});else render()},
   pcity:el=>go({t:'pcity',mode:el.dataset.m||'home',q:'',until:addDays(today(),3)}),
   pcset:el=>{const o=ORTE&&ORTE.find(c=>c.id===+el.dataset.id);setCity(o)},
@@ -122,7 +127,7 @@ const ACT={
   ptend:()=>{PS().travel=null;touch('state');render();toast('Wieder zu Hause')},
   pbuf:el=>{const P=PS();P.buf=Math.max(10,Math.min(60,P.buf+ +el.dataset.dir));touch('state');render()},
   pnotify:()=>{const P=PS();P.notify=!P.notify;touch('state');render()},
-  ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d))return;
+  ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d,x))return;
     if(m==null){toast('Bitte eine Uhrzeit eingeben.');return}
     if(pScore(pd.z,i,m,PS().buf)==null){toast(`${pLabel(i)} beginnt erst um ${hm(pWin(pd.z,i,PS().buf)[0])}.`);return}
     if(m>nowMin(d)){toast('Diese Uhrzeit liegt in der Zukunft.');return}
@@ -132,7 +137,7 @@ const ACT={
     if(!(it.tk&&same)){e.pt[i]=m;e.pe=e.pe&&typeof e.pe==='object'?e.pe:{};if(!it.tk&&same&&it.st==='now'){e.pt[i]=nowMin(d);delete e.pe[i]}else e.pe[i]=true;if(!Object.keys(e.pe).length)delete e.pe}
     e.pm=e.pm&&typeof e.pm==='object'?e.pm:{};if(f.pm)e.pm[i]=true;else delete e.pm[i];if(!Object.keys(e.pm).length)delete e.pm;
     if(!e.pz){const tz=timesFor(d);if(tz){e.pz=tz.s;e.pc=tz.c}}
-    if(d<x.created){x.created=d;touch('state')}touch(mkey(d));back();
+    cAb(x,d,true);touch(mkey(d));back();
     toast(it.tk&&same?(f.pm!==it.pm?(f.pm?`${pLabel(i)} in der Moschee eingetragen`:`${pLabel(i)}: Moschee entfernt`):'Gespeichert'):`${pLabel(i)} um ${hm(e.pt[i])}${f.pm?' in der Moschee':''} eingetragen`)},
   ptmosq:()=>{const f=UI.page;if(!f||f.t!=='ptime')return;f.pm=!f.pm;const b=$('#pt-mosq');if(b){b.classList.toggle('on',f.pm);b.setAttribute('aria-checked',f.pm)}const p=$('#pt-prev');if(p)p.textContent=ptPreview();haptic()},
   ptdel:()=>{const f=UI.page;if(!prayerHabit())return;back();prayerRemove(f.d,f.i)},
@@ -141,7 +146,6 @@ const ACT={
   premove:el=>{sheet('');prayerRemove(el.dataset.d,+el.dataset.i)},
   recap:()=>{const c=$('#recap');if(c)c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})},
   pfilter:el=>{UI.prio=UI.prio===el.dataset.p?'':el.dataset.p||'';render()},
-  dstep:el=>{const dir=+el.dataset.dir,n=addDays(curSel(),dir);UI.sel=n===today()?null:n;render();slideIn(dir,false)},
   openday:el=>openDay(el.dataset.d),
   qnext:el=>{const d=el.dataset.d;UI.qOff[d]=(UI.qOff[d]||0)+1;const q=pickQuote(d),b=document.querySelector('.quote');if(q&&b)b.outerHTML=quoteHTML(q,d)},
   qtype:el=>{UI.qType=el.dataset.v;render()},
@@ -150,7 +154,6 @@ const ACT={
   qsug:el=>{const t=QSUG[+el.dataset.i];if(!t||S.quotes.some(q=>q.t===t))return;S.quotes.push({id:'q-'+newId(),type:'satz',t,src:''});touch('state',200);render()},
   qdel:el=>{const i=S.quotes.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [q]=S.quotes.splice(i,1);touch('state');render();
     toast('Gelöscht',()=>{S.quotes.splice(Math.min(i,S.quotes.length),0,q);touch('state');render()})},
-  nadd:el=>{const i=$('#f-note');if(i){addNote(el.dataset.d,i);i.focus()}},
   ndel:el=>{const d=el.dataset.d,e=dayEnsure(d);if(!Array.isArray(e.n))return;const idx=e.n.findIndex(x=>x.id===el.dataset.id);if(idx<0)return;const [n]=e.n.splice(idx,1);if(!e.n.length)delete e.n;touch(mkey(d));render();
     toast('Notiz gelöscht',()=>{const e2=dayEnsure(d);if(!Array.isArray(e2.n))e2.n=[];e2.n.splice(Math.min(idx,e2.n.length),0,n);touch(mkey(d));render()})},
   mood:el=>{const d=el.dataset.d;if(d>today())return;const e=dayEnsure(d),v=+el.dataset.v;if(e.mood===v)delete e.mood;else e.mood=v;touch(mkey(d),200);render()},
@@ -165,7 +168,7 @@ const ACT={
   heditq:el=>{const x=H(el.dataset.h);if(x)go(habitForm(x))},
   harchq:el=>{const x=H(el.dataset.h);if(!x)return;x.archived=!x.archived;touch('state');
     if(UI.page)home();else render();
-    toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{x.archived=!x.archived;touch('state');render()})},
+    toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{const y=H(x.id);if(!y)return;y.archived=!y.archived;touch('state');render()})},
   hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1);touch('state');
     if(UI.page)home();else render();
     toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);touch('state');render()})},
@@ -180,7 +183,7 @@ const ACT={
     if(f.freq==='daily'&&!f.days.length){toast('Wähle mindestens einen Tag.');return}
     const labels=f.freq==='daily'?labelList(f.labels):[];
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
-    if(f.id){const x=H(f.id);if(x)Object.assign(x,data)}else S.habits.push(normHabit({id:'h-'+newId(),...data,created:today(),archived:false}));
+    const x=f.id&&H(f.id);if(x)Object.assign(x,data);else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
     touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
   tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
@@ -191,7 +194,7 @@ const ACT={
   tdue:el=>{readForm();UI.page.due=el.dataset.v===''?'':addDays(today(),+el.dataset.v);render()},
   tsave:()=>{readForm();const f=UI.page,title=(f.title||'').trim();if(!title){toast('Schreib kurz auf, was zu tun ist.');$('#t-title')?.focus();return}
     const data={title,prio:f.prio,due:f.due||null,time:validTime(f.time)};
-    if(f.id){const x=S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data)}else S.todos.push(normTodo({id:'t-'+newId(),...data,done:false,created:today()}));
+    const x=f.id&&S.todos.find(q=>q.id===f.id);if(x)Object.assign(x,data);else S.todos.push(normTodo({id:f.id||'t-'+newId(),...data,done:false,created:today()}));
     touch('state',200);back();toast(f.id?'Gesichert':'Aufgabe hinzugefügt')},
   tdelq:el=>{const i=S.todos.findIndex(q=>q.id===el.dataset.id);if(i<0)return;const [x]=S.todos.splice(i,1);touch('state');
     if(UI.page)back();else render();
@@ -205,30 +208,34 @@ const ACT={
   calm:el=>{UI.calM=shiftMonth(UI.calM||today().slice(0,7),+el.dataset.dir);render()},
   planapply:()=>{const txt=$('#f-plan').value;S.plan={text:txt,days:parsePlan(txt)};touch('state',200);const n=Object.values(S.plan.days).reduce((a,b)=>a+b.length,0);
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
-  planclear:()=>{const old=S.plan;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
+  planclear:()=>{const old=S.plan,f=$('#f-plan');if(f)f.value=f.defaultValue;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
   ds:el=>{S.settings.dayStart=Math.max(0,Math.min(6,S.settings.dayStart+ +el.dataset.dir));touch('state');render()},
   copy:()=>{const txt=JSON.stringify({app:'sabrly',v:3,state:S,logs:LOGS,...(ernKeys().length?{ern:{p:ERN,l:ELOG}}:{}),...(kDa()?{kal:KAL}:{})});
     $('#impbox').innerHTML=`<textarea class="area" id="f-bk" readonly>${esc(txt)}</textarea><span class="hint" id="bk-hint">Falls das Kopieren nicht klappt: Text markieren und selbst kopieren.</span>`;
     const manual=()=>{const a=$('#f-bk');if(a){a.focus();a.select()}};
     try{navigator.clipboard.writeText(txt).then(()=>toast('Backup kopiert.'),manual)}catch(e){manual()}},
-  impopen:()=>{$('#impbox').innerHTML=`<textarea class="area" id="f-imp" placeholder="Backup hier einfügen"></textarea><div class="btns"><button type="button" class="btn danger" data-a="impdo">Backup laden und aktuelle Daten ersetzen</button></div>`},
+  impopen:()=>{UI.page.imp=1;render()},
   impdo:el=>{let r;try{r=JSON.parse($('#f-imp').value)}catch(e){toast('Das ist kein gültiges Backup.');return}
     if(!r||!['sabrly','tageswerk'].includes(r.app)||!r.state){toast('Das ist kein Sabrly-Backup.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Sicher? Tippe nochmal zum Ersetzen';return}
-    S=normalize(r.state);LOGS=clone(r.logs)||{};touch('state');for(const k of Object.keys(LOGS))touch(k);ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');render()},
+    S=normalize(r.state);touch('state');for(const [k,x] of Object.entries(istO(r.logs)?r.logs:{}))if(/^m-\d{4}-\d\d$/.test(k)&&istO(x)){LOGS[k]=dNorm(k,x);touch(k)}ernImport(r.ern);if(r.kal){KAL=normKal(r.kal);touch('kal')}toast('Backup geladen.');if(UI.page)UI.page.imp=0;render()},
   back:()=>back(),
   amode:el=>{readAuth();UI.auth.mode=el.dataset.v;UI.auth.err='';UI.auth.info='';render()},
   asubmit:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib deine E-Mail-Adresse ein.';render();return}if(!f.pw){f.err='Gib dein Passwort ein.';render();return}
     f.busy=true;render();
-    try{if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw)}}
+    try{if(!auth)throw {code:'auth/network-request-failed'};if(f.mode==='signup'){ADOPT=hasGuestData();await auth.createUserWithEmailAndPassword(email,f.pw)}else{const gast=hasGuestData();ADOPT=false;await auth.signInWithEmailAndPassword(email,f.pw);if(gast)toast('Was du ohne Konto eingetragen hast, bleibt auf diesem Gerät.')}}
     catch(e){ADOPT=false;if(UI.auth){UI.auth.busy=false;UI.auth.err=authMsg(e)}if(MODE==='auth')render()}},
   areset:async()=>{readAuth();const f=UI.auth,email=f.email.trim();f.err='';f.info='';
     if(!email){f.err='Gib oben deine E-Mail-Adresse ein, dann schicke ich dir den Link.';render();return}
-    try{await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
+    try{if(!auth)throw {code:'auth/network-request-failed'};await auth.sendPasswordResetEmail(email);f.info='E-Mail zum Zurücksetzen ist unterwegs. Schau auch im Spam-Ordner.'}catch(e){f.err=authMsg(e)}render()},
   aguest:()=>{MODE='guest';SYNC='local';setLast('guest');USER=null;resetRev();S=defaultState();LOGS={};loadLocal(LSK_BASE+'guest');UI.auth=null;UI.fromGuest=false;UI.tab='heute';render('enter')},
   alogin:()=>{UI.fromGuest=MODE==='guest';MODE='auth';UI.auth={mode:'signup',email:'',pw:'',err:'',info:'',busy:false};UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0)},
-  alogout:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}flush();const ab=pnDev().some(([k])=>k===wGer())?Promise.race([pnWeg().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]):Promise.resolve();ab.then(()=>auth.signOut()).catch(e=>toast(authMsg(e)))},
+  alogout:async el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich abmelden?';return}
+    if(!auth){toast('Dafür brauchst du kurz Internet.');return}el.disabled=true;el.textContent='Einen Moment …';
+    const alles=await allesOben(5000);if(pnDev().some(([k])=>k===wGer()))await Promise.race([pnWeg().catch(()=>{}),sleep(3000)]);
+    if(!alles)UI.auth={mode:'login',email:USER?USER.email:'',pw:'',err:'',info:'Ein Teil deiner letzten Einträge ist noch nicht in deinem Konto. Er bleibt auf diesem Gerät und kommt dazu, sobald du dich hier wieder anmeldest.',busy:false};
+    try{await auth.signOut()}catch(e){UI.auth=null;toast(authMsg(e));render();return}await spurWeg()},
   undo:()=>{const t=$('#toast');const fn=t._undo;t.hidden=true;t._undo=null;if(fn)fn()},
 };
 /* Haptik: Android über vibrate. iPhone: iOS spielt den Tick nur, wenn der Finger direkt einen nativen
@@ -236,12 +243,13 @@ const ACT={
    jedem Knopf mit Haptik ein unsichtbarer Schalter; der Tipp trifft ihn, der Klick läuft normal zum Knopf weiter. */
 function haptic(){try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
 const HAPTIC_SKIP=new Set(['asubmit']);
-function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;
+function decorateHaptics(root){if(!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)||!('ontouchend' in document))return;const L=[]; // erst alles messen, dann alles ändern: sonst rechnet der Browser das Layout für jeden Knopf neu
   (root||document).querySelectorAll('[data-a]').forEach(el=>{const a=el.dataset.a;if(!HAPTIC.has(a)||HAPTIC_SKIP.has(a)||el.disabled||el.querySelector(':scope > .hsw'))return;
     const r=el.getBoundingClientRect();if(!r.width||r.width>120||(r.height>64&&!el.dataset.p))return; // Gebete: Schalter liegt nur über dem Kreis
-    if(getComputedStyle(el).position==='static')el.classList.add('hsw-host');
-    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)})}
-const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','nadd','ndel','hdelq','tdelq','harchq','undo','premove']);
+    L.push([el,getComputedStyle(el).position==='static'])});
+  for(const [el,frei] of L){if(frei)el.classList.add('hsw-host');
+    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hsw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');el.appendChild(i)}}
+const HAPTIC=new Set(['asubmit','qdel','mood','ptick','tog','inc','dec','lab','hsave','tsave','tdone','ndel','hdelq','tdelq','harchq','undo','premove']);
 function readAuth(){if(!UI.auth)UI.auth={mode:'login',email:'',pw:'',err:'',info:'',busy:false};document.querySelectorAll('#view [data-af]').forEach(el=>{UI.auth[el.dataset.af]=el.value})}
 function hasGuestData(){return (MODE==='guest'||UI.fromGuest)&&(S.todos.length>0||Object.keys(LOGS).length>0||S.quotes.length>0||!!S.plan.text||S.habits.some(h=>!['h-beten','h-lesen'].includes(h.id))||!!S.training||ernKeys().length>0||!!kDa())}
 const shiftMonth=(M,dir)=>{const[y,m]=M.split('-').map(Number),d=new Date(y,m-1+dir,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
@@ -258,7 +266,7 @@ function pPTime(){const f=UI.page,d=f.d,i=f.i,pd=prayerDay(d),L=pLabel(i);
   const z=pd.z,P=PS(),it=pd.items[i],[s,e]=pWin(z,i,P.buf);
   const win=i===0?`${hm(z.F)} – ${hm(z.S)}, am besten ${hm(z.S-40)} – ${hm(z.S-10)}`:i===4?`${hm(z.I)} – ${hm(z.F2)}, bis Mitternacht (${hm(z.M+(z.F2-z.M)/2)}) am besten`:i===2?`${hm(s)} – ${hm(e)}, danach bis Maghrib nur noch 10 %`:`${hm(s)} – ${hm(e)}`;
   return top+`<div class="card glass stack" style="gap:12px">
-    <span class="label">${esc(dayTitle(d))} · ${fmtMid(d)}</span>
+    <span class="label">${esc(gTitel(d))} · ${fmtMid(d)}</span>
     <span class="hint">Zeitfenster: ${win}</span>
     <div class="pmrow"><span>${MOSQ} In der Moschee</span><button type="button" class="switch${f.pm?' on':''}" id="pt-mosq" data-a="ptmosq" role="switch" aria-checked="${!!f.pm}" aria-label="In der Moschee gebetet"></button></div>
     <div class="fgroup"><label class="label" for="pt-time">Wann hast du gebetet?</label><input class="tinput" type="time" id="pt-time" data-pt="1" value="${esc(f.v)}"></div>

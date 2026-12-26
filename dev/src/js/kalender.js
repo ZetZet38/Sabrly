@@ -28,9 +28,10 @@ const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.
 const kMon=()=>UI.kM||today().slice(0,7),kSel=()=>UI.kd||today();
 /* Kopf: der Lauf der Sonne über die nächsten zwei Wochen, zum Weiterschieben. Jeder Tag ist ein Bogen, dazwischen liegt die Nacht. Schichten leuchten zu ihrer echten Uhrzeit:
    Früh steigt mit der Sonne auf, Spät sinkt mit ihr, Nacht liegt unter dem Horizont. Die Sonne (nachts der Mond) steht auf jetzt, Termine sind goldene Rauten auf dem Weg. */
-const KN=14,KTB=76,KH=KTB/24,KB=KN*KTB,KHY=58,kSonne=h=>KHY-29*Math.cos((h-13)/12*Math.PI),kHell=h=>kSonne(h)<KHY;
+const KN=14,KTB=76,KH=KTB/24,KB=KN*KTB,KV=4,KL=Math.round(KV*KH), // KV: so viele Stunden davor beginnt der Lauf (KL in px), sonst wäre der Mond nach Mitternacht am Rand abgeschnitten
+  KHY=58,kSonne=h=>KHY-29*Math.cos((h-13)/12*Math.PI),kHell=h=>kSonne(h)<KHY;
 function kLauf(a,b,f){let p='';const n=Math.max(1,Math.ceil((b-a)/.75));for(let i=0;i<=n;i++){const h=a+(b-a)*i/n;p+=(i?'L':'')+(h*KH).toFixed(1)+' '+(f?f(kSonne(h),KHY):kSonne(h)).toFixed(1)}return p}
-function kHimmel(t){const jetzt=t===today()?(NOW()-pdate(t).getTime())/36e5:-1,S0=[],farb=new Set();
+function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set();
   for(let i=-1;i<KN;i++){const T=kTag(addDays(t,i));if(!T.s||T.u)continue;const a=kArt(T.s),v=a.v?kMin(a.v)/60:6;S0.push({a:i*24+v,b:i*24+v+(a.v?(kLang(a)||480)/60:16),c:a.c,n:a.n,i});farb.add(a.c)}
   const bahn=(x,kl)=>`<path class="${kl}" d="M${kLauf(x.a,x.b)}"/>`;
   let g='',nam='',st='',nacht='';for(const x of S0){const vor=jetzt>x.a?Math.min(jetzt,x.b):x.a;g+=`<g class="kc-${x.c}"><path fill="url(#kv-${x.c})" d="M${(x.a*KH).toFixed(1)} ${KHY}L${kLauf(x.a,x.b)}L${(x.b*KH).toFixed(1)} ${KHY}z"/>${bahn(x,'gl')}${vor>x.a?bahn({a:x.a,b:vor},'ba alt0'):''}${vor<x.b?bahn({a:vor,b:x.b},'ba'):''}</g>`}
@@ -39,12 +40,14 @@ function kHimmel(t){const jetzt=t===today()?(NOW()-pdate(t).getTime())/36e5:-1,S
   for(let i=0;i<KN;i++){const x=(i*24+1)*KH;nacht+=`<circle cx="${(x-9+i*5%7).toFixed(1)}" cy="${65+i*3%5}" r="1"/><circle cx="${(x+4+i*3%6).toFixed(1)}" cy="${71-i*2%5}" r=".8"/><circle cx="${(x-2+i*7%5).toFixed(1)}" cy="${77-i%4}" r=".7"/>`;
     for(const e of kTermine(addDays(t,i)).slice(0,4))if(e.v&&(!e.z||e.d===addDays(t,i))){const h=i*24+kMin(e.v)/60;st+=`<rect class="st" x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" transform="translate(${(h*KH).toFixed(1)} ${kSonne(h).toFixed(1)}) rotate(45)"/>`}}
   const sonne=jetzt<0?'':`<g class="jt" transform="translate(${(jetzt*KH).toFixed(1)} ${kSonne(jetzt).toFixed(1)})"><circle r="16" class="h2"/><circle r="11.5" class="h1"/>${kHell(jetzt)?'<circle r="7.5"/>':'<path d="M3.4-7A7.8 7.8 0 1 0 7.4 2.6 6.4 6.4 0 0 1 3.4-7z"/>'}</g>`;
-  return `<div class="khim"><div class="khr" style="width:${KB}px"><svg width="${KB}" height="112" viewBox="0 0 ${KB} 112" aria-hidden="true">${[...farb].map(c=>`<g class="kc-${c}"><linearGradient id="kv-${c}" gradientUnits="userSpaceOnUse" x1="0" y1="${KHY-29}" x2="0" y2="${KHY+29}"><stop offset="0" stop-opacity=".62"/><stop offset=".5" stop-opacity=".06"/><stop offset="1" stop-opacity=".62"/></linearGradient></g>`).join('')}<path class="hoch" d="M0 ${KHY}L${kLauf(0,KN*24,Math.min)}L${KB} ${KHY}z"/><path class="tief" d="M0 ${KHY}L${kLauf(0,KN*24,Math.max)}L${KB} ${KHY}z"/><g class="nst">${nacht}</g><path class="hor" d="M0 ${KHY}H${KB}"/><path class="weg" d="M${kLauf(0,KN*24)}"/>${g}${nam}${st}${sonne}</svg>
-    <div class="ktage">${Array.from({length:KN},(_,i)=>{const d=addDays(t,i),T=kTag(d);return `<button type="button" class="${d===today()?'heute':''}${kArbeit(d)?'':' frei'}" data-a="kday" data-d="${d}" aria-label="${esc(fmtLong(d)+(kSagt(T)?', '+kSagt(T):''))}"><small>${DN[wd(d)]}</small><b class="num">${+d.slice(8)}</b></button>`}).join('')}</div></div></div>`}
+  return `<div class="khim"><div class="khr" style="width:${KB+KL}px"><svg width="${KB+KL}" height="112" viewBox="${-KL} 0 ${KB+KL} 112" aria-hidden="true">${[...farb].map(c=>`<g class="kc-${c}"><linearGradient id="kv-${c}" gradientUnits="userSpaceOnUse" x1="0" y1="${KHY-29}" x2="0" y2="${KHY+29}"><stop offset="0" stop-opacity=".62"/><stop offset=".5" stop-opacity=".06"/><stop offset="1" stop-opacity=".62"/></linearGradient></g>`).join('')}<path class="hoch" d="M${-KL} ${KHY}L${kLauf(-KV,KN*24,Math.min)}L${KB} ${KHY}z"/><path class="tief" d="M${-KL} ${KHY}L${kLauf(-KV,KN*24,Math.max)}L${KB} ${KHY}z"/><g class="nst">${nacht}</g><path class="hor" d="M${-KL} ${KHY}H${KB}"/><path class="weg" d="M${kLauf(-KV,KN*24)}"/>${g}${nam}${st}${sonne}</svg>
+    <div class="ktage" style="padding-left:${KL}px">${Array.from({length:KN},(_,i)=>{const d=addDays(t,i),T=kTag(d);return `<button type="button" class="${d===today()?'heute':''}${kArbeit(d)?'':' frei'}" data-a="kday" data-d="${d}" aria-label="${esc(fmtLong(d)+(kSagt(T)?', '+kSagt(T):''))}"><small>${DN[wd(d)]}</small><b class="num">${+d.slice(8)}</b></button>`}).join('')}</div></div></div>`}
 // Der Weg zeichnet sich beim Öffnen von links nach rechts
 function himmelAnim(anim){const k=document.querySelector('.khim');if(!k)return;if(anim)UI.khx=0;k.scrollLeft=UI.khx||0;k.onscroll=()=>{UI.khx=k.scrollLeft};const s=k.querySelector('svg');if(!anim||RM()||!s.animate)return;s.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 55% 0 0)'}],{duration:1000,delay:120,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'})}
+// Schicht, die gestern Abend begann und gerade noch läuft
+const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
 function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t),bild=(ql,big,ab)=>`<div class="head kkopf"><div><span class="ql">${ql}</span><h1 class="big">${big}</h1></div><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button></div></div>${kHimmel(ab)}`;
-  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(`Heute ${esc(kSagt(T))}${a&&a.v?`, ${kZeit(a)}`:''}`,esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
+  if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(esc(kNoch()||`Heute ${kSagt(T)}${a&&a.v?`, ${kZeit(a)}`:''}`),esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
   if(n)return bild('Dein Schichtplan',`Ab ${kKurz(n.ab)} geht es los`,n.ab);
   return bild(E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t),E?esc(E.e.n):'Freie Sicht',t)}
 function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}
@@ -91,7 +94,9 @@ function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTe
 function kWahlHTML(akt,P){return `<div class="kwahl">${KAL.o.map(k=>[k,KAL.a[k]]).map(([k,a])=>`<button type="button" class="kc-${a.c}${akt===k?' on':''}" data-a="${P}" data-v="${k}" aria-pressed="${akt===k}"><b>${esc(a.n)}</b><small>${a.v||''}</small></button>`).join('')}<button type="button" class="kfrei${akt===''?' on':''}" data-a="${P}" data-v="" aria-pressed="${akt===''}"><b>Frei</b></button>${['u','k'].map(u=>`<button type="button" class="ku-${u}${akt==='-'+u?' on':''}" data-a="${P}" data-v="-${u}" aria-pressed="${akt==='-'+u}"><b>${KABW[u]}</b></button>`).join('')}</div>`}
 function kArtenDa(){if(!KAL.o.length)for(const k of ['F','S','N'])kArtDa(k)}
 function kSetzeTag(d,v){const T=kTag(d),x={...KAL.d[d]};if(v==='-u'||v==='-k')x.u=v[1];else{delete x.u;if(v==='p'||v===T.p)delete x.s;else x.s=v}if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}
-function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,()=>{KAL=normKal(alt);kSichern();render()})}
+// Rückgängig nimmt nur die eine Änderung zurück: Was inzwischen von einem anderen Gerät kam, bleibt
+const kZurueck=alt=>{const nach=clone(KAL);return ()=>{KAL=dMisch('kal',nach,normKal(alt),KAL);kSichern();render()}};
+function kMerken(fn,text){const alt=clone(KAL);fn();kSichern();render();if(text)toast(text,kZurueck(alt))}
 const kTagAkt=d=>{const T=kTag(d);return T.u?'-'+T.u:T.s===null?null:T.s};
 
 /* --- kleines Fenster über der Seite: der Kalender bleibt dahinter stehen. FEN = offenes Fenster {t, Felder}, fenster(f) öffnet, fenBild() zeichnet neu --- */
@@ -103,7 +108,7 @@ function fenster(f){sheet('');const [x,y]=TIP[1]?TIP:[innerWidth/2,innerHeight/2
 function fenBild(){const el=$('#fenster');el.innerHTML=FEN?`<div class="fovl" data-a="fenaus"><div class="fen" role="dialog" aria-modal="true"${FEN.ton?` data-tone="${FEN.ton}"`:''}>${FENS[FEN.t]()}</div></div>`:'';if(FEN)decorateHaptics(el)}
 function fenZu(sofort){const w=$('#fenster .fen');FEN=null;if(document.activeElement&&w&&w.contains(document.activeElement))document.activeElement.blur();
   if(w&&w.animate&&!RM()&&!sofort){const o=w.parentNode;o.style.pointerEvents='none';o.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}).onfinish=()=>{if(!FEN&&o.isConnected)o.remove()}}else fenBild();
-  if(pendingRender)setTimeout(renderIdle,170)}
+  if(pendingRender)setTimeout(nachholen,170)}
 const fenKopf=(t,sub)=>`<div class="feh"><h3>${t}</h3><button type="button" class="rbtn" data-a="fenzu" aria-label="Schließen">${ICO.x}</button></div>${sub?`<span class="hint">${sub}</span>`:''}`;
 const fenFuss=(a,del)=>`<div class="fef">${del?`<button type="button" class="btn danger" data-a="${del[0]}" aria-label="${del[1]}">${ICO.trash}</button>`:''}<button type="button" class="btn pri" data-a="${a}">Sichern</button></div>`;
 const fDat=(id,k,v,l)=>`<input class="fei" type="date" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`,fUhr=(id,k,v,l)=>`<input class="fei" type="time" id="${id}" ${k} value="${esc(v||'')}" aria-label="${l}">`;
@@ -149,7 +154,7 @@ function pKPlan(){const f=UI.page,{q,C,w}=kpWahl(f),t=today(),L=Math.max(5,Math.
 // Plan übernehmen: m beginnt am Tag a, q = eingetippte Tage (was nicht passt, bleibt als Abweichung stehen)
 function kUebernehmen(m,a,q,gilt,n){for(const k of new Set([...m,...Object.values(q||{})]))if(k)kArtDa(k);KAL.on=1;if(m.length)kSetzen(m,a,gilt,n);
   for(const [d,s] of Object.entries(q||{})){const x={...KAL.d[d]};delete x.s;if(kPlan(d)!==s)x.s=s;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}}
-function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',()=>{KAL=normKal(alt);kSichern();render()})}
+function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',kZurueck(alt))}
 
 /* --- Schichtsystem auswählen --- */
 function pKSys(){let g='',h=topbar('Schichtplan');KSYS.forEach((s,i)=>{if(s.g!==g){h+=(g?'</div></section>':'')+`<section class="sec"><h2>${s.g}</h2><div class="list" style="--li:16px">`;g=s.g}
@@ -185,7 +190,7 @@ function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().
   ${on?`${p?`<section class="sec"><h2>Dein Schichtplan</h2><div class="card glass stack"><b>${esc(p.n||kText(p.m))}</b>${kStreif(p.m)}<span class="hint">Seit ${kKurz(p.ab)}${p.ab.slice(0,4)===y?'':' '+p.ab.slice(0,4)}, beginnt alle ${kDauer(p.m.length).replace('jede Woche','7 Tage')} von vorn.${u?` Urlaub ${y}: ${u===1?'1 Schicht':u+' Schichten'}.`:''}</span><div class="btns"><button type="button" class="btn" data-a="kpneu">Neuer Plan</button><button type="button" class="btn danger" data-a="kpweg">Plan beenden</button></div></div></section>`
     :`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}</div></section>`}
   <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
-  <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen über Scriptable.</span>`:''}`}
+  <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
 function kBlaettern(dir){const M=shiftMonth(kMon(),dir),t=today();UI.kM=M;UI.kd=M===t.slice(0,7)?null:M+'-01';render();const e=$('.kmsec .kmon');if(!e||!e.animate)return;
@@ -204,14 +209,14 @@ Object.assign(ACT,{
   kwahl:el=>{kArtenDa();fenster({t:'kwahl',d:el.dataset.d})},
   kzdel:el=>{const d=el.dataset.d,T=kTag(d);kMerken(()=>{if(T.u)kOhneU(d);else kSetzeTag(d,T.p===null?'p':'')},T.u?KABW[T.u]+' entfernt':kName(kArt(T.s))+' entfernt')},
   kzplan:el=>{const d=el.dataset.d;kMerken(()=>{delete KAL.d[d]},'Zurück zum Plan')},
-  ktrdel:el=>{const d=el.dataset.d,ws=weekStart(d),i=wd(d),w=wkEnsure(ws),alt=clone(w.d),a=(w.d[i]||[]).slice(),k=a.indexOf(el.dataset.id);if(k<0)return;a.splice(k,1);if(a.length)w.d[i]=a;else delete w.d[i];touch('state',300);render();toast('Aus dem Trainingsplan entfernt',()=>{wkEnsure(ws).d=alt;touch('state',300);render()})},
+  ktrdel:el=>{const {d,id}=el.dataset,ws=weekStart(d),i=wd(d),w=wkEnsure(ws),a=(w.d[i]||[]).slice(),k=a.indexOf(id);if(k<0)return;a.splice(k,1);if(a.length)w.d[i]=a;else delete w.d[i];touch('state',300);render();toast('Aus dem Trainingsplan entfernt',()=>{const w=wkEnsure(ws),a=(w.d[i]||[]).slice();a.splice(k,0,id);w.d[i]=a;touch('state',300);render()})},
   kkauf:()=>{kArtenDa();UI.kk={v:UI.kkv||'',alt:clone(KAL)};if(!UI.kkv)UI.kk.v=kkListe()[0].v;UI.kkx=0;render('enter');window.scrollTo(0,0)},
-  kkzu:()=>{const alt=UI.kk.alt;UI.kkv=UI.kk.v;UI.kk=null;render('enter');window.scrollTo(0,0);if(JSON.stringify(normKal(alt))!==JSON.stringify(normKal(KAL)))toast('Eingetragen',()=>{const k=KAL.k,a=KAL.a,o=KAL.o;KAL=normKal({...alt,k,a:{...a,...alt.a},o});kSichern();render()})},
+  kkzu:()=>{const alt=UI.kk.alt;UI.kkv=UI.kk.v;UI.kk=null;render('enter');window.scrollTo(0,0);if(JSON.stringify(normKal(alt))!==JSON.stringify(normKal(KAL)))toast('Eingetragen',kZurueck({...alt,k:KAL.k,a:{...KAL.a,...alt.a},o:KAL.o}))},
   kkw:el=>{UI.kk.v=el.dataset.v;render()},
   kkneu:()=>fenster({t:'kart',kk:1,art:'e',id:'',n:'',k:'',c:'t',v:'',b:'',fokus:1}),
   kkaend:()=>{const v=UI.kk.v,w=kkW(v);fenster(w?{t:'kart',kk:1,art:'e',id:w.i,n:w.n,k:'',c:w.c,v:w.v||'',b:w.b||''}:{t:'kart',kk:1,art:'s',id:v,...KAL.a[v]})},
-  kwdel:()=>{const i=FEN.id,alt=KAL.k.slice();KAL.k=KAL.k.filter(x=>x.i!==i);kSichern();fenZu();render();toast('Kurzwahl gelöscht, Einträge bleiben',()=>{KAL.k=alt;kSichern();render()})},
-  kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.x||(T.u?KABW[T.u]:'Geändert')+' eingetragen',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
+  kwdel:()=>{const i=FEN.id;fenZu();kMerken(()=>{KAL.k=KAL.k.filter(x=>x.i!==i)},'Kurzwahl gelöscht, Einträge bleiben')},
+  kdset:el=>{const d=FEN&&FEN.d,v=el.dataset.v;fenZu();if(!kDat(d))return;const alt=JSON.stringify(KAL.d[d]);kMerken(()=>kSetzeTag(d,v),'');if(JSON.stringify(KAL.d[d])!==alt){const T=kTag(d);toast(T.u?KABW[T.u]+' eingetragen':T.x||'Wie im Plan',()=>{if(alt)KAL.d[d]=JSON.parse(alt);else delete KAL.d[d];kSichern();render()})}},
   kmehr:el=>{const d=el.dataset.d;fenster({t:'kzeit',d,z:addDays(d,6),w:'-u'})},
   kzw:el=>{FEN.w=el.dataset.v;fenBild()},
   kzsave:()=>{const f=FEN,L=kSpanne(f);if(!L.length){toast('Das Ende liegt vor dem Anfang.');return}UI.kM=f.d.slice(0,7);UI.kd=f.d===today()?null:f.d;fenZu();kMerken(()=>L.forEach(d=>kSetzeTag(d,f.w)),`${L.length===1?'1 Tag':L.length+' Tage'} eingetragen`)},
@@ -242,7 +247,7 @@ Object.assign(ACT,{
     else{const id=f.id||'a-'+newId();KAL.a[id]=normArt(f);if(!KAL.o.includes(id))KAL.o.push(id);if(UI.kk)UI.kk.v=id;const P=UI.page;if(P&&P.t==='kplan'&&!f.id){P.q[P.cur]=id;P.cur=addDays(P.cur,1)}}
     kSichern();fenZu();render()},
   kartdel:el=>{const id=FEN.id,n=KAL.p.some(p=>p.m.includes(id));if(n&&!el.classList.contains('arm')){el.classList.add('arm');toast('Kommt in deinem Plan vor. Zum Löschen noch einmal tippen.');return}
-    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',()=>{KAL=normKal(alt);kSichern();render()})}});
+    const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',kZurueck(alt))}});
 for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
 function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;

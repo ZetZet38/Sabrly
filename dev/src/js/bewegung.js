@@ -39,11 +39,15 @@ function tickVor(el){if(!TICKA.has(el.dataset.a)||RM())return null;const c=el.cl
 function tickNach(v){if(!v||!v.kl)return;const n=[...document.querySelectorAll(v.q)].find(e=>e.classList.contains(v.kl));if(!n)return;
   if(anQ(n)&&!v.an){n.classList.add('frisch');n.closest('.todo')?.classList.add('neu-ab');return}
   const c=v.off!=null&&n.querySelector('circle+circle');if(c&&c.animate)c.animate([{strokeDashoffset:v.off},{strokeDashoffset:+c.getAttribute('stroke-dashoffset')}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}
-// Aufgaben-Seite: Erledigtes verschwindet erst, wenn der Haken zu sehen war
+// Aufgaben-Seite: Erledigtes verschwindet erst, wenn der Haken zu sehen war. Wer zügig weiter abhakt, dem rutscht nichts unter dem Finger weg: Dann klappen alle zusammen ein.
+let ABW=[],abA=[],abT=0;
 function abWeg(el){const li=el.closest&&(el.closest('.swipe')||el.closest('.todo')),td=el.closest&&el.closest('.todo');if(RM()||!li||!li.animate)return false;
   el.innerHTML=CHECK;el.classList.add('on','frisch');td.classList.add('done','neu-ab');
-  const allein=li.parentElement.children.length===1&&li.closest('section.sec'),n=allein||li,h=n.offsetHeight+'px',m=allein?'-26px':'0px';n.style.overflow='hidden'; // die letzte einer Gruppe nimmt die Überschrift mit
-  n.animate([{height:h,opacity:1,marginBottom:'0px'},{height:h,opacity:1,marginBottom:'0px',offset:.6},{height:'0px',opacity:0,marginBottom:m}],{duration:680,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{if(n.isConnected)renderIdle()};return true}
+  abA.forEach(a=>{a.onfinish=null;a.cancel()});abA=[];ABW=ABW.filter(x=>x!==li&&x.isConnected);ABW.push(li);clearTimeout(abT);abT=setTimeout(abZu,900);return true}
+function abZu(){const L=ABW.filter(x=>x.isConnected);if(!L.length){ABW=[];return}
+  for(const n of new Set(L.map(x=>[...x.parentElement.children].every(c=>L.includes(c))&&x.closest('section.sec')||x))){n.style.overflow='hidden'; // die letzte einer Gruppe nimmt die Überschrift mit
+    abA.push(n.animate([{height:n.offsetHeight+'px',opacity:1,marginBottom:'0px'},{height:'0px',opacity:0,marginBottom:n.matches('section')?'-26px':'0px'}],{duration:250,easing:'ease-in-out',fill:'forwards'}))}
+  abA[0].onfinish=()=>{ABW=[];abA=[];if(L.some(x=>x.isConnected))renderIdle()}}
 
 /* „Alles geschafft“: einmal am Tag, wenn der letzte tägliche Habit abgehakt ist. Die Farbe wächst aus dem Haken, eine goldene Welle läuft durch die Rose,
    dann steigt die Seite wieder auf. Ein Tipp überspringt es. */

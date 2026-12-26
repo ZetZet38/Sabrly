@@ -5,7 +5,7 @@
 /* TEIL gebetstag */
 
 // Aus dem Auszug bleibt nur, was dieses Widget braucht
-const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), h: a.h.filter(x => !x.w && x.i !== a.p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) });
+const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), h: a.h.filter(x => !x.w && x.i !== a.p?.h).map(x => ({ i: x.i, g: x.g, l: x.l ? 1 : 0, d: x.d ?? null, s: x.s })), v: Object.fromEntries(Object.keys(a.d).sort().slice(-2).map(d => [d, a.d[d].h ?? {}])) }), noetig = ["ph", 9];
 const zurueck = ctx => { const z = ctx.state.z; if (!z || ctx.now - z.at >= 10 * MIN) return null; const x = tag(ctx, z.n, 0)?.items[z.i]; return x?.st === "done" && x.m === z.m ? z : null; };
 // Pünktlichkeit 0–100, dieselbe Wertung wie pScore() in Sabrly
 const lin = (x, a, b, p, q) => (b <= a ? q : p + (q - p) * Math.min(1, Math.max(0, (x - a) / (b - a))));
@@ -18,7 +18,7 @@ const punkte = (z, x) => {
 const schnitt = L => { const W = L.filter(v => v !== null); return W.length ? Math.round(W.reduce((a, b) => a + b, 0) / W.length) : null; };
 // Offene Habits von heute (täglich, ohne Gebete)
 const offeneHabits = ctx => {
-  const a = ctx.state.a, w = wand(ctx.now - a.ds * 60 * MIN, ctx.timeZone), d = isoOf(w.n), wt = (new Date(w.n * DAY).getUTCDay() + 6) % 7, v = a.v[d] ?? {};
+  const a = ctx.state.a, w = tagAb(ctx.now, a.ds, ctx.timeZone), d = isoOf(w.n), wt = (new Date(w.n * DAY).getUTCDay() + 6) % 7, v = a.v[d] ?? {};
   const wert = x => { if (x.l) { const on = new Set(Array.isArray(v[x.i]) ? v[x.i] : []); for (let i = 0; i < x.g; i++) { const o = ctx.state.o["h_" + d + "_" + x.i + "#" + i]; if (o) o.v ? on.add(i) : on.delete(i); } return on.size; } const o = ctx.state.o["h_" + d + "_" + x.i]; return Number(o ? o.v : v[x.i]) || 0; };
   const L = a.h.filter(x => x.s <= d && (!x.d || x.d.includes(wt))); return { alle: L.length, offen: L.filter(x => wert(x) < x.g).length };
 };

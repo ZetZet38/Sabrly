@@ -1,8 +1,10 @@
 /* ---------- render ---------- */
 let pendingRender=false;
 function editing(){if(FEN)return true;const a=document.activeElement;return a&&$('#view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
-function renderIdle(){if(editing()||sw||openSw||HS||ZUG||scLive()){pendingRender=true;return}render()}
-document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!editing()&&!openSw&&!sw)render()},0));
+// Neu zeichnen, sobald es niemanden stört: nicht beim Tippen, Wischen, Ziehen, Scannen, nicht, solange ein Blatt von unten offen ist oder eben Abgehaktes noch steht (abZu zeichnet dann)
+function renderIdle(){if(editing()||$('#sheet').innerHTML||sw||openSw||HS||ZUG||scLive()||ABW.some(x=>x.isConnected)){pendingRender=true;return}render()}
+const nachholen=()=>{if(pendingRender)renderIdle()};
+document.addEventListener('focusout',()=>setTimeout(nachholen,0));
 // Farbton der Seite: Habits pflaume, Training rot, Aufgaben blau, Essen safran, Kalender petrol, alles andere grün. Unterseiten erben ihn von ihrem Bereich.
 const TONE={gruen:'#14673F',pflaume:'#6C2476',rot:'#BA2B45',blau:'#1853C4',safran:'#B23C0A',petrol:'#066C7A'},TRP=['work','wdone','wsum','exl','exd','pick','cex','days','dayed','blk','plan','tset','run','runs','thist'],ESP=['ein','escan','esuch','emenge','efood','efrei','erez','ewoche','eziele','emeine','sessen'],KAP=['kplan','ksys','kheute','karts','skal'];
 function toneOf(){if(MODE==='auth')return 'gruen';const p=UI.page&&UI.page.t;return p?(TRP.includes(p)?'rot':ESP.includes(p)?'safran':KAP.includes(p)?'petrol':p==='tform'?'blau':p==='habit'||p==='hform'?'pflaume':'gruen'):UI.tab==='training'?'rot':UI.tab==='aufgaben'?'blau':UI.tab==='essen'?'safran':UI.tab==='kalender'?'petrol':UI.tab==='habits'?'pflaume':'gruen'}
@@ -16,15 +18,20 @@ function farbwelle(alt){document.querySelectorAll('.alt').forEach(e=>e.remove())
     const a=e.animate([{clipPath:P(r0)},{clipPath:P(R)}],{duration:560,easing:'cubic-bezier(.3,.1,.2,1)'});a.onfinish=a.oncancel=()=>c.remove()}}
 // alles unter dem Kopf kommt in ein Blatt, das beim Scrollen über den stehenden Kopf gleitet. Die Knopfleiste (.eact) bleibt draußen: im bewegten Blatt käme sie erst mit ihm an ihren Platz
 function blatt(view){const K=[...view.children],b=document.createElement('div');b.className='blatt';b.append(...K.filter(e=>!e.matches('.top,.ptopbar,.phero,.eact')));view.append(b,...K.filter(e=>e.matches('.eact')))}
+// Diese Felder stehen nur auf der Seite: Was darin getippt, aber noch nicht gesichert ist, übersteht das Neuzeichnen
+const LOSE='#f-quick,#f-note,#f-plan,#w-code,#f-imp',loseK=e=>e.dataset.quick||e.dataset.d||'',getippt=e=>e.value!==e.defaultValue;
+// Lässt sich eine Seite nicht zeichnen, bleibt der Rest von Sabrly bedienbar. Der Fehler selbst geht nicht unter: render() meldet ihn der Konsole.
+const nichtDa=()=>`${UI.page?topbar(''):`<header class="top"><div class="head"><h1>${TABN[UI.tab]||''}</h1></div></header>`}<div class="card glass stack"><b>Diese Seite lässt sich gerade nicht anzeigen</b><span class="hint">Deine Einträge sind gesichert. Schließ Sabrly ganz und öffne es neu. Hilft das nicht, kannst du in den Einstellungen unter „Konto und Backup“ alles kopieren.</span>${UI.page&&UI.page.t==='mehr'?'':'<button type="button" class="btn" data-a="settings">Einstellungen</button>'}</div>`;
 function render(anim){if(anim&&FEN)fenZu(1);const zu=document.documentElement.classList.contains('start');if(zu)anim=null; // App-Start läuft: siehe bewegung.js
   pendingRender=false;setTone();openSw=null;if(MODE!=='auth'&&S.settings.prayer&&S.settings.prayer.on)loadPrayerCities();
   document.body.classList.toggle('authmode',MODE==='auth');sheet('');
   if(SC&&(MODE==='auth'||!UI.page||UI.page.t!=='escan'))scStop(); // Kamera nie über die Scan-Seite hinaus
   if(MODE==='auth'){const view=$('#view');view.innerHTML=vAuth();blatt(view);view.classList.remove('enter','push');if(anim){void view.offsetWidth;view.classList.add('enter')}document.body.classList.remove('paged');wbar();zugHoeren();return}
-  if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
+  UI.gez=tagJetzt();if((UI.tab==='essen'&&!ernOn())||(UI.tab==='kalender'&&!kOn()))UI.tab='heute';
   const v=UI.page&&PAGES[UI.page.t]?PAGES[UI.page.t]:({heute:vHeute,habits:vHabits,training:vTraining,aufgaben:vAufgaben,essen:vEssen,kalender:vKalender}[UI.tab]||vHeute);
   if(UI.page&&!PAGES[UI.page.t])UI.page=null;tabsRender();
-  const view=$('#view');view.innerHTML=v();blatt(view);decorateHaptics(view);
+  const view=$('#view'),L=[...view.querySelectorAll(LOSE)].filter(getippt);let h;try{h=v()}catch(e){setTimeout(()=>{throw e});h=nichtDa()}view.innerHTML=h;blatt(view);decorateHaptics(view);
+  for(const a of L){const e=view.querySelector('#'+a.id);if(e&&getippt(a)&&loseK(e)===loseK(a))e.value=a.value}
   view.classList.remove('enter','push'); // ohne Seitenwechsel (z. B. beim Abhaken) bewegt sich nichts
   if(anim){void view.offsetWidth;view.classList.add(anim==='push'?'push':'enter')}
   document.body.classList.toggle('paged',!!UI.page);document.body.classList.toggle('kkurz',!!UI.kk&&!UI.page&&UI.tab==='kalender');restbar();zugHoeren();if(zu)aufzugBild();else{ringsAnim(anim);roseAnim();schaleAnim();glasAnim();quoteAnim();himmelAnim(anim);if(SC)scPaint()}
@@ -158,14 +165,14 @@ function habitRow(x,d,locked){
   if(st>=3)bits.push(`<span class="fl">${ICO.flame}${st} ${x.freq==='weekly'?'Wochen':'Tage'}${dn&&st===bestStreak(x)?', Bestserie':''}</span>`);
   const sub=bits.join('<i style="opacity:.5;font-style:normal">·</i>');
   let ctrl='',below='';
-  const cring=(a,lbl)=>{const C=131.95;return `<button type="button" class="cring${dn?' on':''}" ${a} data-h="${x.id}" data-d="${d}" aria-label="${lbl}" ${dis}><svg class="r" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="21" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-Math.min(1,v/T))).toFixed(1)}"${v?'':' stroke="none" style="stroke:none"'}/></svg>${dn?ICO.check:v?v:ICO.plus}</button>`};
+  const cring=(a,lbl)=>{const C=131.95;return `<button type="button" class="cring${dn?' on':''}" ${a} data-h="${esc(x.id)}" data-d="${d}" aria-label="${lbl}" ${dis}><svg class="r" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/><circle cx="23" cy="23" r="21" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-Math.min(1,v/T))).toFixed(1)}"${v?'':' stroke="none" style="stroke:none"'}/></svg>${dn?ICO.check:v?v:ICO.plus}</button>`};
   if(x.freq==='daily'&&x.labels?.length){const on=Array.isArray(raw)?raw:[],isP=isPrayerH(x);
-    below=`<div class="chips">${x.labels.map((l,i)=>`<button type="button" class="chip${on.includes(i)?' on':''}" data-a="lab" data-h="${x.id}" data-d="${d}" data-i="${i}" aria-pressed="${on.includes(i)}" ${dis}>${esc(l)}</button>`).join('')}</div>`;
+    below=`<div class="chips">${x.labels.map((l,i)=>`<button type="button" class="chip${on.includes(i)?' on':''}" data-a="lab" data-h="${esc(x.id)}" data-d="${d}" data-i="${i}" aria-pressed="${on.includes(i)}" ${dis}>${esc(l)}</button>`).join('')}</div>`;
     if(isP&&!PS().city)below+=`<button type="button" class="link" style="margin-left:47px;align-self:flex-start" data-a="pcity" data-m="home">Stadt für Gebetszeiten wählen</button>`;
     ctrl=`<span class="cnt num" style="font-size:18px;color:var(--muted)">${v}/${T}</span>`}
-  else if(x.freq==='daily'&&T>1)ctrl=`${v?`<button type="button" class="cmin" data-a="dec" data-h="${x.id}" data-d="${d}" aria-label="Weniger" ${dis}>${ICO.minus}</button>`:''}${cring('data-a="inc"',`${esc(x.name)}: ${v} von ${T}, eins mehr`)}`;
-  else ctrl=`<button type="button" class="circle${dn?' on':''}" data-a="tog" data-h="${x.id}" data-d="${d}" aria-label="${esc(x.name)} abhaken" aria-pressed="${dn}" ${dis}>${dn?CHECK:''}</button>`;
-  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}" style="--c:${hcol(x)}"><div class="top-r"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${x.id}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
+  else if(x.freq==='daily'&&T>1)ctrl=`${v?`<button type="button" class="cmin" data-a="dec" data-h="${esc(x.id)}" data-d="${d}" aria-label="Weniger" ${dis}>${ICO.minus}</button>`:''}${cring('data-a="inc"',`${esc(x.name)}: ${v} von ${T}, eins mehr`)}`;
+  else ctrl=`<button type="button" class="circle${dn?' on':''}" data-a="tog" data-h="${esc(x.id)}" data-d="${d}" aria-label="${esc(x.name)} abhaken" aria-pressed="${dn}" ${dis}>${dn?CHECK:''}</button>`;
+  return `<div class="hrow${dn?' done':''}${locked?' locked':''}${ms?' m'+ms.c:''}" style="--c:${hcol(x)}"><div class="top-r"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><button type="button" class="hname" data-a="hopen" data-h="${esc(x.id)}">${esc(x.name)}${sub?`<small>${sub}</small>`:''}</button>${ctrl}</div>${below}</div>`}
 
 /* --- Habits: Woche, Liste, Monat, Gebet --- */
 function weekPanel(){const t=today(),ws=UI.statW||weekStart(t),cur=ws===weekStart(t),dsd=pdate(ws),de=pdate(addDays(ws,6));
@@ -180,8 +187,8 @@ function monthPanel(){const t=today(),M=UI.statM||t.slice(0,7),[yy,mm]=M.split('
     <div class="kpis"><div class="kpi"><b>${n?Math.round(sum/n*100):0}<small>%</small></b><span>im Schnitt</span></div><div class="kpi"><b>${full}</b><span>volle Tage</span></div><div class="kpi"><b>${act}</b><span>aktive Tage</span></div></div></div></section>`}
 function habitCard(x){const t=today(),wk=x.freq==='weekly',ws=weekStart(t),s=streak(x),meta=[wk?`${weekCount(x,ws,t)} von ${x.target} diese Woche`:tgt(x)>1&&!x.labels.length?`${x.target}× täglich`:daysLabel(x)||'Täglich',x.time].filter(Boolean).join(' · ');
   const wk7=DN.map((n,i)=>{const d=addDays(ws,i);return d>t?'<i class="fut"></i>':d<x.created||(!wk&&!scheduled(x,d))?'<i class="off"></i>':`<i style="--p:${Math.round(frac(x,d)*100)}"></i>`}).join('');
-  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${x.id}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="rt"><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span><span class="wd7" aria-hidden="true">${wk7}</span></span></div>`,
-    sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-arch','harchq',`data-h="${x.id}"`,IC.arch,'Archivieren')+sa('sa-edit','heditq',`data-h="${x.id}"`,IC.edit,'Ändern'))}
+  return swipeRow(`<div class="hcard" data-a="hopen" data-h="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.name)} öffnen" style="--c:${hcol(x)}"><span class="emo" style="--c:inherit">${esc(x.emoji||'•')}</span><span class="hname">${esc(x.name)}<small>${esc(meta)}</small></span><span class="rt"><span class="flame${s?'':' zero'}" aria-label="Serie ${s}">${ICO.flame}${s}</span><span class="wd7" aria-hidden="true">${wk7}</span></span></div>`,
+    sa('sa-del','hdelq',`data-h="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-arch','harchq',`data-h="${esc(x.id)}"`,IC.arch,'Archivieren')+sa('sa-edit','heditq',`data-h="${esc(x.id)}"`,IC.edit,'Ändern'))}
 function vHabits(){const list=S.habits.filter(x=>!x.archived),arch=S.habits.filter(x=>x.archived),sort=UI.hsort&&list.length>1;
   const W=list.length&&!sort?weekPanel():'';
   let h=`<header class="top"><div class="head"><div><h1>Habits</h1>${sort?'<span class="sub">Am Griff ziehen, gilt auch auf Heute</span>':''}</div><div class="acts">${sort?`<button type="button" class="txtbtn pri" data-a="hsort">Fertig</button>`:`${list.length>1?`<button type="button" class="iconbtn" data-a="hsort" aria-label="Reihenfolge ändern">${SORTIC}</button>`:''}<button type="button" class="iconbtn pri" data-a="hnew" aria-label="Neuer Habit">${ICO.plus}</button>`}</div></div>${W}</header>`;
@@ -189,8 +196,8 @@ function vHabits(){const list=S.habits.filter(x=>!x.archived),arch=S.habits.filt
   if(!list.length)h+=`<div class="card glass empty">${ICO.star}<b>Womit fängst du an?</b><span class="muted">Ein kleiner Habit, jeden Tag, reicht für den Anfang.</span><button type="button" class="btn pri" data-a="hnew" style="margin-top:8px">Habit anlegen</button></div>`;
   else h+=`<div class="list">${list.map(habitCard).join('')}</div>`+monthPanel()+vPStats();
   if(arch.length){h+=`<section class="sec"><button type="button" class="link quiet" data-a="togarch" style="align-self:flex-start">Archiv (${arch.length})${UI.showArch?ICO.up:ICO.down}</button>`;
-    if(UI.showArch)h+=`<div class="list">${arch.map(x=>swipeRow(`<div class="todo" data-a="hopen" data-h="${x.id}" role="button" tabindex="0"><span class="emo">${esc(x.emoji)}</span><span class="tt"><b>${esc(x.name)}</b></span></div>`,
-      sa('sa-del','hdelq',`data-h="${x.id}"`,IC.del,'Löschen')+sa('sa-ok','harchq',`data-h="${x.id}"`,IC.undo,'Zurückholen'))).join('')}</div>`;h+='</section>'}
+    if(UI.showArch)h+=`<div class="list">${arch.map(x=>swipeRow(`<div class="todo" data-a="hopen" data-h="${esc(x.id)}" role="button" tabindex="0"><span class="emo">${esc(x.emoji)}</span><span class="tt"><b>${esc(x.name)}</b></span></div>`,
+      sa('sa-del','hdelq',`data-h="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-ok','harchq',`data-h="${esc(x.id)}"`,IC.undo,'Zurückholen'))).join('')}</div>`;h+='</section>'}
   return h}
 
 /* --- calendars --- */
@@ -205,7 +212,7 @@ function habitCal(x,M){const t=today();return calCells(M,(d,i)=>{
   if(d>t)return `<span class="${cls} fut${td}"><span>${i}</span></span>`;
   if(!scheduled(x,d))return `<span class="${cls} off${td}"><span>${i}</span></span>`;
   if(p>=100)cls+=' full';
-  return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="calday" data-h="${x.id}" data-d="${d}" aria-label="${fmtLong(d)}"><span>${i}</span></button>`})}
+  return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="calday" data-h="${esc(x.id)}" data-d="${d}" aria-label="${fmtLong(d)}"><span>${i}</span></button>`})}
 function dayCal(M){const t=today();return calCells(M,(d,i)=>{
   const f=d>t,p=f?0:Math.round(dayScore(d)*100),td=d===t?' today':'';let cls='mcell'+(f?' fut':'')+(p>=100&&hasHabits(d)?' full':'');
   return `<button type="button" class="${cls}${td}" style="--p:${p}" data-a="openday" data-d="${d}" aria-label="${fmtLong(d)} öffnen"><span>${i}</span></button>`})}
@@ -213,11 +220,11 @@ function dayCal(M){const t=today();return calCells(M,(d,i)=>{
 /* --- habit detail page --- */
 function pHabit(){const x=S.habits.find(q=>q.id===UI.page.id);if(!x){UI.page=null;UI.stack=[];return vHabits()}
   const M=UI.calM||today().slice(0,7),wk=x.freq==='weekly',meta=[wk?`${x.target}× pro Woche`:(tgt(x)>1&&!x.labels.length?`${tgt(x)}× täglich`:'')||daysLabel(x)||'Täglich',x.time?x.time+' Uhr':''].filter(Boolean).join(' · ');
-  return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${x.id}">Bearbeiten</button></div>
+  return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${esc(x.id)}">Bearbeiten</button></div>
   <div class="phero"><span class="emo">${esc(x.emoji)}</span><h1>${esc(x.name)}</h1><span class="muted">${esc(meta)}</span></div>
   <div class="card glass"><div class="kpis"><div class="kpi"><b>${ICO.flame}${streak(x)}</b><span>${wk?'Wochen':'Tage'} Serie</span></div><div class="kpi"><b>${bestStreak(x)}</b><span>Beste Serie</span></div><div class="kpi"><b>${monthRate(x,M)}<small>%</small></b><span>${MN[+M.slice(5)-1]}</span></div></div></div>
   <div class="card glass stack" style="gap:16px">${monthNav(M,'calm')}${habitCal(x,M)}<span class="hint" style="text-align:center">${isPrayerH(x)?'Tippe auf einen Tag, um ihn zu öffnen.':'Tippe auf einen Tag, um ihn nachzutragen.'}</span></div>
-  <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${x.id}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${x.id}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
+  <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${esc(x.id)}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${esc(x.id)}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
 
 /* --- habit form page --- */
 const TPL=[
@@ -254,8 +261,8 @@ function todoSort(a,b){const da=a.due||'9999-99-99',dbb=b.due||'9999-99-99';if(d
 function todoRow(x,locked,noDate,page){const t=today(),m=[],p=x.prio||'n',late=!x.done&&x.due&&x.due<t;let r='';
   if(page){if(x.due&&!(noDate&&x.due===t))r=late?fmtShort(x.due).slice(4):x.due===t?'Heute':dayTitle(x.due);if(x.time)r+=(r?', ':'')+x.time}
   else{if(late)m.push('Überfällig seit '+fmtShort(x.due));else if(x.due&&(!noDate||x.due>t))m.push(x.due===t?'Heute':dayTitle(x.due));if(x.time)m.push(x.time+' Uhr')}
-  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${x.id}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${x.id}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
-    sa('sa-del','tdelq',`data-id="${x.id}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${x.id}"`,IC.edit,'Ändern'))}
+  return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${esc(x.id)}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
+    sa('sa-del','tdelq',`data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 // Aufgabe tippen, Enter – fertig. Auf Heute landet sie im gezeigten Tag, unter „Aufgaben“ entscheidet die Auswahl.
 const quickAdd=d=>`<div class="qadd"><button type="button" class="plus" data-a="qtodo" aria-label="Aufgabe hinzufügen">${ICO.plus}</button><input class="field" id="f-quick" data-quick="${d==null?'page':d||'heute'}" placeholder="Neue Aufgabe" aria-label="Neue Aufgabe" maxlength="120" autocomplete="off" enterkeyhint="done"></div>`;
 function addQuick(){const i=$('#f-quick');if(!i)return;const v=(i.value||'').trim();if(!v){i.focus();return}const m=i.dataset.quick,q=UI.qa,t=today();if(UI.prio&&UI.prio!==(m==='page'&&q.imp?'h':'n'))UI.prio=''; // sonst wäre die neue Aufgabe durch den Filter versteckt
@@ -289,7 +296,7 @@ function pTForm(){const f=UI.page,isNew=!f.id,t=today();
   <div class="list set flat"><label class="srow" for="t-due"><span class="sx">Datum</span><input class="tinput" type="date" id="t-due" data-ff="due" value="${esc(f.due||'')}" style="width:auto;min-width:120px"></label>
     <label class="srow" for="t-time"><span class="sx">Uhrzeit<small>Mit Datum erinnert Sabrly dich</small></span><input class="tinput" type="time" id="t-time" data-ff="time" value="${esc(f.time||'')}" style="width:auto;min-width:74px"><button type="button" class="nx" data-a="clr" data-t="t-time" aria-label="Uhrzeit entfernen">${ICO.x}</button></label></div>
   <div class="fgroup"><span class="label">Priorität</span><div class="seg">${['h','n','l'].map(p=>`<button type="button" class="${(f.prio||'n')===p?'on':''}" data-a="tprio" data-p="${p}" aria-pressed="${(f.prio||'n')===p}"><i class="pdot p-${p}"></i>${PR[p]}</button>`).join('')}</div></div>
-  ${isNew?'':`<button type="button" class="btn danger" data-a="tdelq" data-id="${f.id}">Aufgabe löschen</button>`}`}
+  ${isNew?'':`<button type="button" class="btn danger" data-a="tdelq" data-id="${esc(f.id)}">Aufgabe löschen</button>`}`}
 
 /* --- Tagesplan aus Text --- */
 const DAYMAP={mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
@@ -312,12 +319,15 @@ function home(){UI.page=null;UI.stack=[];render('enter')}
 function openDay(d){UI.tab='heute';UI.page=null;UI.stack=[];UI.sel=d===today()?null:d;render('enter');window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
-function lockedMsg(d){if(d>today()){toast('Abhaken geht erst an diesem Tag.');return true}return false}
-function setH(x,d,val){if(!x||lockedMsg(d))return;
+function lockedMsg(d,x){if(d>(x&&isPrayerH(x)?kalTag():today())){toast('Abhaken geht erst an diesem Tag.');return true}return false}
+// Nachgetragen vor dem Anlegen: Beginn vorziehen, beim Zurücknehmen wieder auf den ersten Tag mit Haken, höchstens das alte Datum
+function cAb(x,d,an){if(an){if(d<x.created){x.c0=x.c0||x.created;x.created=d;touch('state')}return}
+  if(!x.c0||d!==x.created)return;let e=addDays(d,1);while(e<x.c0&&!hv(x,e))e=addDays(e,1);x.created=e;if(e===x.c0)delete x.c0;touch('state')}
+function setH(x,d,val){if(!x||lockedMsg(d,x))return;
   const pb=isPrayerH(x)?labelsOf(hraw(x,d)).slice():null;
   if(pb){const lk=labelsOf(val).filter(i=>!pb.includes(i)).map(i=>prayerLock(d,i)).find(Boolean);if(lk){toast(lk);return}}
   const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
   if(!val||(Array.isArray(val)&&!val.length))delete e.h[x.id];else e.h[x.id]=val;
   if(pb)prayerSync(d,pb,labelsOf(val));
-  if(val&&d<x.created){x.created=d;touch('state')}touch(mkey(d));render()}
+  cAb(x,d,hv(x,d)>0);touch(mkey(d));render()}
 const H=id=>S.habits.find(x=>x.id===id);

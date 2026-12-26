@@ -97,6 +97,6 @@ const t0 = toFit(Date.UTC(2026, 10, 9, 17, 0, 0) / 1000);
   console.log(rep);
 }
 // 5) Schwärzen
-{ const r = G.gRedact({ activityId: 1, startLatitude: 51.1, endLongitude: 6.8, ownerDisplayName: 'x', ownerFullName: 'y', userProfileId: 5, deviceId: 9, locationName: 'Dormagen', summaryDTO: { startLatitude: 1, averageHR: 150, elevationGain: 12, accumulatedPower: 3 }, activityUUID: { uuid: 'u' }, splitSummaries: [{ maxLat: 1, distance: 5 }] });
+{ const r = G.gRedact({ activityId: 1, startLatitude: 12.3, endLongitude: 34.5, ownerDisplayName: 'x', ownerFullName: 'y', userProfileId: 5, deviceId: 9, locationName: 'Musterstadt', summaryDTO: { startLatitude: 1, averageHR: 150, elevationGain: 12, accumulatedPower: 3 }, activityUUID: { uuid: 'u' }, splitSummaries: [{ maxLat: 1, distance: 5 }] });
   ok('redact', JSON.stringify(r) === '{"activityId":1,"summaryDTO":{"averageHR":150,"elevationGain":12,"accumulatedPower":3},"splitSummaries":[{"distance":5}]}', JSON.stringify(r)); }
 console.log('PASS', pass, 'FAIL', fail); process.exitCode = fail ? 1 : 0;

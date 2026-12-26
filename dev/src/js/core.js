@@ -26,7 +26,6 @@ const IC={
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
   arch:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M4.5 10.5h15V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="9" y="12.5" width="6" height="2" rx="1" fill="#C47B52"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
-  back:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>'};
 
 /* ---------- state ---------- */
@@ -36,13 +35,18 @@ function defaultState(){const t=iso(new Date());return{v:3,
     {id:'h-beten',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:ALLDAYS.slice(),time:'',created:t,archived:false},
     {id:'h-lesen',name:'1 Seite lesen',emoji:'📚',freq:'daily',target:1,labels:[],days:ALLDAYS.slice(),time:'',created:t,archived:false}],
   todos:[],quotes:[],plan:{text:'',days:{}},training:null,settings:{dayStart:0,v2:true,userName:'',trackerName:'',nudge:{on:true,at:1200},sit:{on:true,txt:{}},prayer:{on:false,habit:'',city:null,travel:null,buf:30,notify:true,since:''}}}}
-function normHabit(h){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
-  return{id:h.id||'h-'+newId(),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
-    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:h.created||iso(new Date()),archived:!!h.archived}}
-function normTodo(x){x=x||{};return{id:x.id||'t-'+newId(),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:x.due||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+const nurText=v=>typeof v==='string'?v:'';
+const kennung=v=>typeof v==='string'||typeof v==='number'?String(v):'';
+const ohneId=(v,i)=>v+(i>=0?'x'+i:newId()); // fehlt in gespeicherten Daten eine Kennung: feste nach Platz in der Liste, damit zweimal Normalisieren dasselbe ergibt
+function normHabit(h,i){h=h||{};const days=Array.isArray(h.days)&&h.days.length?[...new Set(h.days.map(Number).filter(n=>n>=0&&n<7))].sort():ALLDAYS.slice();
+  return{id:kennung(h.id)||ohneId('h-',i),name:String(h.name||'Habit'),emoji:h.emoji||'✅',freq:h.freq==='weekly'?'weekly':'daily',target:Math.max(1,+h.target||1),
+    labels:Array.isArray(h.labels)?h.labels.map(String):[],days,time:validTime(h.time),created:nurText(h.created)||iso(new Date()),...(h.c0?{c0:String(h.c0)}:{}),archived:!!h.archived}}
+function normTodo(x,i){x=x||{};return{id:kennung(x.id)||ohneId('t-',i),title:String(x.title||''),prio:['h','n','l'].includes(x.prio)?x.prio:'n',due:nurText(x.due)||null,time:validTime(x.time),done:!!x.done,doneAt:x.doneAt||null,created:x.created||null}}
+// Tagesplan: {0–6: [{t: Uhrzeit, x: Text}]}
+function planRein(D){const o={};if(D&&typeof D==='object')for(const [k,L] of Object.entries(D))if(Array.isArray(L)){const M=L.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>x.t==null||typeof x.t==='string'?x:{...x,t:''});if(M.length)o[k]=M}return o}
 function normalize(s){s=clone(s)||{};const d=defaultState();
   const out={v:3,habits:Array.isArray(s.habits)?s.habits.map(normHabit):d.habits,todos:Array.isArray(s.todos)?s.todos.map(normTodo):[],
-    plan:{text:String(s.plan?.text||''),days:(s.plan&&typeof s.plan.days==='object'&&s.plan.days)||{}},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
+    plan:{text:String(s.plan?.text||''),days:planRein(s.plan?.days)},training:normTraining(s.training),settings:{...d.settings,...(s.settings||{})}};
   if(!s.settings||!s.settings.v2){out.settings.dayStart=0;out.settings.v2=true}
   const tb=out.settings.tabs;if(Array.isArray(tb))out.settings.tabs=tb.filter((t,i)=>typeof t==='string'&&/^[a-z]{1,20}$/.test(t)&&tb.indexOf(t)===i);else delete out.settings.tabs;
   out.settings.dayStart=Math.max(0,Math.min(6,+out.settings.dayStart||0));
@@ -50,7 +54,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
-  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map(q=>({id:q.id||'q-'+newId(),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
+  out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
   return out}
 // kurzer Satz, wenn alles geschafft ist (eigene Texte von früher bleiben gültig)
 const SIT_DEF={missed1:{def:''},missed2:{def:''},morning:{def:''},evening:{def:''},done:{def:'Alhamdulillah.'},best:{def:''}};
@@ -60,8 +64,8 @@ let S=defaultState(),LOGS={};
 const UI={qOff:{},qType:'satz',qDraft:{t:'',src:''},qa:{due:'',imp:false},tab:'heute',sel:null,showDone:false,showArch:false,statW:null,statM:null,calM:null,page:null,stack:[]};
 
 const NOW=()=>window.__now?window.__now():Date.now(); // __now: nur für Tests
-const today=()=>iso(new Date(NOW()-(S.settings.dayStart||0)*3600e3));
-const isFut=d=>d>today();
+const today=()=>{const n=new Date(NOW());return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getHours()<(S.settings.dayStart||0)?1:0)))}; // über die Wanduhr, stimmt auch bei Zeitumstellung
+const kalTag=()=>iso(new Date(NOW())); // Kalendertag: Gebete richten sich nach der Uhr, nicht nach dem Tagesbeginn
 const dayGet=d=>LOGS[mkey(d)]?.days?.[d]||null;
 function dayEnsure(d){const k=mkey(d);if(!LOGS[k]||typeof LOGS[k]!=='object')LOGS[k]={days:{}};if(!LOGS[k].days)LOGS[k].days={};if(!LOGS[k].days[d])LOGS[k].days[d]={};return LOGS[k].days[d]}
 const scheduled=(h,d)=>h.freq==='weekly'||!h.days||h.days.length>=7||h.days.includes(wd(d));
@@ -83,5 +87,7 @@ function bestStreak(h){const t=today();let best=0,cur=0;
 function dayScore(d){const a=active(d);const dl=a.filter(h=>h.freq==='daily');const L=dl.length?dl:a;if(!L.length)return 0;return L.reduce((s,h)=>s+frac(h,d),0)/L.length}
 const hasHabits=d=>active(d).length>0;
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
+  // Wochen-Habit: Anteil am Wochenziel. Eine Woche gehört zu dem Monat, in dem ihr Donnerstag liegt, die laufende zählt erst, wenn sie geschafft ist
+  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const c=Math.min(weekCount(h,ws,t),h.target);if(addDays(ws,6)>=t&&c<h.target)continue;el+=h.target;hit+=c}return el?Math.round(hit/el*100):0}
   for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
 

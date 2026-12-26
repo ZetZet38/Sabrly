@@ -16,7 +16,7 @@ function weekSlide(dir,st){
 /* ---------- swipe (habit + task rows, week strip) ---------- */
 let sw=null,openSw=null,swallowUntil=0;
 const actW=row=>row.querySelector('.swipe-actions').offsetWidth+8;
-function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(()=>{if(pendingRender&&!openSw&&!sw&&!editing())render()},360)}
+function closeSwipe(row){if(!row)return;row.classList.remove('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';if(openSw===row)openSw=null;if(pendingRender&&!openSw&&!sw)setTimeout(nachholen,360)}
 function openSwipe(row){if(openSw&&openSw!==row)closeSwipe(openSw);const w=actW(row);row.style.setProperty('--sw',w+'px');row.classList.add('open');const f=row.querySelector('.swipe-front'),a=row.querySelector('.swipe-actions');f.style.transition='';f.style.transform='';a.style.opacity='';openSw=row}
 document.addEventListener('pointerdown',e=>{
   if(openSw&&!openSw.contains(e.target)){closeSwipe(openSw);swallowUntil=Date.now()+250}
@@ -44,6 +44,13 @@ document.addEventListener('pointerup',endSwipe);
 document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')endSwipe(e);else sw=null});
 
 /* ---------- events ---------- */
+// Doppelt getippt: Der zweite Tipp an derselben Stelle zählt nur, wenn dort noch derselbe Knopf steht. Sonst träfe er, was inzwischen dort erschienen ist, etwa „Löschen“ auf der neuen Seite.
+// EINMAL: Hier löst auch derselbe Knopf nicht sofort noch einmal aus (Löschen nach Stelle in der Liste, „Nochmal tippen“).
+const EINMAL=new Set(['impdo','alogout','wtrenn','kpweg','kartdel','tresetup','wdel','wcancel','cexdel','daydel','rundel','pdel','bidel','erzdel']);
+let TIPP=null;
+function doppelt(el,e){if(!e.detail)return false;const n=Date.now(),a=el.dataset.a,s=[a,el.dataset.id,el.dataset.h].join('|'),T=TIPP;
+  if(T&&n-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<24&&(T.s!==s||EINMAL.has(a))){T.t=n;return true} // auch der dritte und vierte schnelle Tipp zählen nicht
+  TIPP={t:n,x:e.clientX,y:e.clientY,s};return false}
 document.addEventListener('click',e=>{
   if(Date.now()<swallowUntil&&!e.target.closest('.swipe-actions')){e.preventDefault();e.stopPropagation();return}
   const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
@@ -51,7 +58,7 @@ document.addEventListener('click',e=>{
   const row=el.closest('[data-swipe]');
   if(row&&row.classList.contains('open')&&!el.closest('.swipe-actions')){closeSwipe(row);return}
   const fn=ACT[el.dataset.a];if(!fn)return;
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();e.stopPropagation();if(doppelt(el,e))return;
   if(row&&el.closest('.swipe-actions'))closeSwipe(row);
   if(HAPTIC.has(el.dataset.a))haptic();
   try{const v=tickVor(el),voll=tagVoll();fn(el,e);tickNach(v);if(!voll&&tagVoll())setTimeout(feier,RM()?0:340)}catch(err){console.error(err);toast('Da ist etwas schiefgelaufen. Bitte nochmal versuchen.')}});
@@ -71,10 +78,9 @@ document.addEventListener('keydown',e=>{
 function commitField(el){const f=el.dataset.f,d=el.dataset.d;if(!f||!d)return null;
   const e=dayEnsure(d),v=el.value;
   if(f==='okay'){if(v)e.okay=v;else delete e.okay;const a=$('#note-add');if(a)a.hidden=!v&&!(Array.isArray(e.n)&&e.n.length)}
-  else if(f==='task'){const tk={text:v,done:!!(e.task&&e.task.done)};if(!v&&!tk.done)delete e.task;else e.task=tk}
   else return null;
   return mkey(d)}
-let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wPersist,400)};
+let wpT=null;const wPersistSoon=()=>{clearTimeout(wpT);wpT=setTimeout(wJetzt,400)},wJetzt=()=>{if(!wpT)return;clearTimeout(wpT);wpT=null;wPersist()}; // wJetzt: sofort sichern, wenn Sabrly in den Hintergrund geht
 function trInput(el,commit){const P=UI.page;
   if(el.dataset.wn&&UI.w){const x=UI.w.it[+el.dataset.i];if(/\n/.test(el.value))el.value=el.value.replace(/\s*\n\s*/g,' ');if(x)x.nt=String(el.value).slice(0,200);noteFit(el);wPersistSoon();return true}
   if(el.dataset.ws&&UI.w){const x=UI.w.it[+el.dataset.i],q=x&&x.sets[+el.dataset.j];if(q){const v=String(el.value).trim();q[el.dataset.ws]=v===''?null:el.dataset.ws==='k'?pnum(v):clampI(v,0,9999,null)}wPersistSoon();return true}
@@ -117,21 +123,32 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.pcu&&UI.page){UI.page.until=el.value;return}
   if(el.dataset.nat){const m=/^(\d\d):(\d\d)$/.exec(el.value);if(m){NUD().at=+m[1]*60+ +m[2];touch('state',150);render()}return}
   if(el.dataset.ff&&kF()){kF()[el.dataset.ff]=el.value;return}
+  if(el.dataset.note){addNote(el.dataset.d,el);return}
   if(!el.dataset.f)return;const k=commitField(el);if(k){touch(k,100);flashSaved(el.dataset.f)}});
 
 let toastT=null;
 function toast(m,undo){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?`<button type="button" class="undo" data-a="undo">Rückgängig</button>`:''}`;t._undo=undo||null;t.hidden=false;
   t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;t._undo=null},undo?3000:2200)}
-let lastDay=null;setInterval(()=>{const t=today()+(ernOn()&&eNacht()?'n':''); // auch um 6 Uhr: dann endet der Essenstag
-  if(lastDay&&t!==lastDay)renderIdle();lastDay=t},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT){clearTimeout(pnT);pnT=0;pnSync(true)}pzMelden(true)}else{renderIdle();wBald(300);pnBald(900);pnLink()}});
-window.addEventListener('pagehide',()=>{saveLocal();if(pendingKeys().length)flush()});
-window.addEventListener('online',()=>{if(USER&&cloudReady){wBald(800);pnBald(1500);if(pendingKeys().length)flush();else if(SYNC==='offline'||SYNC==='slow')setSync(outstanding?'saving':'cloud')}});
-window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&outstanding)setSync('offline')});
+// Neuer Tag? (auch um 6 Uhr: dann endet der Essenstag). Verglichen wird mit dem Tag, der gerade auf dem Schirm steht
+const tagJetzt=()=>today()+(ernOn()&&eNacht()?'n':'');
+function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
+setInterval(tagPruefen,60000);
+// Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
+let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
+/* Neue Fassung, während Sabrly im Speicher liegt: beim Zurückkommen höchstens einmal je Stunde nachsehen, dabei landet sie schon auf dem Handy.
+   Neu geladen wird erst beim nächsten Zurückkommen nach mindestens zehn Minuten, und nur, wenn nichts offen ist. */
+const FASSUNG=$('meta[name="fassung"]')?.content;let neuDa=0,neuT=NOW(),wegSeit=0; // neuDa: 1 = liegt bereit, 2 = lädt gerade
+async function neuSehen(){if(!FASSUNG||neuDa||NOW()-neuT<36e5)return;neuT=NOW();try{const r=await fetch('./'),m=r.ok&&/<meta name="fassung" content="(\w+)"/.exec(await r.text());if(m&&m[1]!==FASSUNG)neuDa=1}catch(e){}}
+const ruht=()=>!UI.w&&!UI.page&&!UI.kk&&!editing()&&!$('#sheet').innerHTML&&!$('#toast')._undo&&MODE!=='auth'&&!(USER&&(pendingKeys().length||outstanding))&&![...document.querySelectorAll(LOSE)].some(getippt);
+function neuLaden(){if(neuDa!==1||NOW()-wegSeit<6e5||!ruht())return false;neuDa=2;neuStart();return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wegSeit=NOW();wegTag=today();wJetzt();saveLocal();if(pendingKeys().length)flush();if(wT){clearTimeout(wT);wT=0;wSync(true)}if(pnT||pnRun||pnNr!==pnOk){clearTimeout(pnT);pnT=0;pnStill();pnSync(true)}pzMelden(true)}else{if(neuLaden())return;wEin=false;tagFrei();wiederDa();renderIdle();wBald(300);pnBald(900,0);pnLink();neuSehen()}});
+window.addEventListener('pagehide',()=>{wJetzt();saveLocal();if(pendingKeys().length)flush()});
+window.addEventListener('online',()=>{wiederDa();if(USER&&cloudReady){wBald(800);pnBald(1500,0);if(!pendingKeys().length&&(SYNC==='offline'||SYNC==='slow'))setSync(outstanding?'saving':'cloud')}});
+window.addEventListener('offline',()=>{if(USER&&(SYNC==='saving'||SYNC==='cloud')&&(outstanding||pendingKeys().length))setSync('offline')});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- links from the widget's "Sabrly öffnen": #aufgaben, #statistik, #heute, #mood ---------- */
 let LINK=null;
-function parseLink(){const h=decodeURIComponent((location.hash||'').slice(1)).trim();return h?h.split('=')[0]:null}
+function parseLink(){let h='';try{h=decodeURIComponent((location.hash||'').slice(1)).trim()}catch(e){}return h?h.split('=')[0]:null}
 function runLink(){
   if(!LINK)return;const k=LINK;LINK=null;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

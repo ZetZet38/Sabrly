@@ -33,7 +33,7 @@ await step('tagesaufgabe entfernt',async()=>{
 });
 await step('rueckblick',async()=>{
   {const card=q('#moodcard');ok('mood, sentence and notes in one card at the end',card&&card.closest('.sec').querySelector('h2').textContent==='Dein Tag'&&!!card.querySelector('.hero svg')&&card.querySelectorAll('.mood button').length===5&&card.contains(q('#f-okay'))&&card.contains(q('#f-note'))&&qa('#moodcard').length===1);
-   const secs=qa('#view > .blatt > .sec').map(x=>x.querySelector('h2')?.textContent);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
+   const secs=qa('#view > .blatt > .sec').map(x=>x.querySelector('h2')?.textContent).filter(Boolean);ok('order on Heute: Habits, Aufgaben, Tag',secs.indexOf('Habits')<secs.indexOf('Aufgaben')&&secs.indexOf('Aufgaben')<secs.indexOf('Dein Tag')&&secs[secs.length-1]==='Dein Tag'&&secs[0]==='Habits',secs.join(','))}
   ok('note field only after the sentence',q('#note-add').hidden);
   typeIn('#f-okay','Training war gut');await wait(400);ok('note field appears',!q('#note-add').hidden);
   {const w=q('.weekbar');ok('calendar bar: 7 days with ring, day ring',q('#view').firstElementChild===w&&w.querySelectorAll('.day .dc svg').length===7&&w.querySelector('.dring b').textContent===String(Math.round(dayScore(t)*100))&&w.querySelector('.day.sel').dataset.d===t,w&&w.textContent);
@@ -93,6 +93,7 @@ await step('archiv + undo, löschen + undo',async()=>{
 await step('habit detail + kalender',async()=>{
   click(`[data-a="hopen"][data-h="h-lesen"]`);
   ok('detail page',UI.page?.t==='habit'&&qa('[data-a="calday"]').length>0);
+  if(y.slice(0,7)!==t.slice(0,7)){UI.calM=y.slice(0,7);render()} // am Monatsersten liegt gestern im anderen Monat
   click(`[data-a="calday"][data-h="h-lesen"][data-d="${y}"]`);await wait(350);
   ok('yesterday marked',isDone(H('h-lesen'),y));
   ok('streak 2',streak(H('h-lesen'))===2,String(streak(H('h-lesen'))));
@@ -150,12 +151,12 @@ await step('zukunft',async()=>{
   ok('quick add on tomorrow lands on tomorrow',curSel()===tm&&S.todos.find(x=>x.title==='Arzt anrufen')?.due===tm);
   const row=qa('.todo').find(r=>r.textContent.includes('Arzt anrufen'));
   ok('future todo shown, check disabled',!!row&&row.querySelector('[data-a="tdone"]').disabled);
-  ACT.wk({dataset:{dir:1}});ok('week forward',curSel()===addDays(tm,7));
-  ACT.wk({dataset:{dir:1}});ok('two weeks forward',curSel()===addDays(tm,14));
+  weekSlide(1,null);ok('week forward',curSel()===addDays(tm,7));
+  weekSlide(1,null);ok('two weeks forward',curSel()===addDays(tm,14));
   click('.titlebar .txtbtn[data-a="sel"]');ok('back to today',curSel()===t&&UI.sel===null&&!q('.titlebar .txtbtn[data-a="sel"]'));
 });
 await step('vergangenheit',async()=>{
-  ACT.wk({dataset:{dir:-1}});ok('week back',curSel()===addDays(t,-7));
+  weekSlide(-1,null);ok('week back',curSel()===addDays(t,-7));
   ACT.sel({dataset:{d:y}});
   ok('yesterday shows its sentence',q('#f-okay').value==='War okay'&&q('h1').textContent==='Gestern');
   click(`[data-a="mood"][data-v="5"]`);await wait(300);
@@ -192,6 +193,7 @@ await step('statistik',async()=>{
   click('[data-a="statw"][data-dir="1"]');
   ok('no empty future weeks/months',q('[data-a="statw"][data-dir="1"]').disabled&&q('[data-a="statm"][data-dir="1"]').disabled);
   click('[data-a="statm"][data-dir="-1"]');ok('last month',UI.statM<t.slice(0,7));click('[data-a="statm"][data-dir="1"]');
+  if(!q(`.bcol[data-a="openday"][data-d="${y}"], .mcell[data-a="openday"][data-d="${y}"]`))click('[data-a="statm"][data-dir="-1"]'); // am Monatsersten liegt gestern im letzten Monat
   click(`.bcol[data-a="openday"][data-d="${y}"], .mcell[data-a="openday"][data-d="${y}"]`);
   ok('calendar opens day',UI.tab==='heute'&&curSel()===y&&q('#f-okay').value==='War okay');
   click(`[data-a="sel"][data-d="${t}"]`);
@@ -353,7 +355,7 @@ await step('altes Tageswerk-Backup',async()=>{
 });
 
 await step('gebet',async()=>{
-  const at=(h,m,off=0)=>()=>pdate(addDays(t,off)).getTime()+(h*60+m)*60000;
+  const at=(h,m,off=0)=>()=>pnAt(addDays(t,off),h*60+m);
   // Beten-Habit mit 5 Teilen, Testzeiten für gestern, heute, morgen
   let x=S.habits.find(h=>h.labels&&h.labels.length===5);
   if(!x){x={id:'h-bet',name:'Beten',emoji:'🤲',freq:'daily',target:5,labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],days:[0,1,2,3,4,5,6],time:'',created:addDays(t,-5),archived:false,order:-1};S.habits.unshift(x);touch('state')}
@@ -443,9 +445,9 @@ await step('gebet',async()=>{
   // Unterwegs + Einstellungen
   setg('sgebet');ok('Gebet settings show times',q('.ptimes')&&q('.ptimes').textContent.includes('05:00')&&q('.ptimes').textContent.includes('18:30'),q('.ptimes')&&q('.ptimes').textContent);
   click('[data-a="pbuf"][data-dir="5"]');ok('Asr buffer +5',PS().buf===35);click('[data-a="pbuf"][data-dir="-5"]');
-  ORTE=[{id:10977,name:'Dormagen',state:'Nordrhein-Westfalen',country:'Deutschland',lat:51.0968,lon:6.8317,n:'dormagen'},{id:11019,name:'Koln',state:'Nordrhein-Westfalen',country:'Deutschland',lat:50.93,lon:6.95,n:'koln'},{id:14833,name:'Tokyo',state:'Japonya',country:'Japan',lat:35.68,lon:139.69,n:'tokyo'}];
+  ORTE=[{id:10977,name:'Dresden',state:'Sachsen',country:'Deutschland',lat:51.05,lon:13.74,n:'dresden'},{id:11019,name:'Koln',state:'Nordrhein-Westfalen',country:'Deutschland',lat:50.93,lon:6.95,n:'koln'},{id:14833,name:'Tokyo',state:'Japonya',country:'Japan',lat:35.68,lon:139.69,n:'tokyo'}];
   click('[data-a="pcity"][data-m="travel"]');ok('travel page',UI.page&&UI.page.t==='pcity'&&!!q('#pc-until'));
-  typeIn('#pc-q','köl');ok('search with umlaut',q('#pc-list').textContent.includes('Koln')&&!q('#pc-list').textContent.includes('Dormagen'),q('#pc-list').textContent);
+  typeIn('#pc-q','köl');ok('search with umlaut',q('#pc-list').textContent.includes('Koln')&&!q('#pc-list').textContent.includes('Dresden'),q('#pc-list').textContent);
   typeIn('#pc-until',addDays(t,2));click('[data-a="pcset"][data-id="11019"]');await wait(800);
   ok('travel set',PS().travel&&PS().travel.id===11019&&PS().travel.until===addDays(t,2)&&UI.page?.t==='sgebet'&&cloud('state').settings.prayer.travel.id===11019);
   ok('travel used for its days, past days keep snapshot',cityFor(addDays(t,1)).id===11019&&cityFor(addDays(t,3)).id===99999&&pzFor(t)&&dayGet(t).pc===99999);
@@ -458,6 +460,28 @@ await step('gebet',async()=>{
   window.__now=at(13,0);UI.sel=null;click('#tab-heute');click('.hstats [data-a="gstat"]');ok('tap on Gebet opens the prayer statistics',UI.tab==='habits'&&!!q('#pstat'));
   window.__now=null;click('#tab-heute');
 });
+await step('Monatsquote eines Wochen-Habits',async()=>{const m=shiftMonth(t.slice(0,7),-1),ws0=addDays(weekStart(m+'-01'),-7),x=normHabit({id:'h-w3',name:'Dreimal',freq:'weekly',target:3,created:ws0}),L=[];S.habits.push(x);
+  for(let ws=ws0;ws<weekStart(t);ws=addDays(ws,7))for(const i of [0,2,4]){const d=addDays(ws,i),e=dayEnsure(d);e.h=e.h||{};e.h['h-w3']=1;L.push(d)}
+  ok('dreimal die Woche immer geschafft: 100 %',monthRate(x,m)===100,monthRate(x,m));L.forEach((d,i)=>{if(i%3===2)delete dayGet(d).h['h-w3']});ok('zwei von drei: 67 %',monthRate(x,m)===67,monthRate(x,m));
+  L.forEach(d=>delete dayGet(d).h['h-w3']);S.habits=S.habits.filter(h=>h!==x)});
+await step('Tageswechsel und Tagesbeginn',async()=>{
+  const t=today(),m=addDays(t,1),alt={ds:S.settings.dayStart,P:clone(S.settings.prayer),n:window.__now,h:S.habits.slice()},vis=h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});document.dispatchEvent(new Event('visibilitychange'))},um=(d,mi)=>{window.__now=()=>pnAt(d,mi)};
+  S.settings.dayStart=0;PS().on=false;const x=normHabit({id:'h-neu1',name:'Probe',created:t});S.habits=[x];const wer=()=>q('[data-h="h-neu1"][data-d]')?.dataset.d;
+  // App kurz vor Mitternacht geöffnet und offen gelassen
+  um(t,1439);UI.sel=null;click('#tab-heute');render();ok('vor Mitternacht der alte Tag',wer()===t);um(m,1);if(typeof tagPruefen==='function')tagPruefen();ok('nach Mitternacht zeigt die offene App den neuen Tag',wer()===m,wer());
+  // „Morgen“ angetippt, zwei Tage später aus dem Hintergrund
+  um(t,1300);UI.sel=m;render();vis(true);um(addDays(t,2),480);vis(false);ok('aus dem Hintergrund am neuen Tag: wieder Heute',!UI.sel&&wer()===addDays(t,2),wer());delete document.hidden;um(t,720);
+  // Anlegedatum: vorziehen beim Nachtragen, zurück beim Zurücknehmen
+  const a=addDays(t,-20),b=addDays(t,-9);setH(x,a,1);ok('nachgetragen: zählt ab da',x.created===a);setH(x,a,0);ok('zurückgenommen: wieder das alte Anlegedatum',x.created===t,x.created);setH(x,b,1);setH(x,a,1);setH(x,a,0);ok('bleibt beim nächsten nachgetragenen Tag',x.created===b&&normHabit(clone(x)).c0===t,x.created);setH(x,b,0);
+  // Tagesbeginn 6 Uhr, Fajr läuft seit 5: gehört zum neuen Kalendertag
+  const g=normHabit({id:'h-neu2',name:'Beten',labels:['Fajr','Dhuhr','Asr','Maghrib','Isha'],created:addDays(t,-3)}),T0='050007001200143017001830';S.habits=[g];PT[99998]={id:99998,name:'Nachtstadt',days:Object.fromEntries([-1,0,1,2].map(n=>[addDays(t,n),T0]))};PTL[99998]=1;Object.assign(PS(),{on:true,since:addDays(t,-1),city:{id:99998,name:'Nachtstadt'},travel:null});
+  S.settings.dayStart=6;um(m,330);UI.sel=null;render();const l=q('#pray .pyest[data-i="0"]');ok('Fajr vor dem Tagesbeginn steht auf der Karte',today()===t&&l?.dataset.d===m&&q('.pray-h .l b').textContent==='Fajr',q('#pray')?.innerText.replace(/\n/g,'|'));
+  const kr=()=>q('#pray .chip[data-i="0"]'),zuvor=JSON.stringify(dayGet(t));ok('der Kreis „Fajr“ meint dasselbe, nicht das von gestern',kr().dataset.d===m&&kr().classList.contains('now')&&!kr().classList.contains('on'),kr().outerHTML.slice(0,240));
+  click(kr());ok('ein Tipp darauf hakt das laufende ab',JSON.stringify(dayGet(m)?.h?.['h-neu2'])==='[0]'&&JSON.stringify(dayGet(t))===zuvor&&kr().classList.contains('on'),[dayGet(m),dayGet(t)]);click(kr());ok('das Blatt dazu sagt „Heute“',/Fajr\s*Heute · um 05:30/.test(q('#sheet')?.textContent||''),q('#sheet')?.textContent.slice(0,60));sheet('');openPTime(m,0);ok('die Seite für die Uhrzeit auch',/Heute · /.test(q('#view').textContent)&&!/Morgen/.test(q('#view').textContent),q('#view').textContent.slice(0,120));UI.page=null;UI.stack=[];render();setH(H('h-neu2'),m,[]);{const e=dayGet(m);if(e&&e.pt)delete e.pt[0]}render();
+  if(l)click(q('#pray .pyest[data-i="0"]')||l);ok('… und zählt mit seiner Uhrzeit',JSON.stringify(dayGet(m)?.h?.['h-neu2'])==='[0]'&&dayGet(m).pt[0]===330,dayGet(m)&&JSON.stringify(dayGet(m)));
+  ok('… danach steht das nächste Gebet da',/Dhuhr/.test(q('.pray-h').textContent)&&!q('#pray .pyest[data-i="0"]'),q('.pray-h').textContent);
+  setH(H('h-neu2'),addDays(t,2),[0]);ok('übermorgen bleibt gesperrt',!dayGet(addDays(t,2))?.h?.['h-neu2']);
+  for(const d of [t,m,a,b]){const e=dayGet(d);if(e?.h){delete e.h['h-neu1'];delete e.h['h-neu2']}if(d===m&&e){delete e.pt;delete e.pz;delete e.pc}touch(mkey(d))}S.habits=alt.h;S.settings.dayStart=alt.ds;S.settings.prayer=alt.P;window.__now=alt.n;touch('state');UI.sel=null;render();await wait(300)});
 await step('Farben, hell und dunkel',async()=>{
   const H=document.documentElement,bg=()=>getComputedStyle(q('.grund')).backgroundColor;UI.page=null;UI.stack=[];UI.sel=null;
   for(const [tab,tone] of [['heute','gruen'],['habits','pflaume'],['training','rot'],['aufgaben','blau']]){click('#tab-'+tab);ok('tone '+tab,H.dataset.tone===tone&&document.querySelector('meta[name=theme-color]').content===TONE[tone],H.dataset.tone)}
@@ -514,7 +538,7 @@ await step('Abhaken und „Alles geschafft“',async()=>{
   localStorage.removeItem('sabrly-voll');click('#tab-aufgaben');TIP=[200,400];feier();await wait(300);ok('on another page the colour goes back into the point',!!F());FEIER.ende();await wait(520);ok('… and is gone',!F()&&!FEIER&&!AUFZUG);
   click('#tab-heute');document.documentElement.dataset.motion='aus';localStorage.removeItem('sabrly-voll');B().click();B().click();await wait(100);ok('animations off: no celebration, no drawn tick',!F()&&fr()===0&&tagVoll());setMotion();
   S.todos.push(normTodo({id:'t-weg',title:'Weg damit',prio:'n',due:null,done:false,created:t}));click('#tab-aufgaben');click('[data-a="tdone"][data-id="t-weg"]');const td=q('.check[data-id="t-weg"]');
-  ok('task page: tick is seen before the row leaves',S.todos.find(q=>q.id==='t-weg').done&&!!td&&td.classList.contains('frisch'));await wait(800);ok('then the row is gone',!q('.check[data-id="t-weg"]'));
+  ok('task page: tick is seen before the row leaves',S.todos.find(q=>q.id==='t-weg').done&&!!td&&td.classList.contains('frisch'));await wait(1500);ok('then the row is gone',!q('.check[data-id="t-weg"]'));
   {const alt=S.todos,ws=weekStart(t),E=(id,d)=>normTodo({id,title:id,prio:'n',due:null,done:true,doneAt:d,created:d});S.todos=[E('heute',t),E('uralt',addDays(t,-40)),E('vorwoche',addDays(ws,-1)),E('monat',t.slice(0,8)+'01')];UI.showDone=false;UI.doneM='';render();click('[data-a="togdone"]');const da=()=>qa('#tdone .todo').map(e=>e.querySelector('b').textContent),soll=f=>S.todos.filter(x=>x.done&&x.doneAt>=f).map(x=>x.id).sort().join();
     ok('done tasks: this week only',da().sort().join()===soll(ws),da());click('[data-a="donem"][data-v="1"]');ok('or this month, never older',da().sort().join()===soll(t.slice(0,8)+'01')&&!da().includes('uralt'),da());S.todos=alt;UI.showDone=false;UI.doneM='';render()}
   S.todos=S.todos.filter(x=>x.id!=='t-weg');LOGS[mkey(t)].days[t]=JSON.parse(keep);localStorage.removeItem('sabrly-voll');click('#tab-heute');

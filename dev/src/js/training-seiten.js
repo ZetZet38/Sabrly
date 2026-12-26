@@ -1,5 +1,6 @@
 /* ---------- Seiten: Übungen ---------- */
-function infoSheet(e){const D=EXD(e),url=D.vid||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
+const vidUrl=v=>!v||/^https?:\/\//i.test(v)?v||'':'https://'+v; // ohne https:// eingetragen: ergänzen, damit der Link ins Netz führt und nirgends sonst
+function infoSheet(e){const D=EXD(e),url=vidUrl(D.vid)||'https://www.youtube.com/results?search_query='+encodeURIComponent(D.n+' richtige Ausführung');
   sheet(`<h3>${esc(D.n)}</h3>${D.tp&&D.tp.length?`<span class="label">So geht's</span><ul>${D.tp.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
     ${D.er?`<span class="label">Typischer Fehler</span><span style="font-size:14.5px">${esc(D.er)}</span>`:''}
     <span class="label">Muskeln</span><span class="hint" style="font-size:14px">${Object.keys(D.m||{}).join(', ')||'–'}</span>
@@ -60,10 +61,13 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='wadd'&&UI.w){UI.w.it.push(wItemFromBlock(exNeu(e,{id:'w-'+newId()})));wPersist();render();wZeig(UI.w.it.length-1);if(!wFrei(UI.w))toast(exDaTxt(e,'für heute hinzugefügt'))}}
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
 // Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
-function swapTo(x,e,perm){const L=lastFor(x.b,e),b=blockOf(UI.w.day,x.b),z=b&&b.e===e?b:exStand(e,x.b);x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
+// Andere Übung an dieser Stelle. Im laufenden Training mit frischen Sätzen, „Rückgängig“ holt schon Abgehaktes zurück. Beim Bearbeiten eines gespeicherten Trainings bleiben die Sätze, wie sie eingetragen sind
+function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
   if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
-  x.sets.forEach((s,j)=>{s.done=false;delete s.q;const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;s.k=src?src.k:null;s.r=src?src.r:x.lo});
-  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=x.sets.map(s=>({k:s.k,r:s.r}));x.orig=e;x.sw=false;touch('state')}else if(wFrei(UI.w)){x.orig=e;x.sw=false}wPersist();toast(perm&&b?'Im Plan dauerhaft ersetzt':wFrei(UI.w)?'Getauscht':'Für heute getauscht')}
+  const P=x.sets.filter(s=>!s.w).map((s,j)=>{const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;return {k:src?src.k:null,r:src?src.r:x.lo}});
+  if(!W.edit)x.sets.forEach((s,j)=>{s.done=false;delete s.q;Object.assign(s,P[j])});
+  if(perm&&b){b.e=e;b.note=x.note;b.lo=x.lo;b.hi=x.hi;if(!x.ss)b.rest=x.rest;b.p=P;x.orig=e;x.sw=false;touch('state')}else if(wFrei(W)){x.orig=e;x.sw=false}wPersist();
+  toast(perm&&b?'Im Plan dauerhaft ersetzt':wFrei(W)||W.edit?'Getauscht':'Für heute getauscht',alt?()=>{const i=UI.w===W?W.it.indexOf(x):-1;if(i<0)return;W.it[i]=alt;const B=altB&&blockOf(W.day,alt.b);if(B){Object.assign(B,altB);touch('state')}wPersist();render()}:null)}
 // eigene Übung anlegen/bearbeiten
 function pCex(){const f=UI.page,d=f.x;
   return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Abbrechen</button><h2>${f.id?'Übung bearbeiten':'Eigene Übung'}</h2><button type="button" class="r txtbtn pri" data-a="cexsave">Sichern</button></div>
@@ -139,7 +143,7 @@ function pPlan(){const ws=UI.page.ws,t=today(),tw=weekStart(t),w=wkOf(ws)||{d:{}
 
 /* ---------- Seite: Einstellungen Training ---------- */
 function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'),ar=trHabit('run');
-  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${h.id}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
+  const opt=(cur,auto)=>`<option value=""${!cur?' selected':''}>Automatisch</option><option value="-"${cur==='-'?' selected':''}>Keiner</option>${hs.map(h=>`<option value="${esc(h.id)}"${cur===h.id?' selected':''}>${esc(h.name)}</option>`).join('')}`;
   return `${topbar('Training')}
   <section class="sec"><h2>Automatisch abhaken</h2><div class="list set flat">
     <label class="srow" for="ts-h"><span class="sx">Nach Kraft${!T.habit?`<small>${ah?esc(ah.name):'Kein passender Habit'}</small>`:''}</span><select class="tinput" id="ts-h" data-ts="habit">${opt(T.habit,T.habit?null:ah)}</select></label>
@@ -155,5 +159,6 @@ function pTSet(){const T=TR(),hs=S.habits.filter(h=>!h.archived),ah=trHabit('tr'
 function gAgo(iso){const t=Date.parse(iso||'');if(!t)return '';const m=Math.round((NOW()-t)/60000);return m<2?'gerade eben':m<60?`vor ${m} min`:m<60*24?`vor ${Math.round(m/60)} h`:`vor ${Math.round(m/1440)} Tagen`}
 function gSetCard(){const G=GST,how='In Scriptable Sabrly öffnen, dann „Garmin“';if(!G)return '';
   if(G.err==='key')return `<section class="sec"><h2>Garmin</h2><div class="card glass stack" style="gap:6px"><b style="color:var(--crit)">Schlüssel abgelaufen</b><span class="hint">In Garmin Connect einen neuen erstellen. ${how} und „Schlüssel ersetzen“.</span></div></section>`;
-  return `<section class="sec"><h2>Garmin</h2><div class="card glass stack" style="gap:8px"><b>Verbunden${G.at?' · geprüft '+esc(gAgo(G.at)):''}</b>${Array.isArray(G.last)&&G.last.length?`<div class="glast">${G.last.slice(0,4).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<span class="hint">Neue Läufe und Trainings kommen von selbst. Sofort abrufen: ${how}.</span></div></section>`}
+  if(G.err==='net')return `<section class="sec"><h2>Garmin</h2><div class="card glass stack" style="gap:6px"><b>Garmin antwortet nicht</b><span class="hint">Zuletzt abgerufen ${esc(gAgo(G.at))}. Sobald es wieder geht, kommt alles nach.</span></div></section>`;
+  return `<section class="sec"><h2>Garmin</h2><div class="card glass stack" style="gap:8px"><b>Verbunden${G.at?' · geprüft '+esc(gAgo(G.at)):''}</b>${Array.isArray(G.last)&&G.last.length?`<div class="glast">${G.last.slice(0,4).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<span class="hint">${G.err==='teil'?'Noch nicht alles übernommen, der nächste Abruf versucht es wieder.':'Neue Läufe und Trainings kommen von selbst.'} Sofort abrufen: ${how}.</span></div></section>`}
 

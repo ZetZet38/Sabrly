@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const NACHT = new Date().getHours() >= 23;
 (async () => {
   const b = await chromium.launch(); const base = 'http://127.0.0.1:' + (process.env.PORT || 8765) + '/';
-  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
+  const pages = [['web_train.html', 90000], ['web_run.html', 180000], ['web_ern.html', 60000], ['web_wid.html', 60000], ['web_kal.html', 60000], ['web_bed.html', 30000], ['web_mit.html', 60000], ['web_auth.html', 30000], ['web_nocfg.html', 20000], ['web_nav_aufgaben.html#aufgaben', 20000], ['web_nav_statistik.html#statistik', 20000], ['web_nav_heute.html#mood', 20000]]
     .filter(([p]) => !process.argv[2] || p.includes(process.argv[2]));
   let fails = 0, total = 0;
   // web_run wartet viel und rechnet wenig: Die Prüfungen am Bild (rand, zug, start) laufen daneben, sobald die übrigen Seiten fertig sind
@@ -70,8 +70,28 @@ const NACHT = new Date().getHours() >= 23;
     // Darstellung folgt dem Handy, solange „Automatisch“ gewählt ist
     for (const c of ['dark', 'light', 'dark']) { await pg.emulateMedia({ colorScheme: c }); await pg.waitForTimeout(60); const got = await pg.evaluate(() => document.documentElement.dataset.theme); if (got !== c) bad.push(`Darstellung ${got} statt ${c}`); }
     await pg.evaluate(() => { localStorage.setItem('sabrly-theme', 'light'); setTheme(); }); if (await pg.evaluate(() => document.documentElement.dataset.theme) !== 'light') bad.push('Hell von Hand greift nicht');
+    // Kleinster Schirm (iPhone SE der ersten Reihe oder Anzeigezoom „Größerer Text“), übliches Android und iPhone: nichts ragt heraus, nichts liegt übereinander, die Uhr im Training ist immer ganz zu sehen
+    for (const [w, h] of [[320, 568], [360, 740], [390, 844]]) { await pg.setViewportSize({ width: w, height: h }); bad.push(...(await pg.evaluate(async () => {
+      const out = [], raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), B = innerWidth, $$ = s => [...document.querySelectorAll(s)], t = today(), text = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect() };
+      const pruef = n => { if (document.documentElement.scrollWidth > screen.width || document.documentElement.scrollWidth > B) out.push(`${n}: ${document.documentElement.scrollWidth} px breit`);
+        // Felder unter 16 px: iOS zoomt beim Antippen hinein und bleibt gezoomt
+        const k = $$('input,select,textarea').filter(e => !['checkbox', 'radio', 'file', 'range'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16); if (k.length) out.push(`${n}: Feld mit ${getComputedStyle(k[0]).fontSize} (${k[0].id || k[0].className || JSON.stringify(k[0].dataset)})`);
+        for (const e of $$('.card .tmini')) { const c = e.closest('.card'), r = c.getBoundingClientRect().right - parseFloat(getComputedStyle(c).paddingRight), x = e.getBoundingClientRect().right; if (x > r + 1) { out.push(`${n}: Feld „${e.textContent.trim()}“ ragt ${Math.round(x - r)} px über den Rand der Karte`); break } } };
+      S.settings.userName = 'Maximiliane'; S.settings.prayer = { ...PDEF, on: true, habit: S.habits[0].id }; Object.assign(S.habits[0], { target: 5, freq: 'daily', labels: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] });
+      S.training = normTraining({ days: tplDays(TPLS[0]) }); const D = S.training.days[2] || S.training.days[0]; D.name = 'Ganzkörper Donnerstag'; D.sub = 'Brust und Schultern'; S.training.weeks = { [weekStart(t)]: { d: { [wd(t)]: [D.id] } } };
+      const ex = S.training.days.flatMap(d => d.blocks).find(b => b.k === 'ex'), bl = clone(ex); bl.p = [{ k: 102.5, r: 10 }, { k: 97.5, r: 11 }, { k: 95, r: 12 }];
+      for (const x of ['heute', 'kalender', 'habits', 'essen', 'training', 'aufgaben']) { UI.page = null; UI.stack = []; UI.tab = x; render(); await raf(); pruef(x);
+        if (x === 'heute') { const Z = $$('.hstats button'); if (Z.length < 2) out.push('Dein Tag fehlt'); for (const z of Z) if (text(z.querySelector('.lb').firstChild).right > z.querySelector('.v').getBoundingClientRect().left) out.push('Dein Tag: Zahl liegt auf „' + z.querySelector('.lb').firstChild.textContent + '“') } }
+      for (const [x, p] of [['blk', { day: D.id, i: 0, b: bl }], ['blk', { day: D.id, i: null, b: newEmom() }], ['dayed', { id: D.id }], ['plan', { ws: weekStart(t) }], ['run', { od: null, r: runDraft(t, 'iv') }], ['tset'], ['habit', { id: S.habits[0].id }], ['tform', { id: null, title: '', prio: 'n', due: t, time: '09:30' }], ['mehr'], ['sgebet'], ['skal'], ['eziele', eZForm()], ['ein', { d: t, m: 'f', q: '', tab: 'z' }], ['efood', eForm({}, { d: t, m: 'f' })]]) { UI.tab = 'training'; UI.stack = []; UI.page = { t: x, ...p }; render(); await raf(); pruef(x) }
+      for (const f of [{ t: 'kwahl', d: t }, { t: 'kzeit', d: t, z: t, w: '-u' }, { t: 'kev', id: 'e-1', n: 'Zahnarzt', d: t, z: t, v: '09:30', b: '10:15', w: '60', r: '', c: 'p' }, { t: 'kart', art: 's', id: 'F', ...KAL.a.F }, { t: 'wasser', d: t, q: '' }, { t: 'wset', on: 1, ml: '250', z: '' }]) { UI.page = null; UI.tab = 'kalender'; render(); fenster({ ...f }); await raf(); pruef('Fenster ' + f.t); fenZu(1) }
+      UI.tab = 'training'; UI.page = null; render(); wStart(D.id, t); UI.w.st = NOW() - 4e6; UI.w.er = 99; sheet(''); FEN && fenZu(1); render(); await raf(); pruef('Trainingsmodus'); const u = document.querySelector('#wtime'), k = document.querySelector('.ptopbar h2').getBoundingClientRect(), z = text(u); if (z.right > k.right + 1 || z.left < k.left - 1 || !z.width) out.push(`Trainingsmodus: Uhr ${Math.round(z.left)}–${Math.round(z.right)} liegt außerhalb der Kopfzeile ${Math.round(k.left)}–${Math.round(k.right)}`); wClear(); UI.page = null; render();
+      return out })).map(x => w + ' px, ' + x)) }
     total += 1; fails += bad.length ? 1 : 0; console.log('iPhone-Rand 1 tests ' + (bad.length ? 1 : 0) + ' fail' + bad.map(x => '\n    FAIL ' + x).join('')); await ctx.close();
   }
+  // ohne Netz, schwaches Netz, zwei Geräte, Speicher voll: nichts geht verloren
+  if (!process.argv[2] || 'netz'.includes(process.argv[2])) { const r = await require('./netz.js')(b, base); total += r.zahl; fails += r.bad.length; console.log(`Netz und zwei Geräte ${r.zahl} tests ${r.bad.length} fail` + r.bad.map(x => '\n    FAIL ' + x).join('')); }
+  // Start über den Service Worker: ohne Netz, schwaches Netz, neue Version
+  if (!process.argv[2] || 'worker'.includes(process.argv[2])) { const r = await require('./worker.js')(b); total += r.zahl; fails += r.bad.length; console.log(`Service Worker ${r.zahl} tests ${r.bad.length} fail` + r.bad.map(x => '\n    FAIL ' + x).join('')); }
   // Trainingsblatt mit dem Finger: ganz oben oder am Kopf herunterziehen verkleinert, sonst wird gescrollt; Leiste hochwischen führt zurück
   if (!process.argv[2] || 'zug'.includes(process.argv[2])) {
     const bad = []; await Promise.all(['', 'aus'].map(async m => {

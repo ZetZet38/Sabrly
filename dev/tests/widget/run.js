@@ -44,7 +44,7 @@ function makeEnv(opts) {
     presentAccessoryCircular() { presented = 'accessoryCircular'; }, presentAccessoryRectangular() { presented = 'accessoryRectangular'; }, presentAccessoryInline() { presented = 'accessoryInline'; } });
   env.ListWidget = function () { return listWidget(); };
   env.Keychain = strict('Keychain', { contains: k => keychain.has(k), get: k => { if (!keychain.has(k)) throw new Error('Keychain.get ohne Wert ' + k); return keychain.get(k); }, set: (k, v) => { if (typeof v !== 'string') throw new Error('Keychain.set braucht String: ' + k); keychain.set(k, v); }, remove: k => keychain.delete(k) });
-  const fmObj = strict('FileManager', { documentsDirectory: () => '/docs', joinPath: (a, b) => a + '/' + b, fileExists: p => files.has(p), readString: p => files.get(p), writeString: (p, s) => files.set(p, s), remove: p => files.delete(p) });
+  const fmObj = strict('FileManager', { documentsDirectory: () => '/docs', joinPath: (a, b) => a + '/' + b, fileExists: p => files.has(p), readString: p => files.get(p), writeString: (p, s) => files.set(p, s), remove: p => files.delete(p), listContents: d => [...files.keys()].filter(p => p.startsWith(d + '/')).map(p => p.slice(d.length + 1)) });
   env.FileManager = strict('FileManagerStatic', { local: () => fmObj, iCloud: () => fmObj });
   const alerts = opts.alerts || []; const shownAlerts = [];
   env.Alert = function () { const st = { title: '', message: '', fields: [], actions: [] };
@@ -59,7 +59,7 @@ function makeEnv(opts) {
     return strict('Request', r); };
   env.config = strict('config', { runsInWidget: !!opts.inWidget, runsInAccessoryWidget: !!opts.inAccessory, runsInApp: !opts.inWidget && !opts.inAccessory, runsWithSiri: !!opts.siri, runsInActionExtension: false, runsInNotification: false, runsFromHomeScreen: false, widgetFamily: opts.family || null });
   env.args = strict('args', { widgetParameter: opts.param == null ? null : opts.param, queryParameters: opts.query || {}, shortcutParameter: opts.sp === undefined ? null : opts.sp, plainTexts: opts.texts || [], notification: opts.notification || null });
-  if (opts.now) { const NOW = opts.now; env.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }; }
+  if (opts.now) { const NOW = () => typeof opts.now === 'function' ? opts.now() : opts.now; env.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW()); } static now() { return NOW(); } }; } // als Funktion läuft die Uhr im Test weiter
   const notifs = opts.notifs || [], removed = opts.removed || [];
   env.Notification = class { constructor() { Object.assign(this, { identifier: null, title: '', body: '', subtitle: '', threadIdentifier: '', sound: null, userInfo: {}, openURL: null, scriptName: '', _at: null, _actions: [] }); return strict('Notification', this); }
     setTriggerDate(d) { if (!(d instanceof Date) || isNaN(d)) throw new Error('setTriggerDate braucht Date'); this._at = d.getTime(); }
@@ -140,7 +140,7 @@ const loggedIn = [['sabrly.refresh', 'RT1'], ['sabrly.uid', 'u1'], ['sabrly.emai
     ok('login stores token, not password', ctx.keychain.get('sabrly.refresh') === 'RT1' && ![...ctx.keychain.values()].includes('geheim1'));
     ok('login opens the menu', ctx.shownAlerts.join('|') === 'Bei Sabrly anmelden|Sabrly', ctx.shownAlerts.join('|'));
   });
-  await run('app logout', { keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached]], route: goodRoute, alerts: [{ index: 2 }, { index: 0 }] }, ctx => ok('logout clears', !ctx.keychain.has('sabrly.refresh') && !ctx.files.has('/docs/sabrly-widget-data.json')));
+  await run('app logout', { keychain: loggedIn, files: [['/docs/sabrly-widget-data.json', cached], ['/docs/sabrly-garmin.json', '{}'], ['/docs/sabrly-pt-10000.json', '{}'], ['/docs/sabrly-sync.json', '{}'], ['/docs/sabrly-widget-code.js', '// SABRLY_WIDGET'], ['/docs/anderes.json', '{}']], route: goodRoute, alerts: [{ index: 2 }, { index: 0 }] }, ctx => ok('logout clears', !ctx.keychain.has('sabrly.refresh') && [...ctx.files.keys()].sort().join() === '/docs/anderes.json,/docs/sabrly-widget-code.js', [...ctx.files.keys()].join()));
   // loader: downloads, caches, runs; offline falls back to cache
   const lcode = fs.readFileSync(LOADER, 'utf8');
   const loaderRoute = async r => r.url.startsWith('https://zetzet38.github.io/Sabrly/widget/sabrly-widget.js') ? { status: 200, text: code } : goodRoute(r);

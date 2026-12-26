@@ -15,18 +15,18 @@ const TR=()=>S.training;
 const EXD=id=>(TR()&&TR().ex&&TR().ex[id])||LIB[id]||{n:'Übung',t:'kg',m:{},i:2.5,tp:[],er:'',al:[]};
 const TDAY=id=>(TR()&&TR().days.find(x=>x.id===id))||null;
 const ICTR=ICO.gym;
-function normBlock(b){b=b&&typeof b==='object'?b:{};
+function normBlock(b,i){b=b&&typeof b==='object'?b:{};
   if(b.k==='emom'){const it=(Array.isArray(b.it)?b.it:[]).filter(x=>x&&x.e).slice(0,6).map(x=>({e:String(x.e),r:clampI(x.r,1,200,6),k:pnum(x.k)||0}));
-    return {k:'emom',id:String(b.id||'b-'+newId()),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
+    return {k:'emom',id:String(b.id||ohneId('b-',i)),v:clampI(b.v,10,900,60),n:clampI(b.n,1,60,10),it:it.length?it:[{e:'chinup',r:6,k:0}],note:String(b.note||'').slice(0,140)}}
   const p=(Array.isArray(b.p)?b.p:[]).filter(x=>x&&typeof x==='object').slice(0,12).map(x=>({k:x.k==null||x.k===''?null:pnum(x.k),r:clampI(x.r,0,999,8)}));
   const lo=clampI(b.lo,1,999,8);
-  return {k:'ex',id:String(b.id||'b-'+newId()),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
+  return {k:'ex',id:String(b.id||ohneId('b-',i)),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
 function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k of MUS)if(+v.m[k]>0)m[k]=Math.min(1,+v.m[k]);if(+v.m.Arme>0&&!m.Bizeps&&!m.Trizeps){m.Bizeps=m.Trizeps=Math.min(1,+v.m.Arme)}}
   return {n:String(v.n||'Übung').slice(0,40),t:['kg','bw','time'].includes(v.t)?v.t:'kg',sd:v.sd?1:0,du:v.du?1:0,m,i:pnum(v.i)||2.5,tp:(Array.isArray(v.tp)?v.tp:[]).map(String).filter(Boolean).slice(0,6),er:String(v.er||'').slice(0,200),vid:String(v.vid||'').slice(0,300),al:(Array.isArray(v.al)?v.al:[]).map(String).slice(0,6),own:1,id}}
 function normTraining(t){if(!t||typeof t!=='object')return null;
-  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map(d=>({id:String(d.id||'d-'+newId()),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
+  const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
-  const weeks={},old=addDays(weekStart(iso(new Date())),-7*20);
+  const weeks={},old=addDays(weekStart(iso(new Date(NOW()))),-7*20);
   if(t.weeks&&typeof t.weeks==='object')for(const [k,v] of Object.entries(t.weeks)){if(!/^\d{4}-\d\d-\d\d$/.test(k)||k<old||!v||typeof v!=='object')continue;
     const d={},s={};for(let i=0;i<7;i++){const a=v.d&&v.d[i];if(Array.isArray(a)&&a.length)d[i]=a.map(String).slice(0,4);const sh=v.s&&v.s[i];if(['F','S','N'].includes(sh))s[i]=sh}
     weeks[k]={d,s}}
@@ -62,17 +62,17 @@ const runsOf=d=>{const a=dayGet(d)?.run;return Array.isArray(a)?a:[]};
 /* ---------- Garmin: Werte von der Uhr (das Sabrly-Widget in Scriptable übernimmt sie) ---------- */
 var GST=null; // Status-Dokument „garmin“: {at,err,n,last}
 const gaOf=d=>{const a=dayGet(d)?.ga;return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&x.id):[]};
-// Garmin-Krafttraining den Sabrly-Sessions zuordnen: nächste Startzeit (≤ 3 h), bei je einer immer
+// Garmin-Krafttraining den Sabrly-Sessions zuordnen: nächste Startzeit (≤ 3 h). Bei einem nachgetragenen Training ist die Uhrzeit geschätzt: Gibt es je eins, gehören sie zusammen.
 function gaPair(d){const ses=sessOf(d).slice().sort((a,b)=>(a.st||0)-(b.st||0)),G=gaOf(d).filter(x=>x.k==='str'),m=new Map(),used=new Set(),one=ses.length===1&&G.length===1;
   for(const s of ses){let best=null,bd=Infinity;for(const g of G){if(used.has(g.id))continue;const dd=g.ts&&s.st?Math.abs(g.ts-s.st):0;if(dd<bd){bd=dd;best=g}}
-    if(best&&(bd<=3*3600e3||one)){m.set(s.id,best);used.add(best.id)}}
+    if(best&&(bd<=3*3600e3||(one&&s.lt))){m.set(s.id,best);used.add(best.id)}}
   return {bySess:m,free:gaOf(d).filter(x=>!used.has(x.id))}}
 const GTEL={RECOVERY:'Erholung',BASE:'Grundlage',AEROBIC_BASE:'Grundlage',TEMPO:'Tempo',LACTATE_THRESHOLD:'Laktatschwelle',THRESHOLD:'Schwelle',VO2MAX:'VO2max',ANAEROBIC_CAPACITY:'anaerobe Kapazität',SPEED:'Schnelligkeit',SPRINT:'Sprint',NO_BENEFIT:'kein Effekt'};
 const gLbl=l=>l?(GTEL[l]||String(l).toLowerCase().replace(/_/g,' ')):'';
 const ZC=['var(--faint)','var(--c-b)','var(--c-g)','var(--c-o)','var(--c-r)'];
-const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${zb[i]+1}–${zb[i+1]}`:'';
+const zRange=(zb,i)=>zb&&zb[i]!=null&&zb[i+1]!=null?`${+zb[i]+1}–${+zb[i+1]}`:'';
 function zoneBar(z,zb){if(!Array.isArray(z))return '';const tot=z.reduce((a,b)=>a+(+b||0),0);if(!tot)return '';
-  return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>v?`<i style="flex:${v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
+  return `<div class="gz" role="img" aria-label="Zeit in Pulszonen">${z.map((v,i)=>+v?`<i style="flex:${+v};background:${ZC[i]}"></i>`:'').join('')}</div><div class="gzl">${z.map((v,i)=>`<span><b style="color:${ZC[i]}">Z${i+1}</b> ${Math.round((+v||0)/60)} min${zRange(zb,i)?`<small>${zRange(zb,i)}</small>`:''}</span>`).join('')}</div>`}
 const gaMeta=x=>[x.dur?hmsx(x.dur):'',x.km?fk(x.km)+' km':'',x.hr?'Ø '+x.hr+(x.max?' / max '+x.max:''):'',x.kcal?x.kcal+' kcal':''].filter(Boolean).join(' · ');
 const gaName=x=>x.k==='str'?'Krafttraining':(x.n||'Training');
 function gaHero(d,x,lbl){const str=x.k==='str';
@@ -90,26 +90,26 @@ function gTop(R,sec,km){const g=R.g;if(!g)return '';const d=pdate(R.d),hr=+R.hr|
   return `<div class="card glass gtop"><div class="gtd"><span>${DL[wd(R.d)]}, ${d.getDate()}. ${MS[d.getMonth()]}${g.st?' · '+esc(g.st)+' Uhr':''}</span><b>${esc(g.n||'Lauf')}</b></div>
     <div class="gbig"><b class="num">${km?fk(km):'–'}</b><span>km</span></div>
     <div class="gq"><div><b class="num">${hr||'–'}<small> bpm</small></b><span>Ø Herzfrequenz</span></div><div><b class="num">${sec&&km?hmsx(sec/km):'–'}<small> /km</small></b><span>Ø Pace</span></div>
-      <div><b class="num">${sec?hmsx(sec):'–'}</b><span>Gesamtzeit</span></div><div><b class="num">${g.kcal||'–'}</b><span>Kalorien</span></div></div></div>`}
+      <div><b class="num">${sec?hmsx(sec):'–'}</b><span>Gesamtzeit</span></div><div><b class="num">${esc(g.kcal||'–')}</b><span>Kalorien</span></div></div></div>`}
 // Lauf-Seite: alles, was die Uhr gemessen hat
 function gRunCard(r){const g=r.g;if(!g)return '';
-  const k=(v,l)=>v||v===0?`<div><b class="num">${v}</b><span>${l}</span></div>`:'';
+  const k=(v,l)=>v||v===0?`<div><b class="num">${esc(v)}</b><span>${l}</span></div>`:'';
   let h=`<div class="card glass stack gcard" style="gap:12px"><span class="label">Von deiner Uhr</span>
     <div class="gk">${k(g.cad||'','Schritte/min')}${k(g.asc?g.asc+' m':'','Höhenmeter')}${k(g.te!=null?fk(g.te):'','Trainingseffekt')}${k(g.load||'','Belastung')}</div>
     ${g.lbl?`<span class="hint">Wirkung laut Garmin: ${esc(gLbl(g.lbl))}${g.ate?' · anaerob '+fk(g.ate):''}</span>`:''}`;
   if(g.z)h+=`<span class="label">Pulszonen</span>${zoneBar(g.z,g.zb)}`;
   if(g.km&&g.km.length){const P=g.km.map(x=>x.m?x.t*1000/x.m:x.t),full=P.filter((p,i)=>!g.km[i].m),mx=Math.max(...full,1),mn=Math.min(...full,mx);
     h+=`<span class="label">Kilometer</span><div class="gkm"><div class="hd"><span>km</span><span></span><span>Pace</span><span>Puls</span></div>${g.km.map((x,i)=>{const p=P[i],w=x.m?20:mx===mn?100:40+(mx-p)/(mx-mn)*60;
-      return `<div><span class="num">${x.m?fk(Math.round(x.m/10)/100):i+1}</span><i style="width:${w.toFixed(0)}%"></i><b class="num">${msx(p)}</b><small class="num">${x.h||'–'}</small></div>`}).join('')}</div>`}
+      return `<div><span class="num">${x.m?fk(Math.round(x.m/10)/100):i+1}</span><i style="width:${w.toFixed(0)}%"></i><b class="num">${msx(p)}</b><small class="num">${esc(x.h||'–')}</small></div>`}).join('')}</div>`}
   const W=(g.seg||[]).filter(x=>x.k==='w');
   if(g.seg&&g.seg.length&&r.t!=='iv'){if(W.length)h+=`<span class="hint">${W.length} kurze Gehpause${W.length>1?'n':''}, zusammen ${msx(W.reduce((a,x)=>a+x.t,0))} – bei lockeren Läufen zählt der Lauf als Ganzes.</span>`}
   else if(g.seg&&g.seg.length){const {E,M,A}=segParts(g);
     h+=`<span class="label">${M.some(x=>x.k==='j')?'Intervalle und Traben':'Laufen und Gehen'}</span>${E.length?`<div class="gside"><b>Einlaufen</b><span>${esc(segLine('',E).trim())}</span></div>`:''}
-      <div class="gseg"><div class="hd"><span></span><span>Zeit</span><span>Strecke</span><span>Pace</span><span>Puls</span></div>${M.map(x=>`<div class="${x.k==='r'?'r':'w'}"><span>${SEGN[x.k]||'Laufen'}</span><span class="num">${msx(x.t)}</span><span class="num">${x.m} m</span><span class="num">${x.m&&x.t?msx(x.t/(x.m/1000)):''}</span><span class="num">${x.h||''}</span></div>`).join('')}</div>
+      <div class="gseg"><div class="hd"><span></span><span>Zeit</span><span>Strecke</span><span>Pace</span><span>Puls</span></div>${M.map(x=>`<div class="${x.k==='r'?'r':'w'}"><span>${SEGN[x.k]||'Laufen'}</span><span class="num">${msx(x.t)}</span><span class="num">${esc(x.m)} m</span><span class="num">${x.m&&x.t?msx(x.t/(x.m/1000)):''}</span><span class="num">${esc(x.h||'')}</span></div>`).join('')}</div>
       ${A.length?`<div class="gside"><b>Auslaufen</b><span>${esc(segLine('',A).trim())}</span></div>`:''}
-      <span class="hint">Pace in min/km, Puls in bpm. ${M.some(x=>x.k==='j')?'Schnelle Abschnitte und Traben erkennt Sabrly am Tempo.':'Die Uhr erkennt selbst, wann du gehst.'}${g.ivx?` Erkannt: ${ivName(g.ivx)}${g.ivx.pz?', dazwischen '+esc(g.ivx.pz):''}${E.length||A.length?' – Ein- und Auslaufen stehen getrennt':''}.`:''}</span>`}
+      <span class="hint">Pace in min/km, Puls in bpm. ${M.some(x=>x.k==='j')?'Schnelle Abschnitte und Traben erkennt Sabrly am Tempo.':'Die Uhr erkennt selbst, wann du gehst.'}${g.ivx?` Erkannt: ${esc(ivName(g.ivx))}${g.ivx.pz?', dazwischen '+esc(g.ivx.pz):''}${E.length||A.length?' – Ein- und Auslaufen stehen getrennt':''}.`:''}</span>`}
   if(g.lap&&g.lap.length>1){const LI={1:'Pause',2:'Einlaufen',3:'Auslaufen',4:'Erholung'};
-    h+=`<details class="glap"><summary>Runden der Uhr (${g.lap.length})</summary><div class="hd"><span></span><span>Strecke</span><span>Zeit</span><span>Pace</span><span>Puls</span></div>${g.lap.map((x,i)=>`<div${LI[x.i]?' class="w"':''}><span>${LI[x.i]?LI[x.i]:i+1+'.'}</span><span class="num">${fk(Math.round(x.m/10)/100)} km</span><span class="num">${msx(x.t)}</span><span class="num">${x.m?msx(x.t/(x.m/1000)):''}</span><span class="num">${x.h||''}</span></div>`).join('')}</details>`}
+    h+=`<details class="glap"><summary>Runden der Uhr (${g.lap.length})</summary><div class="hd"><span></span><span>Strecke</span><span>Zeit</span><span>Pace</span><span>Puls</span></div>${g.lap.map((x,i)=>`<div${LI[x.i]?' class="w"':''}><span>${LI[x.i]?LI[x.i]:i+1+'.'}</span><span class="num">${fk(Math.round(x.m/10)/100)} km</span><span class="num">${msx(x.t)}</span><span class="num">${x.m?msx(x.t/(x.m/1000)):''}</span><span class="num">${esc(x.h||'')}</span></div>`).join('')}</details>`}
   return h+'</div>'}
 function allSess(kind){const out=[];for(const k of Object.keys(LOGS).sort().reverse()){const days=LOGS[k]?.days||{};
   for(const d of Object.keys(days).sort().reverse()){const a=days[d]&&days[d][kind];if(Array.isArray(a))for(let i=a.length-1;i>=0;i--)if(a[i])out.push({d,s:a[i]})}}return out}
@@ -170,7 +170,7 @@ function trHabit(kind){const T=TR();if(!T)return null;const hs=S.habits.filter(h
   if(kind==='run'){if(T.rhabit==='-')return null;const r=hs.find(h=>h.id===T.rhabit)||(!T.rhabit?hs.find(h=>/lauf|laufen|joggen|running/i.test(h.name)):null);if(r)return r}
   if(T.habit==='-')return null;return hs.find(h=>h.id===T.habit)||(!T.habit?hs.find(h=>/training|gym|sport|workout|fitness|kraft/i.test(h.name)):null)||null}
 function tickHabit(d,kind){const x=trHabit(kind);if(!x||d>today()||isDone(x,d))return null;const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};
-  e.h[x.id]=stepVal(x,d);if(d<x.created){x.created=d;touch('state')}return x}
+  e.h[x.id]=stepVal(x,d);cAb(x,d,true);return x}
 // Sätze pro Muskelgruppe einer Woche: erledigt und geplant
 function muscleWeek(ws){const done={},plan={};MUS.forEach(m=>{done[m]=0;plan[m]=0});
   const add=(o,e,n)=>{for(const [m,f] of Object.entries(EXD(e).m||{}))if(o[m]!=null)o[m]+=n*f};
@@ -185,7 +185,7 @@ function twheel(sec,attrs,cls){sec=Math.max(0,Math.round(sec||0));const m=Math.m
   return `<span class="tw ${cls||''}"><b class="num">${m}:${pad(s)}</b><input type="time" class="tw-in" value="${pad(m)}:${pad(s)}" ${attrs} aria-label="Dauer wählen, Minuten und Sekunden"></span>`}
 const twVal=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
 // Dauer wie von der Uhr: 10130 → 1:01:30, 536 → 5:36
-function fmtClock(v){v=String(v||'').trim();if(!v)return '';let p;
+function fmtClock(v){v=String(v||'').replace(/[^\d:.,]/g,'');if(!v)return '';let p;
   if(/^\d+$/.test(v)){const s=v.slice(-2),m=v.slice(-4,-2),h=v.slice(0,-4);p=[+h||0,+m||0,+s||0]}
   else{const a=v.split(/[:.,]/).map(x=>+x||0);p=a.length>=3?a.slice(-3):[0,a[0]||0,a[1]||0]}
   let [h,m,s]=p;m+=Math.floor(s/60);s%=60;h+=Math.floor(m/60);m%=60;return h?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`}
@@ -226,18 +226,18 @@ function histAll(){const L=[...allSess('tr').map(x=>({...x,k:'tr'})),...allSess(
   for(const k of Object.keys(LOGS))for(const d of Object.keys(LOGS[k]?.days||{}))if(gaOf(d).length)for(const x of gaPair(d).free)L.push({d,s:x,k:'ga'});
   const at=x=>+x.s.st||0;return L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:at(b)-at(a))}
 const histRow=({d,s,k})=>k==='run'?runRow(d,s):k==='tr'?sessRow(d,s):`<div class="trow"><span class="si" style="--c:${TCOL[s.k==='str'?'g':'p']}">${ICO.watch}</span><span class="tt"><b>${esc(gaName(s))}</b><span>${fmtShort(d)}${gaMeta(s)?' · '+esc(gaMeta(s)):''}</span></span></div>`;
-// Seite „Verlauf“: alle Einheiten nach Monaten, mit Filter
+// Seite „Verlauf“: alle Einheiten nach Monaten, mit Filter. Erst sechs Monate, sonst dauert das Zeichnen nach ein paar Jahren spürbar.
 function pTHist(){const f=UI.page.f||'',A=histAll(),L=A.filter(x=>!f||(f==='run'?x.k==='run':x.k==='tr'||(x.k==='ga'&&x.s.k==='str'))),M=new Map();for(const x of L){const m=x.d.slice(0,7);if(!M.has(m))M.set(m,[]);M.get(m).push(x)}
   let h=topbar('Verlauf')+`<div class="seg">${[['','Alle'],['tr','Kraft'],['run','Laufen']].map(([v,n])=>`<button type="button" class="${f===v?'on':''}" data-a="thistf" data-v="${v}" aria-pressed="${f===v}">${n}</button>`).join('')}</div>`;
   if(!L.length)return h+`<div class="card glass empty">${ICO.gym}<b>Noch nichts eingetragen</b><span class="muted">Jede Einheit, die du speicherst, erscheint hier.</span></div>`;
-  for(const [m,X] of M){const km=X.reduce((s,x)=>s+(x.k==='run'?+x.s.km||0:0),0);
+  const zeig=6+(UI.page.n||0);for(const [m,X] of [...M].slice(0,zeig)){const km=X.reduce((s,x)=>s+(x.k==='run'?+x.s.km||0:0),0);
     h+=`<section class="sec thist" data-m="${m}" style="gap:9px"><div class="gh">${MN[+m.slice(5)-1]} ${m.slice(0,4)}<span>${X.length} ${X.length===1?'Einheit':'Einheiten'}${km?' · '+fk(Math.round(km*10)/10)+' km':''}</span></div><div class="list">${X.map(histRow).join('')}</div></section>`}
-  return h}
+  return h+(M.size>zeig?`<button type="button" class="btn" data-a="thistn">Ältere anzeigen</button>`:'')}
 function runRow(d,r){const T=TR();
   return swipeRow(`<button type="button" class="trow" data-a="runedit" data-d="${d}" data-id="${esc(r.id)}"><span class="si" style="--c:${TCOL[r.t==='iv'?'o':'b']}">${ICO.run}</span><span class="tt"><b>${r.t==='iv'?'Intervalle':'Lauf'}${r.t!=='iv'&&r.hr&&T&&r.hr<T.hr?' · locker':''}</b><span>${fmtShort(d)} · ${esc(runLine(r))}</span></span>${ICO.right}</button>`,
     sa('sa-del','rundelq',`data-d="${d}" data-id="${esc(r.id)}"`,IC.del,'Löschen')+sa('sa-edit','runedit',`data-d="${d}" data-id="${esc(r.id)}"`,IC.edit,'Ändern'))}
 function sessRow(d,s){const D=TDAY(s.day),sets=(s.x||[]).reduce((n,x)=>n+(x.em?x.em.ok.filter(Boolean).length:(x.s||[]).length),0),mins=s.en&&s.st?Math.round((s.en-s.st)/60000):0,gx=gaPair(d).bySess.get(s.id);
-  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)} · ${sets} Sätze${mins>0&&mins<400?' · '+mins+' min':''}${gx&&gx.hr?' · Ø '+gx.hr:''}</span></span>${ICO.right}</button>`,
+  return swipeRow(`<button type="button" class="trow" data-a="wview" data-d="${d}" data-id="${esc(s.id)}"><span class="si" style="--c:${TCOL[D?.col||'g']}">${ICO.gym}</span><span class="tt"><b>${esc(s.n||D?.name||'Training')}</b><span>${fmtShort(d)} · ${sets} Sätze${mins>0&&mins<400?' · '+mins+' min':''}${gx&&gx.hr?' · Ø '+esc(gx.hr):''}</span></span>${ICO.right}</button>`,
     sa('sa-del','wdel',`data-d="${d}" data-id="${esc(s.id)}"`,IC.del,'Löschen')+sa('sa-edit','wedit',`data-d="${d}" data-id="${esc(s.id)}"`,IC.edit,'Ändern'))}
 function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),lbl=sel===t?'Heute':dayTitle(sel);let h='';
   const ses=sessOf(sel),runs=runsOf(sel),usedS=new Set(),usedR=new Set(),GP=gaPair(sel),gm=s=>{const x=s&&GP.bySess.get(s.id);return x?`<span class="meta gmeta">Garmin: ${esc(gaMeta(x))}${x.te!=null?' · TE '+fk(x.te):''}</span>`:''};
@@ -247,7 +247,7 @@ function dayCards(sel){const t=today(),ws=weekStart(sel),L=planDay(ws,wd(sel)),l
     const D=TDAY(id),s=ses.find(x=>x.day===id&&!usedS.has(x.id));if(s)usedS.add(s.id);const run=UI.w&&!UI.w.edit&&UI.w.d===sel&&UI.w.day===id;
     h+=`<div class="thero tap" style="--c:${TCOL[D.col]}" data-a="dayed" data-id="${esc(id)}" role="button" tabindex="0" aria-label="${esc(D.name)} bearbeiten"><span class="label">${esc(lbl)}</span><h3>${esc(D.name)}${D.sub?` <small>· ${esc(D.sub)}</small>`:''}</h3><span class="meta">${D.blocks.length} Übungen · ca. ${dayMin(D)} min</span>
       <div class="exl">${D.blocks.map(b=>`<span>${esc(b.k==='emom'?'EMOM '+b.it.map(x=>EXD(x.e).n).join(' / '):EXD(b.e).n)}<small>${b.k==='emom'?b.n+' Runden':`${b.p.length} × ${b.lo}${b.hi>b.lo?'–'+b.hi:''}`}</small></span>`).join('')}</div>${gm(s)}
-      ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${id}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
+      ${run?`<button type="button" class="btn pri" data-a="wresume">Fortsetzen</button>`:s?`<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button>`:sel<=t?`<button type="button" class="btn pri" data-a="wstart" data-day="${esc(id)}" data-d="${sel}">${sel===t?'Training starten':'Nachtragen'}</button>`:'<span class="pill">geplant</span>'}</div>`}
   for(const s of ses)if(!usedS.has(s.id))h+=`<div class="thero${TDAY(s.day)?' tap':''}" style="--c:${TCOL[TDAY(s.day)?.col||'g']}"${TDAY(s.day)?` data-a="dayed" data-id="${esc(s.day)}" role="button" tabindex="0"`:''}><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${esc(s.n)}</h3>${gm(s)}<button type="button" class="btn" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}">Zusammenfassung ansehen</button></div>`;
   for(const r of runs)if(!usedR.has(r.id))h+=`<div class="thero run" style="--c:${TCOL[r.t==='iv'?'o':'b']}"><span class="label">${esc(lbl)}${L.length?' · zusätzlich':''}</span><h3>${r.t==='iv'?'Intervalle':'Lauf'}</h3><span class="meta">${esc(runLine(r))}</span><button type="button" class="btn" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}">Lauf ansehen</button></div>`;
   for(const x of GP.free)h+=gaHero(sel,x,lbl);
@@ -265,7 +265,7 @@ function heuteTraining(sel){if(!TR())return '';wRestore();const t=today(),fut=se
       rows.push(row(r?' ok':'',itemCol(id),ICO.run,RUNK[id].n,r?runLine(r):iv?'Intervalle':'Puls unter '+TR().hr,r?`<button type="button" class="go" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}" aria-label="Lauf ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="runnew" data-d="${sel}" data-k="${iv?'iv':'easy'}">Eintragen</button>`));continue}
     const D=TDAY(id),s=ses.find(x=>x.day===id&&!usedS.has(x.id));if(s)usedS.add(s.id);const live=run&&UI.w.day===id;
     rows.push(row(s?' ok':'',TCOL[D.col],ICTR,D.name+(D.sub?' · '+D.sub:''),s?'Erledigt':`${D.blocks.length} Übungen · ca. ${dayMin(D)} min`,
-      live?`<button type="button" class="go" data-a="wresume">Weiter</button>`:s?`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="wstart" data-day="${id}" data-d="${sel}">${sel===t?'Starten':'Nachtragen'}</button>`))}
+      live?`<button type="button" class="go" data-a="wresume">Weiter</button>`:s?`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`:fut?'<span class="pill">geplant</span>':`<button type="button" class="go" data-a="wstart" data-day="${esc(id)}" data-d="${sel}">${sel===t?'Starten':'Nachtragen'}</button>`))}
   for(const s of ses)if(!usedS.has(s.id))rows.push(row(' ok',TCOL[TDAY(s.day)?.col||'g'],ICTR,s.n,'Erledigt',`<button type="button" class="go" data-a="wview" data-d="${sel}" data-id="${esc(s.id)}" aria-label="Zusammenfassung ansehen">${CHECK}</button>`));
   for(const x of gaPair(sel).free)rows.push(row(' ok',x.k==='str'?TCOL.g:TCOL.p,ICO.watch,gaName(x),gaMeta(x),'<span class="pill">Garmin</span>'));
   for(const r of runs)if(!usedR.has(r.id))rows.push(row(' ok',TCOL[r.t==='iv'?'o':'b'],ICO.run,r.t==='iv'?'Intervalle':'Lauf',runLine(r),`<button type="button" class="go" data-a="runedit" data-d="${sel}" data-id="${esc(r.id)}" aria-label="Lauf ansehen">${CHECK}</button>`));
@@ -304,7 +304,8 @@ function wFromSess(d,s,edit){return {d,day:s.day,n:s.n,id:s.id,st:s.st||NOW(),en
     return {k:'ex',b:x.b,e:x.e,orig:x.e,sets:[...(x.ws||[]).map(q=>({k:q.k,r:q.r,done:true,w:1})),...(x.s||[]).map(q=>({k:q.k,r:q.r,done:true,...(q.q!=null?{q:q.q}:{}),...(q.t!=null?{t:q.t}:{})}))],rest:x.pa!=null?x.pa:b?b.rest:90,nb:!b&&x.pa==null,...(x.pa==null?{np:1}:{}),lo:b?b.lo:x.lo||8,hi:b?b.hi:x.hi||12,note:'',last:null,nq:Array.isArray(x.nq)?x.nq.slice():[],nt:x.n||'',ln:'',...(x.ss?{ss:x.ss}:{})}}))}}
 function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFromSess(d,s,true);UI.rest=null;UI.wy=0;go({t:'work'})}
 const WKEY=()=>lsKey()+':wo';
-function wPersist(){try{if(UI.w&&!UI.w.edit)localStorage.setItem(WKEY(),JSON.stringify({...UI.w,rs:UI.rest||null}));else localStorage.removeItem(WKEY())}catch(e){}}
+function wPersist(){if(!UI.w||UI.w.edit){try{localStorage.removeItem(WKEY())}catch(e){}return}const j=JSON.stringify({...UI.w,rs:UI.rest||null});
+  for(let n=0;n<2;n++)try{localStorage.setItem(WKEY(),j);return}catch(e){if(n)lsVoll();else saveLocal(true)}} // voll: erst alte Monate vom Gerät nehmen
 function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
 function wClear(){if(UI.w&&!UI.w.edit&&pnHier())pnZu(new Set(['r']));UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit
@@ -314,7 +315,7 @@ function notePanel(x,i){const t=noteTxt(x.nq,x.nt),open=UI.wno===i;
   if(open)return `<div class="tnp" role="group" aria-label="Notiz zur Übung"><div class="twc">${NQ.map((q,k)=>`<button type="button" class="chip${(x.nq||[]).includes(k)?' on':''}" data-a="wnq" data-i="${i}" data-k="${k}" aria-pressed="${(x.nq||[]).includes(k)}">${q}</button>`).join('')}</div>
     <textarea class="tinput tnta" rows="${noteRows(x.nt)}" placeholder="Eigene Notiz …" maxlength="200" autocomplete="off" enterkeyhint="done" data-wn="1" data-i="${i}" aria-label="Notiz">${esc(x.nt||'')}</textarea><button type="button" class="link" data-a="wnote" data-i="${i}" style="align-self:flex-start;font-size:13.5px">Notiz schließen</button></div>`;
   return t?`<button type="button" class="tnl" data-a="wnote" data-i="${i}" aria-label="Notiz bearbeiten">${ICO.note}<span>${esc(t)}</span></button>`:''}
-function warmCard(W){const ed=!!W.edit,retro=W.d<today(),t=Array.isArray(W.wt)?W.wt:[];
+function warmCard(W){const ed=!!W.edit,retro=!!W.lt,t=Array.isArray(W.wt)?W.wt:[];
   const tm=ed?(W.wm>0?W.wm+' min':''):retro?'':msx(((W.fs||NOW())-W.st)/1000);
   return `<div class="card glass stack twu" style="gap:10px"><div class="row between"><span class="label">Aufwärmen</span>${tm?`<span class="num tclock" id="wwu">${tm}</span>`:''}</div>
     <div class="twc">${Object.entries(WUK).map(([k,v])=>`<button type="button" class="chip${t.includes(k)?' on':''}" data-a="wwu" data-k="${k}" aria-pressed="${t.includes(k)}">${v}</button>`).join('')}</div>
@@ -326,7 +327,7 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
     if(x.ln)h+=`<span class="tlast">Notiz letztes Mal: ${esc(x.ln)}</span>`;if(x.note)h+=`<span class="tnote">${esc(x.note)}</span>`;if(x.plat&&!x.sw)h+=`<div class="tplat">${esc(x.plat)}</div>`}
   h+=`<div class="tsets">${x.sets.map((s,j)=>`<div class="tsrow${s.done?' done':''}${s.w?' warm':''}"><button type="button" class="no num" data-a="wwarm" data-i="${i}" data-j="${j}" aria-pressed="${!!s.w}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} – antippen: Aufwärmsatz ein oder aus">${s.w?'A':wNo(x,j)+1}</button>
     <label>${D.t==='bw'?'<span>+</span>':''}<input inputmode="decimal" value="${fk(s.k)}" placeholder="0" data-ws="k" data-i="${i}" data-j="${j}" aria-label="Gewicht ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>kg${D.du?' ×2':''}</span></label>
-    <label><input inputmode="numeric" value="${s.r??''}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
+    <label><input inputmode="numeric" value="${esc(s.r??'')}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
     <button type="button" class="ck" data-a="wset" data-i="${i}" data-j="${j}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} erledigt" aria-pressed="${!!s.done}">${CHECK}</button></div>${s.done&&!s.w?`<div class="trir" role="group" aria-label="Reserve Satz ${wNo(x,j)+1}"><span>Reserve</span>${[0,1,2,3,4].map(v=>`<button type="button" class="${s.q===v?'on':''}" data-a="wrir" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${s.q===v}" aria-label="${v>=4?'4 oder mehr':v} Wiederholungen übrig">${v>=4?'4+':v}</button>`).join('')}</div>`:''}`).join('')}</div>
     ${notePanel(x,i)}
     <div class="texf"><span class="row" style="gap:20px"><button type="button" class="link" data-a="waddset" data-i="${i}">+ Satz</button>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
@@ -334,16 +335,16 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
 function emomCard(x,i,cur,ed){const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
   const left=x.run?Math.max(0,Math.ceil((x.end-NOW())/1000)):(x.left??x.v),names=its.map(t=>EXD(t.e).n).join(' / ');
   let h=`<div class="texc glass${cur?' cur':''}"><div class="texh"><span class="nm">EMOM <small>${esc(names)}</small></span><button type="button" class="tib" data-a="wemset" data-i="${i}" aria-label="EMOM einstellen">${ICO.pen}</button><button type="button" class="tib" data-a="wmore" data-i="${i}" aria-label="Mehr: Entfernen">${ICO.more}</button></div>
-    <span class="tlast">Alle ${msx(x.v)} min · ${x.n} Runden · ${its.map(t=>`${t.r} ${esc(EXD(t.e).n)}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}</span>${x.note&&!ed?`<span class="tnote">${esc(x.note)}</span>`:''}`;
-  if(!ed)h+=`<div class="temom"><span class="rnd">${fin?'Fertig':`Runde ${x.r+1} von ${x.n}`}</span><span class="big num" id="em-${i}">${fin?done+'/'+x.n:msx(left)}</span>${fin?'':`<span class="cur">${ci?esc(EXD(ci.e).n)+' · '+ci.r+' Wdh.':''}</span>`}</div>`;
+    <span class="tlast">Alle ${msx(x.v)} min · ${+x.n} Runden · ${its.map(t=>`${esc(t.r)} ${esc(EXD(t.e).n)}${t.k?' +'+fk(t.k)+' kg':''}`).join(' / ')}</span>${x.note&&!ed?`<span class="tnote">${esc(x.note)}</span>`:''}`;
+  if(!ed)h+=`<div class="temom"><span class="rnd">${fin?'Fertig':`Runde ${x.r+1} von ${+x.n}`}</span><span class="big num" id="em-${i}">${fin?done+'/'+ +x.n:msx(left)}</span>${fin?'':`<span class="cur">${ci?esc(EXD(ci.e).n)+' · '+esc(ci.r)+' Wdh.':''}</span>`}</div>`;
   h+=`<div class="tdots">${Array.from({length:x.n},(_,k)=>`<button type="button" class="${x.ok[k]?'on':k<x.r?'miss':''}" data-a="wemdot" data-i="${i}" data-k="${k}" aria-label="Runde ${k+1}${x.ok[k]?' geschafft':''}">${k+1}</button>`).join('')}</div>`;
-  if(!ed)h+=fin?`<span class="hint" style="text-align:center">${done} von ${x.n} Runden geschafft. Runde antippen, um sie zu korrigieren.</span>`
+  if(!ed)h+=fin?`<span class="hint" style="text-align:center">${done} von ${+x.n} Runden geschafft. Runde antippen, um sie zu korrigieren.</span>`
     :`<div class="btns"><button type="button" class="btn${x.run?'':' pri'}" data-a="wemgo" data-i="${i}">${x.run?'Pause':x.r||x.left!=null?'Weiter':'EMOM starten'}</button>${(x.r||x.left!=null)&&!x.run?`<button type="button" class="btn" data-a="wemreset" data-i="${i}">Neu starten</button>`:''}</div><span class="hint" style="text-align:center">Ohne Timer: Runden einfach antippen.</span>`;
-  else h+=`<span class="hint" style="text-align:center">${done} von ${x.n} Runden · antippen zum Ändern</span>`;
+  else h+=`<span class="hint" style="text-align:center">${done} von ${+x.n} Runden · antippen zum Ändern</span>`;
   return h+'</div>'}
 function pWork(){const W=UI.w;if(!W){UI.page=null;UI.stack=[];return vTraining()}
   const ed=!!W.edit;
-  let h=`<div class="ptopbar${ed?'':' zieh'}">${ed?'<button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button>':`<button type="button" class="hbtn glass" data-a="wmin" aria-label="Verkleinern, das Training läuft weiter">${ICO.down}</button>`}<h2>${esc(W.n)}${ed?'':` · <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span>`}</h2><button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>${ed?'':'<i class="wgriff" aria-hidden="true"></i>'}`;
+  let h=`<div class="ptopbar${ed?'':W.n.length>10?' zieh lang':' zieh'}">${ed?'<button type="button" class="txtbtn sec2" data-a="wcancel">Abbrechen</button>':`<button type="button" class="hbtn glass" data-a="wmin" aria-label="Verkleinern, das Training läuft weiter">${ICO.down}</button>`}${ed?`<h2>${esc(W.n)}</h2>`:`<h2 class="wh"><span class="wn">${esc(W.n)}</span> <span>·</span> <span class="num tclock" id="wtime">${msx((NOW()-W.st)/1000)}</span></h2>`}<button type="button" class="r txtbtn pri" data-a="${ed?'wsave':'wfinish'}">${ed?'Sichern':'Fertig'}</button></div>${ed?'':'<i class="wgriff" aria-hidden="true"></i>'}`;
   if(ed)h+=`<span class="hint" style="text-align:center;margin-top:-10px">${fmtLong(W.d)} · nachträglich ändern</span><button type="button" class="btn" data-a="copysess" data-d="${W.d}" data-id="${esc(W.edit)}">${ICO.copy}Für Claude kopieren</button>`;
   h+=warmCard(W);
   const cur=ed?-1:wCur(W);
@@ -421,7 +422,7 @@ function pWSum(){const f=UI.page,s=sessOf(f.d).find(x=>x.id===f.id);if(!s){UI.pa
    ${prCard(pr,pr.length>1?'Bestwerte':'Bestwert')}
    ${timesCard(W)}
    ${wu?`<div class="card glass stack" style="gap:6px"><span class="label">Aufwärmen</span><span style="font-size:14.5px">${esc(wu)}</span></div>`:''}
-   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`).join('')}</div></div>
+   <div class="card glass stack" style="gap:10px"><span class="label">Übungen</span><div class="tnxt tex">${(s.x||[]).map((x,xi)=>x.em?`<div><span>EMOM ${esc(x.em.it.map(t=>EXD(t.e).n).join(' / '))}</span><b>${x.em.ok.filter(Boolean).length}/${+x.em.n} Runden</b></div>`:`<div><span>${esc(EXD(x.e).n)}</span><b>${esc(setsTxt(x.s,x.e))}</b>${Array.isArray(x.ws)&&x.ws.length?`<em>Aufwärmen: ${esc(setsTxt(x.ws,x.e))}</em>`:''}${noteTxt(x.nq,x.n)?`<em>Notiz: ${esc(noteTxt(x.nq,x.n))}</em>`:''}${ssRun(s.x,xi)?`<em class="tssm">${ICLINK} Supersatz mit ${esc(ssRun(s.x,xi).filter(j=>j!==xi).map(j=>EXD(s.x[j].e).n).join(' + '))}</em>`:''}</div>`).join('')}</div></div>
    ${gx?`<div class="card glass stack" style="gap:10px"><span class="label">Garmin${gx.st?' · '+esc(gx.st):''}</span><span>${esc(gaMeta(gx))}${gx.te!=null?' · TE '+fk(gx.te):''}</span>${zoneBar(gx.z)}</div>`:''}
    ${N.length?`<div class="card glass stack" style="gap:10px"><span class="label">Vorschlag fürs nächste Mal</span><div class="tnxt tsg">${N.map(([n,v])=>`<div><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`:''}
    <button type="button" class="btn" data-a="copysess" data-d="${f.d}" data-id="${esc(s.id)}">${ICO.copy}Für Claude kopieren</button>`}
@@ -438,7 +439,7 @@ function wSave(){const W=UI.w;if(!W)return;
   if(si>=0){const pg=UI.stack[si];UI.stack=UI.stack.slice(0,si);UI.page=pg}else{UI.page=null;UI.stack=[]}render('enter');window.scrollTo(0,0);
   toast(ed?'Training geändert':hb?`Training gespeichert · „${hb.name}“ abgehakt`:'Training gespeichert');return sess}
 function restbar(){wbar();const b=$('#restbar');if(!b)return;const R=UI.rest,onW=!!UI.page&&(UI.page.t==='work'||(UI.page.t==='pick'&&UI.stack.some(p=>p&&p.t==='work'))),left=R?Math.max(0,Math.ceil((R.end-NOW())/1000)):0;
-  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
+  if(R&&left<=0&&UI.w&&!UI.w.edit){UI.rest=null;b.innerHTML='';wPersist();wbar();if(NOW()-R.end<4000)beep();tflash();try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}const c=wCur(UI.w),x=UI.w.it[c];if(!$('#toast')._undo)toast(!x?'Pause vorbei':onW||x.k!=='ex'?'Pause vorbei – nächster Satz':`Pause vorbei – weiter mit ${EXD(x.e).n}`);return}
   if(!R||!UI.w||UI.w.edit||!onW){if(b.innerHTML)b.innerHTML='';return}
   const html=`<div class="trest"><span class="rt num">${msx(left)}</span><div class="rb"><i style="width:${Math.min(100,left/R.total*100)}%"></i></div><button type="button" data-a="restm" aria-label="10 Sekunden weniger">−10</button><button type="button" data-a="restp" aria-label="10 Sekunden mehr">+10</button><button type="button" data-a="restskip">Weiter</button></div>`;
   const rt=b.querySelector('.rt');if(rt&&b.querySelector('.trest')){rt.textContent=msx(left);b.querySelector('.rb i').style.width=Math.min(100,left/R.total*100)+'%'}else{b.innerHTML=html;decorateHaptics(b)}}
@@ -447,7 +448,7 @@ setInterval(()=>{if(!UI.w||UI.w.edit)return;const onW=UI.page&&UI.page.t==='work
   let ch=false;UI.w.it.forEach((x,i)=>{if(x.k!=='emom'||!x.run)return;
     while(x.run&&NOW()>=x.end){UI.w.la=Math.max(UI.w.la||0,x.end);x.ok[x.r]=true;x.r++;ch=true;if(x.r>=x.n){x.run=false;x.left=null;break}x.end+=x.v*1000}
     if(!ch&&onW){const el=document.getElementById('em-'+i);if(el)el.textContent=msx(Math.ceil((x.end-NOW())/1000))}});
-  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW&&!editing()&&!ZUG)render()}
+  if(ch){wPersist();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}if(onW)renderIdle()}
   wErinnern()},500);
 
 /* ---------- Training verkleinern: woanders nachsehen, ohne dass es endet ----------
@@ -479,7 +480,7 @@ function wAuf(){if(wOffen())return;let i=UI.stack.length-1;while(i>=0&&!(UI.stac
   render(RM()?'enter':null);window.scrollTo(0,UI.wy||0);const b=$('.wrap>.blatt');if(RM()||!b||!b.animate)return;
   const c=wSchnitt(b);b.animate([{transform:`translateY(${wTief()}px)`,clipPath:c},{transform:'none',clipPath:c}],{duration:440,easing:'cubic-bezier(.2,.8,.2,1)'})}
 let ZUG=null,zugHoert=false; // {x,y,sy,dy,ab,L,b} während das Blatt gezogen wird
-function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;back()};
+function wAb(y,v){const b=$('.wrap>.blatt');if(!wOffen()||(ZUG&&ZUG.zu))return;const weg=()=>{if(!ZUG||ZUG.fertig)return;ZUG.fertig=true;ZUG=null;if(wOffen())back()};
   if(!ZUG)ZUG={zu:true};ZUG.zu=true;if(RM()||!b||!b.animate){weg();return}
   const h=wTief(),c=wSchnitt0(b,y),ms=Math.round(Math.max(150,Math.min(280,(h-y)/Math.max(1.6,v||0)*.6)));
   b.animate([{transform:`translateY(${y}px)`,clipPath:c},{transform:`translateY(${h+30}px)`,clipPath:c}],{duration:ms,easing:y?'cubic-bezier(.3,.6,.6,1)':'cubic-bezier(.5,0,.75,.6)',fill:'forwards'});setTimeout(weg,ms)}
@@ -492,7 +493,7 @@ function zugMove(e){const Z=ZUG;if(!Z||Z.zu)return;const t=e.touches[0],dx=t.cli
     Z.b=$('.wrap>.blatt');Z.clip=wSchnitt(Z.b);Z.b.style.clipPath=Z.clip;Z.b.style.willChange='transform';Z.y+=Z.ab;Z.t=document.createElement('div');Z.t.className='wzug';Z.t.textContent='Training läuft weiter';$('#view').append(Z.t)}
   if(e.cancelable)e.preventDefault();Z.dy=Math.max(0,t.clientY-Z.y);Z.L.push([e.timeStamp,t.clientY]);if(Z.L.length>6)Z.L.shift();
   Z.b.style.transform=`translateY(${Z.dy.toFixed(1)}px)`;Z.t.style.opacity=Math.max(0,Math.min(1,(Z.dy-30)/70)).toFixed(2)}
-function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender&&!editing())setTimeout(()=>{if(pendingRender&&!ZUG)renderIdle()},300)}
+function zugWeg(){const Z=ZUG;ZUG=null;if(Z&&Z.b){Z.b.style.transform=Z.b.style.clipPath=Z.b.style.willChange='';Z.t.remove()}if(pendingRender)setTimeout(nachholen,300)}
 function zugEnde(e){const Z=ZUG;if(!Z||Z.zu)return;if(!Z.b){zugWeg();return}swallowUntil=Date.now()+350;
   const L=Z.L,a=L[0],z=L[L.length-1],v=L.length>1?(z[1]-a[1])/Math.max(8,z[0]-a[0]):0;
   if(e.type!=='touchcancel'&&(Z.dy>130||(Z.dy>36&&v>.45))&&v>-.2){haptic();wAb(Z.dy,v);return}
@@ -515,8 +516,8 @@ const wLetzt=W=>Math.max(W.la||0,...W.it.flatMap(x=>x.k==='ex'?x.sets.filter(s=>
 const wRuhe=W=>!W.lt&&!W.edit&&wLetzt(W)>0&&NOW()-wLetzt(W)>=WALLE*60000;
 const wEnde=W=>wRuhe(W)&&!W.bj?wLetzt(W):NOW();
 const wSeit=W=>{const m=Math.floor((NOW()-W.st)/60000);return m<100?m+' Min.':`${Math.floor(m/60)}:${pad(m%60)} h`};
-function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
-  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||document.documentElement.classList.contains('start'))return;
+function wErinnern(){const W=UI.w;if(!wLaeuft()||W.lt||!TR()||TR().rem===false||document.hidden)return;const k=Math.floor(((NOW()-W.st)/60000-WAB)/WALLE);if(k<0||(W.er!=null&&k<=W.er))return;
+  const sh=$('#sheet');if(FEN||editing()||ZUG||(sh&&sh.innerHTML)||$('#toast')._undo||document.documentElement.classList.contains('start'))return;
   W.er=k;wPersist();beep(false,[[0,587],[.26,880]]);
   if(wLetzt(W)&&!wRuhe(W))toast(`Dein Training läuft seit ${wSeit(W)}`);else fenster({t:'wlang',ton:'rot'})}
 function pWLang(){const W=UI.w;if(!W)return '';const l=wLetzt(W),fertig=UI.page&&UI.page.t==='wdone';

@@ -64,30 +64,37 @@ function ernBody(k){if(k!=='ern'&&!ELOG[k])return null;const n=eText(k,k==='ern'
   return voll(b)?b:null}
 function ernSenden(k){const b=ernBody(k);if(b){eSrv[k]=eText(k,k==='ern'?ERN:ELOG[k]);eFlug[k]=(eFlug[k]||0)+1}return b}
 function ernDa(k,b){if(b)eFlug[k]--;if(!eFlug[k]&&!localPending(k)&&eOffen.delete(k))ernSaveLocal()} // alles bestätigt
-function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now()} // abgelehnt: beim nächsten Mal alles schicken
+function ernNein(k){eFlug[k]--;delete eSrv[k];eStop=Date.now();eLuecke.add(k);ernNach()} // abgelehnt: beim nächsten Mal alles schicken
+// Dokumente, denen auf dem Server etwas fehlt: sofort nachreichen, nach einem abgelehnten Schreibversuch erst eine Minute später
+const eLuecke=new Set();let eLueckeT=0;
+function ernNach(){clearTimeout(eLueckeT);if(!eLuecke.size)return;const ms=eStop+6e4-Date.now();if(ms>0){eLueckeT=setTimeout(ernNach,ms+50);return}
+  for(const k of eLuecke)if(!localPending(k))rev[k]=(rev[k]||0)+1;eLuecke.clear();if(cloudReady)flushBald()}
 // zusammenführen: je Kennung gewinnt der spätere Stand; fehlt dem Server etwas, wird es nachgereicht
 function eMerge(loc,rem,wahl){const out={...rem};let push=false;for(const id of Object.keys(rem))eClock=Math.max(eClock,rem[id].t);for(const [id,x] of Object.entries(loc)){const y=out[id],n=!y?x:wahl?wahl(x,y):x.t>y.t?x:y;if(n!==y){out[id]=n;push=true}}return [out,push]}
 // zwei Stände eines Lebensmittels: Werte vom späteren tv, Favorit und letzte Menge vom späteren t
 function eBeide(a,b){const n=a.t>b.t?a:b;if(a.x||b.x||a.tv===b.tv)return n;const w=a.tv>b.tv?a:b;if(w===n)return n;const m=normFood({...w,t:n.t,fav:n.fav,lu:n.lu,la:n.la});return JSON.stringify(m)===JSON.stringify(b)?b:m}
 const eJung=(a,b)=>Math.abs(a||0)>Math.abs(b||0)?a:b||0;
-function ernApply(k,raw){const pend=localPending(k);let push=false,alt,neu;
+const eRoh={}; // zuletzt übernommenes Dokument als Text
+let eMerkT=false;const eMerkJetzt=()=>{if(eMerkT){eMerkT=false;ernSaveLocal()}}; // nach einem Schwung Dokumente nur einmal sichern
+function ernApply(k,raw){const pend=localPending(k),roh=JSON.stringify(raw);if(roh===eRoh[k]&&eSrv[k]&&!pend&&!eFlug[k])return false;eRoh[k]=roh; // unverändert: nichts zu rechnen
+  let push=false,alt,neu;
   if(k==='ern'){const r=normErn(raw),[p,x]=eMerge(ERN.p,r.p,eBeide);eSrv[k]=eText(k,r);alt=ERN;neu={on:eJung(ERN.on,r.on),z:ERN.z&&(!r.z||ERN.z.t>r.z.t)?ERN.z:r.z,g:ERN.g&&(!r.g||ERN.g.t>r.g.t)?ERN.g:r.g,p};push=x||neu.on!==r.on||neu.z!==r.z||neu.g!==r.g;ERN=neu}
   else{const r=normMonat(raw),L=ELOG[k]||{days:{}},days={...r.days};eSrv[k]=eText(k,r);alt=ELOG[k];
     for(const [d,x] of Object.entries(L.days)){const y=days[d]||{ok:0,e:{},w:{}},[e,m]=eMerge(x.e,y.e),[w,n]=eMerge(x.w||{},y.w),ok=eJung(x.ok,y.ok),mehr=m||n||ok!==y.ok;if(mehr)push=true;if(mehr||days[d])days[d]={ok,e,w}}
     neu=ELOG[k]={days}}
-  if(push&&!pend&&Date.now()-eStop>6e4)rev[k]=(rev[k]||0)+1;
-  const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)ernSaveLocal();return ch}
+  if(push&&!pend){eLuecke.add(k);ernNach()}
+  const ch=JSON.stringify(alt)!==JSON.stringify(neu);if(ch)eMerkT=true;return ch}
 const ernKeys=()=>[...(ERN.on||ERN.z||ERN.g||Object.keys(ERN.p).length?['ern']:[]),...Object.keys(ELOG)];
 // Auf dem Handy liegen mit Konto die letzten vier Monate und alles, was der Server noch nicht bestätigt hat (D), ohne Konto alles.
 // D übersteht einen Neustart: So geht ein Eintrag ohne Internet nicht verloren, auch wenn die App dazwischen geschlossen wird.
-const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch, danach eine Minute nicht von selbst nachreichen
+const eOffen=new Set();let eStop=0; // eStop: letzter abgelehnter Schreibversuch
 function ernSaveLocal(){const ks=Object.keys(ELOG).sort(),D=[...eOffen],pack=n=>JSON.stringify({ERN,D,ELOG:Object.fromEntries(ks.filter((k,i)=>!n||i>=ks.length-n||eOffen.has(k)).map(k=>[k,ELOG[k]]))});
   if(!ernKeys().length){try{localStorage.removeItem(lsKey()+':ern')}catch(e){}return}
-  for(const n of USER?[4,1]:[0]){try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){}}
-  if(!ernSaveLocal.w){ernSaveLocal.w=1;toast(USER?'Der Speicher auf diesem Gerät ist voll. Dein Konto hat trotzdem alles.':'Der Speicher auf diesem Gerät ist voll. Mit einem Konto ist wieder Platz.')}}
+  for(const n of USER?[4,1,1]:[0])try{localStorage.setItem(lsKey()+':ern',pack(n));return}catch(e){if(n===1)saveLocal(true)} // voll: auch alte Monate vom Gerät nehmen
+  lsVoll()}
 function ernLoadLocal(key){ernLeeren();try{const r=JSON.parse(localStorage.getItem((key||lsKey())+':ern')||'null');if(r){ERN=normErn(r.ERN);ELOG=normLog(r.ELOG);
   if(USER)for(const k of Array.isArray(r.D)?r.D:[])if(k==='ern'||ELOG[k]){eOffen.add(k);rev[k]=(rev[k]||0)+1}}}catch(e){}}
-function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eSrv={};eFlug={}}
+function ernLeeren(){ERN=ernLeer();ELOG={};eOffen.clear();eLuecke.clear();clearTimeout(eLueckeT);eSrv={};eFlug={}}
 // Bevor Ernährung zum ersten Mal angeht, legt Sabrly eine Kopie aller bisherigen Daten ab (users/{uid}/backup, wird nie überschrieben)
 // Auf einem neuen Gerät liegt vor dem ersten Abgleich noch nichts Echtes: dann erst danach sichern (Merker :ernsich, siehe store.js)
 const eSichOffen=()=>{try{return localStorage.getItem(lsKey()+':ernsich')==='1'}catch(e){return false}},eSichMerk=an=>{try{if(an)localStorage.setItem(lsKey()+':ernsich','1');else localStorage.removeItem(lsKey()+':ernsich')}catch(e){}};let eSichLauf=false;
@@ -106,11 +113,11 @@ function eDayEnsure(d){const k=ekey(d);if(!ELOG[k])ELOG[k]={days:{}};const D=ELO
 const eNow=()=>(eClock=Math.max(eClock+1,Date.now())); // immer steigend, auch wenn die Uhr zurückgestellt wird
 /* Wasser: was über das Glas eingetragen ist und jedes Getränk aus der Essensliste (Kaffee, Tee, Saft, Milch …). Nur Getränke, die noch welche sind: kein Pulver, Sirup oder Öl.
    In ml angegeben ist fast nur Flüssiges; Getränke aus dem BLS stehen in g, dort reicht 1 g = 1 ml. */
-const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|(?<!mit |und )sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
+const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
   TRUNK=/(saft|nektar|schorle|getränk|drink|shake|smoothie|kefir|molke|limonade|ayran|tee|kaffee|cappuccino|espresso|macchiato|kakao|wasser)(?![a-zäöüß])|^(\S*[-/])?(voll|roh|vorzugs|schaf|ziegen|butter|bananen|erdbeer)?milch(?![a-zäöüß/-])|^trinkjoghurt/i;
 function eTrunk(x){if(x.u==='x'||!(x.q>0)||x.v[0]>150)return 0; // über 150 kcal je 100 ml trinkt man nicht: Eis, Soße, Öl
   const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n)?0:x.q;const k=n.split(/,| mit | in /)[0];
-  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k)?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
+  return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k.replace(/(mit |und )s(?=ahne)/gi,'$1'))?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
 const eGlaeser=d=>Object.entries(eDay(d)?.w||{}).filter(([,x])=>!x.x).map(([id,x])=>({id,...x}));
 // alles Getrunkene eines Tages nach Uhrzeit; id fehlt bei Getränken aus der Essensliste
 const eTrinken=d=>[...eGlaeser(d),...eList(d).map(x=>({n:x.n,a:x.a,q:eTrunk(x)})).filter(x=>x.q)].sort((a,b)=>a.a-b.a);
@@ -204,12 +211,14 @@ function edbFood(id){const x=EDB&&EDB.byId[id];if(!x)return null;const {it,z}=x;
 const eAny=id=>eFood(id)||edbFood(id);
 /* Suche: alle Wörter müssen vorkommen, je Sorte höchstens eine Zeile. Steht das Gesuchte nur im Namen einer Fassung („brötchen sesam“), kommt die Sorte mit dieser Fassung (z).
    Rang eines Treffers (kleiner = besser), null = kein Treffer: ganzes Wort vor Wortanfang vor Wortende („Roggenbrötchen“) vor Suchwort vor Wortteil */
-function eRang(q,ws,name,syn){let r=0;const N=' '+name.replace(/[,()]/g,'').replace(/\//g,' ')+' ',Y=' '+(syn||'').replace(/,/g,' ')+' ';
+const eN=s=>' '+s.replace(/[,()]/g,'').replace(/\//g,' ')+' ',eY=s=>' '+(s||'').replace(/,/g,' ')+' '; // so stehen Namen und Suchwörter zum Vergleich da
+function eRang(q,ws,name,syn){let r=0;const N=eN(name),Y=eY(syn);
   for(const w of ws){const i=N.indexOf(' '+w);if(i>=0)r+=(i?1.6:0)+(N.includes(' '+w+' ')?0:.8);else if(w.length>2&&(w==='eis'?/[^r]eis /.test(N):N.includes(w+' ')))r+=.9;else if(Y.includes(' '+w+' '))r+=1;else if(Y.includes(' '+w))r+=2.2;else if(w.length>2&&(N.includes(w)||Y.includes(w)))r+=5;else return null}
   return name===q?r-3:N.startsWith(' '+q+' ')?r-1:r}
-// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen)
+// Nichts gefunden: „haehnchen“ als Hähnchen lesen, dann ein langes Wort trennen („Sesambrötchen“ → Sesam, Brötchen). Gesucht wird nur, wenn beide Teile überhaupt irgendwo vorkommen.
 function eSuche(q,max=80){const n=enorm(q),da=R=>R.own.length||R.db.length;let R=eSuche1(n,max);if(da(R)||n.length<4)return R;if(/[aou]e/.test(n)){R=eSuche1(n.replace(/([aou])e/g,'$1'),max);if(da(R))return R}
-  if(EDB&&!n.includes(' '))for(let i=4;i<=n.length-4;i++){const T=eSuche1(n.slice(0,i)+' '+n.slice(i),max);if(da(T))return T}return R}
+  if(EDB&&!n.includes(' ')){const L=EDB.T||(EDB.T=EDB.L.map(it=>eN(it.q)+eY(it.y)+it.zs.map(x=>x.q?eN(x.q):'').join('')).join('|')),E=eFoods().map(f=>eN(enorm(f.n))+eY(enorm(f.br+' '+f.id.slice(1)))).join('|'),gibt=w=>L.includes(w)||E.includes(w);
+    for(let i=4;i<=n.length-4;i++){const a=n.slice(0,i),b=n.slice(i);if(!gibt(a)||!gibt(b))continue;const T=eSuche1(a+' '+b,max);if(da(T))return T}}return R}
 // Wie oft in den letzten sechs Wochen eingetragen: Kennung → Anzahl
 function eOft(){const Z={};for(let i=0;i<42;i++)for(const x of eList(addDays(today(),-i)))if(x.r)Z[x.r]=(Z[x.r]||0)+1;return Z}
 function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)return {own:[],db:[]};const own=[],db=[],hab=new Set(),oft=eOft();

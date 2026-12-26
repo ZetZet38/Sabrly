@@ -138,6 +138,8 @@ await step('history + edit',async()=>{
    click('[data-a="thist"]');const n=allSess('tr').length+allSess('run').length,rows=()=>qa('.thist .trow').length;ok('full history: all sessions, grouped by month',UI.page.t==='thist'&&rows()===n&&qa('.thist').every(x=>/^\d{4}-\d{2}$/.test(x.dataset.m)&&/Einheit/.test(x.querySelector('.gh span').textContent)),rows()+' '+n);
    click('[data-a="thistf"][data-v="run"]');ok('history: only runs',rows()===allSess('run').length&&qa('.thist .trow').every(b=>b.dataset.a==='runedit'));
    click('[data-a="thistf"][data-v="tr"]');ok('history: only strength',rows()===allSess('tr').length);
+   {const alt=[];click('[data-a="thistf"][data-v=""]');for(let i=1;i<=9;i++){const dd=addDays(t,-31*i-60);alt.push(dd);dayEnsure(dd).run=[{id:'r-alt'+i,t:'easy',dur:1800,km:5}]}render();const alle=allSess('tr').length+allSess('run').length,mo=new Set([...allSess('tr'),...allSess('run')].map(x=>x.d.slice(0,7))).size;ok('Verlauf: erst die letzten sechs Monate',qa('.thist').length===6&&mo>10&&rows()<alle,[qa('.thist').length,mo]);
+    for(let i=0;i<3&&q('[data-a="thistn"]');i++)click('[data-a="thistn"]');ok('ältere Monate kommen auf Wunsch dazu',rows()===alle&&qa('.thist').length===mo&&!q('[data-a="thistn"]'),[rows(),alle]);for(const d of alt)delete dayGet(d).run;UI.page.n=0;click('[data-a="thistf"][data-v="tr"]')}
    click('.thist .trow[data-a="wview"]');ok('history opens the summary',UI.page.t==='wsum');click('.ptopbar [data-a="back"]');ok('back to the history, filter kept',UI.page.t==='thist'&&UI.page.f==='tr');click('.ptopbar [data-a="back"]');for(let i=2;i<8;i++)delete dayGet(addDays(t,-i*9)).run;render()}
   ok('run row has delete',!!LT.querySelector('.swipe-actions [data-a="rundelq"][data-id="r-lt1"]'));
   click('#tlast .trow[data-id="r-lt1"]');await wait(20);ok('run row opens run',UI.page&&UI.page.t==='run'&&UI.page.r.id==='r-lt1');click('.ptopbar [data-a="back"]');
@@ -460,11 +462,15 @@ await step('day editor + picker + custom',async()=>{
   click('[data-a="texl"]');ok('exercise list with own',q('#view').textContent.includes('Eigene Übungen')&&q('#view').textContent.includes('Sandbag Clean'));
   click('[data-a="exd"][data-e="dips"]');ok('detail kpis',qa('.kpi').length===3);click('[data-a="back"]');click('[data-a="back"]');
 });
+await step('training über mitternacht',async()=>{const nw=window.__now;window.__now=()=>pnAt(t,1420);ACT.wstart({dataset:{day:PU().id,d:t}});window.__now=()=>pnAt(t,1445);render();
+  ok('Aufwärmuhr läuft nach Mitternacht weiter',UI.w.d===t&&q('#wwu')?.textContent==='25:00',UI.w.d+' '+q('#wwu')?.textContent);wClear();UI.page=null;UI.stack=[];window.__now=nw;render();
+  const tr=S.training.habit,d=addDays(t,-3);S.habits.push(normHabit({id:'h-tr9',name:'Kraft',created:t}));S.training.habit='h-tr9';tickHabit(d,'tr');const x=H('h-tr9'),vor=x.created;setH(x,d,0);ok('nachgetragenes Training zieht das Anlegedatum nur vorübergehend vor',vor===d&&x.created===t,[vor,x.created]);
+  S.habits=S.habits.filter(h=>h!==x);S.training.habit=tr;const e=dayGet(d);if(e?.h)delete e.h['h-tr9'];touch(mkey(d));touch('state');render()});
 await step('zweite einheit am tag',async()=>{
   // Wunsch vom 24.12.2026: nach einem Training muss am selben Tag noch eins und ein Lauf gehen
   const k=mkey(t),alt=clone(LOGS[k]||null),altW=clone(S.training.weeks),ws=weekStart(t),w=wkEnsure(ws),e=dayEnsure(t);
   const zu=()=>{wClear();UI.page=null;UI.stack=[];sheet('');UI.tsel=null;click('#tab-training')},m=()=>q('#tmehr'),txt=()=>m()?.textContent||'';
-  delete e.tr;delete e.run;delete e.ga;w.d[wd(t)]=[P().id];zu();
+  delete e.tr;delete e.run;delete e.ga;touch(k);w.d[wd(t)]=[P().id];zu();
   ok('mehr: geplant, noch nichts gemacht',txt()==='Anderes TrainingLauf eintragen',txt());
   const bisWolke=async f=>{for(let i=0;i<60&&!f();i++)await wait(50)},mach=async()=>{click('[data-a="wset"][data-i="0"][data-j="0"]');click('.ptopbar [data-a="wfinish"]');click('.ptopbar [data-a="wsave"]');await wait(200)};
   click('.thero [data-a="wstart"]');wAb(0);await wait(500);ok('mehr: läuft ein Training, kein zweiter Start',!UI.page&&!q('#tmehr [data-a="wfree"]')&&!!q('#tmehr [data-a="runnew"]'));wAuf();await wait(400);
@@ -722,7 +728,7 @@ await step('garmin',async()=>{
   // ein Tag ohne Einträge (das Widget schreibt dorthin)
   let d1=null;for(let i=1;i<20;i++){const d=addDays(t,-i),e=dayGet(d);if(!e||(!(e.tr||[]).length&&!(e.run||[]).length)){d1=d;break}}
   const k1=mkey(d1),ts0=pdate(d1).getTime()+15*3600e3+19*60e3;
-  const runG={id:'g-777',t:'easy',dur:2035,km:5.05,hr:164,max:181,g:{id:'777',n:'Dormagen Laufen',typ:'running',st:'11:58',ts:ts0-3*3600e3,kcal:427,te:3.8,ate:0,load:90,lbl:'LACTATE_THRESHOLD',z:[0,205,401,1261,168],cad:175,asc:19,stl:85,
+  const runG={id:'g-777',t:'easy',dur:2035,km:5.05,hr:164,max:181,g:{id:'777',n:'Musterstadt Laufen',typ:'running',st:'11:58',ts:ts0-3*3600e3,kcal:427,te:3.8,ate:0,load:90,lbl:'LACTATE_THRESHOLD',z:[0,205,401,1261,168],cad:175,asc:19,stl:85,
     km:[{t:419,h:155},{t:354,h:171},{t:432,h:164},{t:432,h:162},{t:376,h:170},{t:21,h:166,m:55}],seg:[{k:'r',t:223,m:544,h:148,p:'e'},{k:'w',t:65,m:98,h:152,p:'e'},{k:'r',t:492,m:1391,h:171},{k:'w',t:133,m:217,h:144,d:28},{k:'r',t:495,m:1289,h:172}],cv:{s:60,p:[419,354,0],h:[150,170,160],c:[170,172,118],a:[44,45,45]},
     lap:[{t:622,m:1609,h:159,x:181,i:5,tr:2},{t:664,m:1609,h:166,x:177,i:5,tr:2}],zb:[99,118,138,158,177,197],mhr:197,rhr:78,ivx:{p:'own',n:3,u:'min',len:8,pz:'2 min gehen',r:[{v:'5:54',h:171},{v:'6:24',h:172},{v:'6:15',h:170}]}}};
   const gaS={id:'888',k:'str',n:'Krafttraining',typ:'strength_training',st:'15:19',ts:ts0,dur:3604,hr:115,max:168,kcal:394,te:2.1,ate:1.4,load:31,z:[1564,1048,369,38,0]};
@@ -739,7 +745,7 @@ await step('garmin',async()=>{
   ok('garmin: run card with distance and pulse',qa('.thero.run .meta').some(m=>m.textContent.includes('5,05 km')&&m.textContent.includes('164')),qa('.thero.run .meta').map(m=>m.textContent).join('|'));
   // Lauf-Seite
   ACT.runedit({dataset:{d:d1,id:'g-777'}});await wait(20);
-  ok('garmin: run page shows Garmin card',!!q('.gcard')&&!!q('.gtop')&&q('.gtop .gtd').textContent.includes('11:58')&&q('.gtop .gtd b').textContent==='Dormagen Laufen');
+  ok('garmin: run page shows Garmin card',!!q('.gcard')&&!!q('.gtop')&&q('.gtop .gtd').textContent.includes('11:58')&&q('.gtop .gtd b').textContent==='Musterstadt Laufen');
   ok('garmin: overview on top',q('#view .gtop')===q('#view .card')&&q('.gtop .gbig b').textContent==='5,05'&&['164','6:43','33:55','427'].every(v=>q('.gtop .gq').textContent.includes(v)),q('.gtop')&&q('.gtop').textContent);
   ok('garmin: km rows',qa('.gkm>div:not(.hd)').length===6&&qa('.gkm>div:not(.hd) b')[1].textContent==='5:54',qa('.gkm>div:not(.hd) b').map(b=>b.textContent).join());
   ok('garmin: last partial km',qa('.gkm>div:not(.hd)')[5].firstElementChild.textContent==='0,06'&&qa('.gkm>div:not(.hd) b')[5].textContent==='6:22',qa('.gkm>div:not(.hd)')[5].textContent);
@@ -781,6 +787,10 @@ await step('garmin',async()=>{
   ok('garmin: settings show connected',q('#view').textContent.includes('Verbunden · geprüft vor 5 min')&&q('#view').textContent.includes('Lauf 5,05 km'),q('#view').textContent.slice(-400));
   __store.set('users/u1/data/garmin',{at:new Date().toISOString(),err:'key',n:3,last:[]});__emit({fromCache:false,hasPendingWrites:false});await wait(80);
   ok('garmin: settings show expired key',q('#view').textContent.includes('Schlüssel abgelaufen'));
+  GST={at:new Date(NOW()-2*864e5).toISOString(),err:'net',n:3,last:[]};render();ok('garmin: antwortet seit einem Tag nicht → Hinweis statt „Verbunden“',/Garmin antwortet nicht/.test(q('#view').textContent)&&/vor 2 Tagen/.test(q('#view').textContent)&&!/Verbunden/.test(q('#view').textContent),q('#view').textContent.slice(-300));
+  GST={at:new Date(NOW()).toISOString(),err:'teil',n:3,last:['Mo 9.11. · Lauf 5,05 km · 33:55']};render();ok('garmin: eine Einheit klemmt → steht dabei',/Verbunden/.test(q('#view').textContent)&&/noch nicht alles/i.test(q('#view').textContent),q('#view').textContent.slice(-300));
+  {const d=addDays(today(),-3),M=LOGS[mkey(d)]||(LOGS[mkey(d)]={days:{}}),alt=M.days[d],at=(h,m)=>new Date(...d.split('-').map((x,i)=>i===1?x-1:+x),h,m||0).getTime(),s=(id,h,x)=>({id,day:'',n:id,st:at(h),en:at(h+1),x:[],...x}),g=(id,h)=>({id,k:'str',n:id,ts:at(h,3),dur:3600}),paar=(tr,ga)=>{M.days[d]={tr,ga};const P=gaPair(d);return [...P.bySess].map(([k,v])=>k+v.id).join()+'|'+P.free.map(x=>x.id).join()};
+    const w=[paar([s('A',8)],[g('a',8)]),paar([s('A',21,{lt:1})],[g('a',8)]),paar([s('A',8)],[g('b',19)]),paar([s('A',8),s('B',18)],[g('a',8),g('b',18)])];ok('garmin: zwei Trainings am Tag bleiben zwei, nachgetragen zählt zur Uhr',w.join(' ')==='Aa| Aa| |b Aa,Bb|',w);if(alt)M.days[d]=alt;else delete M.days[d]}
   click('[data-a="back"]');UI.sel=null;UI.tsel=null;
 });
 await wait(900);

@@ -8,7 +8,7 @@
 
 const VERLAUF = { linear: [{ light: "#0A4A2B", dark: "#062C1A" }, { light: "#12703F", dark: "#0B4427" }, { light: "#1A7D44", dark: "#125932" }], from: "top", to: "bottom" };
 // Aus dem Auszug bleibt nur, was dieses Widget braucht: die Sprüche und die letzten Tage für die Rose
-const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, Object.keys(a.d).sort().slice(-8)[0] ?? ""), ...roseKurz(a), t: [], q: a.q });
+const kurz = a => ({ ds: a.ds ?? 0, ...gebetKurz(a), ...habitsKurz(a, Object.keys(a.d).sort().slice(-8)[0] ?? ""), ...roseKurz(a), t: [], q: a.q }), noetig = ["ph", 1];
 // Der Spruch von heute. Reichen die vorgemerkten 14 Tage nicht, beginnen sie von vorn
 const spruch = (ctx, n) => { const q = ctx.state.a.q, L = Object.keys(q).sort(), s = q[isoOf(n)] ?? q[L[((n % L.length) + L.length) % L.length]]; return s ?? null; };
 // Größte Schrift, mit der der Spruch in w × h Punkte passt. Serifen sind schmal: etwa 0,47 der Schriftgröße je Zeichen

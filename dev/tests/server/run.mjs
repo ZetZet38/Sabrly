@@ -8,6 +8,11 @@ const adr = g => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.e]))
 const nochmal = (async () => {
   let n = 0; S2.status = () => (n++ ? 201 : 503); const g = { iphone: geraet() }; await S2.ruf('/plan', { g: adr(g), s: sek, p: [E(g, now() + 200, 'nochmal')] }, { tok: A }); await bis(() => S2.post.length);
   T('Fehler bei Apple: ein zweiter Versuch folgt', !!(await bis(() => S2.post.length > 1, 14000)) && auf(g.iphone, S2.post[1].body) === 'nochmal'); await warte(300); T('und nur einer', S2.post.length === 2); await S2.ende(); })();
+// Neuer Plan, während ein Fehler noch auf seine Wiederholung wartet: Sie kommt trotzdem. Was inzwischen abgehakt ist, nicht.
+const wieder = (async () => {
+  const S3 = await dienst(), C = token('konto-w'), g = { iphone: geraet() }, n = {}, kurz = ({ c, ...e }) => e, lies = () => S3.post.map(x => auf(g.iphone, x.body)).sort().join(); S3.status = x => { const t = auf(g.iphone, x.body); n[t] = (n[t] || 0) + 1; return n[t] > 1 ? 201 : 503; };
+  const a = E(g, now() + 300, 'offen'), b = E(g, now() + 300, 'abgehakt'), c = E(g, now() + 36e5, 'später'); await S3.ruf('/plan', { g: adr(g), s: sek, p: [a, b, c] }, { tok: C }); await bis(() => S3.post.length > 1); await warte(400);
+  await S3.ruf('/plan', { g: adr(g), s: sek, p: [kurz(a), kurz(c)] }, { tok: C }); await bis(() => S3.post.length > 2, 13000); await warte(500); T('neuer Plan nach einem Fehler: der zweite Versuch kommt, Abgehaktes nicht', lies() === 'abgehakt,offen,offen', lies()); await S3.ende(); })();
 try {
   // Schlüssel und Zugang
   let r = await S.ruf('/'); const K = r.j && r.j.k; T('öffentlicher Schlüssel, 65 Byte', r.st === 200 && Buffer.from(K || '', 'base64url').length === 65);
@@ -20,6 +25,7 @@ try {
   T('Anmeldung eines anderen Projekts', (await S.ruf('/plan', P0, { tok: token('konto-a', { aud: 'anderes' }) })).st === 401);
   T('Anmeldung ohne Unterschrift', (await S.ruf('/plan', P0, { tok: token('konto-a', {}, { alg: 'none' }) })).st === 401);
   T('verfälschte Anmeldung', (await S.ruf('/plan', P0, { tok: A.replace(/\.[^.]+\./, '.' + Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(A.split('.')[1], 'base64url')), sub: 'konto-b' })).toString('base64url') + '.') })).st === 401);
+  { const R = []; for (const kid of ['toString', 'constructor', '__proto__', 'unbekannt']) R.push((await S.ruf('/plan', P0, { tok: token('konto-a', {}, { kid }) })).st); R.push((await S.ruf('/plan', P0, { tok: Buffer.from('null').toString('base64url') + A.slice(A.indexOf('.')) })).st); T('unbekannte Schlüsselnummer wird abgelehnt', R.every(x => x === 401), R); }
   T('gibt es nicht', (await S.ruf('/x', {}, { tok: A })).st === 404);
 
   // Eingaben
@@ -70,9 +76,28 @@ try {
   await S.ruf('/plan', { g: adr(g6), s: sek, p: [E(g6, now() + 1300, 'Plan')] }, { tok: P6 }); await pz([E(g6, now() + 500, 'ersetzt')]); await pz([E(g6, now() + 800, 'Pause 2')]); await bis(() => S.post.length > 2); T('Pause: die neue ersetzt die alte, der Plan läuft weiter', S.post.slice(1).map(x => auf(g6.iphone, x.body)).join() === 'Pause 2,Plan', S.post.length);
   await pz([E(g6, now() + 600, 'weg')]); r = await pz([]); await S.ruf('/plan', { g: adr(g6), s: sek, p: [] }, { tok: P6 }); await warte(1000); T('Pause: „Weiter“ löscht sie', r.st === 200 && S.post.length === 3, S.post.length); await pz([E(g6, now() - 60000, 'vorbei')]); await pz([E(g6, now() + 5 * 36e5, 'zu weit')]); T('Pause: höchstens eine je Aufruf', (await pz([E(g6, now(), 'a'), E(g6, now(), 'b')])).st === 400);
   await pz([E(g6, now() + 500, 'gelöscht')]); await S.ruf('/aus', {}, { tok: P6 }); await warte(900); T('Pause: Vorbei zählt nicht, Löschen nimmt sie mit', S.post.length === 3, S.post.length);
+  // Claude-Widgets: Konnte Sabrly den Eingang nicht lesen (w), bleibt dort Abgehaktes stumm. Was Sabrly selbst stummschaltet (a), gilt nur bis zum nächsten Plan.
+  { S.post.length = 0; const g = { iphone: geraet() }, tok = token('konto-still'), L = ['Widget', 'Sabrly', 'offen'].map(t => E(g, now() + 1500, t, { o: 'gruppe-' + t })), plan = (p, x) => S.ruf('/plan', { g: adr(g), s: sek, p, ...x }, { tok }), k = (await plan(L)).j.k;
+    await S.ruf('/still', { k, i: ['gruppe-Widget'] }, { her: null }); await S.ruf('/still', { k, i: ['gruppe-Sabrly'], a: 1 }, { her: null }); await plan(L.map(ohne), { w: 1 }); await warte(Math.max(0, L[0].t - now()) + 700);
+    const da = S.post.map(x => auf(g.iphone, x.body)).sort().join(); T('Eingang nicht gelesen: im Widget Abgehaktes bleibt stumm', da === 'Sabrly,offen', da); }
+  // Zwei Geräte: Eins hakt ab, das andere wacht nur auf (neu: 0) und kennt den letzten Plan nicht
+  { S.post.length = 0; const g = { iphone: geraet() }, tok = token('konto-zwei'), a = E(g, now() + 1500, 'abgehakt'), b = E(g, now() + 1500, 'offen'), plan = async (p, x) => (await S.ruf('/plan', { g: adr(g), s: sek, p, ...x }, { tok })).j;
+    const alt = await plan([a, b], { neu: 1 }); await plan([ohne(b)], { v: alt.am, neu: 1 }); const r2 = await plan([a, ohne(b)], { v: alt.am || 1, neu: 0 }); await warte(Math.max(0, b.t - now()) + 700);
+    const da = S.post.map(x => auf(g.iphone, x.body)).join(); T('nur aufgewacht: überschreibt den neueren Plan nicht', da === 'offen' && r2.alt === 1, [da, r2]);
+    T('mit einer Änderung oder aus einer alten App: gilt', (await plan([], { v: 1, neu: 1 })).n === 0 && (await plan([])).n === 0); }
+  // Eine Adresse, die der Dienst nicht kennt, hält die anderen Geräte nicht auf
+  { S.post.length = 0; const g = { iphone: geraet(), pc: geraet('push.unbekannt.example') }; r = await S.ruf('/plan', { g: adr(g), s: sek, p: [E(g, now() + 300, 'eins')] }, { tok: token('konto-fremd') }); await bis(() => S.post.length, 2500); await warte(200);
+    T('unbekannte Adresse: die anderen Geräte bekommen ihren Plan', r.st === 200 && (r.j.fremd || []).join() === 'pc' && S.post.length === 1 && S.post[0].url === g.iphone.e, r); }
+  // Spätes „gibt es nicht mehr“ für die alte Adresse sperrt die neue nicht
+  { S.post.length = 0; const x = { iphone: geraet() }, y = { iphone: geraet() }, tok = token('konto-neu'); S.status = async p => { if (p.url !== x.iphone.e) return 201; await warte(700); return 410; }; await S.ruf('/plan', { g: adr(x), s: sek, p: [E(x, now() + 200, 'alt')] }, { tok }); await bis(() => S.post.length);
+    await S.ruf('/plan', { g: adr(y), s: sek, p: [E(y, now() + 1500, 'neu')] }, { tok }); await bis(() => S.post.length > 1, 3000); S.status = () => 201; T('spätes 410 für die alte Adresse sperrt die neue nicht', S.post.length === 2 && S.post[1].url === y.iphone.e, S.post.length); }
   // Großer Plan: drei Geräte, 200 Einträge
   const g5 = { a: geraet(), b: geraet(), c: geraet() }, viel = Array.from({ length: 200 }, (_, i) => E(g5, now() + 36e5 + i * 9e5, 'x'.repeat(260))), t5 = now(); r = await S.ruf('/plan', { g: adr(g5), s: sek, p: viel }, { tok: token('konto-c') }); T('großer Plan passt', r.st === 200 && r.j.n === 200, [r, JSON.stringify(viel).length]);
+  { const g = { a: geraet() }, tok = token('konto-z'), P = { g: adr(g), s: sek, p: [] }, k = (await S.ruf('/plan', P, { tok })).j.k; const L = await Promise.all(Array.from({ length: 70 }, () => S.ruf('/still', { k, i: ['x'] }, { her: null }))); T('viele Haken bremsen das Planen nicht', L.some(q => q.st !== 200) && (await S.ruf('/plan', P, { tok })).st === 200); }
+  { const g = { a: geraet() }, tok = token('konto-w'), e = [E(g, now() + 6e4, 'Wechsel')], P = s => ({ g: adr(g), s, p: e }), k = (await S.ruf('/plan', P(sek), { tok })).j.k, k2 = (await S.ruf('/plan', { ...P('w' + sek.slice(1)), p: e.map(({ c, ...x }) => x) }, { tok })).j.k, still = k => S.ruf('/still', { k, i: ['x'] }, { her: null }); T('neuer Zugang: der alte schaltet nichts mehr stumm, Texte bleiben', !!k2 && k2 !== k && (await still(k)).st === 403 && (await still(k2)).st === 200, [k, k2]); }
+  { const g = { a: geraet() }, tok = token('konto-n'), e = [E(g, now() + 6e4, 'Reihe')], P = async (n, x) => (await S.ruf('/plan', { g: adr(g), s: 'n' + n + sek.slice(2), p: e, ...x }, { tok })).j.k, still = async k => (await S.ruf('/still', { k, i: ['x'] }, { her: null })).st; const k1 = await P(1), k2 = await P(2, { sn: 2e12 }), k3 = await P(1), k4 = await P(3, { sn: 1e12 });
+    T('neuer Zugang bleibt, wenn danach ein Gerät ohne ihn plant', (await still(k1)) === 403 && (await still(k2)) === 200 && k3 === k2 && k4 === k2, [k1, k2, k3, k4]); const k5 = await P(4, { sn: 2e12 + 1 }), k6 = await P(5, { sn: 'x' }); T('der nächste Wechsel gilt wieder', (await still(k2)) === 403 && (await still(k5)) === 200 && k6 === k5); }
   T('Bremse', (await Promise.all(Array.from({ length: 70 }, () => S.ruf('/plan', { g: adr(g5), s: sek, p: [] }, { tok: token('konto-d') })))).some(q => q.st === 429));
   T('Google nur selten gefragt', S.google <= 2, S.google); T('keine fremden Aufrufe', !S.fremd.length, S.fremd);
 } catch (e) { T('ohne Absturz', false, String(e && e.stack) + (e && e.cause ? " Ursache: " + e.cause.stack : "")); }
-await nochmal; await S.ende(); console.log(`ALL ${ok + bad} PASS ${ok} FAIL ${bad}`); process.exit(bad ? 1 : 0);
+await Promise.all([nochmal, wieder]); await S.ende(); console.log(`ALL ${ok + bad} PASS ${ok} FAIL ${bad}`); process.exit(bad ? 1 : 0);
