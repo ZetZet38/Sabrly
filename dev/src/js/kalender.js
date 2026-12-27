@@ -1,5 +1,5 @@
 /* ---------- Kalender: Seiten und Aktionen (Daten und Rechnen: kalender-daten.js) ----------
-   vKalender = Reiter „Kalender“ · kplan = Tage eintippen, Muster erkennen · ksys = Schichtsystem wählen · kheute = Gruppe wählen oder antippen, wo man heute steht
+   vKalender = Reiter „Kalender“ · kplan = Tage eintippen, Muster erkennen · ksys = Schichtsystem wählen · kheute = Schicht wählen oder antippen, wo man heute steht
    karts = Schichten und Zeiten · skal = Einstellungen. Alles Kleine öffnet als Fenster über dem Kalender (FENS): kwahl = ein Tag, kzeit = mehrere Tage, kev = Termin, kart = Schicht oder Kurzwahl
    Bildsprache: Farbe = Schicht, gleiche Tage hängen zusammen, alle Zahlen einer Woche stehen auf einer Linie. Die Uhrzeit einer Schicht zeigt nur der Kopf, als Stück des Sonnenlaufs. */
 const kLang=a=>{if(!a.v||!a.b)return 0;const n=kMin(a.b)-kMin(a.v);return n>0?n:n+1440};
@@ -77,8 +77,8 @@ function kkTag(d){const v=UI.kk.v,w=kkW(v);
   else if(v==='-u'||v==='-k')kOhneU(d);
   else{const T=kTag(d);kSetzeTag(d,T.x||T.p===null?'p':'')}
   kSichern(900);render();const e=$(`.kd[data-d="${d}"]`);if(e&&e.animate&&!RM())e.querySelector(w?'.kn1:last-child':'.kb')?.animate([{transform:'scale(.82)'},{transform:'scale(1.05)',offset:.6},{transform:'none'}],{duration:280,easing:'ease-out'})}
-const kOhneU=d=>{const x={...KAL.d[d]};delete x.u;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]};
-const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender mit Gruppen und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
+const kOhneU=d=>kWeg(d,'u');
+const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender 2027 und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
 const kEvText=(e,d)=>[e.z?`${kKurz(e.d)} bis ${kKurz(e.z)}`:e.b?'bis '+e.b:'',{w:'jede Woche',m:'jeden Monat',j:'jedes Jahr'}[e.r]||''].filter(Boolean).join(' · ');
 const kEvZeile=(e,d)=>swipeRow(`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`,sa('sa-del','kevdel',`data-id="${e.id}"`,IC.del,'Löschen')+sa('sa-edit','kev',`data-id="${e.id}"`,IC.edit,'Ändern'));
 // Alles, was an diesem Tag ist: Schicht, Termine, Training, fällige Aufgaben
@@ -148,30 +148,32 @@ function pKPlan(){const f=UI.page,{q,C,w}=kpWahl(f),t=today(),L=Math.max(5,Math.
     :C.length?`<b>Welches ist deins?</b><span>Oder tippe weiter, dann klärt es sich von selbst.</span>`:K>=10?`<b>Noch kein Muster</b><span>Tippe weiter, bis dein Plan von vorn beginnt.</span>`:`<b>${K?'Weiter so':'Was hast du '+(f.cur===t?'heute':'am '+kKurz(f.cur))+'?'}</b><span>${K?'Ein paar Tage noch, dann erkennt Sabrly dein Muster.':'Tippe unten deine Schichten der Reihe nach an.'}</span>`}
     ${C.length>1?`<div class="qchips">${C.slice(0,6).map(c=>`<button type="button" class="${w&&kSchl(w.m)===kSchl(c.m)?'on':''}" data-a="kpw" data-v="${kSchl(c.m)}">${esc(c.n)}</button>`).join('')}</div>`:''}</div>
   ${kRaster(f.von,L,d=>{const s=ist(d),ein=f.q[d]!==undefined;return {z:s?{...kBand({s}),k:s+(ein?'':'?')}:null,c:[d===f.cur?'cur':'',d===t?'heute':'',ein?'ein':'vor',+d.slice(8)===1?'m1':''].filter(Boolean).join(' '),b:+d.slice(8)===1?`<i class="mo">${MS[pdate(d).getMonth()]}</i>`:'',a:`data-a="kpcur" data-d="${d}"`,s:ein?kSagt({s}):''}})}
-  ${w&&KAL.p.some(p=>p.m.length)?`<div class="list set flat"><label class="srow" for="k-ab"><span class="sx">Gilt ab<small>Davor bleibt dein bisheriger Plan</small></span><input class="tinput" type="date" id="k-ab" data-ff="ab" value="${esc(f.ab||q.a)}"></label></div>`:''}
+  ${w&&kMitP()?kGiltTeil(f,kGilt(f,null,q.a),d=>w.m[kMod(kNr(d)-kNr(q.a),w.m.length)]):''}
   ${!w&&K>=3&&!q.s.includes(null)&&new Set(q.s).size>1?`<button type="button" class="link quiet mid" data-a="kpganz">Das war ein ganzer Durchlauf, ab hier von vorn</button>`:''}${!w&&K?`<button type="button" class="link quiet mid" data-a="kpohne">Nur diese Tage sichern, ohne Muster</button>`:''}
   <div class="eact fuss kpal">${pal.map(k=>`<button type="button" class="kc-${kArt(k).c}" data-a="kpset" data-v="${k}">${esc(kArt(k).n)}</button>`).join('')}<button type="button" class="kfrei" data-a="kpset" data-v="">Frei</button><button type="button" class="kn" data-a="kpmehr" aria-label="Andere Schicht">${ICO.plus}</button><button type="button" class="kn" data-a="kpback" aria-label="Letzten Tag löschen"${K?'':' disabled'}>${ICO.left}</button></div>`}
-// Plan übernehmen: m beginnt am Tag a, q = eingetippte Tage (was nicht passt, bleibt als Abweichung stehen)
-function kUebernehmen(m,a,q,gilt,n){for(const k of new Set([...m,...Object.values(q||{})]))if(k)kArtDa(k);KAL.on=1;if(m.length)kSetzen(m,a,gilt,n);
+// Unten auf beiden Seiten: ab wann der neue Plan gilt und was aus dem alten wird. neu: Tag → Schicht nach dem neuen Plan
+function kGiltTeil(f,ab,neu){const da=kMitP(),n=kEinzeln(d=>d<ab?null:neu(d),f.wie?ab:'').filter(d=>!f.q||f.q[d]===undefined).length,alt=da&&f.wie&&kAbschn().filter(p=>p.ab<ab).pop();
+  return `${da?`<div class="seg">${[['','Ganz ersetzen'],['ab','Ab einem Tag']].map(([v,l])=>`<button type="button" class="${(f.wie||'')===v?'on':''}" data-a="kpwie" data-v="${v}" aria-pressed="${(f.wie||'')===v}">${l}</button>`).join('')}</div>`:''}
+  <div class="list set flat"><label class="srow" for="k-ab"><span class="sx">Gilt ab<small>${da&&!f.wie?'Dein bisheriger Plan verschwindet':alt&&(!alt.bis||alt.bis>=addDays(ab,-1))?`Bis dahin bleibt ${esc(kWer(alt).t)}`:'Davor bleibt der Kalender leer'}</small></span><input class="tinput" type="date" id="k-ab" data-kab="1" value="${esc(ab)}"></label>
+    ${n?`<div class="srow"><span class="sx">Einzelne Änderungen behalten<small>${n===1?'1 Tag':n+' Tage'}, von Hand eingetragen</small></span>${swBtn(!f.weg,'kpbeh','Einzelne Änderungen behalten')}</div>`:''}</div>`}
+// Plan übernehmen: m beginnt am Tag a, q = eingetippte Tage (was nicht passt, bleibt als Abweichung stehen), f = Seite mit wie und weg
+function kUebernehmen(m,a,q,gilt,n,f={}){for(const k of new Set([...m,...Object.values(q||{})]))if(k)kArtDa(k);KAL.on=1;
+  if(m.length){const ganz=!f.wie;kSetzen(m,a,gilt,n,ganz);const von=ganz?'':KAL.p[KAL.p.length-1].ab;for(const d of Object.keys(KAL.d))if(d>=von&&KAL.d[d].s!==undefined&&(f.weg||KAL.d[d].s===kPlan(d)))kWeg(d,'s')}
   for(const [d,s] of Object.entries(q||{})){const x={...KAL.d[d]};delete x.s;if(kPlan(d)!==s)x.s=s;if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]}}
-function kFertig(fn){const alt=clone(KAL);fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);toast('Dein Schichtplan steht.',kZurueck(alt))}
+function kFertig(fn,text){const alt=clone(KAL),neu=!kMitP();fn();kSichern();UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=UI.kd=null;const n=KAL.p.find(p=>p.ab>today()&&p.m.length);if(n&&kTag(today()).s===null){UI.kM=n.ab.slice(0,7);UI.kd=n.ab}render('enter');window.scrollTo(0,0);const p=kAbschn().pop();toast(text||(neu||!p?'Dein Schichtplan steht.':'Geändert: '+kWer(p).t),kZurueck(alt))}
 
 /* --- Schichtsystem auswählen --- */
-function pKSys(){let g='',h=topbar('Schichtplan');KSYS.forEach((s,i)=>{if(s.g!==g){h+=(g?'</div></section>':'')+`<section class="sec"><h2>${s.g}</h2><div class="list" style="--li:16px">`;g=s.g}
-    h+=`<button type="button" class="ksr" data-a="ksys1" data-i="${i}"><span class="tx"><b>${s.n}</b>${s.gr?`<small>${s.gr.length===5?'Mit Belegschaftsgruppe 1 bis 5':'Vier Schichten im Wechsel'}</small>`:''}</span>${kStreif(s.m)}${ICO.right}</button>`});
+function pKSys(){const j=kJetzt(),jw=j?kWer(j).i:-1;let g='',h=topbar(kMitP()?'System ändern':'Schichtplan');KSYS.forEach((s,i)=>{if(s.g!==g){h+=(g?'</div></section>':'')+`<section class="sec"><h2>${s.g}</h2><div class="list" style="--li:16px">`;g=s.g}
+    h+=`<button type="button" class="ksr" data-a="ksys1" data-i="${i}"><span class="tx"><b>${s.n}</b>${i===jw?'<small class="jz">Dein jetziges System</small>':s.gr?`<small>${s.gr.length===5?'Schicht 1 bis 5':'Vier Schichten im Wechsel'}</small>`:''}</span>${kStreif(s.m)}${ICO.right}</button>`});
   return h+`</div></section><div class="card glass stack"><b>Deiner ist nicht dabei?</b><span class="hint">Tippe ein paar Tage ein, dann erkennt Sabrly dein Muster.</span><button type="button" class="btn" data-a="kneu">Tage eintippen</button></div>`}
-const kStart=(s,k)=>s.gr?addDays(s.an,s.gr[k][1]):addDays(today(),-k); // Tag, an dem der Durchlauf beginnt
-const kAn=(s,k,d)=>s.m[kMod(kNr(d)-kNr(kStart(s,k)),s.m.length)];
-function pKHeute(){const f=UI.page,s=KSYS[f.i],t=today(),k=f.k,L=s.m.length,ok=k!==null,ab=f.ab||kGilt(s),z=ab>t?ab:t;
+function pKHeute(){const f=UI.page,s=KSYS[f.i],t=today(),k=f.k,L=s.m.length,ok=k!==null,ab=kGilt(f,s),z=ab>t?ab:t,j=kJetzt(),jw=j?kWer(j):{},da=jw.i===f.i?jw.k:null;
   const reihe=(k,n,sub)=>`<button type="button" class="kgr${f.k===k?' on':''}" data-a="kgr" data-v="${k}" aria-pressed="${f.k===k}"><span class="tx"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span>${kStreif(Array.from({length:14},(_,i)=>kAn(s,k,addDays(z,i))),1)}</button>`;
-  const wahl=s.gr?s.gr.map(([n],i)=>reihe(i,n)).join(''):s.w?Array.from({length:L/7},(_,w)=>reihe(w*7+wd(t),`${w+1}. Woche`)).join(''):'';
-  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${s.gr||s.n.length>16?'Schichtplan':s.n}</h2><button type="button" class="r txtbtn pri" data-a="khsave"${ok?'':' disabled'}>Sichern</button></div>
+  const wahl=s.gr?s.gr.map(([n],i)=>reihe(i,n,i===da?'jetzt':'')).join(''):s.w?Array.from({length:L/7},(_,w)=>reihe(w*7+wd(t),`${w+1}. Woche`,w*7+wd(t)===da?'jetzt':'')).join(''):'';
+  return `<div class="ptopbar"><button type="button" class="txtbtn sec2" data-a="back">Zurück</button><h2>${da!==null&&s.gr?'Schicht ändern':s.gr||s.n.length>16?'Schichtplan':s.n}</h2><button type="button" class="r txtbtn pri" data-a="khsave"${ok?'':' disabled'}>Sichern</button></div>
   <section class="sec"><h2>${s.gr?'Zu welcher Schicht gehörst du?':s.w?'Welche Woche hast du?':'Wo stehst du heute?'}</h2>${wahl?`<span class="hint">${z===t?'Von heute an':'Ab '+kTagName(z,1)}, zwei Wochen lang:</span><div class="list" style="--li:16px">${wahl}</div>`
     :`<span class="hint">Tippe den Tag an, der heute dran ist.</span><div class="kzyk">${s.m.map((x,i)=>{const a=x&&kArt(x);return `<button type="button" class="${a?'kc-'+a.c:'kfrei'}${k===i?' on':''}" data-a="kgr" data-v="${i}" aria-pressed="${k===i}"><b>${a?esc(a.k):'–'}</b><small>${a?esc(a.n.replace(/ .*/,'')):'Frei'}</small></button>`}).join('')}</div>`}</section>
   ${ok?`<section class="sec"><h2>So sieht es aus</h2>${kRaster(weekStart(z),4,d=>({z:kBand({s:d<ab&&s.gr?'':kAn(s,k,d)}),c:d===t?'heute':'',b:+d.slice(8)===1?`<i class="mo">${MS[pdate(d).getMonth()]}</i>`:'',a:'disabled',s:''}))}</section>
-  <div class="list set flat"><label class="srow" for="k-ab"><span class="sx">Gilt ab<small>${KAL.p.some(p=>p.m.length)?'Davor bleibt dein bisheriger Plan':'Davor bleibt der Kalender leer'}</small></span><input class="tinput" type="date" id="k-ab" data-kab="1" value="${esc(ab)}"></label></div>`:''}`}
-// ab wann ein neuer Plan gilt: der erste füllt den laufenden Monat, ein weiterer löst ab heute ab; feste Kalender nie vor ihrem Beginn
-const kGilt=s=>[KAL.p.some(p=>p.m.length)?today():today().slice(0,8)+'01',s.ab||''].sort()[1];
+  ${kGiltTeil(f,ab,d=>kAn(s,k,d))}`:''}`}
 
 /* --- Schichten und Zeiten, Einstellungen --- */
 function pKArts(){return `${topbar('Schichten')}<div class="list" style="--li:16px">${KAL.o.map(k=>{const a=KAL.a[k];return `<button type="button" class="srow" data-a="kart" data-id="${k}"><span class="kma kc-${a.c}">${esc(a.k)}</span><span class="sx">${esc(a.n)}</span><span class="sv num">${kZeit(a).replace(' bis ','–')}</span>${ICO.right}</button>`}).join('')}<button type="button" class="addrow" data-a="kart">${ICO.plus}Neue Schicht</button></div>
@@ -184,18 +186,28 @@ function pKArt(){const f=FEN,e=f.art==='e';return `${fenKopf(f.id?(e?'Kurzwahl':
     ${e?'':`<label class="fer" for="k-ak"><span>Kürzel</span><input class="fei kz2" id="k-ak" data-ff="k" value="${esc(f.k)}" placeholder="${esc((f.n||'B').slice(0,1).toUpperCase())}" maxlength="2" autocomplete="off" autocapitalize="characters" enterkeyhint="done"></label>`}</div>
   ${kFarben(f.c)}<span class="hint">${e?'Steht im Kalender neben deiner Schicht.':'Zählt als Arbeit und ersetzt die Schicht an dem Tag.'}</span>${fenFuss('kartsave',f.id?[e?'kwdel':'kartdel',e?'Kurzwahl löschen':'Schicht löschen']:null)}`}
 const FENS={wlang:pWLang,kwahl:pKWahl,kzeit:pKZeit,kev:pKEv,kart:pKArt};
-function pSKal(){const on=kOn(),t=today(),y=t.slice(0,4),p=[...KAL.p].reverse().find(p=>p.ab<=t&&p.m.length)||KAL.p.find(p=>p.m.length),u=Object.keys(KAL.d).filter(d=>d.startsWith(y)&&KAL.d[d].u==='u'&&kTag(d).s).length;
+// „Dein Schichtplan“: ein Plan, dazu, was sich daran ändern lässt. Hat jemand ab einem Tag gewechselt, stehen alle Abschnitte da, damit nie einer unbemerkt gilt
+const kDatum=d=>kKurz(d)+(d.slice(0,4)===today().slice(0,4)?'':' '+d.slice(0,4)),kSpann=(a,b)=>a===b?kDatum(a):b?`${a.slice(0,7)===b.slice(0,7)?pdate(a).getDate()+'.':kDatum(a)} bis ${kDatum(b)}`:'Ab '+kDatum(a);
+function kPlanSek(){const t=today(),y=t.slice(0,4),p=kJetzt(),A=kAbschn();
+  if(!p){const D=Object.keys(KAL.d).filter(d=>KAL.d[d].s).sort(),a=A.length&&A[0].ab,b=A.length&&A[A.length-1].bis;
+    return `<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}${A.length||D.length?`<button type="button" class="opt2 weg" data-a="kpweg"><span class="tx"><b>Alte Schichten entfernen</b><small>${A.length?`${a===b?'Am':'Vom'} ${kSpann(a,b)} steht noch dein früherer Plan`:D.length===1?'1 Tag, von Hand eingetragen':D.length+' Tage, von Hand eingetragen'}</small></span></button>`:''}</div></section>`}
+  const w=kWer(p),s=KSYS[w.i],u=Object.keys(KAL.d).filter(d=>d.startsWith(y)&&KAL.d[d].u==='u'&&kTag(d).s).length;
+  return `<section class="sec"><h2>Dein Schichtplan</h2><div class="card glass stack kpk"><div class="kpn"><b>${esc(w.t)}</b>${w.u?`<span>${esc(w.u)}</span>`:''}</div>${kStreif(p.m)}
+    ${A.length>1?`<div class="kpa">${A.map(x=>`<div${x.ab===p.ab?' class="on"':''}><span>${kSpann(x.ab,x.bis)}</span><b>${esc(kWer(x).t)}</b></div>`).join('')}</div>`:''}
+    ${A.length>1&&!u?'':`<span class="hint">${[A.length>1?'':`${p.ab>t?'Ab':'Seit'} ${kDatum(p.ab)}.`,u?`Urlaub ${y}: ${u===1?'1 Schicht':u+' Schichten'}.`:''].filter(Boolean).join(' ')}</span>`}
+    <div class="btns"><button type="button" class="btn" data-a="kpschicht">${!s?'Neu eintippen':s.gr?'Schicht ändern':s.w?'Woche ändern':'Verschieben'}</button><button type="button" class="btn" data-a="spage" data-v="ksys">System ändern</button></div>
+    <button type="button" class="btn danger" data-a="kpweg">Plan entfernen</button></div></section>`}
+function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
-  ${on?`${p?`<section class="sec"><h2>Dein Schichtplan</h2><div class="card glass stack"><b>${esc(p.n||kText(p.m))}</b>${kStreif(p.m)}<span class="hint">Seit ${kKurz(p.ab)}${p.ab.slice(0,4)===y?'':' '+p.ab.slice(0,4)}, beginnt alle ${kDauer(p.m.length).replace('jede Woche','7 Tage')} von vorn.${u?` Urlaub ${y}: ${u===1?'1 Schicht':u+' Schichten'}.`:''}</span><div class="btns"><button type="button" class="btn" data-a="kpneu">Neuer Plan</button><button type="button" class="btn danger" data-a="kpweg">Plan beenden</button></div></div></section>`
-    :`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}</div></section>`}
+  ${on?`${kPlanSek()}
   <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
 function kBlaettern(dir){const M=shiftMonth(kMon(),dir),t=today();UI.kM=M;UI.kd=M===t.slice(0,7)?null:M+'-01';render();const e=$('.kmsec .kmon');if(!e||!e.animate)return;
   e.animate(RM()?[{opacity:.35},{opacity:1}]:[{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:RM()?200:260,easing:'cubic-bezier(.2,.8,.2,1)'})}
-const kpNeu=()=>({t:'kplan',von:weekStart(today()),cur:today(),q:{},w:'',ganz:0,ab:''});
+const kpNeu=()=>({t:'kplan',von:weekStart(today()),cur:today(),q:{},w:'',ganz:0,ab:'',wie:'',weg:0});
 Object.assign(ACT,{
   kday:el=>{if(UI.kk){kkTag(el.dataset.d);return}UI.kd=el.dataset.d===today()?null:el.dataset.d;UI.kM=el.dataset.d.slice(0,7);render();const k=$('#ktag'),b=k&&k.getBoundingClientRect(),u=innerHeight-175;if(b&&b.top+130>u)window.scrollBy({top:b.top+130-u,behavior:RM()?'auto':'smooth'})},
   kmon:el=>kBlaettern(+el.dataset.dir),
@@ -227,19 +239,24 @@ Object.assign(ACT,{
     KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
   kevdel:el=>{const id=el.dataset.id||FEN.id,e=KAL.e[id];if(!e)return;if(FEN)fenZu();delete KAL.e[id];kSichern();render();toast(e.r?'Termin mit allen Wiederholungen gelöscht':'Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
   kneu:()=>go(kpNeu()),
-  kpneu:()=>sheet(`<h3>Neuer Schichtplan</h3><span class="hint">Dein bisheriger bleibt für die Zeit davor stehen.</span><div class="list" style="--li:16px">${kWege()}</div>`),
-  kpweg:el=>{if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Ab heute beenden?';return}const t=today();kMerken(()=>{KAL.p=KAL.p.filter(p=>p.ab<t);KAL.p.push({ab:t,m:[],n:''})},'Schichtplan beendet')},
+  // Schicht im selben System wechseln. Stand davor ein anderes System im Kalender, bleibt das stehen, sonst gilt die neue Schicht für die ganze Zeit
+  kpschicht:()=>{const A=kAbschn(),p=kJetzt(),w=kWer(p);if(w.i<0){go(kpNeu());return}let j=A.findIndex(x=>x.ab===p.ab);while(j>0&&kWer(A[j-1]).i===w.i)j--;go({t:'kheute',i:w.i,k:w.k,ab:j?A[j].ab:'',wie:j?'ab':'',weg:0})},
+  kpwie:el=>{UI.page.wie=el.dataset.v;UI.page.ab='';render()},
+  kpbeh:()=>{UI.page.weg=UI.page.weg?0:1;render()},
+  kpweg:()=>{const t=today(),p=kJetzt(),alt=p&&(kAbschn()[0].ab<t||Object.keys(KAL.d).some(d=>d<t&&KAL.d[d].s));
+    sheet(`<h3>${p?'Plan entfernen':'Alte Schichten entfernen'}</h3><span class="hint">Urlaub, Krank und Termine bleiben.</span>${[['1',alt?'Ganz entfernen':'Entfernen','Alle Schichten verschwinden'+(alt?', auch die vergangenen':'')],...(alt?[['','Ab heute beenden','Die vergangenen Tage bleiben stehen']]:[])].map(([v,n,x])=>`<button type="button" class="opt" data-a="kpende" data-v="${v}"><span class="tx"><b>${n}</b><small>${x}</small></span></button>`).join('')}`)},
+  kpende:el=>{const g=!!el.dataset.v;sheet('');kMerken(()=>kEnde(g),g?'Schichten entfernt':'Ab heute beendet')},
   kpset:el=>{const f=UI.page;f.q[f.cur]=el.dataset.v;f.ganz=0;f.cur=addDays(f.cur,1);sheet('');render();const c=$('.kd.cur'),b=c&&c.getBoundingClientRect(),u=innerHeight-150;if(b&&b.bottom>u)window.scrollBy({top:b.bottom-u,behavior:RM()?'auto':'smooth'})},
   kpback:()=>{const f=UI.page,D=Object.keys(f.q).sort(),v=addDays(f.cur,-1),d=f.q[v]!==undefined?v:D[D.length-1];if(!d)return;delete f.q[d];f.cur=d;f.ganz=0;render()},
   kpcur:el=>{UI.page.cur=el.dataset.d;render()},
   kpw:el=>{UI.page.w=el.dataset.v;render()},
   kpganz:()=>{UI.page.ganz=1;render()},
   kpmehr:()=>{const da=new Set(KAL.o.length?KAL.o:['F','S','N']);sheet(`<h3>Andere Schicht</h3>${Object.keys(KSTD).filter(k=>!da.has(k)).map(k=>`<button type="button" class="opt" data-a="kpset" data-v="${k}"><span class="kma kc-${KSTD[k].c}">${KSTD[k].k}</span><span class="tx"><b>${KSTD[k].n}</b><small>${kZeit(KSTD[k])}</small></span></button>`).join('')}<button type="button" class="opt" data-a="kart"><span class="kma kfrei">${ICO.plus}</span><span class="tx"><b>Eigene Schicht</b><small>Mit Namen, Farbe und Uhrzeit</small></span></button>`)},
-  kpsave:()=>{const f=UI.page,{q,w}=kpWahl(f);if(!w)return;kFertig(()=>kUebernehmen(w.m,q.a,f.q,KAL.p.some(p=>p.m.length)?(kDat(f.ab)?f.ab:q.a):'',''))},
-  kpohne:()=>{const f=UI.page;kFertig(()=>{if(!KAL.p.length)KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kUebernehmen([],'',f.q)})},
-  ksys1:el=>go({t:'kheute',i:+el.dataset.i,k:null,ab:''}),
+  kpsave:()=>{const f=UI.page,{q,w}=kpWahl(f);if(!w)return;kFertig(()=>kUebernehmen(w.m,q.a,f.q,kMitP()?kGilt(f,null,q.a):'','',f))},
+  kpohne:()=>{const f=UI.page;kFertig(()=>{if(!KAL.p.length)KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kUebernehmen([],'',f.q)},'Eingetragen')},
+  ksys1:el=>{const i=+el.dataset.i,j=kJetzt(),w=j?kWer(j):{};go({t:'kheute',i,k:w.i===i?w.k:null,ab:'',wie:'',weg:0})},
   kgr:el=>{UI.page.k=+el.dataset.v;render()},
-  khsave:()=>{const f=UI.page,s=KSYS[f.i];if(f.k===null)return;const ab=kDat(f.ab)?f.ab:kGilt(s);kFertig(()=>{if(s.l&&!KAL.l)KAL.l=s.l;kUebernehmen(s.m,kStart(s,f.k),null,ab,s.gr?`${s.n}${/^Gruppe/.test(s.gr[f.k][0])?', '+s.gr[f.k][0]:''}`:s.n)})},
+  khsave:()=>{const f=UI.page,s=KSYS[f.i];if(f.k===null)return;const ab=kGilt(f,s);kFertig(()=>{if(s.l&&!KAL.l)KAL.l=s.l;kUebernehmen(s.m,kStart(s,f.k),null,ab,s.gr?`${s.n}${/^Schicht/.test(s.gr[f.k][0])?', '+s.gr[f.k][0]:''}`:s.n,f)})},
   karts:()=>{kArtenDa();go({t:'karts'})},
   kart:el=>{const id=el.dataset.id,a=KAL.a[id]||{n:'',k:'',c:'p',v:'08:00',b:'16:00'};fenster({t:'kart',art:'s',id:id||'',...a})},
   kartsave:()=>{const f=FEN;if(!String(f.n).trim()){toast('Gib einen Namen ein.');return}

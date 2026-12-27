@@ -84,7 +84,7 @@ python3 dev/build.py           # baut index.html
 bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 ```
 
-- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 26.12.2026: Skript 328 Tests, Claude-Widgets 54 und 182, Dienst 66, Gebet 4 und 57, Garmin-Aufzeichnungen 98, Web-App 2192, App mit Claude-Widgets 29, App mit Dienst 18.
+- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 27.12.2026: Skript 328 Tests, Claude-Widgets 54 und 182, Dienst 66, Gebet 4 und 57, Garmin-Aufzeichnungen 98, Web-App 2229, App mit Claude-Widgets 29, App mit Dienst 18.
 - Playwright und Chromium sind in den Cloud-Umgebungen vorinstalliert, **nicht** neu installieren.
 - **Einzelne Teile:** nach `python3 dev/tests/web/build_harness.py` einen Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js <Filter>`:
   `run` Basis · `train` · `kom` Komplexe · `kaa` Kaaba-Kompass · `ern` · `kal` · `wid` Seite „Widgets“ · `mit` Mitteilungen · `bed` Bedienung · `auth` Anmeldung, Kontowechsel · `nav` · `nocfg` ohne `config.js` · `netz` ohne Netz, zwei Geräte, voller Speicher (`NETZ=<Text>` wählt aus) · `worker` Service Worker (`SW=<Text>`) ·
@@ -110,7 +110,7 @@ bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 - **Rückmeldung vom iPhone holen:** Name oben frei vom Schleier; Pausenende mit „Auch bei stummem iPhone“ hörbar, und läuft fremde Musik danach weiter; „Pause vorbei“ pünktlich, auch gesperrt; Training herunterziehen; Erinnerung ans Beenden; Scanner mit fünf Produkten.
 - **Mitteilungen direkt aus Sabrly:** Kommen sie im Alltag zuverlässig (Gebet, Training, gesperrt, Haken im Widget, Freunde), den Schalter „Zusätzlich über Scriptable“ ausmachen, danach kann das Skript bis auf Garmin weg.
 - **Claude-Widgets:** Schriftgrößen und Sperrbildschirm-Fassungen ansehen lassen.
-- **Schichtkalender:** Stimmt die Gruppe mit dem Aushang überein, wie heißen die vier Gruppen im 28-Tage-Plan, passt das Muster der fünf Gruppen auch ab Juli 2027?
+- **Schichtkalender:** Stimmt die Schicht mit dem Aushang überein, wie heißen die vier Schichten im 28-Tage-Plan, passt das Muster der fünf Schichten auch ab Juli 2027?
 - **Neu, am iPhone prüfen:** Kompass (Frage nach der Erlaubnis, Genauigkeit gegen Sonne und Apple-Kompass, Straßenkarte), ein Komplex im echten Training, „Sätze und Verse“ aus auf einem zweiten Gerät.
 - **Widget „Spruch“** neu hochladen: nur für den Text „Ausgeblendet“, eilt nicht.
 - **Ernährung:** Stimmen die Portionen der türkischen Gerichte? Freiwillig: Formular „API usage“ bei Open Food Facts (macht Zeynel selbst).

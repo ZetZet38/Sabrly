@@ -112,8 +112,10 @@ Das Widget sieht nur einen Auszug und nie dein Passwort. „Alle Widgets trennen
 
 Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. Du trägst nicht das ganze Jahr ein, sondern nur, wie dein Plan aufgebaut ist:
 
-- **Schichtplan auswählen:** Ganz oben stehen die beiden Schichtkalender 2027 (4 Schichten mit 28 Tagen, 5 Gruppen mit 35 Tagen). Antippen, deine Schicht wählen, Vorschau prüfen, sichern.
+- **Schichtplan auswählen:** Ganz oben stehen die beiden Schichtkalender 2027 (4 Schichten mit 28 Tagen, 5 Schichten mit 35 Tagen). Antippen, deine Schicht wählen, Vorschau prüfen, sichern.
   Darunter gut ein Dutzend bekannte Schichtsysteme, vom Wochenwechsel bis zu 24-Stunden-Diensten.
+- **Schicht oder System ändern:** Kalender → Zahnrad oben rechts → „Schicht ändern“ oder „System ändern“. Der neue Plan ersetzt den alten ganz. Wechselst du wirklich erst später, wähle „Ab einem Tag“, dann bleibt der alte bis dahin stehen.
+- **Plan entfernen** (ebenfalls dort): ganz, samt vergangener Tage, oder nur ab heute. Urlaub, Krank und Termine bleiben.
 - **Ein paar Tage eintippen:** Früh, Spät, Nacht, Frei der Reihe nach antippen, wie sie auf deinem Plan stehen. Sabrly erkennt das Muster und zeichnet den Rest blass vor. Ein getauschter Tag stört dabei nicht.
 - **Kurzwahl:** Unten „Kurzwahl“ tippen, eine Schicht, Urlaub oder etwas Eigenes auswählen, dann die Tage antippen. Ein zweiter Tipp auf den Tag nimmt es zurück, „Rückgängig“ nach „Fertig“ alles auf einmal.
   Eigene Kurzwahlen legst du ganz rechts mit „Neu“ an (zum Beispiel „Laufen, 18 bis 19 Uhr“), geändert werden sie über „Ändern“.
@@ -123,7 +125,6 @@ Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. D
 - **Nach links wischen** in der Liste unter dem Monat: Schicht, Termin, Training oder Aufgabe entfernen oder ändern.
 - **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung. Sie stehen auch auf Heute.
 - **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
-- **Neuer Plan:** gilt ab dem Tag, den du nennst. Was davor war, bleibt stehen.
 - **Feiertage:** Bundesland wählen, fertig.
 
 Die Schicht steht auch auf Heute, in der Trainingswoche und im Widget „Sabrly Schicht“.

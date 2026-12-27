@@ -19,8 +19,8 @@ function gleich(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof
 // Listen aus Objekten mit eigener Kennung (Habits, Aufgaben, Notizen, Einheiten, Kurzwahl …) werden je Kennung zusammengeführt
 const m3Id=x=>x.id??x.i??x.ab,m3Mit=L=>L.every(x=>istO(x)&&m3Id(x)!=null&&m3Id(x)!=='')&&new Set(L.map(m3Id)).size===L.length;
 // w: was an dieser Stelle steht, als Wegweiser hinein ('*' = jeder Schlüssel). 'h' = Werte der Habits (Zähler oder Liste erledigter Teile), 'p' = Uhrzeiten der Gebete,
-// 'g' = gelöschte Garmin-Einheiten, 'u' = unteilbar
-const M3W=k=>k==='state'?{plan:'u'}:k[0]==='m'?{days:{'*':{h:'h',pt:'p',pe:'p',pm:'p',gdel:'g'}}}:'';
+// 'g' = gelöschte Garmin-Einheiten, 'u' = unteilbar (Schichtplan: Aus zwei Plänen würde sonst ein gemischter)
+const M3W=k=>k==='state'?{plan:'u'}:k==='kal'?{p:'u'}:k[0]==='m'?{days:{'*':{h:'h',pt:'p',pe:'p',pm:'p',gdel:'g'}}}:'';
 function m3(b,l,s,w=''){
   if(gleich(l,s))return l;if(gleich(b,l))return s;if(gleich(b,s))return l; // höchstens eine Seite hat etwas geändert
   const L=Array.isArray(l),R=Array.isArray(s);
