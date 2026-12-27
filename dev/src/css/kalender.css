@@ -64,6 +64,11 @@ html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(-
 .ksr{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 16px;min-height:58px}.ksr b{font-size:15.5px;font-weight:600;line-height:1.25}
 .kgr{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;text-align:left;padding:12px 16px 14px}.kgr .tx{flex-direction:row;align-items:baseline;gap:9px}.kgr b{font-size:16px;font-weight:600}
 .kstreif.bu{width:100%;height:24px}.kstreif.bu i{height:24px;font:700 15px/24px var(--num);text-align:center;color:var(--kt);margin-top:0}.kstreif.bu i:not([class])::after{top:9px}
+.jz{color:var(--accent-t)!important;font-weight:600}
+/* Dein Schichtplan: welche Schicht, welches System, und wenn gewechselt wurde, von wann bis wann */
+.kpn{display:flex;flex-direction:column;gap:2px}.kpn b{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.05;letter-spacing:-.012em}.kpn span{font-size:14px;color:var(--muted)}
+.kpa div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14.5px;color:var(--muted)}.kpa div+div{border-top:1px solid var(--line)}.kpa b{font-weight:600;text-align:right}.kpa .on,.kpa .on b{color:var(--fg)}
+.opt2.weg b{color:var(--crit)}
 .kgr.on{background:color-mix(in srgb,var(--accent-t) 15%,transparent)}.kgr.on b::after{content:"✓";margin-left:8px;color:var(--accent-t);font-weight:800}
 .kzyk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kzyk button{min-height:56px;border-radius:14px;background:var(--kf);color:var(--kt);display:flex;flex-direction:column;align-items:center;justify-content:center}.kzyk b{font-family:var(--num);font-size:21px;line-height:1}.kzyk small{font-size:12px;font-weight:600;margin-top:2px}.kzyk button.on{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--accent-t)}
 .txtbtn:disabled{opacity:.45}

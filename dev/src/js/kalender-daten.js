@@ -3,7 +3,7 @@
      {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
    l = Bundesland für Feiertage ('' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
-     Ein neuer Plan gilt ab seinem Tag, der alte bleibt für die Zeit davor. m leer = ab da kein festes Muster.
+     Es gilt immer nur ein Plan: Ein neuer ersetzt den alten ganz. Mehrere Abschnitte gibt es nur, wenn jemand „Ab einem Tag“ wechselt, dann bleibt der alte bis dahin. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
    e = Termine und Eigenes: z = letzter Tag, v/b = Uhrzeit, r = 'w' jede Woche, 'm' jeden Monat, 'j' jedes Jahr, w = Erinnerung in Minuten vorher
    k = eigene Kurzwahlen: Vorlagen, die ein Tipp als Termin auf einen Tag setzt
@@ -11,11 +11,11 @@
 const KCOLS=['y','o','n','b','t','g','p','r'],KABW={u:'Urlaub',k:'Krank'};
 const KSTD={F:{n:'Früh',k:'F',c:'y',v:'06:00',b:'14:00'},S:{n:'Spät',k:'S',c:'r',v:'14:00',b:'22:00'},N:{n:'Nacht',k:'N',c:'b',v:'22:00',b:'06:00'},T:{n:'Tag',k:'T',c:'o',v:'06:00',b:'18:00'},X:{n:'Nacht 12 h',k:'N',c:'n',v:'18:00',b:'06:00'},D:{n:'24 Stunden',k:'24',c:'t',v:'07:00',b:'07:00'}};
 // Bekannte Schichtsysteme, ein Durchlauf je Zeile („-“ = frei). w: beginnt am Montag.
-// Die ersten beiden sind Schichtkalender 2027 mit festen Gruppen: an = erster Tag des Durchlaufs, gr = um wie viele Tage die Gruppe später dran ist,
+// Die ersten beiden sind Schichtkalender 2027 mit festen Schichten (Belegschaftsgruppen, in der App „Schicht 1“ bis „Schicht 5“): an = erster Tag des Durchlaufs, gr = um wie viele Tage diese Schicht später dran ist,
 // ab = ab wann der Kalender gilt. Abgelesen aus dem PDF „28-Tage-Rotation“ (jede Zelle) und dem gedruckten Kalender mit fünf Belegschaftsgruppen (Januar bis Juni).
 const KSYS=[
   {g:'Schichtkalender 2027',n:'4 Schichten, 28 Tage',m:'NNN----FFFSSS-SSSNNNN---FFFF',w:1,an:'2027-01-04',ab:'2027-01-01',l:'NW',gr:[['Wie im Kalender 2027',0],['Eine Woche später',7],['Zwei Wochen später',14],['Drei Wochen später',21]]},
-  {g:'Schichtkalender 2027',n:'5 Gruppen, 35 Tage',m:'FFFSSS-NNNN------FFFFSSS-NNN-------',w:1,an:'2027-01-04',ab:'2027-01-01',l:'NW',gr:[['Gruppe 1',0],['Gruppe 2',14],['Gruppe 3',28],['Gruppe 4',7],['Gruppe 5',21]]},
+  {g:'Schichtkalender 2027',n:'5 Schichten, 35 Tage',m:'FFFSSS-NNNN------FFFFSSS-NNN-------',w:1,an:'2027-01-04',ab:'2027-01-01',l:'NW',gr:[['Schicht 1',0],['Schicht 2',14],['Schicht 3',28],['Schicht 4',7],['Schicht 5',21]]},
   {g:'Im Wochenwechsel',n:'Früh und Spät',m:'FFFFF--SSSSS--',w:1},
   {g:'Im Wochenwechsel',n:'Früh, Spät, Nacht',m:'FFFFF--SSSSS--NNNNN--',w:1},
   {g:'Im Wochenwechsel',n:'Früh, Nacht, Spät',m:'FFFFF--NNNNN--SSSSS--',w:1},
@@ -107,6 +107,27 @@ function kErkenne(seq,mo){const L=seq.length,K=seq.filter(x=>x!==null).length,ou
       if(m.length<p)continue;for(let i=0;i<L;i++)if(seq[i]!==null&&seq[i]!==m[i%p])ab.push(i);if(ab.length<=Math.max(1,Math.floor(K*.07))&&new Set(m).size>1&&(!b||ab.length<b.ab.length))b={m,n:kText(m),sicher:true,ab}}
     if(b)rein(b)}
   return out}
-// Plan übernehmen: m beginnt am Tag d. gilt = ab wann (der erste Plan füllt auch den laufenden Monat davor)
-function kSetzen(m,d,gilt,n){const von=gilt||[d,today()].sort()[0].slice(0,8)+'01';KAL.p=KAL.p.filter(p=>p.ab<von);KAL.p.push({ab:von,m:m.length?kDreh(m,kNr(von)-kNr(d)):[],n:n||''})}
+// Plan übernehmen: m beginnt am Tag d. gilt = ab wann (der erste Plan füllt auch den laufenden Monat davor), ganz = der bisherige verschwindet, sonst bleibt er bis dahin
+function kSetzen(m,d,gilt,n,ganz){const von=gilt||[d,today()].sort()[0].slice(0,8)+'01';KAL.p=ganz?[]:KAL.p.filter(p=>p.ab<von);KAL.p.push({ab:von,m:m.length?kDreh(m,kNr(von)-kNr(d)):[],n:n||''})}
 function kArtDa(id){if(KAL.a[id]||!KSTD[id])return;KAL.a[id]={...KSTD[id]};KAL.o.push(id)}
+/* --- welcher Plan gilt --- */
+const kMitP=()=>KAL.p.some(p=>p.m.length);
+// Abschnitte mit Muster, bis = letzter Tag ('' = offen)
+const kAbschn=()=>KAL.p.map((p,i)=>({...p,bis:KAL.p[i+1]?addDays(KAL.p[i+1].ab,-1):''})).filter(p=>p.m.length);
+// Der Abschnitt, der heute gilt, sonst der nächste. Nichts = kein Plan oder nur noch ein beendeter
+const kJetzt=()=>kAbschn().find(p=>!p.bis||p.bis>=today());
+const kStart=(s,k)=>s.gr?addDays(s.an,s.gr[k][1]):addDays(today(),-k); // Tag, an dem der Durchlauf beginnt
+const kAn=(s,k,d)=>s.m[kMod(kNr(d)-kNr(kStart(s,k)),s.m.length)];
+// Welches System und welche Schicht darin: Es zählt das Muster, nicht der gespeicherte Name (dort steht bei älteren Plänen noch „Gruppe 3“).
+// i = Stelle in KSYS (-1 = eigenes Muster), k = Schicht oder Tag im Durchlauf, an dem heute steht, t = Name, u = was darunter steht
+function kWer(p){for(let i=0;i<KSYS.length;i++){const s=KSYS[i],L=s.m.length;if(p.m.length!==L)continue;
+    for(let k=0;k<(s.gr?s.gr.length:L);k++)if(p.m.every((x,j)=>x===kAn(s,k,addDays(p.ab,j)))){const g=s.gr?s.gr[k][0]:'';return /^Schicht/.test(g)?{i,k,t:g,u:s.n}:{i,k,t:s.n,u:g}}}
+  return {i:-1,k:null,t:p.n.replace(/^5 Gruppen/,'5 Schichten').replace(/Gruppe (\d)/,'Schicht $1')||kText(p.m),u:''}}
+// Ab wann der neue Plan gilt. Der erste füllt den laufenden Monat, feste Kalender beginnen nicht vor ihrem ersten Tag. Danach tritt der neue ganz an die Stelle des alten;
+// nur mit „Ab einem Tag“ (f.wie) bleibt der bis dahin stehen. f.ab = von Hand gewählt, a = erster eingetippter Tag
+function kGilt(f,s,a){if(kDat(f.ab))return f.ab;const t=today(),A=kAbschn(),min=s&&!A.some(p=>KSYS[kWer(p).i]===s)&&s.ab||'';if(!A.length)return [t.slice(0,8)+'01',min].sort()[1];return f.wie?[a||t,min].sort()[1]:[A[0].ab,a||A[0].ab].sort()[0]}
+// Einzeln eingetragene Schichten ab von, die vom neuen Plan abweichen (neu: Tag → Schicht, '' = frei, null = kein Plan)
+const kEinzeln=(neu,von)=>Object.keys(KAL.d).filter(d=>{const s=KAL.d[d].s;return s!==undefined&&d>=von&&s!==neu(d)});
+const kWeg=(d,k)=>{const x={...KAL.d[d]};delete x[k];if(Object.keys(x).length)KAL.d[d]=x;else delete KAL.d[d]};
+// Plan beenden: ab heute oder ganz, samt einzeln eingetragenen Schichten. Urlaub, Krank und Termine bleiben
+function kEnde(ganz){const t=today();KAL.p=ganz?[]:[...KAL.p.filter(p=>p.ab<t),{ab:t,m:[],n:''}];for(const d of Object.keys(KAL.d))if(ganz||d>=t)kWeg(d,'s')}
