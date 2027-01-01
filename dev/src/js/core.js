@@ -54,6 +54,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
+  const hz=normHz(out.settings.hz);if(Object.keys(hz).length)out.settings.hz=hz;else delete out.settings.hz;
   const kx=normKx(out.settings.kx);if(kx.length)out.settings.kx=kx;else delete out.settings.kx; // Komplexe
   if(out.settings.qaus!==true)delete out.settings.qaus; // Sätze und Verse ausgeblendet; fehlt es, sind sie an
   out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
@@ -70,26 +71,37 @@ const today=()=>{const n=new Date(NOW());return iso(new Date(n.getFullYear(),n.g
 const kalTag=()=>iso(new Date(NOW())); // Kalendertag: Gebete richten sich nach der Uhr, nicht nach dem Tagesbeginn
 const dayGet=d=>LOGS[mkey(d)]?.days?.[d]||null;
 function dayEnsure(d){const k=mkey(d);if(!LOGS[k]||typeof LOGS[k]!=='object')LOGS[k]={days:{}};if(!LOGS[k].days)LOGS[k].days={};if(!LOGS[k].days[d])LOGS[k].days[d]={};return LOGS[k].days[d]}
-const scheduled=(h,d)=>h.freq==='weekly'||!h.days||h.days.length>=7||h.days.includes(wd(d));
+/* Ein neues Ziel gilt ab heute. Der Habit selbst trägt immer das heutige, was vorher galt, steht in S.settings.hz: {Habit: {'JJJJ-MM-TT': {f: Art, t: Ziel, d: Wochentage}}}, gültig für alle Tage VOR dem Datum.
+   Ohne das bewertete ein höheres Ziel auch die Vergangenheit neu: Serie weg, „seit 92 Tagen offen“. In settings, weil eine noch offene alte App unbekannte Felder am Habit löscht, dort aber nicht. Das Scriptable-Skript rechnet gleich */
+function hzu(h,d){const Z=d&&S.settings.hz?.[h.id];if(!Z)return null;let k='';for(const b in Z)if(b>d&&(!k||b<k))k=b;return k?Z[k]:null}
+const hzJetzt=h=>({f:h.freq,t:h.freq==='weekly'?h.target:tgt(h),...(h.freq==='daily'&&h.days.length<7?{d:h.days.join('')}:{})});
+function hzMerken(h,neu){const t=today(),a=hzJetzt(h),n=hzJetzt({...h,...neu}),Z=S.settings.hz||{},H={...Z[h.id]},g=(x,y)=>x.f===y.f&&x.t===y.t&&(x.d||'')===(y.d||'');if(h.created>=t||g(a,n))return false;
+  if(!H[t])H[t]=a;else if(g(H[t],n))delete H[t];const K=Object.keys(H).sort().slice(-20);S.settings.hz={...Z,[h.id]:Object.fromEntries(K.map(k=>[k,H[k]]))};if(!K.length)delete S.settings.hz[h.id];return !!H[t]}
+function normHz(z){const o={};for(const [id,H] of Object.entries(z&&typeof z==='object'&&!Array.isArray(z)?z:{})){const r={};for(const [b,x] of Object.entries(H&&typeof H==='object'?H:{}))if(/^\d{4}-\d\d-\d\d$/.test(b)&&x&&['daily','weekly'].includes(x.f)&&+x.t>0)r[b]={f:x.f,t:Math.round(+x.t)||1,...(/^[0-6]{1,6}$/.test(x.d)?{d:x.d}:{})};if(Object.keys(r).length)o[id]=r}return o}
+// war er früher ein Wochen-Habit, war kein einzelner Tag ein Muss: Es zählt nur, was erledigt ist
+const scheduled=(h,d)=>{if(h.freq==='weekly')return true;const z=hzu(h,d);return z?z.f==='weekly'?hv(h,d)>0:!z.d||z.d.includes(wd(d)):!h.days||h.days.length>=7||h.days.includes(wd(d))};
 const active=d=>S.habits.filter(h=>!h.archived&&h.created<=d&&scheduled(h,d));
-const tgt=h=>h.freq==='daily'?Math.max(1,h.labels?.length||h.target||1):1;
+// Ziel am Tag d, ohne d das heutige; wziel: Wochenziel der Woche ab ws
+const tgt=(h,d)=>{const z=hzu(h,d);return z?z.f==='daily'?z.t:1:h.freq==='daily'?Math.max(1,h.labels?.length||h.target||1):1};
+const wziel=(h,ws)=>{const z=hzu(h,addDays(ws,6));return z&&z.f==='weekly'?z.t:h.target};
 const hraw=(h,d)=>dayGet(d)?.h?.[h.id];
 function hv(h,d){const v=hraw(h,d);return Array.isArray(v)?v.length:(+v||0)}
-const isDone=(h,d)=>hv(h,d)>=tgt(h);
-const frac=(h,d)=>Math.min(1,hv(h,d)/tgt(h));
+const isDone=(h,d)=>hv(h,d)>=tgt(h,d);
+const frac=(h,d)=>Math.min(1,hv(h,d)/tgt(h,d));
 function weekCount(h,ws,until){let c=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(until&&d>until)break;if(isDone(h,d))c++}return c}
 function streak(h){const t=today();
   if(h.freq==='daily'){let d=t,n=0;if(scheduled(h,t)&&!isDone(h,t))d=addDays(t,-1);
     for(let i=0;i<3700&&d>=h.created;i++){if(!scheduled(h,d)){d=addDays(d,-1);continue}if(!isDone(h,d))break;n++;d=addDays(d,-1)}return n}
   let ws=weekStart(t);if(weekCount(h,ws,t)<h.target)ws=addDays(ws,-7);let n=0;
-  for(let i=0;i<530&&addDays(ws,6)>=h.created&&weekCount(h,ws,t)>=h.target;i++){n++;ws=addDays(ws,-7)}return n}
+  for(let i=0;i<530&&addDays(ws,6)>=h.created&&weekCount(h,ws,t)>=wziel(h,ws);i++){n++;ws=addDays(ws,-7)}return n}
 function bestStreak(h){const t=today();let best=0,cur=0;
   if(h.freq==='daily'){for(let d=h.created,i=0;d<=t&&i<3700;d=addDays(d,1),i++){if(!scheduled(h,d))continue;if(isDone(h,d)){cur++;best=Math.max(best,cur)}else if(d<t)cur=0}return best}
-  for(let ws=weekStart(h.created),i=0;ws<=t&&i<530;ws=addDays(ws,7),i++){if(weekCount(h,ws,t)>=h.target){cur++;best=Math.max(best,cur)}else if(addDays(ws,6)<t)cur=0}return best}
+  for(let ws=weekStart(h.created),i=0;ws<=t&&i<530;ws=addDays(ws,7),i++){if(weekCount(h,ws,t)>=wziel(h,ws)){cur++;best=Math.max(best,cur)}else if(addDays(ws,6)<t)cur=0}return best}
 function dayScore(d){const a=active(d);const dl=a.filter(h=>h.freq==='daily');const L=dl.length?dl:a;if(!L.length)return 0;return L.reduce((s,h)=>s+frac(h,d),0)/L.length}
 const hasHabits=d=>active(d).length>0;
+// Anteil in Prozent, null = noch nichts zu bewerten. Der heutige Tag zählt erst, wenn er erledigt ist
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
   // Wochen-Habit: Anteil am Wochenziel. Eine Woche gehört zu dem Monat, in dem ihr Donnerstag liegt, die laufende zählt erst, wenn sie geschafft ist
-  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const c=Math.min(weekCount(h,ws,t),h.target);if(addDays(ws,6)>=t&&c<h.target)continue;el+=h.target;hit+=c}return el?Math.round(hit/el*100):0}
-  for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
+  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const T=wziel(h,ws),c=Math.min(weekCount(h,ws,t),T);if(addDays(ws,6)>=t&&c<T)continue;el+=T;hit+=c}return el?Math.round(hit/el*100):null}
+  for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d)||(d===t&&!isDone(h,d)))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):null}
 

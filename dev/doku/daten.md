@@ -6,11 +6,13 @@
   (`normalize`, `normTraining`) – **unbekannte Felder in `training` gehen dabei verloren**, neue Felder dort in `normTraining` aufnehmen.
   **Neue Dinge aus dem Training gehören nach `settings`** (wie `settings.kx`, siehe `training.md`): Eine noch offene alte App normalisiert `training` und schreibt es ohne sie zurück; `settings` und die Monatsdokumente lässt sie heil, nur eine Einheit, die sie selbst bearbeitet, schreibt sie mit den Feldern, die sie kennt.
   `settings.qaus:true` = Sätze und Verse ausgeblendet (fehlt = an), gefragt wird nur in `pickQuote()`.
+  **Ein neues Habit-Ziel gilt ab heute** (seit 01.01.2027): Der Habit trägt immer das heutige, was davor galt, steht in `settings.hz` = `{Habit:{'JJJJ-MM-TT':{f:Art,t:Ziel,d:Wochentage}}}`, gültig für Tage **vor** dem Datum (`hzMerken` beim Sichern, `hzu` beim Rechnen).
+  Darum bei einem bestimmten Tag immer `tgt(h,d)`, `scheduled(h,d)`, `wziel(h,Montag)` fragen, nie `h.target` oder `h.days`. Das Skript rechnet gleich (Vergleich in `server/ganz.mjs`), die Claude-Widgets bekommen alte Werte umgerechnet (`wAlt`).
   Habit: `created` = zählt ab diesem Tag. Wer davor abhakt, zieht `created` vor, `c0` merkt sich dann das echte Datum (`cAb`).
 - `m-YYYY-MM`: `days.{YYYY-MM-DD}` mit `h` (Habit-Werte), Stimmung, Aufgaben, `tr` (Krafttrainings), `run` (Läufe), `ga` (Garmin-Einheiten),
   `gdel` (gelöschte Garmin-IDs). Monatsdokumente prüft `tagRein`: Tage sind Objekte, Listen enthalten nur Objekte, auch in Übungen, Sätzen, Läufen und Intervallen (`einheitRein`). Neue Listen dort aufnehmen.
 - Gebet je Tag (Monatsdokument): `pt` (Minute des Abhakens), `pe` (Uhrzeit von Hand geändert, ✎), `pm` (in der Moschee, `{Index:true}`),
-  `pz`/`pc` (Zeiten/Stadt des Tages). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
+  `pz`/`pc` (Zeiten/Stadt des Tages; wechselt die Stadt am selben Tag, behält `pzWechsel`, was schon begonnen hat, der Rest folgt der neuen). Abhaken zurücknehmen löscht `pt`/`pe`/`pm` (`prayerSync`). Moschee eintragen: Gebet lange drücken → Seite `ptime`
   (Schalter `#pt-mosq`, Aktion `ptmosq`); unveränderte Uhrzeit bleibt beim Sichern erhalten. Moschee = Wertung immer 100 % (`prayerDay` in App und Widget, Vorschau `ptPreview`). Anzeige: Kuppel `MOSQ` auf dem Chip, Statistik `vPStats`, Wochenrückblick `R.mq`.
 - `lauf`: `{st,n,g}` = laufendes Training (Beginn in ms oder 0, Name, Kennung des Geräts), schreibt nur `wMelden()`, liest das Skript für die Erinnerung ans Beenden.
 - `notif`: Status vom Skript (`at` zuletzt geplant, `until` letzte geplante Mitteilung, `n`) – die App liest ihn nur (`NST`, Einstellungen → Mitteilungen, Punkt am Avatar).

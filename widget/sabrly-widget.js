@@ -1,4 +1,4 @@
-// SABRLY_WIDGET v21
+// SABRLY_WIDGET v22
 // Sabrly für die App „Scriptable“: Mitteilungen (Gebete, offene Habits, Aufgaben, Woche planen, laufendes Training), Garmin-Import, Abhaken per Kurzbefehl.
 // Einmal in Scriptable ausführen → anmelden. Damit alles aktuell bleibt, muss das Skript regelmäßig laufen:
 //   · Kurzbefehle-Automation „App geöffnet“ mit „Run Script“, Text: sync (Anleitung in README.md)
@@ -31,13 +31,16 @@ const mkey = s => 'm-' + s.slice(0, 7);
 const tagAb = x => iso(new Date(x.getFullYear(), x.getMonth(), x.getDate() - (x.getHours() < (S.settings.dayStart || 0) ? 1 : 0))); // Wanduhr, stimmt auch bei Zeitumstellung
 const today = () => tagAb(new Date(Date.now())), kalTag = () => iso(new Date(Date.now())); // kalTag: Gebete richten sich nach der Uhr
 const dayGet = d => (LOGS[mkey(d)] && LOGS[mkey(d)].days && LOGS[mkey(d)].days[d]) || null;
-const scheduled = (h, d) => h.freq === 'weekly' || !h.days || h.days.length >= 7 || h.days.includes(wd(d));
+// Ein neues Ziel gilt ab dem Tag der Änderung. Was davor galt, steht in settings.hz (wie hzu, tgt und wziel in der App)
+const hzu = (h, d) => { const Z = d && S.settings.hz && S.settings.hz[h.id]; if (!Z) return null; const k = Object.keys(Z).filter(b => b > d).sort()[0]; return (k && Z[k]) || null; };
+const scheduled = (h, d) => { if (h.freq === 'weekly') return true; const z = hzu(h, d); return z ? (z.f === 'weekly' ? hv(h, d) > 0 : !z.d || z.d.includes(wd(d))) : !h.days || h.days.length >= 7 || h.days.includes(wd(d)); };
 const active = d => S.habits.filter(h => !h.archived && h.created <= d && scheduled(h, d));
-const tgt = h => h.freq === 'daily' ? Math.max(1, (h.labels && h.labels.length) || h.target || 1) : 1;
+const tgt = (h, d) => { const z = hzu(h, d); return z ? (z.f === 'daily' ? Math.max(1, +z.t || 1) : 1) : h.freq === 'daily' ? Math.max(1, (h.labels && h.labels.length) || h.target || 1) : 1; };
+const wziel = (h, ws) => { const z = hzu(h, addDays(ws, 6)); return z && z.f === 'weekly' ? Math.max(1, +z.t || 1) : h.target; };
 const hraw = (h, d) => { const e = dayGet(d); return e && e.h ? e.h[h.id] : undefined; };
 function hv(h, d) { const v = hraw(h, d); return Array.isArray(v) ? v.length : (+v || 0); }
-const isDone = (h, d) => hv(h, d) >= tgt(h);
-const frac = (h, d) => Math.min(1, hv(h, d) / tgt(h));
+const isDone = (h, d) => hv(h, d) >= tgt(h, d);
+const frac = (h, d) => Math.min(1, hv(h, d) / tgt(h, d));
 // nächster Wert beim Abhaken, gleich wie in der App
 function stepVal(h, d) {
   if (h.freq === 'daily' && h.labels.length) { const r = hraw(h, d), a = Array.isArray(r) ? r.slice() : []; const nx = h.labels.findIndex((_, i) => !a.includes(i)); return nx < 0 ? [] : a.concat([nx]).sort((p, q) => p - q); }
@@ -59,6 +62,7 @@ function normalizeState(s) {
   return {
     habits, todos, quotes: Array.isArray(s.quotes) ? s.quotes : [],
     settings: { dayStart: Math.max(0, Math.min(6, +((s.settings || {}).dayStart) || 0)), userName: String((s.settings || {}).userName || ''),
+      hz: (s.settings && s.settings.hz && typeof s.settings.hz === 'object') ? s.settings.hz : null,
       prayer: (s.settings && s.settings.prayer && typeof s.settings.prayer === 'object') ? s.settings.prayer : null, weekNotify: (s.settings || {}).weekNotify !== false,
       nudge: (() => { const n = (s.settings || {}).nudge || {}; return { on: n.on !== false, at: n.at >= 0 && n.at < 1440 ? +n.at : 1200 }; })() },
     training: (s.training && typeof s.training === 'object') ? s.training : null
@@ -309,7 +313,7 @@ const PN = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const labelsOf = v => Array.isArray(v) ? v : [];
 function prayerHabit() {
   const P = PS(), L = S.habits.filter(x => !x.archived && x.freq === 'daily' && x.labels.length === 5);
-  return L.find(x => x.id === P.habit) || (!P.habit ? L.find(x => /bet|gebet|namaz|salah|salat/i.test(x.name)) : null) || null;
+  return L.find(x => x.id === P.habit) || (!S.habits.some(x => x.id === P.habit) ? L.find(x => /bet|gebet|namaz|salah|salat/i.test(x.name)) : null) || null;
 }
 const pLabel = i => { const x = prayerHabit(); return (x && x.labels[i]) || PN[i]; };
 const hmM = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
@@ -603,7 +607,7 @@ function weekReview(ws) {
   const pct = w => { const L = []; for (let i = 0; i < 7; i++) { const d = addDays(w, i); if (d > t) break; if (active(d).length) L.push(dayScore(d)); } return L.length ? Math.round(L.reduce((a, b) => a + b, 0) / L.length * 100) : null; };
   const last = days[days.length - 1] || ws;
   const per = S.habits.filter(x => !x.archived && x.created <= last).map(x => {
-    if (x.freq === 'weekly') { const c = weekCount(x, ws, last); return { x, v: c, T: x.target, p: c / x.target }; }
+    if (x.freq === 'weekly') { const c = weekCount(x, ws, last), T = wziel(x, ws); return { x, v: c, T, p: c / T }; }
     let v = 0, T = 0; for (const d of days) if (x.created <= d && scheduled(x, d)) { T++; v += frac(x, d); } return { x, v, T, p: T ? v / T : 1 };
   }).filter(o => o.T > 0);
   let tr = 0, runs = 0, km = 0; const ms = [];

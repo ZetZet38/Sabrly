@@ -1,5 +1,6 @@
 // Ortsliste gegen die Gebetszeiten: Aus Mittag und Tageslänge folgt die Lage jeder deutschen Stadt. Passt die Lage in orte.json nicht dazu, zeigt der Kompass (und „Standort verwenden“) falsch.
 import fs from 'node:fs';
+import { gesucht } from '../../../scripts/gebetszeiten.mjs';
 const R = new URL('../../../gebetszeiten/', import.meta.url), O = JSON.parse(fs.readFileSync(new URL('orte.json', R))), D = Math.PI / 180;
 let f = 0, n = 0; const ok = (t, c, i = '') => { n++; console.log((c ? 'PASS ' : 'FAIL ') + t + (c ? '' : ' :: ' + i)); if (!c) f++; };
 // Bei diesen Orten stimmt die Lage auf der Karte, nur die Zeiten der Quelle gelten für einen Ort weiter weg
@@ -20,4 +21,5 @@ for (const x of L) { let a = 45, b = 57; for (let i = 0; i < 22; i++) { const c 
 const dl = med(L.map(x => x.lonE - x.lo)), db = med(L.map(x => x.laE - x.la)), weit = L.map(x => ({ ...x, w: Math.hypot((x.laE - db - x.la) * 111, (x.lonE - dl - x.lo) * 111 * Math.cos(x.la * D)) }));
 ok('Eichung trifft', med(weit.map(x => x.w)) < 2, med(weit.map(x => x.w)));
 const falsch = weit.filter(x => x.w > 20 && !GROB.has(x.id)); ok(`Lage passt zu den Gebetszeiten (${L.length} Orte)`, L.length > 1200 && !falsch.length, falsch.map(x => `${x.n} ${x.id}: ${Math.round(x.w)} km`).join(', '));
+ok('Städte im Ausland: auch türkisch geschrieben', gesucht(['ISTANBUL', 'ANKARA', 'IZMIR'], 'İSTANBUL') === 'ISTANBUL' && gesucht(['ISTANBUL', 'ANKARA', 'IZMIR'], 'İZMİR') === 'IZMIR' && !gesucht(['ISTANBUL'], 'İZNİK'));
 console.log(`${n} Tests, ${f} Fehler`); process.exit(f ? 1 : 0);

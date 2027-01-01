@@ -19,7 +19,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- Wochenrückblick ---------- */
 function weekReview(ws){const t=today(),end=addDays(ws,6),last=end<t?end:t,days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=last)days.push(d)}
   const pct=w=>{const L=[];for(let i=0;i<7;i++){const d=addDays(w,i);if(d>t)break;if(active(d).length)L.push(dayScore(d))}return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length*100):null};
-  const per=S.habits.filter(x=>!x.archived&&x.created<=last).map(x=>{if(x.freq==='weekly'){const c=weekCount(x,ws,last);return {x,v:c,T:x.target,p:c/x.target}}
+  const per=S.habits.filter(x=>!x.archived&&x.created<=last).map(x=>{if(x.freq==='weekly'){const c=weekCount(x,ws,last),T=wziel(x,ws);return {x,v:c,T,p:c/T}}
     let v=0,T=0;for(const d of days)if(x.created<=d&&scheduled(x,d)){T++;v+=frac(x,d)}return {x,v:Math.round(v*10)/10,T,p:T?v/T:1}}).filter(o=>o.T>0);
   const pl=days.map(d=>prayerDay(d)).filter(Boolean),pa=pl.map(p=>p.avg).filter(v=>v!=null),mq=pl.reduce((n,p)=>n+p.items.filter(it=>it.pm).length,0);
   const ms=days.map(d=>dayGet(d)?.mood).filter(Boolean);
@@ -39,7 +39,9 @@ function weekCard(ws){const R=weekReview(ws),C=R.C,nws=addDays(ws,7),M=R.mood?`<
     ${L.length?`<div class="wrls">${L.map(([a,b])=>`<div class="wrl"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div>`:''}
     <div class="btns">${TR()&&!hasPlan(nws)?`<button type="button" class="btn pri" data-a="tplan" data-ws="${nws}">Nächste Woche planen</button>`:''}<button type="button" class="btn" data-a="copyweek" data-ws="${ws}">Für Claude kopieren</button></div></div></section>`}
 // Sonntag: diese Woche · Montag: die vergangene (bis ausgeblendet)
-function weekCardHeute(t){const w=wd(t),ws=w===6?weekStart(t):w===0?addDays(weekStart(t),-7):null;if(!ws||S.settings.revSeen===ws)return '';if(!S.habits.some(x=>!x.archived)&&!TR())return '';return weekCard(ws)}
+function weekCardHeute(t){const w=wd(t),ws=w===6?weekStart(t):w===0?addDays(weekStart(t),-7):null;if(!ws||S.settings.revSeen===ws)return '';if(!S.habits.some(x=>!x.archived)&&!TR())return '';
+  if(w===0&&!TR()){const R=weekReview(ws);if(R.hp==null&&!R.mood&&!R.todos)return ''} // in der Woche gab es Sabrly hier noch nicht
+  return weekCard(ws)}
 
 /* ---------- Für Claude kopieren: kompakter Text statt Screenshots ---------- */
 const dmy=d=>{const x=pdate(d);return `${DN[wd(d)]} ${x.getDate()}.${x.getMonth()+1}.`};

@@ -83,6 +83,8 @@
 .tsrow.done label{background:color-mix(in srgb,var(--ok-t) var(--tint),var(--card))}
 .texf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .texf .link{font-size:14px}
+.stz{display:inline-flex;align-items:center;height:38px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600;color:var(--fg)}
+.stz button{position:relative;width:38px;height:38px;display:grid;place-items:center;color:var(--accent-t);border-radius:50%;transition:transform .15s}.stz button::before{content:'';position:absolute;inset:-4px 0}.stz button:not(:disabled):active{transform:scale(.88)}.stz button:disabled{opacity:.3}.stz .ic{width:17px;height:17px}
 .trctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .tw{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:7px 13px;border-radius:12px;background:var(--fill);overflow:hidden}
 .tw b{font-size:18px;font-weight:600;color:var(--fg)}
@@ -143,7 +145,8 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tmini{display:inline-flex;align-items:baseline;gap:4px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px;min-width:0}
 .tmini input{width:54px;min-width:0;background:transparent;border:0;outline:none;font-family:var(--num);font-size:19px;color:var(--fg);padding:8px 0}
 .tmini span{font-size:11.5px;color:var(--muted);white-space:nowrap}
-@media (max-width:374px){.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
+/* schmal: die Einheit steht unter der Zahl, sonst sieht „27,5“ aus wie „27“ */
+@media (max-width:374px){.tsrow label{flex-wrap:wrap;align-content:center;gap:0 3px;padding:0 10px}.tsrow input{flex:1 1 0;width:0;padding:0;line-height:27px}.tsrow label>input+span{flex:0 0 100%;font-size:11px;line-height:12px}.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
 .tmini.wide{display:flex}.tmini.wide input{flex:1;width:auto;font-family:var(--ui);font-size:16px}
 .tsel{width:auto;min-width:88px;min-height:42px;padding:8px 12px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
@@ -165,6 +168,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tivcus{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
 .tivcus .tmini input{width:100%}
 .tivrow{display:grid;grid-template-columns:86px 1fr 1fr;gap:8px;align-items:center}
+.tivz{display:flex;flex-direction:column;gap:12px}
 .tivrow.hd span{font-size:12.5px;font-weight:600;color:var(--muted)}
 .tivrow .lb{display:flex;flex-direction:column;gap:1px;min-width:0}.tivrow .lb b{font-size:13.5px;font-weight:650}.tivrow .lb small{font-size:11px;color:var(--muted)}
 .tivrow .tmini input{width:100%}

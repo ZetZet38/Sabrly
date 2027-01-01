@@ -31,6 +31,8 @@ el.addEventListener('touchend',los);el.addEventListener('touchcancel',los)}
 /* ---------- Training: Aktionen ---------- */
 Object.assign(PAGES,{work:pWork,wdone:pWDone,wsum:pWSum,exl:pExl,exd:pExd,pick:pPick,cex:pCex,days:pDays,dayed:pDayEd,blk:pBlk,plan:pPlan,tset:pTSet,run:pRun,runs:pRuns,thist:pTHist});
 const curW=el=>UI.w&&UI.w.it[+el.dataset.i];
+// Neu zeichnen, ohne dass der angetippte Knopf unter dem Finger wegrutscht (ein Satz mehr oder weniger verschiebt alles darunter)
+function wStill(el,fn){const s=`.wrap [data-a="${el.dataset.a}"][data-i="${el.dataset.i}"]`,y=el.getBoundingClientRect().top;fn();const n=document.querySelector(s);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y)}
 Object.assign(ACT,{
   shclose:(el,e)=>{if(!e||e.target===el)sheetZu()},
   tsetup:el=>{const tp=TPLS.find(x=>x.id===el.dataset.v);if(!tp)return;const old=S.training;S.training=normTraining({...(old||{}),days:tplDays(tp),weeks:old?old.weeks:{}});touch('state');UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);
@@ -85,7 +87,7 @@ Object.assign(ACT,{
   wrir:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s||!s.done)return;const v=+el.dataset.v;s.q=s.q===v?null:v;wPersist();render()},
   wsave:()=>{wSave()},
   wset:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;s.done=!s.done;if(s.done&&!UI.w.edit&&!UI.w.lt){s.t=Math.max(0,Math.round((NOW()-UI.w.st)/1000));delete UI.w.bj}if(s.done&&!s.w){if(s.q==null){const j=+el.dataset.j,pv=x.sets.slice(0,j).reverse().find(t=>t.done&&t.q!=null),ls=x.last&&!x.sw?(x.last[wNo(x,j)]||x.last[x.last.length-1]):null,q0=pv?pv.q:ls&&ls.q!=null?ls.q:null;if(q0!=null)s.q=q0}}else{delete s.q;if(!s.done)delete s.t}wFs(UI.w);if(s.done&&!UI.w.edit){acUnlock();wakeOn()}
-    const rs=s.done&&!UI.w.edit?wRestAfter(UI.w,+el.dataset.i,s):0;if(rs>0)UI.rest={end:NOW()+rs*1000,total:rs};else if(!s.done||ssRun(UI.w.it,+el.dataset.i))UI.rest=null;wPersist();render()},
+    const rs=s.done&&!UI.w.edit&&!UI.w.lt?wRestAfter(UI.w,+el.dataset.i,s):0;if(rs>0)UI.rest={end:NOW()+rs*1000,total:rs};else if(!s.done||ssRun(UI.w.it,+el.dataset.i))UI.rest=null;wPersist();render()},
   wwarm:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;
     if(s.w){delete s.w}else{s.w=1;delete s.q;if(!(UI.w.wt||(UI.w.wt=[])).includes('sets'))UI.w.wt.push('sets')}wFs(UI.w);wPersist();render()},
   waddwu:el=>{const x=curW(el);if(!x)return;const D=EXD(x.e),f=x.sets.find(s=>!s.w),st=D.i||2.5,k=f&&+f.k>0?Math.max(st,Math.round(f.k*.5/st)*st):null;
@@ -93,15 +95,17 @@ Object.assign(ACT,{
   wwu:el=>{const W=UI.w;if(!W)return;const t=W.wt||(W.wt=[]),k=el.dataset.k,i=t.indexOf(k);if(i>=0)t.splice(i,1);else t.push(k);wPersist();render()},
   wnote:el=>{const i=+el.dataset.i;UI.wno=UI.wno===i?null:i;render();if(UI.wno===i){const f=document.querySelector('[data-wn]');noteFit(f);if(f&&!noteTxt(UI.w.it[i].nq,UI.w.it[i].nt))try{f.focus({preventScroll:true})}catch(e){}}},
   wnq:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k,q=x.nq||(x.nq=[]),j=q.indexOf(k);if(j>=0)q.splice(j,1);else q.push(k);q.sort((a,b)=>a-b);wPersist();render()},
-  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();render()},
-  wdelset:el=>{const x=curW(el);if(!x||x.sets.length<2)return;x.sets.pop();sheet('');wPersist();render()},
+  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();wStill(el,render)},
+  // weg kommt der letzte Arbeitssatz, einer bleibt immer
+  wdelset:el=>{const W=UI.w,x=curW(el),n=x?x.sets.filter(s=>!s.w).length:0;if(n<2)return;const j=x.sets.map(s=>!s.w).lastIndexOf(true),fs=W.fs,[s]=x.sets.splice(j,1);wFs(W);wPersist();wStill(el,render);
+    toast(`Satz ${n} entfernt`,()=>{if(UI.w!==W||!W.it.includes(x))return;x.sets.splice(Math.min(j,x.sets.length),0,s);W.fs=fs;wPersist();render()})},
   restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}wPersist();restbar()},
   restm:()=>{if(UI.rest)UI.rest.end-=10000;wPersist();restbar()},
   restskip:()=>{UI.rest=null;wPersist();restbar()},
   wemgo:el=>{const x=curW(el);if(!x)return;if(x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}else{x.end=NOW()+(x.left??x.v)*1000;x.left=null;x.run=true}wFs(UI.w);wPersist();render()},
   wemreset:el=>{const x=curW(el);if(!x)return;x.r=0;x.ok=Array(x.n).fill(false);x.run=false;x.left=null;wFs(UI.w);wPersist();render()},
   wemdot:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k;x.ok[k]=!x.ok[k];if(x.ok[k]&&!UI.w.edit){UI.w.la=NOW();delete UI.w.bj}if(x.ok[k]&&k>=x.r&&!x.run)x.r=Math.min(x.n,k+1);wFs(UI.w);wPersist();render()},
-  wemset:el=>{const i=+el.dataset.i,x=UI.w.it[i],b=blockOf(UI.w.day,x.b);go({t:'blk',day:b?UI.w.day:null,i:b?TDAY(UI.w.day).blocks.indexOf(b):null,wi:i,b:clone(b||{k:'emom',id:x.b,v:x.v,n:x.n,it:x.its,note:x.note})})},
+  wemset:el=>{const i=+el.dataset.i,x=UI.w.it[i],b=UI.w.edit?null:blockOf(UI.w.day,x.b);go({t:'blk',day:b?UI.w.day:null,i:b?TDAY(UI.w.day).blocks.indexOf(b):null,wi:i,b:clone(b||{k:'emom',id:x.b,v:x.v,n:x.n,it:x.its,note:x.note})})},
   waddex:()=>go({t:'pick',m:'wadd',q:'',mu:''}),
   // ⋯ auf einer Übung: Supersatz verbinden/trennen, Übung entfernen
   wmore:el=>{const W=UI.w,i=+el.dataset.i,x=W&&W.it[i];if(!x)return;UI.ssPerm=false;const r=ssRun(W.it,i),ex=x.k==='ex';
@@ -109,7 +113,6 @@ Object.assign(ACT,{
     sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
       ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
-      ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
@@ -124,7 +127,7 @@ Object.assign(ACT,{
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
   wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const ss=W.it.map(y=>[y,y.ss]),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
     toast(`${x.k==='ex'?EXD(x.e).n:x.kx?x.kx.n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
-  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
+  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]&&!TR().ex[id].weg);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${esc(id)}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
       <button type="button" class="opt" data-a="swapsearch" data-i="${i}"><span class="tx"><b>Andere Übung suchen …</b></span>${ICO.right}</button>
@@ -152,7 +155,8 @@ Object.assign(ACT,{
     if(used){toast('Die Übung steckt noch in einem Trainingstag. Nimm sie dort zuerst raus.');return}
     if(KX().some(K=>K.it.some(t=>t.e===id))){toast('Die Übung steckt noch in einem Komplex. Nimm sie dort zuerst raus.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
-    const old=TR().ex[id];delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast('Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
+    // Steckt sie in gespeicherten Trainings, bleibt ihr Name für die Anzeige dort stehen (weg: 1), nur aus den Listen verschwindet sie
+    const old=TR().ex[id],alt=exBenutzt(id);if(alt)TR().ex[id]={...old,weg:1};else delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast(alt?'Übung gelöscht. In alten Trainings bleibt sie stehen.':'Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
   daynew:()=>{const T=TR();if(T.days.length>=14){toast('Höchstens 14 Trainingstage.');return}
     sheet(`<h3>Neuer Trainingstag</h3><button type="button" class="opt" data-a="daynew2" data-v=""><span class="tx"><b>Leer</b><small>Übungen selbst auswählen</small></span>${ICO.right}</button>
       ${TPLS.flatMap(t=>t.days.map((d,j)=>`<button type="button" class="opt" data-a="daynew2" data-v="${t.id}:${j}"><span class="tdot" style="--c:${TCOL[d.col]}"></span><span class="tx"><b>${esc(d.name)}</b><small>aus ${esc(t.n)} · ${d.blocks.length} Übungen</small></span>${ICO.right}</button>`)).join('')}`)},
@@ -176,6 +180,7 @@ Object.assign(ACT,{
   bidel:el=>{UI.page.b.it.splice(+el.dataset.i,1);render()},
   bkper:el=>{const f=UI.page;f.per=el.dataset.v==='1';if(!f.per){const k=f.b.p[0]?f.b.p[0].k:null,r=f.b.p[0]?f.b.p[0].r:f.b.lo;f.b.p.forEach(x=>{x.k=k;x.r=r})}render()},
   blksave:()=>{const f=UI.page,D=TDAY(f.day);if(f.day&&!D&&f.wi==null){back();toast('Diesen Trainingstag gibt es nicht mehr.');return}let b=normBlock(f.b),pt='';
+    {const o=f.i!=null&&D&&D.blocks.find(x=>x.id===b.id);if(b.k==='ex'&&!f.per&&!(o&&o.lo===b.lo&&o.hi===b.hi))for(const s of b.p)if(s.r!=null)s.r=Math.max(b.lo,Math.min(b.hi,s.r))} // neuer Bereich: Der Startwert liegt darin
     if(D){const o=D.blocks.find(x=>x.id===b.id),z=b.k==='ex'?(o&&o.e===b.e?o:exStand(b.e,b.id)):null;if(z&&z.rest!==b.rest&&!ssRun(D.blocks,D.blocks.indexOf(o))&&exPause(b.e,b.rest,D.id))pt=exPauseTxt(b.e,b.rest);
       if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b;else D.blocks.splice(Math.min(f.i,D.blocks.length),0,b)}touch('state')}
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}

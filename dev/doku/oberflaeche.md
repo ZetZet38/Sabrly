@@ -54,6 +54,9 @@
 - `render()` schließt jedes Blatt (`sheet('')`). Soll es nach einem Schalter offen bleiben, nur die betroffenen Stellen dahinter neu schreiben (Beispiel `kxseite`).
 - Tippflächen mindestens rund 40 px (per `::before` vergrößert), Test `bed`.
 
+- **Der erste Tipp muss zählen:** Verlässt man ein Eingabefeld durch einen Tipp, kommt erst `change`, dann der Klick. Wer dabei die Seite oder Liste neu zeichnet, verschluckt den Tipp. Darum beim Verlassen nur ändern, was sich ändern muss (`ivNeu`, `pk`, `eq`).
+- **Über Nacht offen:** `tagFrei()` setzt alles zurück, was an einem Tag hängt (gewählter Tag, Woche, Monat, „Eintragen“, Wasser). Neues mit einem gemerkten Tag dort aufnehmen.
+
 ## iPhone und PWA
 
 - Zeit-Rad: transparentes `<input type=time>` über dem Feld (Minuten:Sekunden).

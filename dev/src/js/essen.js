@@ -144,7 +144,7 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
   else if(f.u==='x')p.q='1';else if(f.st.length){const s=f.st.find(x=>/normal|mittel|Portion|Stück/.test(x[0]))||f.st[0];p.s=s[0];p.q='1'}else p.q='100';
   return {...p,...o}}
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
-const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
+const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4,5,6],eZaehl=P=>P.s!=='Topf'&&(!!P.s||P.f.u==='x'),eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
 // Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
 const eZart=zs=>zs.some(z=>/(^|, )(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|gegrillt|gebacken|gedünstet|frittiert|Ofen|Backofen|Dose)\b/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
 // Fassungen auf der Mengenseite: zuerst nur die üblichen (und die gewählte), der Rest hinter „Alle Sorten“
@@ -156,7 +156,7 @@ function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
   <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?(zs.length<4?eFasK(zs,f.u):''):f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
   ${zs?`<div class="fgroup"><div class="eszk"><span class="label">${eZart(zs)[P.wahl?0:1]}</span>${zs.length<x.it.zs.length?`<button type="button" class="link" data-a="ezalle">Alle ${x.it.zs.length} zeigen</button>`:''}</div><div class="${zs.length<4&&zs.map(z=>z.l).join('').length<32?'seg':'qchips esort'}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l||'normal')}</button>`).join('')}</div></div>`:''}
-  <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
+  <div class="card glass eqk"><div class="eqi${eZaehl(P)?' stk':''}">${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="-1" aria-label="Eins weniger">${ICO.minus}</button>`:''}<input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)||'Portionen'}</span>${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="1" aria-label="Eins mehr">${ICO.plus}</button>`:''}</div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
   <div class="card glass evs"><div id="em-v" aria-live="polite">${eVorschau(P)}</div><button type="button" class="link quiet" data-a="emehrw">${P.mehr?'Weniger':'Alle Werte'}${P.mehr?ICO.up:ICO.down}</button></div>
@@ -304,12 +304,14 @@ Object.assign(ACT,{
   edel:el=>{const {d,id}=el.dataset;if(eDoppelt('d'+id))return;const x=eDay(d)?.e[id];if(!x||x.x)return;const alt=eWeg([{d,id}]);if(UI.page){UI.page=null;UI.stack=[];render('enter')}else render();toast(`${x.n} gelöscht`,()=>eZurueck(alt))},
   efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(eFertig(d)?-1:1)*eNow();touch(ekey(d));render()},
   eq:el=>{const P=UI.page;P.q=fIn(+el.dataset.q);render()},
-  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);P.s=s;P.q=s==='Topf'?'0,25':s?'1':E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
+  // Stück für Stück, ohne Obergrenze; unter einem ganzen liegt das halbe
+  eqpm:el=>{const P=UI.page,q=eNum(P.q)||0;P.q=fIn(+el.dataset.v>0?(q<1?1:Math.min(q+1,999)):q>1?Math.max(q-1,.5):.5);render()},
+  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);const stk=eZaehl(P)&&eNum(P.q)>0;P.s=s;P.q=s==='Topf'?'0,25':s?(stk?P.q:'1'):E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
   ezust:el=>{const P=UI.page,f=eAny(el.dataset.id);if(!f)return;P.id=el.dataset.id;P.f=f;P.wahl=false;if(P.s&&!eTeilG(f,P.s)){P.s='';P.q='100'}render()},
   emehrw:()=>{UI.page.mehr=!UI.page.mehr;render()},
   efav:()=>{const P=UI.page,f=eAny(P.id)||P.f,an=!f.fav;eKeep(P.id,{...f,fav:an?1:0});if(!P.eid&&!P.rz)P.f=eFood(P.id);render();toast(an?'Zu den Favoriten':'Kein Favorit mehr')},
   esave:()=>eSichern(),
-  efood:el=>{const id=el.dataset.id,f=eAny(id);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
+  efood:el=>{const id=el.dataset.id,P=UI.page,f=eAny(id)||(P&&P.t==='emenge'&&P.id===id&&P.f);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
   efneu:el=>{const P=UI.page,p=eForm({code:el.dataset.c||'',n:P&&P.t==='ein'?P.q.trim():''},{...eCtx(P||{}),liste:!!el.dataset.liste});if(P&&P.t==='esuch')ersetze(p);else go(p)},
   efu:el=>{UI.page.u=el.dataset.u;render()},efen:el=>{const P=UI.page,x=eNum(P.v[0]);if(P.en===el.dataset.v)return;const nur=P.en==='kcal'&&eCheck(eFormV(P),P.u).includes('kj');P.en=el.dataset.v;if(x!==null&&!nur)P.v[0]=String(Math.round(P.en==='kj'?x*KJ:x/KJ));render()},
   efsave:()=>eFSichern(),
@@ -338,7 +340,7 @@ function eVorladen(){setTimeout(()=>{if(!ernOn())return;edbLoad().catch(()=>{});
 
 /* --- Eingaben (aufgerufen aus bedienung.js) --- */
 function eInput(el,commit){const P=UI.page,D=el.dataset;if(!P)return false;
-  if(D.eq){P.q=el.value;eListeNeu(P);return true}
+  if(D.eq){if(commit&&P.q===el.value)return true;P.q=el.value;eListeNeu(P);return true} // beim Verlassen nicht neu zeichnen, sonst geht der Tipp auf einen Treffer verloren
   if(D.emq){P.q=el.value;const v=$('#em-v');if(v)v.innerHTML=eVorschau(P);document.querySelectorAll('.eqs button').forEach(b=>b.classList.toggle('on',Math.abs((eNum(P.q)||0)-b.dataset.q)<.004));return true}
   if(D.efv){P.v[+D.efv]=el.value;const w=$('#ef-w');if(w)w.innerHTML=eFormW(P);return true}
   if(D.efp){P[D.efp]=el.value;return true}

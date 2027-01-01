@@ -9,7 +9,7 @@ function PS(){const p=S.settings.prayer;if(!p||typeof p!=='object'){S.settings.p
 const labelsOf=v=>Array.isArray(v)?v:[];
 // Gebets-Habit: eingestellt oder automatisch ein Habit mit 5 Teilen namens Beten/Gebet/Namaz/Salah
 function prayerHabit(){const P=PS(),L=S.habits.filter(x=>!x.archived&&x.freq==='daily'&&x.labels&&x.labels.length===5);
-  return L.find(x=>x.id===P.habit)||(!P.habit?L.find(x=>/bet|gebet|namaz|salah|salat/i.test(x.name)):null)||null}
+  return L.find(x=>x.id===P.habit)||(!S.habits.some(x=>x.id===P.habit)?L.find(x=>/bet|gebet|namaz|salah|salat/i.test(x.name)):null)||null}
 const isPrayerH=x=>!!x&&PS().on&&prayerHabit()===x;
 const pLabel=i=>{const x=prayerHabit();return (x&&x.labels[i])||PN[i]};
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
@@ -23,12 +23,18 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
+    pzWechsel();if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
 let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id);kaHolen()}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
   const b=z.days[addDays(d,1)]||a;return {s:a+'|'+b.slice(0,4),c:c.id}}
+// Andere Stadt am selben Tag: Was schon begonnen hat, behält seine Zeiten und damit seine Wertung, alles Weitere gilt nach der neuen. Fehlen deren Zeiten noch, holt loadCity das nach
+let pzAn=false;function pzWechsel(neu){if(neu)pzAn=true;if(!pzAn)return;let fehlt=false;
+  for(const d of new Set([today(),kalTag()])){const e=dayGet(d),c=cityFor(d);if(!e||!e.pz||!c||e.pc===c.id)continue;const t=timesFor(d);if(!t){fehlt=true;continue}
+    const a=pzParse(e.pz),b=pzParse(t.s);if(!a||!b)continue;const nm=nowMin(d),L=[];for(const k of ['F','S','D','A','M','I','F2']){const v=a[k]<=nm?a[k]:b[k];L.push(L.length?Math.max(v,L[L.length-1]+1):v)}
+    const z=L.map((m,i)=>hm(m).replace(':',''));e.pz=z.slice(0,6).join('')+'|'+z[6];e.pc=t.c;touch(mkey(d))}
+  if(!fehlt)pzAn=false}
 function pzParse(s){if(!s||!/^\d{24}\|\d{4}$/.test(s))return null;const m=i=>+s.slice(i*4,i*4+2)*60+ +s.slice(i*4+2,i*4+4);
   return {F:m(0),S:m(1),D:m(2),A:m(3),M:m(4),I:m(5),F2:1440+ +s.slice(25,27)*60+ +s.slice(27,29)}}
 function pzFor(d){const e=dayGet(d);if(e&&e.pz)return pzParse(e.pz);const t=timesFor(d);return t?pzParse(t.s):null}
@@ -98,20 +104,22 @@ function prayerLock(d,i){const P=PS();if(!P.on||!P.since||d<P.since)return '';co
 // Liste aller Orte (gebetszeiten/orte.json)
 let ORTE=null,ORTEP=null;
 // ORTE.neu: Liste mit den geprüften Lagen ("lage":2). Die alte aus dem Zwischenspeicher reicht zum Suchen, aber nicht für den Kompass; mit neu wird dann noch einmal geladen
+const DEUTSCH={Mekke:'Mekka',Medine:'Medina',Tokyo:'Tokio'}; // so schreibt Diyanet sie
 function loadOrte(neu){if(ORTE&&(ORTE.neu||!neu))return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
   ORTEP=fetch('gebetszeiten/orte.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const L=[];
-    for(const c of j.countries)for(const s of c.states)for(const x of s.cities)L.push({id:x[0],name:x[1],state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(x[1])});
+    for(const c of j.countries)for(const s of c.states)for(const x of s.cities){const n=DEUTSCH[x[1]]||x[1];L.push({id:x[0],name:n,state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(n===x[1]?n:n+' '+x[1])})}
     L.neu=j.lage>=2;ORTE=L;ORTEP=null;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
 const pnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const fullVal=x=>x.freq==='daily'&&x.labels?.length?x.labels.map((_,i)=>i):tgt(x);
+const fullVal=(x,d)=>x.freq==='daily'&&x.labels?.length?Array.from({length:Math.max(x.labels.length,tgt(x,d))},(_,i)=>i):tgt(x,d);
 function stepVal(x,d){
   if(x.freq==='daily'&&x.labels?.length){const r=hraw(x,d),a=Array.isArray(r)?[...r]:[];const nx=x.labels.findIndex((_,i)=>!a.includes(i));return nx<0?[]:[...a,nx].sort((p,q)=>p-q)}
-  if(x.freq==='daily'&&tgt(x)>1){const v=hv(x,d);return v>=tgt(x)?0:v+1}
+  if(x.freq==='daily'&&tgt(x,d)>1){const v=hv(x,d);return v>=tgt(x,d)?0:v+1}
   return hv(x,d)>=1?0:1}
 function flashSaved(name){const el=document.querySelector(`[data-saved="${name}"]`);if(!el)return;el.textContent='✓ Gespeichert';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600)}
 function habitForm(x){return x?{t:'hform',id:x.id,seit:x.created,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
+const monWahl=(m,el)=>{const j=today().slice(0,7),n=shiftMonth(m||j,+el.dataset.dir);return n===j?null:n};
 const ACT={
   tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
@@ -124,7 +132,7 @@ const ACT={
       for(const o of L)if(o.lat!=null){const k=km(a,b,o.lat,o.lon);if(k<bd){bd=k;best=o}}
       if(!best||bd>150){toast('Keine Stadt in deiner Nähe gefunden. Such sie bitte.');return}setCity(best)}).catch(()=>toast('Die Liste konnte nicht geladen werden.'))},
       ()=>toast('Standort nicht freigegeben. Such die Stadt einfach.'),{timeout:12000,maximumAge:600000})},
-  ptend:()=>{PS().travel=null;touch('state');render();toast('Wieder zu Hause')},
+  ptend:()=>{PS().travel=null;touch('state');pzWechsel(1);render();toast('Wieder zu Hause')},
   pbuf:el=>{const P=PS();P.buf=Math.max(10,Math.min(60,P.buf+ +el.dataset.dir));touch('state');render()},
   pnotify:()=>{const P=PS();P.notify=!P.notify;touch('state');render()},
   ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d,x))return;
@@ -163,16 +171,16 @@ const ACT={
   inc:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.min(99,hv(x,d)+1))},
   dec:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.max(0,hv(x,d)-1))},
   lab:el=>{const x=H(el.dataset.h),d=el.dataset.d,i=+el.dataset.i,r=hraw(x,d);if(isPrayerH(x)&&labelsOf(r).includes(i)){prayerRemove(d,i);return}let a=Array.isArray(r)?[...r]:[];a=a.includes(i)?a.filter(q=>q!==i):[...a,i].sort((p,q)=>p-q);setH(x,d,a)},
-  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(isPrayerH(x)){openDay(d);return}if(x)setH(x,d,isDone(x,d)?0:fullVal(x))},
+  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(isPrayerH(x)){openDay(d);return}if(x)setH(x,d,isDone(x,d)?0:fullVal(x,d))},
   hopen:el=>{UI.calM=null;go({t:'habit',id:el.dataset.h})},
   hnew:()=>go(habitForm(null)),
   heditq:el=>{const x=H(el.dataset.h);if(x)go(habitForm(x))},
   harchq:el=>{const x=H(el.dataset.h);if(!x)return;x.archived=!x.archived;touch('state');
     if(UI.page)home();else render();
     toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{const y=H(x.id);if(!y)return;y.archived=!y.archived;touch('state');render()})},
-  hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1);touch('state');
+  hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1),z=S.settings.hz?.[x.id];if(z)delete S.settings.hz[x.id];touch('state');
     if(UI.page)home();else render();
-    toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);touch('state');render()})},
+    toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);if(z)S.settings.hz={...S.settings.hz,[x.id]:z};touch('state');render()})},
   tpl:el=>{const t=TPL[+el.dataset.i];Object.assign(UI.page,{name:t.name,emoji:t.emoji,freq:t.freq,target:t.labels?1:t.target,labels:(t.labels||[]).join(', '),days:ALLDAYS.slice()});render()},
   emo:el=>{readForm();UI.page.emoji=el.dataset.e;const i=$('#h-emo');if(i)i.value='';render()},
   freq:el=>{readForm();UI.page.freq=el.dataset.v;UI.page.target=Math.min(UI.page.target,UI.page.freq==='weekly'?7:20);render()},
@@ -184,8 +192,8 @@ const ACT={
     if(f.freq==='daily'&&!f.days.length){toast('Wähle mindestens einen Tag.');return}
     const labels=f.freq==='daily'?labelList(f.labels):[];
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
-    const x=f.id&&H(f.id);if(x)Object.assign(x,data);else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
-    touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
+    const x=f.id&&H(f.id);let ab=false;if(x){ab=hzMerken(x,data);Object.assign(x,data)}else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
+    touch('state',200);back();toast(ab?'Gesichert. Das neue Ziel gilt ab heute.':f.id?'Gesichert':`„${name}“ angelegt`)},
   tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
   tprio:el=>{readForm();UI.page.prio=el.dataset.p;render()},
@@ -204,9 +212,10 @@ const ACT={
     x.done=!x.done;x.doneAt=x.done?today():null;touch('state');if(x.done&&UI.tab==='aufgaben'&&!UI.page&&abWeg(el))return;render()},
   togdone:()=>{UI.showDone=!UI.showDone;render()},donem:el=>{UI.doneM=el.dataset.v;render()},
   togarch:()=>{UI.showArch=!UI.showArch;render()},
-  statw:el=>{UI.statW=addDays(UI.statW||weekStart(today()),7*+el.dataset.dir);render()},
-  statm:el=>{UI.statM=shiftMonth(UI.statM||today().slice(0,7),+el.dataset.dir);render()},
-  calm:el=>{UI.calM=shiftMonth(UI.calM||today().slice(0,7),+el.dataset.dir);render()},
+  // zurück auf jetzt: keine feste Wahl, sonst steht am nächsten Tag noch die alte Woche da
+  statw:el=>{const j=weekStart(today()),w=addDays(UI.statW||j,7*+el.dataset.dir);UI.statW=w===j?null:w;render()},
+  statm:el=>{UI.statM=monWahl(UI.statM,el);render()},
+  calm:el=>{UI.calM=monWahl(UI.calM,el);render()},
   planapply:()=>{const txt=$('#f-plan').value;S.plan={text:txt,days:parsePlan(txt)};touch('state',200);const n=Object.values(S.plan.days).reduce((a,b)=>a+b.length,0);
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
   planclear:()=>{const old=S.plan,f=$('#f-plan');if(f)f.value=f.defaultValue;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
@@ -280,7 +289,7 @@ function pCity(){const f=UI.page,tr=f.mode==='travel';
     <button type="button" class="btn" data-a="ploc">Standort verwenden</button>
     <input class="tinput" id="pc-q" data-pq="1" value="${esc(f.q||'')}" placeholder="Stadt suchen, z. B. Köln" autocomplete="off" enterkeyhint="search">
     <div id="pc-list" class="plist">${cityListHTML()}</div>
-    <span class="hint">Offizielle Diyanet-Zeiten. Ganz Deutschland, im Ausland bisher Ankara, Istanbul, Izmir, Mekka, Medina und Tokio.</span>
+    <span class="hint">Offizielle Diyanet-Zeiten. Ganz Deutschland, im Ausland erst wenige Städte.</span>
   </div>`}
 function cityListHTML(){
   if(!ORTE){loadOrte().then(()=>{const l=$('#pc-list');if(l)l.innerHTML=cityListHTML()}).catch(()=>{const l=$('#pc-list');if(l)l.innerHTML='<span class="hint">Die Liste konnte nicht geladen werden. Bist du online?</span>'});return '<span class="hint">Lädt …</span>'}
@@ -292,7 +301,7 @@ function cityListHTML(){
 function setCity(o){const P=PS(),f=UI.page,t=today();if(!o)return;
   if(f&&f.mode==='travel'){const u=f.until&&f.until>=t?f.until:addDays(t,3);P.travel={id:o.id,name:o.name,from:t,until:u};toast(`Unterwegs in ${o.name} bis ${fmtShort(u)}`)}
   else{P.city={id:o.id,name:o.name};toast(`Gebetszeiten für ${o.name}`)}
-  touch('state');loadCity(o.id);back()}
+  touch('state');pzWechsel(1);loadCity(o.id);back()}
 
 /* --- Gebet: Statistik --- */
 function vPStats(){const P=PS(),t=today();if(!P.on||!prayerHabit())return '';

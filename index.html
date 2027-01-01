@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="f8494958f7">
+<meta name="fassung" content="bc78fd3b65">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -884,6 +884,8 @@ html[data-theme="dark"] .kaa-kb{filter:brightness(.82)}
 .tsrow.done label{background:color-mix(in srgb,var(--ok-t) var(--tint),var(--card))}
 .texf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .texf .link{font-size:14px}
+.stz{display:inline-flex;align-items:center;height:38px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600;color:var(--fg)}
+.stz button{position:relative;width:38px;height:38px;display:grid;place-items:center;color:var(--accent-t);border-radius:50%;transition:transform .15s}.stz button::before{content:'';position:absolute;inset:-4px 0}.stz button:not(:disabled):active{transform:scale(.88)}.stz button:disabled{opacity:.3}.stz .ic{width:17px;height:17px}
 .trctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .tw{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:7px 13px;border-radius:12px;background:var(--fill);overflow:hidden}
 .tw b{font-size:18px;font-weight:600;color:var(--fg)}
@@ -944,7 +946,8 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tmini{display:inline-flex;align-items:baseline;gap:4px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px;min-width:0}
 .tmini input{width:54px;min-width:0;background:transparent;border:0;outline:none;font-family:var(--num);font-size:19px;color:var(--fg);padding:8px 0}
 .tmini span{font-size:11.5px;color:var(--muted);white-space:nowrap}
-@media (max-width:374px){.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
+/* schmal: die Einheit steht unter der Zahl, sonst sieht „27,5“ aus wie „27“ */
+@media (max-width:374px){.tsrow label{flex-wrap:wrap;align-content:center;gap:0 3px;padding:0 10px}.tsrow input{flex:1 1 0;width:0;padding:0;line-height:27px}.tsrow label>input+span{flex:0 0 100%;font-size:11px;line-height:12px}.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
 .tmini.wide{display:flex}.tmini.wide input{flex:1;width:auto;font-family:var(--ui);font-size:16px}
 .tsel{width:auto;min-width:88px;min-height:42px;padding:8px 12px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
@@ -966,6 +969,7 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tivcus{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
 .tivcus .tmini input{width:100%}
 .tivrow{display:grid;grid-template-columns:86px 1fr 1fr;gap:8px;align-items:center}
+.tivz{display:flex;flex-direction:column;gap:12px}
 .tivrow.hd span{font-size:12.5px;font-weight:600;color:var(--muted)}
 .tivrow .lb{display:flex;flex-direction:column;gap:1px;min-width:0}.tivrow .lb b{font-size:13.5px;font-weight:650}.tivrow .lb small{font-size:11px;color:var(--muted)}
 .tivrow .tmini input{width:100%}
@@ -1242,6 +1246,8 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .eqi{display:flex;align-items:baseline;justify-content:center;gap:9px}
 .eqi input{width:4.2ch;min-width:0;border:0;background:none;outline:none;text-align:right;font-size:62px;font-weight:700;line-height:1;padding:0;color:var(--fg);border-bottom:2px solid var(--line);border-radius:0}.eqi input:focus{border-color:var(--accent-t)}
 .eqi span{font-size:17px;font-weight:600;color:var(--muted);min-width:4.6ch}
+.eqi.stk{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;justify-items:center;gap:0 10px}.eqi.stk input{grid-column:2;grid-row:1;width:min(4ch,100%);text-align:center}.eqi.stk span{grid-column:1/-1;grid-row:2;min-width:0;margin-top:7px;text-align:center}
+.eqb{grid-row:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--accent-t);transition:transform .15s}.eqb:first-child{grid-column:1}.eqb:last-child{grid-column:3}.eqb:active{transform:scale(.92)}.eqb .ic{width:22px;height:22px}
 .eqk .qchips{justify-content:center}
 .eqs{display:flex;gap:6px}.eqs button{flex:1;min-width:0;min-height:42px;border-radius:12px;background:var(--fill);font-size:19px;font-weight:600;color:var(--fg)}.eqs button.on{background:color-mix(in srgb,var(--accent-t) 18%,transparent);color:var(--accent-t)}
 .evs{display:flex;flex-direction:column;gap:10px}.evs .link{align-self:center}
@@ -1308,8 +1314,8 @@ html[data-tone="petrol"] body:not(.paged) .blatt{padding-top:19px}
 .kn1{position:relative;display:block;flex:none;height:14px;margin:2px 2px 0;border-radius:4.5px;background:color-mix(in srgb,var(--kf) 26%,var(--bg));font-size:10.3px;line-height:14px;font-weight:650;letter-spacing:-.025em;color:var(--fg);text-align:left;white-space:nowrap}
 .kn1 i{position:absolute;z-index:2;left:0;top:0;width:calc(var(--n,1)*100% + (var(--n,1) - 1)*4px);padding-left:3px;overflow:hidden;font-style:normal;pointer-events:none}
 .kn1.ka{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kn1.ke{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.kn1.ktr{--kf:var(--c-r)}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
-html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
+.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
+html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
 /* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
 .kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
 .kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
@@ -1557,6 +1563,7 @@ function normalize(s){s=clone(s)||{};const d=defaultState();
   const si=out.settings.sit&&typeof out.settings.sit==='object'?out.settings.sit:{};const tx={};
   if(si.txt&&typeof si.txt==='object')for(const k of Object.keys(SIT_DEF))if(typeof si.txt[k]==='string'&&si.txt[k].trim())tx[k]=si.txt[k].slice(0,200);
   out.settings.sit={on:si.on!==false,txt:tx};
+  const hz=normHz(out.settings.hz);if(Object.keys(hz).length)out.settings.hz=hz;else delete out.settings.hz;
   const kx=normKx(out.settings.kx);if(kx.length)out.settings.kx=kx;else delete out.settings.kx; // Komplexe
   if(out.settings.qaus!==true)delete out.settings.qaus; // Sätze und Verse ausgeblendet; fehlt es, sind sie an
   out.quotes=Array.isArray(s.quotes)?s.quotes.filter(q=>q&&String(q.t||'').trim()).map((q,i)=>({id:kennung(q.id)||ohneId('q-',i),type:q.type==='vers'?'vers':'satz',t:String(q.t).slice(0,400),src:String(q.src||'').slice(0,60)})):[];
@@ -1573,28 +1580,39 @@ const today=()=>{const n=new Date(NOW());return iso(new Date(n.getFullYear(),n.g
 const kalTag=()=>iso(new Date(NOW())); // Kalendertag: Gebete richten sich nach der Uhr, nicht nach dem Tagesbeginn
 const dayGet=d=>LOGS[mkey(d)]?.days?.[d]||null;
 function dayEnsure(d){const k=mkey(d);if(!LOGS[k]||typeof LOGS[k]!=='object')LOGS[k]={days:{}};if(!LOGS[k].days)LOGS[k].days={};if(!LOGS[k].days[d])LOGS[k].days[d]={};return LOGS[k].days[d]}
-const scheduled=(h,d)=>h.freq==='weekly'||!h.days||h.days.length>=7||h.days.includes(wd(d));
+/* Ein neues Ziel gilt ab heute. Der Habit selbst trägt immer das heutige, was vorher galt, steht in S.settings.hz: {Habit: {'JJJJ-MM-TT': {f: Art, t: Ziel, d: Wochentage}}}, gültig für alle Tage VOR dem Datum.
+   Ohne das bewertete ein höheres Ziel auch die Vergangenheit neu: Serie weg, „seit 92 Tagen offen“. In settings, weil eine noch offene alte App unbekannte Felder am Habit löscht, dort aber nicht. Das Scriptable-Skript rechnet gleich */
+function hzu(h,d){const Z=d&&S.settings.hz?.[h.id];if(!Z)return null;let k='';for(const b in Z)if(b>d&&(!k||b<k))k=b;return k?Z[k]:null}
+const hzJetzt=h=>({f:h.freq,t:h.freq==='weekly'?h.target:tgt(h),...(h.freq==='daily'&&h.days.length<7?{d:h.days.join('')}:{})});
+function hzMerken(h,neu){const t=today(),a=hzJetzt(h),n=hzJetzt({...h,...neu}),Z=S.settings.hz||{},H={...Z[h.id]},g=(x,y)=>x.f===y.f&&x.t===y.t&&(x.d||'')===(y.d||'');if(h.created>=t||g(a,n))return false;
+  if(!H[t])H[t]=a;else if(g(H[t],n))delete H[t];const K=Object.keys(H).sort().slice(-20);S.settings.hz={...Z,[h.id]:Object.fromEntries(K.map(k=>[k,H[k]]))};if(!K.length)delete S.settings.hz[h.id];return !!H[t]}
+function normHz(z){const o={};for(const [id,H] of Object.entries(z&&typeof z==='object'&&!Array.isArray(z)?z:{})){const r={};for(const [b,x] of Object.entries(H&&typeof H==='object'?H:{}))if(/^\d{4}-\d\d-\d\d$/.test(b)&&x&&['daily','weekly'].includes(x.f)&&+x.t>0)r[b]={f:x.f,t:Math.round(+x.t)||1,...(/^[0-6]{1,6}$/.test(x.d)?{d:x.d}:{})};if(Object.keys(r).length)o[id]=r}return o}
+// war er früher ein Wochen-Habit, war kein einzelner Tag ein Muss: Es zählt nur, was erledigt ist
+const scheduled=(h,d)=>{if(h.freq==='weekly')return true;const z=hzu(h,d);return z?z.f==='weekly'?hv(h,d)>0:!z.d||z.d.includes(wd(d)):!h.days||h.days.length>=7||h.days.includes(wd(d))};
 const active=d=>S.habits.filter(h=>!h.archived&&h.created<=d&&scheduled(h,d));
-const tgt=h=>h.freq==='daily'?Math.max(1,h.labels?.length||h.target||1):1;
+// Ziel am Tag d, ohne d das heutige; wziel: Wochenziel der Woche ab ws
+const tgt=(h,d)=>{const z=hzu(h,d);return z?z.f==='daily'?z.t:1:h.freq==='daily'?Math.max(1,h.labels?.length||h.target||1):1};
+const wziel=(h,ws)=>{const z=hzu(h,addDays(ws,6));return z&&z.f==='weekly'?z.t:h.target};
 const hraw=(h,d)=>dayGet(d)?.h?.[h.id];
 function hv(h,d){const v=hraw(h,d);return Array.isArray(v)?v.length:(+v||0)}
-const isDone=(h,d)=>hv(h,d)>=tgt(h);
-const frac=(h,d)=>Math.min(1,hv(h,d)/tgt(h));
+const isDone=(h,d)=>hv(h,d)>=tgt(h,d);
+const frac=(h,d)=>Math.min(1,hv(h,d)/tgt(h,d));
 function weekCount(h,ws,until){let c=0;for(let i=0;i<7;i++){const d=addDays(ws,i);if(until&&d>until)break;if(isDone(h,d))c++}return c}
 function streak(h){const t=today();
   if(h.freq==='daily'){let d=t,n=0;if(scheduled(h,t)&&!isDone(h,t))d=addDays(t,-1);
     for(let i=0;i<3700&&d>=h.created;i++){if(!scheduled(h,d)){d=addDays(d,-1);continue}if(!isDone(h,d))break;n++;d=addDays(d,-1)}return n}
   let ws=weekStart(t);if(weekCount(h,ws,t)<h.target)ws=addDays(ws,-7);let n=0;
-  for(let i=0;i<530&&addDays(ws,6)>=h.created&&weekCount(h,ws,t)>=h.target;i++){n++;ws=addDays(ws,-7)}return n}
+  for(let i=0;i<530&&addDays(ws,6)>=h.created&&weekCount(h,ws,t)>=wziel(h,ws);i++){n++;ws=addDays(ws,-7)}return n}
 function bestStreak(h){const t=today();let best=0,cur=0;
   if(h.freq==='daily'){for(let d=h.created,i=0;d<=t&&i<3700;d=addDays(d,1),i++){if(!scheduled(h,d))continue;if(isDone(h,d)){cur++;best=Math.max(best,cur)}else if(d<t)cur=0}return best}
-  for(let ws=weekStart(h.created),i=0;ws<=t&&i<530;ws=addDays(ws,7),i++){if(weekCount(h,ws,t)>=h.target){cur++;best=Math.max(best,cur)}else if(addDays(ws,6)<t)cur=0}return best}
+  for(let ws=weekStart(h.created),i=0;ws<=t&&i<530;ws=addDays(ws,7),i++){if(weekCount(h,ws,t)>=wziel(h,ws)){cur++;best=Math.max(best,cur)}else if(addDays(ws,6)<t)cur=0}return best}
 function dayScore(d){const a=active(d);const dl=a.filter(h=>h.freq==='daily');const L=dl.length?dl:a;if(!L.length)return 0;return L.reduce((s,h)=>s+frac(h,d),0)/L.length}
 const hasHabits=d=>active(d).length>0;
+// Anteil in Prozent, null = noch nichts zu bewerten. Der heutige Tag zählt erst, wenn er erledigt ist
 function monthRate(h,M){const t=today(),[y,m]=M.split('-').map(Number),dim=new Date(y,m,0).getDate();let el=0,hit=0;
   // Wochen-Habit: Anteil am Wochenziel. Eine Woche gehört zu dem Monat, in dem ihr Donnerstag liegt, die laufende zählt erst, wenn sie geschafft ist
-  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const c=Math.min(weekCount(h,ws,t),h.target);if(addDays(ws,6)>=t&&c<h.target)continue;el+=h.target;hit+=c}return el?Math.round(hit/el*100):0}
-  for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):0}
+  if(h.freq==='weekly'){for(let ws=weekStart(M+'-01');ws<=t&&addDays(ws,3).slice(0,7)<=M;ws=addDays(ws,7)){if(addDays(ws,3).slice(0,7)<M||addDays(ws,6)<h.created)continue;const T=wziel(h,ws),c=Math.min(weekCount(h,ws,t),T);if(addDays(ws,6)>=t&&c<T)continue;el+=T;hit+=c}return el?Math.round(hit/el*100):null}
+  for(let i=1;i<=dim;i++){const d=`${M}-${pad(i)}`;if(d>t||d<h.created||!scheduled(h,d)||(d===t&&!isDone(h,d)))continue;el++;if(isDone(h,d))hit++}return el?Math.round(hit/el*100):null}
 
 /* ---------- Speicher und Anmeldung (Firebase) ----------
    Lokal liegt je Konto eine Kopie im localStorage, Firestore hält sie auf allen Geräten gleich. Jede Änderung zählt rev[Dokument] hoch,
@@ -2005,7 +2023,7 @@ const eNow=()=>(eClock=Math.max(eClock+1,Date.now())); // immer steigend, auch w
 const KEINTRUNK=/pulver|konzentrat|dicksaft|sirup|öl(?![a-zäöüß])|so(ß|ss)e|sauce|dressing|marinade|essig|sahne|kondens|dick-?milch|sauermilch|suppe|brühe|eis(?![a-zäöüß])|kokosmilch|eiscreme|pudding|ketchup|senf|honig(?!melone)|kapsel|bohnen|joghurt(?!getränk|drink)/i,
   TRUNK=/(saft|nektar|schorle|getränk|drink|shake|smoothie|kefir|molke|limonade|ayran|tee|kaffee|cappuccino|espresso|macchiato|kakao|wasser)(?![a-zäöüß])|^(\S*[-/])?(voll|roh|vorzugs|schaf|ziegen|butter|bananen|erdbeer)?milch(?![a-zäöüß/-])|^trinkjoghurt/i;
 function eTrunk(x){if(x.u==='x'||!(x.q>0)||x.v[0]>150)return 0; // über 150 kcal je 100 ml trinkt man nicht: Eis, Soße, Öl
-  const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n)?0:x.q;const k=n.split(/,| mit | in /)[0];
+  const n=String(x.n);if(/^bN\d/.test(x.r||''))return /pulver/i.test(n.split(' aus ')[0])?0:x.q;const k=n.split(/,| mit | in | im /)[0];
   return KEINTRUNK.test(/^trinkjoghurt/i.test(n)?'':k.replace(/(mit |und )s(?=ahne)/gi,'$1'))?0:x.u==='ml'||(TRUNK.test(k)&&!/ in \S*(saft|milch)|käse/i.test(n))?x.q:0}
 const eGlaeser=d=>Object.entries(eDay(d)?.w||{}).filter(([,x])=>!x.x).map(([id,x])=>({id,...x}));
 // alles Getrunkene eines Tages nach Uhrzeit; id fehlt bei Getränken aus der Essensliste
@@ -2157,7 +2175,7 @@ function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.'
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
      {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
-   l = Bundesland für Feiertage ('' = keine)
+   l = Bundesland für Feiertage ('' = nur die bundesweiten, '-' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
      Es gilt immer nur ein Plan: Ein neuer ersetzt den alten ganz. Mehrere Abschnitte gibt es nur, wenn jemand „Ab einem Tag“ wechselt, dann bleibt der alte bis dahin. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
@@ -2194,7 +2212,7 @@ const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:Stri
 function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
   if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
 function normKw(x){if(!x||typeof x!=='object'||!kId(x.i))return null;const n=String(x.n||'').trim().slice(0,40);if(!n)return null;const o={i:x.i,n,c:KCOLS.includes(x.c)?x.c:'t'};if(validTime(x.v)){o.v=x.v;if(validTime(x.b))o.b=x.b}return o}
-function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
+function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]||r.l==='-'?r.l:'';
   for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
   o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
   o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
@@ -2210,12 +2228,14 @@ const kDa=()=>!gleich(KAL,kalLeer()); // etwas eingetragen
 /* --- Feiertage --- */
 const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
 const FTAGE={};
-function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||L.includes(l))F[y+'-'+t]=n};
-  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||L.includes(l))F[addDays(o,n)]=t};
+function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||l&&L.includes(l))F[y+'-'+t]=n};
+  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||l&&L.includes(l))F[addDays(o,n)]=t};
   j('01-01','Neujahr');j('01-06','Heilige Drei Könige','BW BY ST');j('03-08','Frauentag','BE MV');O(-2,'Karfreitag');O(1,'Ostermontag');j('05-01','Tag der Arbeit');O(39,'Christi Himmelfahrt');O(50,'Pfingstmontag');O(60,'Fronleichnam','BW BY HE NW RP SL');
   j('08-15','Mariä Himmelfahrt','SL');j('09-20','Weltkindertag','TH');j('10-03','Tag der Deutschen Einheit');j('10-31','Reformationstag','BB HB HH MV NI SH SN ST TH');j('11-01','Allerheiligen','BW BY NW RP SL');if(l==='SN')F[addDays(`${y}-11-22`,-((wd(`${y}-11-22`)+5)%7))]='Buß- und Bettag';
   j('12-25','1. Weihnachtstag');j('12-26','2. Weihnachtstag');return FTAGE[k]=F}
-const feiertag=d=>KAL.l?feiertage(+d.slice(0,4),KAL.l)[d]||'':'';
+const feiertag=d=>KAL.l==='-'?'':feiertage(+d.slice(0,4),KAL.l)[d]||'';
+// Im Monat ist je Tag wenig Platz
+const FKURZ={'Heilige Drei Könige':'3 Könige','Ostermontag':'Ostern','Tag der Arbeit':'1. Mai','Christi Himmelfahrt':'Himmelf.','Pfingstmontag':'Pfingsten','Fronleichnam':'Fronleich.','Mariä Himmelfahrt':'Mariä H.','Weltkindertag':'Kindertag','Tag der Deutschen Einheit':'Einheit','Allerheiligen':'Allerheil.','Reformationstag':'Reform.','Buß- und Bettag':'Bußtag','1. Weihnachtstag':'Weihn.','2. Weihnachtstag':'Weihn.'};
 
 /* --- rechnen --- */
 const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;
@@ -2401,6 +2421,8 @@ function ringsAnim(anim,delay=0){document.querySelectorAll('[data-rg]').forEach(
 function swipeRow(front,actions){return `<div class="swipe" data-swipe><div class="swipe-actions">${actions}</div><div class="swipe-front">${front}</div></div>`}
 const sa=(cls,a,attrs,icon,label)=>`<button type="button" class="sa ${cls}" data-a="${a}" ${attrs}><i>${icon}</i>${label}</button>`;
 function dayTitle(d){const t=today();return d===t?'Heute':d===addDays(t,1)?'Morgen':d===addDays(t,-1)?'Gestern':fmtShort(d)}
+// weit weg oder lange her: mit Jahr, sonst liest man „5. Januar“ falsch
+const dayJahr=d=>{const t=today();return d>addDays(t,300)||d<addDays(t,-300)?' '+d.slice(0,4):''};
 const daysLabel=h=>h.freq==='weekly'||!h.days||h.days.length>=7?'':h.days.length===5&&[0,1,2,3,4].every(i=>h.days.includes(i))?'Mo–Fr':h.days.map(i=>DN[i]).join(', ');
 
 /* --- Heute --- */
@@ -2485,9 +2507,9 @@ function tlItem(it,d,fut){const dn=(dayGet(d)?.p||[]).includes(it.i);return `<di
 const HCOL={'🤲':'g','📖':'g','🥗':'g','✅':'g','💧':'b','📝':'b','🏋️':'r','🎯':'r','💊':'r','🤍':'r','🏃':'o','📚':'o','🚶':'t','🧘':'t','🧪':'t','⏰':'y','🌙':'p','📵':'p'};
 const hcol=x=>`var(--c-${HCOL[x.emoji]||'gbortyp'[dayHash(String(x.id))%7]})`;
 function habitRow(x,d,locked){
-  const v=hv(x,d),T=tgt(x),dn=v>=T,raw=hraw(x,d),dis=locked?'disabled':'',st=locked||d!==today()?0:streak(x);
+  const v=hv(x,d),T=tgt(x,d),dn=v>=T,raw=hraw(x,d),dis=locked?'disabled':'',st=locked||d!==today()?0:streak(x);
   const ms=!locked&&d===today()?missOf(x,d):null,bits=[];if(ms)bits.push(`<span class="miss" data-n="${ms.n}">${ms.t}</span>`);if(x.time)bits.push(esc(x.time));
-  if(x.freq==='weekly'&&!ms){const c=weekCount(x,weekStart(d),d);bits.push(c>=x.target?'<span style="color:var(--ok-t)">Wochenziel geschafft</span>':st>=3?`${c} von ${x.target}`:`${c} von ${x.target} diese Woche`)};
+  if(x.freq==='weekly'&&!ms){const c=weekCount(x,weekStart(d),d),W=wziel(x,weekStart(d));bits.push(c>=W?'<span style="color:var(--ok-t)">Wochenziel geschafft</span>':st>=3?`${c} von ${W}`:`${c} von ${W} diese Woche`)};
   if(st>=3)bits.push(`<span class="fl">${ICO.flame}${st} ${x.freq==='weekly'?'Wochen':'Tage'}${dn&&st===bestStreak(x)?', Bestserie':''}</span>`);
   const sub=bits.join('<i style="opacity:.5;font-style:normal">·</i>');
   let ctrl='',below='';
@@ -2545,10 +2567,10 @@ function dayCal(M){const t=today();return calCells(M,(d,i)=>{
 
 /* --- habit detail page --- */
 function pHabit(){const x=S.habits.find(q=>q.id===UI.page.id);if(!x){UI.page=null;UI.stack=[];return vHabits()}
-  const M=UI.calM||today().slice(0,7),wk=x.freq==='weekly',meta=[wk?`${x.target}× pro Woche`:(tgt(x)>1&&!x.labels.length?`${tgt(x)}× täglich`:'')||daysLabel(x)||'Täglich',x.time?x.time+' Uhr':''].filter(Boolean).join(' · ');
+  const M=UI.calM||today().slice(0,7),mr=monthRate(x,M),wk=x.freq==='weekly',meta=[wk?`${x.target}× pro Woche`:(tgt(x)>1&&!x.labels.length?`${tgt(x)}× täglich`:'')||daysLabel(x)||'Täglich',x.time?x.time+' Uhr':''].filter(Boolean).join(' · ');
   return `<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><span></span><button type="button" class="r txtbtn sec2" data-a="heditq" data-h="${esc(x.id)}">Bearbeiten</button></div>
   <div class="phero"><span class="emo">${esc(x.emoji)}</span><h1>${esc(x.name)}</h1><span class="muted">${esc(meta)}</span></div>
-  <div class="card glass"><div class="kpis"><div class="kpi"><b>${ICO.flame}${streak(x)}</b><span>${wk?'Wochen':'Tage'} Serie</span></div><div class="kpi"><b>${bestStreak(x)}</b><span>Beste Serie</span></div><div class="kpi"><b>${monthRate(x,M)}<small>%</small></b><span>${MN[+M.slice(5)-1]}</span></div></div></div>
+  <div class="card glass"><div class="kpis"><div class="kpi"><b>${ICO.flame}${streak(x)}</b><span>${wk?'Wochen':'Tage'} Serie</span></div><div class="kpi"><b>${bestStreak(x)}</b><span>Beste Serie</span></div><div class="kpi"><b>${mr==null?'–':mr+'<small>%</small>'}</b><span>${MN[+M.slice(5)-1]}</span></div></div></div>
   <div class="card glass stack" style="gap:16px">${monthNav(M,'calm')}${habitCal(x,M)}<span class="hint" style="text-align:center">${isPrayerH(x)?'Tippe auf einen Tag, um ihn zu öffnen.':'Tippe auf einen Tag, um ihn nachzutragen.'}</span></div>
   <div class="list set flat"><button type="button" class="srow" data-a="harchq" data-h="${esc(x.id)}"><span class="sx">${x.archived?'Aus dem Archiv zurückholen':'Archivieren'}</span></button><button type="button" class="srow" data-a="hdelq" data-h="${esc(x.id)}" style="color:var(--crit)"><span class="sx">Habit löschen</span></button></div>`}
 
@@ -2585,8 +2607,8 @@ const PR={h:'Hoch',n:'Normal',l:'Niedrig'},PW={h:0,n:1,l:2};
 function todoSort(a,b){const da=a.due||'9999-99-99',dbb=b.due||'9999-99-99';if(da!==dbb)return da<dbb?-1:1;const ta=a.time||'99:99',tb=b.time||'99:99';if(ta!==tb)return ta<tb?-1:1;return PW[a.prio||'n']-PW[b.prio||'n']}
 // page = Zeile auf der Seite „Aufgaben“: Datum steht rechts, die Farbe des Kästchens zeigt die Priorität
 function todoRow(x,locked,noDate,page){const t=today(),m=[],p=x.prio||'n',late=!x.done&&x.due&&x.due<t;let r='';
-  if(page){if(x.due&&!(noDate&&x.due===t))r=late?fmtShort(x.due).slice(4):x.due===t?'Heute':dayTitle(x.due);if(x.time)r+=(r?', ':'')+x.time}
-  else{if(late)m.push('Überfällig seit '+fmtShort(x.due));else if(x.due&&(!noDate||x.due>t))m.push(x.due===t?'Heute':dayTitle(x.due));if(x.time)m.push(x.time+' Uhr')}
+  if(page){if(x.due&&!(noDate&&x.due===t))r=late?fmtShort(x.due).slice(4)+dayJahr(x.due):x.due===t?'Heute':dayTitle(x.due)+dayJahr(x.due);if(x.time)r+=(r?', ':'')+x.time}
+  else{if(late)m.push('Überfällig seit '+fmtShort(x.due)+dayJahr(x.due));else if(x.due&&(!noDate||x.due>t))m.push(x.due===t?'Heute':dayTitle(x.due)+dayJahr(x.due));if(x.time)m.push(x.time+' Uhr')}
   return swipeRow(`<div class="todo${x.done?' done':''}"><button type="button" class="check p-${p}${x.done?' on':''}" data-a="tdone" data-id="${esc(x.id)}" aria-label="${esc(x.title)} erledigt, Priorität ${PR[p]}" aria-pressed="${x.done}" ${locked?'disabled':''}>${x.done?CHECK:''}</button><button type="button" class="tt" data-a="tedit" data-id="${esc(x.id)}"><b>${esc(x.title)}</b>${m.length?`<span class="${late?'over':''}">${esc(m.join(' · '))}</span>`:''}</button>${r?`<span class="td${late?' over':''}">${esc(r)}</span>`:''}${!page&&!x.done&&p==='h'?`<span class="flag" title="Wichtig">${ICO.flag}</span>`:''}</div>`,
     sa('sa-del','tdelq',`data-id="${esc(x.id)}"`,IC.del,'Löschen')+sa('sa-edit','tedit',`data-id="${esc(x.id)}"`,IC.edit,'Ändern'))}
 // Aufgabe tippen, Enter – fertig. Auf Heute landet sie im gezeigten Tag, unter „Aufgaben“ entscheidet die Auswahl.
@@ -2733,7 +2755,7 @@ function PS(){const p=S.settings.prayer;if(!p||typeof p!=='object'){S.settings.p
 const labelsOf=v=>Array.isArray(v)?v:[];
 // Gebets-Habit: eingestellt oder automatisch ein Habit mit 5 Teilen namens Beten/Gebet/Namaz/Salah
 function prayerHabit(){const P=PS(),L=S.habits.filter(x=>!x.archived&&x.freq==='daily'&&x.labels&&x.labels.length===5);
-  return L.find(x=>x.id===P.habit)||(!P.habit?L.find(x=>/bet|gebet|namaz|salah|salat/i.test(x.name)):null)||null}
+  return L.find(x=>x.id===P.habit)||(!S.habits.some(x=>x.id===P.habit)?L.find(x=>/bet|gebet|namaz|salah|salat/i.test(x.name)):null)||null}
 const isPrayerH=x=>!!x&&PS().on&&prayerHabit()===x;
 const pLabel=i=>{const x=prayerHabit();return (x&&x.labels[i])||PN[i]};
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
@@ -2747,12 +2769,18 @@ function loadCity(id){if(!id)return;id=+id;
   fetch('gebetszeiten/z/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{
     if(!j||!j.days)return;const same=PT[id]&&JSON.stringify(PT[id].days)===JSON.stringify(j.days);PT[id]=j;
     try{localStorage.setItem('sabrly-pt:'+id,JSON.stringify(j))}catch(e){}
-    if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
+    pzWechsel();if(!same){renderIdle();wBald(600);pnBald(600)}}).catch(()=>{}).finally(()=>{const da=!!PT[id];ptN=da?0:Math.min(ptN+1,8);setTimeout(()=>{PTL[id]=0;if(!da)loadPrayerCities()},da?3600e3:3e4*2**(ptN-1))})} // fehlen sie noch, kommt der nächste Versuch bald: nach 30 Sekunden, dann immer später
 let ptN=0;const ptNeu=()=>{if(!S.settings.prayer?.on)return;for(const k in PTL)if(!PT[k])PTL[k]=0;ptN=0;loadPrayerCities()}; // Netz wieder da oder App zurück im Vordergrund
 function loadPrayerCities(){const P=PS();if(!P.on)return;if(P.city)loadCity(P.city.id);if(P.travel)loadCity(P.travel.id);kaHolen()}
 function cityFor(d){const P=PS(),t=P.travel;return t&&t.from<=d&&d<=t.until?t:P.city}
 function timesFor(d){const c=cityFor(d);if(!c)return null;const z=PT[c.id];if(!z)return null;const a=z.days[d];if(!a)return null;
   const b=z.days[addDays(d,1)]||a;return {s:a+'|'+b.slice(0,4),c:c.id}}
+// Andere Stadt am selben Tag: Was schon begonnen hat, behält seine Zeiten und damit seine Wertung, alles Weitere gilt nach der neuen. Fehlen deren Zeiten noch, holt loadCity das nach
+let pzAn=false;function pzWechsel(neu){if(neu)pzAn=true;if(!pzAn)return;let fehlt=false;
+  for(const d of new Set([today(),kalTag()])){const e=dayGet(d),c=cityFor(d);if(!e||!e.pz||!c||e.pc===c.id)continue;const t=timesFor(d);if(!t){fehlt=true;continue}
+    const a=pzParse(e.pz),b=pzParse(t.s);if(!a||!b)continue;const nm=nowMin(d),L=[];for(const k of ['F','S','D','A','M','I','F2']){const v=a[k]<=nm?a[k]:b[k];L.push(L.length?Math.max(v,L[L.length-1]+1):v)}
+    const z=L.map((m,i)=>hm(m).replace(':',''));e.pz=z.slice(0,6).join('')+'|'+z[6];e.pc=t.c;touch(mkey(d))}
+  if(!fehlt)pzAn=false}
 function pzParse(s){if(!s||!/^\d{24}\|\d{4}$/.test(s))return null;const m=i=>+s.slice(i*4,i*4+2)*60+ +s.slice(i*4+2,i*4+4);
   return {F:m(0),S:m(1),D:m(2),A:m(3),M:m(4),I:m(5),F2:1440+ +s.slice(25,27)*60+ +s.slice(27,29)}}
 function pzFor(d){const e=dayGet(d);if(e&&e.pz)return pzParse(e.pz);const t=timesFor(d);return t?pzParse(t.s):null}
@@ -2822,20 +2850,22 @@ function prayerLock(d,i){const P=PS();if(!P.on||!P.since||d<P.since)return '';co
 // Liste aller Orte (gebetszeiten/orte.json)
 let ORTE=null,ORTEP=null;
 // ORTE.neu: Liste mit den geprüften Lagen ("lage":2). Die alte aus dem Zwischenspeicher reicht zum Suchen, aber nicht für den Kompass; mit neu wird dann noch einmal geladen
+const DEUTSCH={Mekke:'Mekka',Medine:'Medina',Tokyo:'Tokio'}; // so schreibt Diyanet sie
 function loadOrte(neu){if(ORTE&&(ORTE.neu||!neu))return Promise.resolve(ORTE);if(ORTEP)return ORTEP;
   ORTEP=fetch('gebetszeiten/orte.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const L=[];
-    for(const c of j.countries)for(const s of c.states)for(const x of s.cities)L.push({id:x[0],name:x[1],state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(x[1])});
+    for(const c of j.countries)for(const s of c.states)for(const x of s.cities){const n=DEUTSCH[x[1]]||x[1];L.push({id:x[0],name:n,state:s.name,country:c.name,lat:x[2],lon:x[3],n:pnorm(n===x[1]?n:n+' '+x[1])})}
     L.neu=j.lage>=2;ORTE=L;ORTEP=null;return L}).catch(e=>{ORTEP=null;throw e});return ORTEP}
 const pnorm=s=>String(s||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const fullVal=x=>x.freq==='daily'&&x.labels?.length?x.labels.map((_,i)=>i):tgt(x);
+const fullVal=(x,d)=>x.freq==='daily'&&x.labels?.length?Array.from({length:Math.max(x.labels.length,tgt(x,d))},(_,i)=>i):tgt(x,d);
 function stepVal(x,d){
   if(x.freq==='daily'&&x.labels?.length){const r=hraw(x,d),a=Array.isArray(r)?[...r]:[];const nx=x.labels.findIndex((_,i)=>!a.includes(i));return nx<0?[]:[...a,nx].sort((p,q)=>p-q)}
-  if(x.freq==='daily'&&tgt(x)>1){const v=hv(x,d);return v>=tgt(x)?0:v+1}
+  if(x.freq==='daily'&&tgt(x,d)>1){const v=hv(x,d);return v>=tgt(x,d)?0:v+1}
   return hv(x,d)>=1?0:1}
 function flashSaved(name){const el=document.querySelector(`[data-saved="${name}"]`);if(!el)return;el.textContent='✓ Gespeichert';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600)}
 function habitForm(x){return x?{t:'hform',id:x.id,seit:x.created,name:x.name,emoji:x.emoji,freq:x.freq,target:x.freq==='daily'&&x.labels?.length?1:x.target,labels:(x.labels||[]).join(', '),days:(x.days||ALLDAYS).slice(),time:x.time||''}
   :{t:'hform',id:null,name:'',emoji:'✅',freq:'daily',target:1,labels:'',days:ALLDAYS.slice(),time:''}}
 function readForm(){if(!UI.page)return;document.querySelectorAll('#view [data-ff]').forEach(el=>{UI.page[el.dataset.ff]=el.value})}
+const monWahl=(m,el)=>{const j=today().slice(0,7),n=shiftMonth(m||j,+el.dataset.dir);return n===j?null:n};
 const ACT={
   tab:el=>{UI.ed=null;UI.kM=UI.kd=UI.kk=null;const changed=UI.tab!==el.dataset.t||!!UI.page;UI.page=null;UI.stack=[];UI.tab=el.dataset.t;if(UI.tab!=='heute')UI.sel=null;render(changed?'enter':null);window.scrollTo(0,0)},
   sel:el=>{const from=curSel(),to=el.dataset.d;UI.sel=to===today()?null:to;render();if(to!==from)slideIn(to>from?1:-1,false)},
@@ -2848,7 +2878,7 @@ const ACT={
       for(const o of L)if(o.lat!=null){const k=km(a,b,o.lat,o.lon);if(k<bd){bd=k;best=o}}
       if(!best||bd>150){toast('Keine Stadt in deiner Nähe gefunden. Such sie bitte.');return}setCity(best)}).catch(()=>toast('Die Liste konnte nicht geladen werden.'))},
       ()=>toast('Standort nicht freigegeben. Such die Stadt einfach.'),{timeout:12000,maximumAge:600000})},
-  ptend:()=>{PS().travel=null;touch('state');render();toast('Wieder zu Hause')},
+  ptend:()=>{PS().travel=null;touch('state');pzWechsel(1);render();toast('Wieder zu Hause')},
   pbuf:el=>{const P=PS();P.buf=Math.max(10,Math.min(60,P.buf+ +el.dataset.dir));touch('state');render()},
   pnotify:()=>{const P=PS();P.notify=!P.notify;touch('state');render()},
   ptsave:()=>{const f=UI.page,d=f.d,i=f.i,x=prayerHabit(),pd=prayerDay(d),m=ptMin();if(!x||!pd||lockedMsg(d,x))return;
@@ -2887,16 +2917,16 @@ const ACT={
   inc:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.min(99,hv(x,d)+1))},
   dec:el=>{const x=H(el.dataset.h),d=el.dataset.d;setH(x,d,Math.max(0,hv(x,d)-1))},
   lab:el=>{const x=H(el.dataset.h),d=el.dataset.d,i=+el.dataset.i,r=hraw(x,d);if(isPrayerH(x)&&labelsOf(r).includes(i)){prayerRemove(d,i);return}let a=Array.isArray(r)?[...r]:[];a=a.includes(i)?a.filter(q=>q!==i):[...a,i].sort((p,q)=>p-q);setH(x,d,a)},
-  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(isPrayerH(x)){openDay(d);return}if(x)setH(x,d,isDone(x,d)?0:fullVal(x))},
+  calday:el=>{const x=H(el.dataset.h),d=el.dataset.d;if(isPrayerH(x)){openDay(d);return}if(x)setH(x,d,isDone(x,d)?0:fullVal(x,d))},
   hopen:el=>{UI.calM=null;go({t:'habit',id:el.dataset.h})},
   hnew:()=>go(habitForm(null)),
   heditq:el=>{const x=H(el.dataset.h);if(x)go(habitForm(x))},
   harchq:el=>{const x=H(el.dataset.h);if(!x)return;x.archived=!x.archived;touch('state');
     if(UI.page)home();else render();
     toast(x.archived?`„${x.name}“ archiviert`:`„${x.name}“ wiederhergestellt`,()=>{const y=H(x.id);if(!y)return;y.archived=!y.archived;touch('state');render()})},
-  hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1);touch('state');
+  hdelq:el=>{const i=S.habits.findIndex(q=>q.id===el.dataset.h);if(i<0)return;const [x]=S.habits.splice(i,1),z=S.settings.hz?.[x.id];if(z)delete S.settings.hz[x.id];touch('state');
     if(UI.page)home();else render();
-    toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);touch('state');render()})},
+    toast(`„${x.name}“ gelöscht`,()=>{S.habits.splice(Math.min(i,S.habits.length),0,x);if(z)S.settings.hz={...S.settings.hz,[x.id]:z};touch('state');render()})},
   tpl:el=>{const t=TPL[+el.dataset.i];Object.assign(UI.page,{name:t.name,emoji:t.emoji,freq:t.freq,target:t.labels?1:t.target,labels:(t.labels||[]).join(', '),days:ALLDAYS.slice()});render()},
   emo:el=>{readForm();UI.page.emoji=el.dataset.e;const i=$('#h-emo');if(i)i.value='';render()},
   freq:el=>{readForm();UI.page.freq=el.dataset.v;UI.page.target=Math.min(UI.page.target,UI.page.freq==='weekly'?7:20);render()},
@@ -2908,8 +2938,8 @@ const ACT={
     if(f.freq==='daily'&&!f.days.length){toast('Wähle mindestens einen Tag.');return}
     const labels=f.freq==='daily'?labelList(f.labels):[];
     const data={name,emoji:f.emoji||'✅',freq:f.freq,target:labels.length||f.target,labels,days:f.freq==='daily'?f.days.slice().sort():ALLDAYS.slice(),time:validTime(f.time)};
-    const x=f.id&&H(f.id);if(x)Object.assign(x,data);else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
-    touch('state',200);back();toast(f.id?'Gesichert':`„${name}“ angelegt`)},
+    const x=f.id&&H(f.id);let ab=false;if(x){ab=hzMerken(x,data);Object.assign(x,data)}else S.habits.push(normHabit({id:f.id||'h-'+newId(),...data,created:f.seit||today(),archived:false})); // inzwischen auf einem anderen Gerät gelöscht: Sichern legt ihn wieder an
+    touch('state',200);back();toast(ab?'Gesichert. Das neue Ziel gilt ab heute.':f.id?'Gesichert':`„${name}“ angelegt`)},
   tnew:()=>go({t:'tform',id:null,title:($('#f-quick')?.value||'').trim(),prio:UI.qa.imp?'h':UI.prio||'n',due:UI.qa.due===''?'':addDays(today(),+UI.qa.due),time:''}),
   tedit:el=>{const x=S.todos.find(q=>q.id===el.dataset.id);if(x)go({t:'tform',id:x.id,title:x.title,prio:x.prio||'n',due:x.due||'',time:x.time||''})},
   tprio:el=>{readForm();UI.page.prio=el.dataset.p;render()},
@@ -2928,9 +2958,10 @@ const ACT={
     x.done=!x.done;x.doneAt=x.done?today():null;touch('state');if(x.done&&UI.tab==='aufgaben'&&!UI.page&&abWeg(el))return;render()},
   togdone:()=>{UI.showDone=!UI.showDone;render()},donem:el=>{UI.doneM=el.dataset.v;render()},
   togarch:()=>{UI.showArch=!UI.showArch;render()},
-  statw:el=>{UI.statW=addDays(UI.statW||weekStart(today()),7*+el.dataset.dir);render()},
-  statm:el=>{UI.statM=shiftMonth(UI.statM||today().slice(0,7),+el.dataset.dir);render()},
-  calm:el=>{UI.calM=shiftMonth(UI.calM||today().slice(0,7),+el.dataset.dir);render()},
+  // zurück auf jetzt: keine feste Wahl, sonst steht am nächsten Tag noch die alte Woche da
+  statw:el=>{const j=weekStart(today()),w=addDays(UI.statW||j,7*+el.dataset.dir);UI.statW=w===j?null:w;render()},
+  statm:el=>{UI.statM=monWahl(UI.statM,el);render()},
+  calm:el=>{UI.calM=monWahl(UI.calM,el);render()},
   planapply:()=>{const txt=$('#f-plan').value;S.plan={text:txt,days:parsePlan(txt)};touch('state',200);const n=Object.values(S.plan.days).reduce((a,b)=>a+b.length,0);
     toast(n?`Plan übernommen: ${n} Einträge an ${Object.keys(S.plan.days).length} Tagen.`:'Keine Tage erkannt. Beginne jede Zeile oder Überschrift mit Mo, Di, Mi …');render()},
   planclear:()=>{const old=S.plan,f=$('#f-plan');if(f)f.value=f.defaultValue;S.plan={text:'',days:{}};touch('state');render();toast('Plan geleert',()=>{S.plan=old;touch('state');render()})},
@@ -3004,7 +3035,7 @@ function pCity(){const f=UI.page,tr=f.mode==='travel';
     <button type="button" class="btn" data-a="ploc">Standort verwenden</button>
     <input class="tinput" id="pc-q" data-pq="1" value="${esc(f.q||'')}" placeholder="Stadt suchen, z. B. Köln" autocomplete="off" enterkeyhint="search">
     <div id="pc-list" class="plist">${cityListHTML()}</div>
-    <span class="hint">Offizielle Diyanet-Zeiten. Ganz Deutschland, im Ausland bisher Ankara, Istanbul, Izmir, Mekka, Medina und Tokio.</span>
+    <span class="hint">Offizielle Diyanet-Zeiten. Ganz Deutschland, im Ausland erst wenige Städte.</span>
   </div>`}
 function cityListHTML(){
   if(!ORTE){loadOrte().then(()=>{const l=$('#pc-list');if(l)l.innerHTML=cityListHTML()}).catch(()=>{const l=$('#pc-list');if(l)l.innerHTML='<span class="hint">Die Liste konnte nicht geladen werden. Bist du online?</span>'});return '<span class="hint">Lädt …</span>'}
@@ -3016,7 +3047,7 @@ function cityListHTML(){
 function setCity(o){const P=PS(),f=UI.page,t=today();if(!o)return;
   if(f&&f.mode==='travel'){const u=f.until&&f.until>=t?f.until:addDays(t,3);P.travel={id:o.id,name:o.name,from:t,until:u};toast(`Unterwegs in ${o.name} bis ${fmtShort(u)}`)}
   else{P.city={id:o.id,name:o.name};toast(`Gebetszeiten für ${o.name}`)}
-  touch('state');loadCity(o.id);back()}
+  touch('state');pzWechsel(1);loadCity(o.id);back()}
 
 /* --- Gebet: Statistik --- */
 function vPStats(){const P=PS(),t=today();if(!P.on||!prayerHabit())return '';
@@ -3143,7 +3174,9 @@ function normBlock(b,i){b=b&&typeof b==='object'?b:{};
   const lo=clampI(b.lo,1,999,8);
   return {k:'ex',id:String(b.id||ohneId('b-',i)),e:String(b.e||'bank'),p:p.length?p:[{k:null,r:lo},{k:null,r:lo},{k:null,r:lo}],lo,hi:Math.max(lo,clampI(b.hi,1,999,12)),rest:clampI(b.rest,0,1800,90),note:String(b.note||'').slice(0,140),...(b.ss?{ss:String(b.ss).slice(0,24)}:{})}}
 function normCustom(v,id){const m={};if(v.m&&typeof v.m==='object'){for(const k of MUS)if(+v.m[k]>0)m[k]=Math.min(1,+v.m[k]);if(+v.m.Arme>0&&!m.Bizeps&&!m.Trizeps){m.Bizeps=m.Trizeps=Math.min(1,+v.m.Arme)}}
-  return {n:String(v.n||'Übung').slice(0,40),t:['kg','bw','time'].includes(v.t)?v.t:'kg',sd:v.sd?1:0,du:v.du?1:0,m,i:pnum(v.i)||2.5,tp:(Array.isArray(v.tp)?v.tp:[]).map(String).filter(Boolean).slice(0,6),er:String(v.er||'').slice(0,200),vid:String(v.vid||'').slice(0,300),al:(Array.isArray(v.al)?v.al:[]).map(String).slice(0,6),own:1,id}}
+  return {n:String(v.n||'Übung').slice(0,40),t:['kg','bw','time'].includes(v.t)?v.t:'kg',sd:v.sd?1:0,du:v.du?1:0,m,i:pnum(v.i)||2.5,tp:(Array.isArray(v.tp)?v.tp:[]).map(String).filter(Boolean).slice(0,6),er:String(v.er||'').slice(0,200),vid:String(v.vid||'').slice(0,300),al:(Array.isArray(v.al)?v.al:[]).map(String).slice(0,6),own:1,id,...(v.weg?{weg:1}:{})}}
+// kommt die Übung in einem gespeicherten Training vor, auch als Runde?
+const exBenutzt=id=>Object.values(LOGS).some(M=>Object.values(M?.days||{}).some(e=>(Array.isArray(e?.tr)?e.tr:[]).some(s=>(s.x||[]).some(x=>x.e===id||(x.em?.it||[]).some(t=>t.e===id)))));
 function normTraining(t){if(!t||typeof t!=='object')return null;
   const days=(Array.isArray(t.days)?t.days:[]).filter(d=>d&&typeof d==='object').slice(0,14).map((d,i)=>({id:String(d.id||ohneId('d-',i)),name:String(d.name||'Training').slice(0,24),sub:String(d.sub||'').slice(0,30),col:TCOL[d.col]?d.col:'g',blocks:ssClean((Array.isArray(d.blocks)?d.blocks:[]).slice(0,24).map(normBlock))}));
   const ex={};if(t.ex&&typeof t.ex==='object')for(const [k,v] of Object.entries(t.ex))if(v&&typeof v==='object'&&v.n)ex[k]=normCustom(v,k);
@@ -3428,7 +3461,8 @@ function wEdit(d,id){const s=sessOf(d).find(x=>x.id===id);if(!s)return;UI.w=wFro
 const WKEY=()=>lsKey()+':wo';
 function wPersist(){if(!UI.w||UI.w.edit){try{localStorage.removeItem(WKEY())}catch(e){}return}const j=JSON.stringify({...UI.w,rs:UI.rest||null});
   for(let n=0;n<2;n++)try{localStorage.setItem(WKEY(),j);return}catch(e){if(n)lsVoll();else saveLocal(true)}} // voll: erst alte Monate vom Gerät nehmen
-function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');if(w&&w.it&&(w.d>=addDays(today(),-1)||(w.d>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
+// Nachgetragenes zählt ab dem Tag, an dem du es begonnen hast, nicht ab dem, für den es gilt
+function wRestore(){if(UI.w||UI.wTried===lsKey())return;UI.wTried=lsKey();try{const w=JSON.parse(localStorage.getItem(WKEY())||'null');const da=w&&(w.lt&&w.st?iso(new Date(w.st)):w.d);if(w&&w.it&&(da>=addDays(today(),-1)||(da>=addDays(today(),-14)&&w.it.some(x=>x.k==='ex'?x.sets.some(wDone):x.ok.some(Boolean))))){if(!Array.isArray(w.wt))w.wt=[];w.it.forEach(x=>{if(x.k==='ex'&&!Array.isArray(x.nq)){x.nq=[];x.nt=x.nt||''}if(x.k==='emom'&&x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}});if(w.rs&&w.rs.end>NOW())UI.rest=w.rs;delete w.rs;UI.w=w}}catch(e){}}
 function wClear(){if(UI.w&&!UI.w.edit&&pnHier())pnZu(new Set(['r']));UI.w=null;UI.rest=null;try{localStorage.removeItem(WKEY())}catch(e){}restbar();wakeOff()}
 // Notizfeld wächst mit dem Text (kein Scrollen nach rechts); Zeilen grob vorab, genau per noteFit
 const noteRows=t=>Math.max(2,Math.min(7,Math.ceil(String(t||'').length/30)));
@@ -3452,7 +3486,7 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
     <label><input inputmode="numeric" value="${esc(s.r??'')}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
     <button type="button" class="ck" data-a="wset" data-i="${i}" data-j="${j}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} erledigt" aria-pressed="${!!s.done}">${CHECK}</button></div>${s.done&&!s.w?`<div class="trir" role="group" aria-label="Reserve Satz ${wNo(x,j)+1}"><span>Reserve</span>${[0,1,2,3,4].map(v=>`<button type="button" class="${s.q===v?'on':''}" data-a="wrir" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${s.q===v}" aria-label="${v>=4?'4 oder mehr':v} Wiederholungen übrig">${v>=4?'4+':v}</button>`).join('')}</div>`:''}`).join('')}</div>
     ${notePanel(x,i)}
-    <div class="texf"><span class="row" style="gap:20px"><button type="button" class="link" data-a="waddset" data-i="${i}">+ Satz</button>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
+    <div class="texf"><span class="row" style="gap:16px"><span class="stz" role="group" aria-label="Sätze"><button type="button" data-a="wdelset" data-i="${i}" aria-label="Letzten Satz entfernen"${x.sets.filter(s=>!s.w).length>1?'':' disabled'}>${ICO.minus}</button>Satz<button type="button" data-a="waddset" data-i="${i}" aria-label="Satz hinzufügen">${ICO.plus}</button></span>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
   return h}
 function emomCard(x,i,cur,ed){if(x.kx)return kxKarte(x,i,cur,ed);const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
   const left=x.run?Math.max(0,Math.ceil((x.end-NOW())/1000)):(x.left??x.v),names=its.map(t=>EXD(t.e).n).join(' / ');
@@ -3658,7 +3692,7 @@ function infoSheet(e){const D=EXD(e),url=vidUrl(D.vid)||'https://www.youtube.com
     ${D.er?`<span class="label">Typischer Fehler</span><span style="font-size:14.5px">${esc(D.er)}</span>`:''}
     <span class="label">Muskeln</span><span class="hint" style="font-size:14px">${Object.keys(D.m||{}).join(', ')||'–'}</span>
     <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.play}Video ansehen</a>`)}
-function pExl(){const T=TR(),own=Object.entries(T.ex);
+function pExl(){const T=TR(),own=Object.entries(T.ex).filter(([,D])=>!D.weg);
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Übungen</h2><button type="button" class="r txtbtn sec2" data-a="tpick" data-m="view">Suchen</button></div>`;
   for(const D of T.days){const ex=D.blocks.filter(b=>b.k==='ex');if(!ex.length)continue;
     h+=`<section class="sec"><div class="sec-h"><h2>${esc(D.name)}</h2></div><div class="list" style="--li:16px">${ex.map(b=>{const L=lastFor(b.id,b.e);
@@ -3681,7 +3715,7 @@ function pExd(){const e=UI.page.e,D=EXD(e),H=histFor(e).slice(0,12);
 // „EMOM“ und „Komplex“ stehen beim Hinzufügen ganz oben und sind über die Suche zu finden
 const EMQ=['emom','every minute on the minute','jede minute','zirkel','takt'],KXQ=['komplex','complex','kettlebell','zirkel','runden'];
 function pickHTML(f){const T=TR(),q=pnorm(f.q||'').trim(),mu=f.mu||'';
-  const all=[...Object.entries(T.ex).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
+  const all=[...Object.entries(T.ex).filter(([,D])=>!D.weg).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
   const L=all.filter(({D})=>(!mu||(D.m&&D.m[mu]>=1))&&(!q||pnorm(D.n).includes(q))).sort((a,b)=>(!!b.D.own-!!a.D.own)||a.D.n.localeCompare(b.D.n,'de'));
   const neu=f.m==='add'||f.m==='wadd',e1=neu&&(q?EMQ.some(t=>t.includes(q)):!mu),k1=neu&&(q?KXQ.some(t=>t.includes(q)):!mu),em=e1||k1,li=h=>`<div class="list" style="--li:16px">${h}</div>`;
   const emh=(e1?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'')+(k1?`<button type="button" class="trow emopt kx" data-a="pkkx"><span class="si">${ICO.kb}</span><span class="tt"><b>Komplex</b><span>Mehrere Kettlebell-Übungen am Stück, das ist eine Runde</span></span>${ICO.right}</button>`:'');
@@ -3710,7 +3744,7 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='view'){go({t:'exd',e});return}
   back();const P=UI.page;
   if(m==='add'){const D=TDAY(f.day);if(!D)return;D.blocks.push(exNeu(e));touch('state');render();toast(exDaTxt(e,'hinzugefügt'));return}
-  if(m==='blkex'&&P&&P.t==='blk'){const z=e!==P.b.e&&exStand(e,P.b.id);P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
+  if(m==='blkex'&&P&&P.t==='blk'){const s=exArt(e)!==exArt(P.b.e)?exStd(e):null,z=e!==P.b.e&&(exStand(e,P.b.id)||s&&{...s,p:P.b.p.map(()=>({...s.p[0]})),rest:P.b.rest});P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
   if(m==='blkemom'&&P&&P.t==='blk'){if(f.i!=null&&P.b.it[f.i]){P.b.it[f.i].e=e;render();return}if(P.b.it.length>=6){toast('Höchstens 6 Übungen pro EMOM.');return}P.b.it.push({e,r:6,k:0});render();return}
   if(m==='kxit'&&P&&P.t==='kxe'){kxUebung(e,f.i);return}
   if(m==='swap'&&UI.w){const x=UI.w.it[f.i];if(!x)return;swapTo(x,e,f.perm);render();return}
@@ -3718,7 +3752,7 @@ function pickApply(e){const f=UI.page,m=f.m;
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
 // Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
 // Andere Übung an dieser Stelle. Im laufenden Training mit frischen Sätzen, „Rückgängig“ holt schon Abgehaktes zurück. Beim Bearbeiten eines gespeicherten Trainings bleiben die Sätze, wie sie eingetragen sind
-function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
+function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b)||(exArt(e)!==exArt(x.e)?{...exStd(e),rest:x.rest}:null),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
   if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
   const P=x.sets.filter(s=>!s.w).map((s,j)=>{const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;return {k:src?src.k:null,r:src?src.r:x.lo}});
   if(!W.edit)x.sets.forEach((s,j)=>{s.done=false;delete s.q;Object.assign(s,P[j])});
@@ -3758,6 +3792,8 @@ function pDayEd(){const D=TDAY(UI.page.id);if(!D){UI.page=null;UI.stack=[];retur
 // Verbinder zwischen Baustein i und i+1 (nur zwei normale Übungen)
 function ssLink(B,i){const a=B[i],b=B[i+1];if(!a||!b||a.k==='emom'||b.k==='emom')return '';const on=!!a.ss&&a.ss===b.ss;
   return `<div class="tlinkw"><button type="button" class="tlink${on?' on':''}" data-a="blkss" data-i="${i}" aria-pressed="${on}" aria-label="${on?'Supersatz trennen':'Als Supersatz verbinden'}: ${esc(EXD(a.e).n)} und ${esc(EXD(b.e).n)}">${ICLINK}${on?' Supersatz':''}</button></div>`}
+// Sekunden oder Wiederholungen: Wechselt das, passen Bereich und Werte der alten Übung nicht mehr
+const exArt=e=>EXD(e).t==='time';
 // Baustein bearbeiten (Kopie in UI.page.b, gesichert mit „Sichern“)
 function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X.t==='time';
   if(!em&&f.per==null)f.per=!b.p.every(x=>x.k===b.p[0].k&&x.r===b.p[0].r);const per=!em&&f.per;
@@ -3765,7 +3801,7 @@ function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X
   if(em){h+=`<div class="card glass stack" style="gap:14px">
     <div class="row between"><span>Takt (eine Runde)</span>${twheel(b.v,'data-tw="bv"','big')}</div>
     <div class="row between"><span>Runden</span><select class="tinput tsel" data-bk="n">${Array.from({length:40},(_,k)=>`<option value="${k+1}"${b.n===k+1?' selected':''}>${k+1}</option>`).join('')}</select></div>
-    <span class="hint">Dauert ${msx(b.v*b.n)} min. Was nach den Wiederholungen von der Runde übrig bleibt, ist Pause.</span></div>
+    <span class="hint">${f.wi!=null&&UI.w&&UI.w.edit?'Gilt nur für dieses Training. ':''}Dauert ${msx(b.v*b.n)} min. Was nach den Wiederholungen von der Runde übrig bleibt, ist Pause.</span></div>
     <section class="sec"><div class="sec-h"><h2>Übungen im Wechsel</h2></div>
     ${b.it.map((x,i)=>`<div class="tbrow glass"><span class="tt"><button type="button" class="link" data-a="tpick" data-m="blkemom" data-i="${i}" style="font-size:16px;color:var(--fg);align-self:flex-start" aria-label="${esc(EXD(x.e).n)} tauschen">${i+1}. ${esc(EXD(x.e).n)} ${ICO.swap.replace('class="ic"','class="ic" style="width:15px;height:15px;color:var(--muted)"')}</button><span class="row" style="gap:8px;margin-top:6px"><label class="tmini"><input inputmode="numeric" value="${x.r}" data-bi="r" data-i="${i}" aria-label="Wiederholungen"><span>Wdh.</span></label><label class="tmini"><input inputmode="decimal" value="${fk(x.k)}" placeholder="0" data-bi="k" data-i="${i}" aria-label="Zusatzgewicht"><span>kg</span></label></span></span>
       <span class="tmv">${b.it.length>1?`<button type="button" data-a="bidel" data-i="${i}" aria-label="Entfernen">${ICO.x}</button>`:''}</span></div>`).join('')}
@@ -3844,12 +3880,18 @@ function pRun(){const f=UI.page,R=f.r,iv=R.t==='iv',T=TR(),sec=clockSec(R.dur),k
       <div class="seg"><button type="button" class="${P.u==='min'?'on':''}" data-a="ivu" data-v="min">min</button><button type="button" class="${P.u==='m'?'on':''}" data-a="ivu" data-v="m">m</button></div></div>
       <label class="tmini wide"><input data-io="pz" value="${esc(P.pz||'')}" placeholder="z. B. 2 min traben" aria-label="Pause dazwischen"><span>Pause</span></label>`:`<span class="hint">Dazwischen: ${esc(P.pz||'')}</span>`}
     <div class="tivrow hd"><span>Intervall</span><span>${dist?'Zeit':'Pace'}</span><span>Ø-Puls</span></div>
-    ${P.r.map((v,i)=>{const ps=dist&&v.v?ivPace(P,v.v):0;return `<div class="tivrow"><span class="lb"><b>${i+1}. · ${esc(P.len)} ${esc(P.u)}</b>${dist?`<small id="ivp-${i}">${ps?'= '+msx(ps)+' /km':''}</small>`:''}</span>
-      <label class="tmini"><input data-iv="${i}" data-f="v" value="${esc(v.v)}" placeholder="m:ss" inputmode="numeric" aria-label="${dist?'Zeit':'Pace'} Intervall ${i+1}"><span>${dist?'min':'/km'}</span></label>
-      <label class="tmini"><input data-iv="${i}" data-f="h" value="${esc(v.h)}" placeholder="–" inputmode="numeric" aria-label="Ø-Puls Intervall ${i+1}"><span>bpm</span></label></div>`}).join('')}
+    <div class="tivz" id="iv-z">${P.r.map((v,i)=>ivZeile(P,i)).join('')}</div>
     <span class="hint">Die Werte stehen in den Runden deiner Uhr. Ein Tempolauf ist „Eigene“ mit 1 × 20 min.</span></div>`}
   if(R.id)h+=`<button type="button" class="btn" data-a="copyrun" data-d="${esc(f.od)}" data-id="${esc(R.id)}">${ICO.copy}Für Claude kopieren</button><button type="button" class="btn danger" data-a="rundel" data-d="${esc(f.od)}" data-id="${esc(R.id)}">Lauf löschen</button>`;
   return h}
+const ivText=(P,i)=>`${i+1}. · ${esc(P.len)} ${esc(P.u)}`,ivPs=(P,i)=>{const ps=P.u==='m'&&P.r[i].v?ivPace(P,fmtClock(P.r[i].v)):0;return ps?'= '+msx(ps)+' /km':''};
+function ivZeile(P,i){const v=P.r[i],dist=P.u==='m';return `<div class="tivrow"><span class="lb"><b>${ivText(P,i)}</b>${dist?`<small id="ivp-${i}">${ivPs(P,i)}</small>`:''}</span>
+      <label class="tmini"><input data-iv="${i}" data-f="v" value="${esc(v.v)}" placeholder="m:ss" inputmode="numeric" aria-label="${dist?'Zeit':'Pace'} Intervall ${i+1}"><span>${dist?'min':'/km'}</span></label>
+      <label class="tmini"><input data-iv="${i}" data-f="h" value="${esc(v.h)}" placeholder="–" inputmode="numeric" aria-label="Ø-Puls Intervall ${i+1}"><span>bpm</span></label></div>`}
+// Anzahl oder Länge geändert: nur die Zeilen anpassen. Ein neues Zeichnen der Seite schluckte den Tipp auf „Sichern“ oder das nächste Feld
+function ivNeu(P){const z=$('#iv-z');if(!z)return;while(z.children.length>P.r.length)z.lastElementChild.remove();
+  [...z.children].forEach((r,i)=>{r.querySelector('.lb b').innerHTML=ivText(P,i);const s=r.querySelector('.lb small');if(s)s.textContent=ivPs(P,i)});
+  for(let i=z.children.length;i<P.r.length;i++)z.insertAdjacentHTML('beforeend',ivZeile(P,i))}
 function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=Math.max(0,pnum(R.km)||0);
   if(!dur&&!km){toast('Trag mindestens Dauer oder Distanz ein.');return}
   if(!R.d||R.d>today()){toast('Bitte ein Datum bis heute wählen.');return}
@@ -3921,6 +3963,8 @@ el.addEventListener('touchend',los);el.addEventListener('touchcancel',los)}
 /* ---------- Training: Aktionen ---------- */
 Object.assign(PAGES,{work:pWork,wdone:pWDone,wsum:pWSum,exl:pExl,exd:pExd,pick:pPick,cex:pCex,days:pDays,dayed:pDayEd,blk:pBlk,plan:pPlan,tset:pTSet,run:pRun,runs:pRuns,thist:pTHist});
 const curW=el=>UI.w&&UI.w.it[+el.dataset.i];
+// Neu zeichnen, ohne dass der angetippte Knopf unter dem Finger wegrutscht (ein Satz mehr oder weniger verschiebt alles darunter)
+function wStill(el,fn){const s=`.wrap [data-a="${el.dataset.a}"][data-i="${el.dataset.i}"]`,y=el.getBoundingClientRect().top;fn();const n=document.querySelector(s);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y)}
 Object.assign(ACT,{
   shclose:(el,e)=>{if(!e||e.target===el)sheetZu()},
   tsetup:el=>{const tp=TPLS.find(x=>x.id===el.dataset.v);if(!tp)return;const old=S.training;S.training=normTraining({...(old||{}),days:tplDays(tp),weeks:old?old.weeks:{}});touch('state');UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);
@@ -3975,7 +4019,7 @@ Object.assign(ACT,{
   wrir:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s||!s.done)return;const v=+el.dataset.v;s.q=s.q===v?null:v;wPersist();render()},
   wsave:()=>{wSave()},
   wset:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;s.done=!s.done;if(s.done&&!UI.w.edit&&!UI.w.lt){s.t=Math.max(0,Math.round((NOW()-UI.w.st)/1000));delete UI.w.bj}if(s.done&&!s.w){if(s.q==null){const j=+el.dataset.j,pv=x.sets.slice(0,j).reverse().find(t=>t.done&&t.q!=null),ls=x.last&&!x.sw?(x.last[wNo(x,j)]||x.last[x.last.length-1]):null,q0=pv?pv.q:ls&&ls.q!=null?ls.q:null;if(q0!=null)s.q=q0}}else{delete s.q;if(!s.done)delete s.t}wFs(UI.w);if(s.done&&!UI.w.edit){acUnlock();wakeOn()}
-    const rs=s.done&&!UI.w.edit?wRestAfter(UI.w,+el.dataset.i,s):0;if(rs>0)UI.rest={end:NOW()+rs*1000,total:rs};else if(!s.done||ssRun(UI.w.it,+el.dataset.i))UI.rest=null;wPersist();render()},
+    const rs=s.done&&!UI.w.edit&&!UI.w.lt?wRestAfter(UI.w,+el.dataset.i,s):0;if(rs>0)UI.rest={end:NOW()+rs*1000,total:rs};else if(!s.done||ssRun(UI.w.it,+el.dataset.i))UI.rest=null;wPersist();render()},
   wwarm:el=>{const x=curW(el);if(!x)return;const s=x.sets[+el.dataset.j];if(!s)return;
     if(s.w){delete s.w}else{s.w=1;delete s.q;if(!(UI.w.wt||(UI.w.wt=[])).includes('sets'))UI.w.wt.push('sets')}wFs(UI.w);wPersist();render()},
   waddwu:el=>{const x=curW(el);if(!x)return;const D=EXD(x.e),f=x.sets.find(s=>!s.w),st=D.i||2.5,k=f&&+f.k>0?Math.max(st,Math.round(f.k*.5/st)*st):null;
@@ -3983,15 +4027,17 @@ Object.assign(ACT,{
   wwu:el=>{const W=UI.w;if(!W)return;const t=W.wt||(W.wt=[]),k=el.dataset.k,i=t.indexOf(k);if(i>=0)t.splice(i,1);else t.push(k);wPersist();render()},
   wnote:el=>{const i=+el.dataset.i;UI.wno=UI.wno===i?null:i;render();if(UI.wno===i){const f=document.querySelector('[data-wn]');noteFit(f);if(f&&!noteTxt(UI.w.it[i].nq,UI.w.it[i].nt))try{f.focus({preventScroll:true})}catch(e){}}},
   wnq:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k,q=x.nq||(x.nq=[]),j=q.indexOf(k);if(j>=0)q.splice(j,1);else q.push(k);q.sort((a,b)=>a-b);wPersist();render()},
-  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();render()},
-  wdelset:el=>{const x=curW(el);if(!x||x.sets.length<2)return;x.sets.pop();sheet('');wPersist();render()},
+  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();wStill(el,render)},
+  // weg kommt der letzte Arbeitssatz, einer bleibt immer
+  wdelset:el=>{const W=UI.w,x=curW(el),n=x?x.sets.filter(s=>!s.w).length:0;if(n<2)return;const j=x.sets.map(s=>!s.w).lastIndexOf(true),fs=W.fs,[s]=x.sets.splice(j,1);wFs(W);wPersist();wStill(el,render);
+    toast(`Satz ${n} entfernt`,()=>{if(UI.w!==W||!W.it.includes(x))return;x.sets.splice(Math.min(j,x.sets.length),0,s);W.fs=fs;wPersist();render()})},
   restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}wPersist();restbar()},
   restm:()=>{if(UI.rest)UI.rest.end-=10000;wPersist();restbar()},
   restskip:()=>{UI.rest=null;wPersist();restbar()},
   wemgo:el=>{const x=curW(el);if(!x)return;if(x.run){x.left=Math.max(1,Math.ceil((x.end-NOW())/1000));x.run=false}else{x.end=NOW()+(x.left??x.v)*1000;x.left=null;x.run=true}wFs(UI.w);wPersist();render()},
   wemreset:el=>{const x=curW(el);if(!x)return;x.r=0;x.ok=Array(x.n).fill(false);x.run=false;x.left=null;wFs(UI.w);wPersist();render()},
   wemdot:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k;x.ok[k]=!x.ok[k];if(x.ok[k]&&!UI.w.edit){UI.w.la=NOW();delete UI.w.bj}if(x.ok[k]&&k>=x.r&&!x.run)x.r=Math.min(x.n,k+1);wFs(UI.w);wPersist();render()},
-  wemset:el=>{const i=+el.dataset.i,x=UI.w.it[i],b=blockOf(UI.w.day,x.b);go({t:'blk',day:b?UI.w.day:null,i:b?TDAY(UI.w.day).blocks.indexOf(b):null,wi:i,b:clone(b||{k:'emom',id:x.b,v:x.v,n:x.n,it:x.its,note:x.note})})},
+  wemset:el=>{const i=+el.dataset.i,x=UI.w.it[i],b=UI.w.edit?null:blockOf(UI.w.day,x.b);go({t:'blk',day:b?UI.w.day:null,i:b?TDAY(UI.w.day).blocks.indexOf(b):null,wi:i,b:clone(b||{k:'emom',id:x.b,v:x.v,n:x.n,it:x.its,note:x.note})})},
   waddex:()=>go({t:'pick',m:'wadd',q:'',mu:''}),
   // ⋯ auf einer Übung: Supersatz verbinden/trennen, Übung entfernen
   wmore:el=>{const W=UI.w,i=+el.dataset.i,x=W&&W.it[i];if(!x)return;UI.ssPerm=false;const r=ssRun(W.it,i),ex=x.k==='ex';
@@ -3999,7 +4045,6 @@ Object.assign(ACT,{
     sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
       ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
-      ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
@@ -4014,7 +4059,7 @@ Object.assign(ACT,{
     const pl=UI.ssPerm&&ssPlan(W,X,null);X.forEach(x=>delete x.ss);sheet('');wPersist();render();toast(pl?'Supersatz getrennt · auch im Trainingstag':'Supersatz getrennt')},
   wdelex:el=>{const W=UI.w,i=+el.dataset.i;if(!W||!W.it[i])return;const ss=W.it.map(y=>[y,y.ss]),fs=W.fs,[x]=W.it.splice(i,1);ssClean(W.it);UI.wno=null;wFs(W);sheet('');wPersist();render();
     toast(`${x.k==='ex'?EXD(x.e).n:x.kx?x.kx.n:'EMOM'} entfernt`,()=>{if(UI.w!==W)return;W.it.splice(Math.min(i,W.it.length),0,x);for(const [y,v] of ss)if(v)y.ss=v;ssClean(W.it);if(fs!=null)W.fs=fs;wPersist();render()})},
-  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]);UI.swapPerm=false;
+  wswap:el=>{const i=+el.dataset.i,x=UI.w.it[i],inPlan=!!blockOf(UI.w.day,x.b),D=EXD(x.orig),al=(D.al||[]).filter(id=>LIB[id]||TR().ex[id]&&!TR().ex[id].weg);UI.swapPerm=false;
     sheet(`<h3>Alternative zu ${esc(D.n)}</h3><span class="hint">Gleiches Bewegungsmuster, gleiche Muskeln.</span>
       ${al.map(id=>`<button type="button" class="opt" data-a="swapto" data-i="${i}" data-e="${esc(id)}"><span class="tx"><b>${esc(EXD(id).n)}</b><small>${esc(Object.keys(EXD(id).m||{}).join(', '))}</small></span>${ICO.right}</button>`).join('')}
       <button type="button" class="opt" data-a="swapsearch" data-i="${i}"><span class="tx"><b>Andere Übung suchen …</b></span>${ICO.right}</button>
@@ -4042,7 +4087,8 @@ Object.assign(ACT,{
     if(used){toast('Die Übung steckt noch in einem Trainingstag. Nimm sie dort zuerst raus.');return}
     if(KX().some(K=>K.it.some(t=>t.e===id))){toast('Die Übung steckt noch in einem Komplex. Nimm sie dort zuerst raus.');return}
     if(!el.classList.contains('arm')){el.classList.add('arm');el.textContent='Wirklich löschen?';return}
-    const old=TR().ex[id];delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast('Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
+    // Steckt sie in gespeicherten Trainings, bleibt ihr Name für die Anzeige dort stehen (weg: 1), nur aus den Listen verschwindet sie
+    const old=TR().ex[id],alt=exBenutzt(id);if(alt)TR().ex[id]={...old,weg:1};else delete TR().ex[id];touch('state');UI.stack=UI.stack.filter(p=>!(p.t==='exd'&&p.e===id));back();toast(alt?'Übung gelöscht. In alten Trainings bleibt sie stehen.':'Übung gelöscht',()=>{TR().ex[id]=old;touch('state');render()})},
   daynew:()=>{const T=TR();if(T.days.length>=14){toast('Höchstens 14 Trainingstage.');return}
     sheet(`<h3>Neuer Trainingstag</h3><button type="button" class="opt" data-a="daynew2" data-v=""><span class="tx"><b>Leer</b><small>Übungen selbst auswählen</small></span>${ICO.right}</button>
       ${TPLS.flatMap(t=>t.days.map((d,j)=>`<button type="button" class="opt" data-a="daynew2" data-v="${t.id}:${j}"><span class="tdot" style="--c:${TCOL[d.col]}"></span><span class="tx"><b>${esc(d.name)}</b><small>aus ${esc(t.n)} · ${d.blocks.length} Übungen</small></span>${ICO.right}</button>`)).join('')}`)},
@@ -4066,6 +4112,7 @@ Object.assign(ACT,{
   bidel:el=>{UI.page.b.it.splice(+el.dataset.i,1);render()},
   bkper:el=>{const f=UI.page;f.per=el.dataset.v==='1';if(!f.per){const k=f.b.p[0]?f.b.p[0].k:null,r=f.b.p[0]?f.b.p[0].r:f.b.lo;f.b.p.forEach(x=>{x.k=k;x.r=r})}render()},
   blksave:()=>{const f=UI.page,D=TDAY(f.day);if(f.day&&!D&&f.wi==null){back();toast('Diesen Trainingstag gibt es nicht mehr.');return}let b=normBlock(f.b),pt='';
+    {const o=f.i!=null&&D&&D.blocks.find(x=>x.id===b.id);if(b.k==='ex'&&!f.per&&!(o&&o.lo===b.lo&&o.hi===b.hi))for(const s of b.p)if(s.r!=null)s.r=Math.max(b.lo,Math.min(b.hi,s.r))} // neuer Bereich: Der Startwert liegt darin
     if(D){const o=D.blocks.find(x=>x.id===b.id),z=b.k==='ex'?(o&&o.e===b.e?o:exStand(b.e,b.id)):null;if(z&&z.rest!==b.rest&&!ssRun(D.blocks,D.blocks.indexOf(o))&&exPause(b.e,b.rest,D.id))pt=exPauseTxt(b.e,b.rest);
       if(f.i!=null&&D.blocks[f.i]&&D.blocks[f.i].id===b.id)D.blocks[f.i]=b;else if(f.i==null&&!D.blocks.some(x=>x.id===b.id))D.blocks.push(b);else{const k=D.blocks.findIndex(x=>x.id===b.id);if(k>=0)D.blocks[k]=b;else D.blocks.splice(Math.min(f.i,D.blocks.length),0,b)}touch('state')}
     if(f.wi!=null&&UI.w){const x=UI.w.it[f.wi];if(x&&x.k==='emom'){const ok=x.ok;Object.assign(x,{v:b.v,n:b.n,its:clone(b.it),note:b.note,ok:Array.from({length:b.n},(_,k)=>!!ok[k])});x.r=Math.min(x.r,x.n);if(x.run){x.run=false;x.left=null}wPersist()}}
@@ -4275,7 +4322,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- Wochenrückblick ---------- */
 function weekReview(ws){const t=today(),end=addDays(ws,6),last=end<t?end:t,days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=last)days.push(d)}
   const pct=w=>{const L=[];for(let i=0;i<7;i++){const d=addDays(w,i);if(d>t)break;if(active(d).length)L.push(dayScore(d))}return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length*100):null};
-  const per=S.habits.filter(x=>!x.archived&&x.created<=last).map(x=>{if(x.freq==='weekly'){const c=weekCount(x,ws,last);return {x,v:c,T:x.target,p:c/x.target}}
+  const per=S.habits.filter(x=>!x.archived&&x.created<=last).map(x=>{if(x.freq==='weekly'){const c=weekCount(x,ws,last),T=wziel(x,ws);return {x,v:c,T,p:c/T}}
     let v=0,T=0;for(const d of days)if(x.created<=d&&scheduled(x,d)){T++;v+=frac(x,d)}return {x,v:Math.round(v*10)/10,T,p:T?v/T:1}}).filter(o=>o.T>0);
   const pl=days.map(d=>prayerDay(d)).filter(Boolean),pa=pl.map(p=>p.avg).filter(v=>v!=null),mq=pl.reduce((n,p)=>n+p.items.filter(it=>it.pm).length,0);
   const ms=days.map(d=>dayGet(d)?.mood).filter(Boolean);
@@ -4295,7 +4342,9 @@ function weekCard(ws){const R=weekReview(ws),C=R.C,nws=addDays(ws,7),M=R.mood?`<
     ${L.length?`<div class="wrls">${L.map(([a,b])=>`<div class="wrl"><b>${a}</b><span>${esc(b)}</span></div>`).join('')}</div>`:''}
     <div class="btns">${TR()&&!hasPlan(nws)?`<button type="button" class="btn pri" data-a="tplan" data-ws="${nws}">Nächste Woche planen</button>`:''}<button type="button" class="btn" data-a="copyweek" data-ws="${ws}">Für Claude kopieren</button></div></div></section>`}
 // Sonntag: diese Woche · Montag: die vergangene (bis ausgeblendet)
-function weekCardHeute(t){const w=wd(t),ws=w===6?weekStart(t):w===0?addDays(weekStart(t),-7):null;if(!ws||S.settings.revSeen===ws)return '';if(!S.habits.some(x=>!x.archived)&&!TR())return '';return weekCard(ws)}
+function weekCardHeute(t){const w=wd(t),ws=w===6?weekStart(t):w===0?addDays(weekStart(t),-7):null;if(!ws||S.settings.revSeen===ws)return '';if(!S.habits.some(x=>!x.archived)&&!TR())return '';
+  if(w===0&&!TR()){const R=weekReview(ws);if(R.hp==null&&!R.mood&&!R.todos)return ''} // in der Woche gab es Sabrly hier noch nicht
+  return weekCard(ws)}
 
 /* ---------- Für Claude kopieren: kompakter Text statt Screenshots ---------- */
 const dmy=d=>{const x=pdate(d);return `${DN[wd(d)]} ${x.getDate()}.${x.getMonth()+1}.`};
@@ -4478,10 +4527,12 @@ async function wTok(){if(WT&&WT.uid===WID.u&&WT.exp>Date.now())return WT;const j
 const wTeile=x=>x.freq==='daily'&&x.labels.length>0;
 // Wert eines Habits in der Form, die zu ihm passt: Teile als Liste, sonst eine Zahl. Nach dem Umstellen steht an früheren Tagen noch die andere
 const wWert=(x,r)=>wTeile(x)===Array.isArray(r)?r:Array.isArray(r)?r.length:isPrayerH(x)?[]:x.labels.map((_,i)=>i).slice(0,+r||0);
+// Die Widgets kennen nur das heutige Ziel: Werte aus der Zeit eines anderen kommen umgerechnet an, damit Geschafftes geschafft bleibt
+const wAlt=(x,d,v)=>{const T=tgt(x),z=x.freq==='daily'&&hzu(x,d);if(!z||Array.isArray(v)&&!isDone(x,d))return v;return Array.isArray(v)?x.labels.map((_,i)=>i):isDone(x,d)?T:Math.min(T-1,Math.round(frac(x,d)*T))};
 function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():null,von=[t.slice(0,8)+'01',addDays(t,-8),addDays(ws,-7)].sort()[0],c=k=>(/--c-(\w)/.exec(k)||[])[1]||'g';
   const o={v:1,ds:S.settings.dayStart||0,h:S.habits.filter(x=>!x.archived).slice(0,40).map(x=>({i:x.id,n:x.name.slice(0,40),e:x.emoji,c:c(hcol(x)),w:x.freq==='weekly'?x.target:0,g:tgt(x),l:wTeile(x)?x.labels.map(l=>String(l).slice(0,20)):undefined,d:x.days.length<7?x.days:undefined,s:x.created})),d:{},t:[],w:{},q:{}};
   for(let d=von;d<=kalTag();d=addDays(d,1)){const e=dayGet(d); // bis zum Kalendertag: Fajr vor dem Tagesbeginn gehört dazu
-    if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=wWert(x,hraw(x,d));if(Object.keys(h).length)D.h=h;
+    if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=wAlt(x,d,wWert(x,hraw(x,d)));if(Object.keys(h).length)D.h=h;
     if(d>=addDays(t,-8)){if(e.pt&&Object.keys(e.pt).length)D.pt=e.pt;if(e.pm&&Object.keys(e.pm).length)D.pm=e.pm}
     const k=sessOf(d).length,l=runsOf(d).length;if(k||l)D.tr=[k,l];if(Object.keys(D).length)o.d[d]=D}
   if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
@@ -4518,7 +4569,7 @@ function wNimm(o){const t=today(),alt=wEinAb(),keys=new Set(),tage=(x,bis=t)=>kD
       keys.add(mkey(d))}
     else if(m=/^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k)){const d=m[1],x=H(m[2]);if(!x||x.archived||!tage(d)||d<x.created||(isPrayerH(x)&&pzFor(d)))continue;const r=hraw(x,d);let neu;
       if(wTeile(x)){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
-      else{const v=Math.min(tgt(x),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
+      else{const v=Math.min(tgt(x,d),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
       if(!a.v&&d<addDays(t,-14))continue; // zurücknehmen geht im Widget nur kurz, Älteres bleibt
       const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};if(!neu||(Array.isArray(neu)&&!neu.length))delete e.h[x.id];else e.h[x.id]=neu;keys.add(mkey(d))}
     else if(m=/^g_(\d{4}-\d\d-\d\d)_([a-z0-9]{4,16})$/.exec(k)){const d=m[1],id='g'+m[2];if(!ernOn()||!tage(d))continue;const da=eDay(d)?.w?.[id]; // Wasser: die Kennung zählt nur einmal
@@ -5195,7 +5246,7 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
   else if(f.u==='x')p.q='1';else if(f.st.length){const s=f.st.find(x=>/normal|mittel|Portion|Stück/.test(x[0]))||f.st[0];p.s=s[0];p.q='1'}else p.q='100';
   return {...p,...o}}
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
-const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
+const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4,5,6],eZaehl=P=>P.s!=='Topf'&&(!!P.s||P.f.u==='x'),eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
 // Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
 const eZart=zs=>zs.some(z=>/(^|, )(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|gegrillt|gebacken|gedünstet|frittiert|Ofen|Backofen|Dose)\b/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
 // Fassungen auf der Mengenseite: zuerst nur die üblichen (und die gewählte), der Rest hinter „Alle Sorten“
@@ -5207,7 +5258,7 @@ function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
   <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?(zs.length<4?eFasK(zs,f.u):''):f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
   ${zs?`<div class="fgroup"><div class="eszk"><span class="label">${eZart(zs)[P.wahl?0:1]}</span>${zs.length<x.it.zs.length?`<button type="button" class="link" data-a="ezalle">Alle ${x.it.zs.length} zeigen</button>`:''}</div><div class="${zs.length<4&&zs.map(z=>z.l).join('').length<32?'seg':'qchips esort'}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l||'normal')}</button>`).join('')}</div></div>`:''}
-  <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
+  <div class="card glass eqk"><div class="eqi${eZaehl(P)?' stk':''}">${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="-1" aria-label="Eins weniger">${ICO.minus}</button>`:''}<input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)||'Portionen'}</span>${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="1" aria-label="Eins mehr">${ICO.plus}</button>`:''}</div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
   <div class="card glass evs"><div id="em-v" aria-live="polite">${eVorschau(P)}</div><button type="button" class="link quiet" data-a="emehrw">${P.mehr?'Weniger':'Alle Werte'}${P.mehr?ICO.up:ICO.down}</button></div>
@@ -5355,12 +5406,14 @@ Object.assign(ACT,{
   edel:el=>{const {d,id}=el.dataset;if(eDoppelt('d'+id))return;const x=eDay(d)?.e[id];if(!x||x.x)return;const alt=eWeg([{d,id}]);if(UI.page){UI.page=null;UI.stack=[];render('enter')}else render();toast(`${x.n} gelöscht`,()=>eZurueck(alt))},
   efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(eFertig(d)?-1:1)*eNow();touch(ekey(d));render()},
   eq:el=>{const P=UI.page;P.q=fIn(+el.dataset.q);render()},
-  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);P.s=s;P.q=s==='Topf'?'0,25':s?'1':E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
+  // Stück für Stück, ohne Obergrenze; unter einem ganzen liegt das halbe
+  eqpm:el=>{const P=UI.page,q=eNum(P.q)||0;P.q=fIn(+el.dataset.v>0?(q<1?1:Math.min(q+1,999)):q>1?Math.max(q-1,.5):.5);render()},
+  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);const stk=eZaehl(P)&&eNum(P.q)>0;P.s=s;P.q=s==='Topf'?'0,25':s?(stk?P.q:'1'):E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
   ezust:el=>{const P=UI.page,f=eAny(el.dataset.id);if(!f)return;P.id=el.dataset.id;P.f=f;P.wahl=false;if(P.s&&!eTeilG(f,P.s)){P.s='';P.q='100'}render()},
   emehrw:()=>{UI.page.mehr=!UI.page.mehr;render()},
   efav:()=>{const P=UI.page,f=eAny(P.id)||P.f,an=!f.fav;eKeep(P.id,{...f,fav:an?1:0});if(!P.eid&&!P.rz)P.f=eFood(P.id);render();toast(an?'Zu den Favoriten':'Kein Favorit mehr')},
   esave:()=>eSichern(),
-  efood:el=>{const id=el.dataset.id,f=eAny(id);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
+  efood:el=>{const id=el.dataset.id,P=UI.page,f=eAny(id)||(P&&P.t==='emenge'&&P.id===id&&P.f);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
   efneu:el=>{const P=UI.page,p=eForm({code:el.dataset.c||'',n:P&&P.t==='ein'?P.q.trim():''},{...eCtx(P||{}),liste:!!el.dataset.liste});if(P&&P.t==='esuch')ersetze(p);else go(p)},
   efu:el=>{UI.page.u=el.dataset.u;render()},efen:el=>{const P=UI.page,x=eNum(P.v[0]);if(P.en===el.dataset.v)return;const nur=P.en==='kcal'&&eCheck(eFormV(P),P.u).includes('kj');P.en=el.dataset.v;if(x!==null&&!nur)P.v[0]=String(Math.round(P.en==='kj'?x*KJ:x/KJ));render()},
   efsave:()=>eFSichern(),
@@ -5389,7 +5442,7 @@ function eVorladen(){setTimeout(()=>{if(!ernOn())return;edbLoad().catch(()=>{});
 
 /* --- Eingaben (aufgerufen aus bedienung.js) --- */
 function eInput(el,commit){const P=UI.page,D=el.dataset;if(!P)return false;
-  if(D.eq){P.q=el.value;eListeNeu(P);return true}
+  if(D.eq){if(commit&&P.q===el.value)return true;P.q=el.value;eListeNeu(P);return true} // beim Verlassen nicht neu zeichnen, sonst geht der Tipp auf einen Treffer verloren
   if(D.emq){P.q=el.value;const v=$('#em-v');if(v)v.innerHTML=eVorschau(P);document.querySelectorAll('.eqs button').forEach(b=>b.classList.toggle('on',Math.abs((eNum(P.q)||0)-b.dataset.q)<.004));return true}
   if(D.efv){P.v[+D.efv]=el.value;const w=$('#ef-w');if(w)w.innerHTML=eFormW(P);return true}
   if(D.efp){P[D.efp]=el.value;return true}
@@ -5418,8 +5471,8 @@ function kRaster(von,n,fn,kl){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDa
 // Was außer der Schicht ansteht, mit Namen: Termine, geplantes Training, fällige Aufgaben
 function kEintraege(d){const L=kTermine(d).map(e=>({id:e.id,n:e.n,c:'kc-'+e.c,z:e.z}));if(TR())for(const x of planDay(weekStart(d),wd(d)))L.push({n:itemName(x),c:'ktr'});for(const x of S.todos)if(x.due===d&&!x.done)L.push({n:x.title,c:'kau'});return L}
 // Eine Woche in Zeilen legen: Mehrtägiges zuerst und durchgehend auf derselben Zeile, der Rest füllt auf
-function kZeilen(L){const B=L.map(()=>[]),da=new Set();
-  L.forEach((E,i)=>{for(const e of E){if(!e.z||da.has(e.id))continue;da.add(e.id);let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
+function kZeilen(L){const B=L.map(()=>[]);
+  L.forEach((E,i)=>{for(const e of E){if(!e.z||(i&&L[i-1].some(x=>x.id===e.id)))continue;let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
   L.forEach((E,i)=>{for(const e of E)if(!e.z){let z=0;while(B[i][z])z++;B[i][z]=e}});return B}
 const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“
 function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,voll=b.length>KZ,h=[];for(let i=0;i<(voll?KZ-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
@@ -5448,20 +5501,21 @@ function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set()
 // Der Weg zeichnet sich beim Öffnen von links nach rechts
 function himmelAnim(anim){const k=document.querySelector('.khim');if(!k)return;if(anim)UI.khx=0;k.scrollLeft=UI.khx||0;k.onscroll=()=>{UI.khx=k.scrollLeft};const s=k.querySelector('svg');if(!anim||RM()||!s.animate)return;s.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 55% 0 0)'}],{duration:1000,delay:120,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'})}
 // Schicht, die gestern Abend begann und gerade noch läuft
-const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
+const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<=kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
 function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t),bild=(ql,big,ab)=>`<div class="head kkopf"><div><span class="ql">${ql}</span><h1 class="big">${big}</h1></div><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button></div></div>${kHimmel(ab)}`;
   if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(esc(kNoch()||`Heute ${kSagt(T)}${a&&a.v?`, ${kZeit(a)}`:''}`),esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
   if(n)return bild('Dein Schichtplan',`Ab ${kKurz(n.ab)} geht es los`,n.ab);
   return bild(E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t),E?esc(E.e.n):'Freie Sicht',t)}
-function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}
+// heute nur, was noch läuft oder kommt (ohne Ende zählt der Beginn)
+function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d).find(e=>i||!e.v||e.z||(e.b?e.b>e.v?kMin(e.b):1440:kMin(e.v))>=nowMin(t));if(e)return {d,e}}return null}
 const kOhne=()=>KAL.p.length>0; // ein Eintrag ohne Muster heißt: Frage ist beantwortet
 function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};let frei=0;for(let i=1;i<=n;i++){const T=kTag(`${M}-${pad(i)}`);if(T.u)Z['u'+T.u]=(Z['u'+T.u]||0)+1;else if(T.s)Z[T.s]=(Z[T.s]||0)+1;else if(T.s==='')frei++}
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
 function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
-  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i);return d.slice(0,7)===M?kEintraege(d):[]})));
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
   return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(Boolean).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
 function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
   return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
   ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
@@ -5604,7 +5658,7 @@ function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
   ${on?`${kPlanSek()}
-  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
@@ -5639,7 +5693,7 @@ Object.assign(ACT,{
   kev:el=>{const e=KAL.e[el.dataset.id];if(e)fenster({t:'kev',id:el.dataset.id,n:e.n,d:e.d,z:e.z||e.d,v:e.v||'',b:e.b||'',r:e.r||'',w:e.w==null?'':String(e.w),c:e.c})},
   kset:el=>{FEN[el.dataset.k]=el.dataset.v;fenBild()},
   kevsave:()=>{const f=FEN,e=normEv({...f,w:f.w===''?null:f.w});if(!String(f.n).trim()){toast('Gib dem Termin einen Namen.');return}if(!e){toast('Wähle ein Datum.');return}if(kDat(f.z)&&f.z<f.d){toast('Das Ende liegt vor dem Anfang.');return}
-    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
+    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'&&!(e.r&&(f.id||e.d<today()))){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
   kevdel:el=>{const id=el.dataset.id||FEN.id,e=KAL.e[id];if(!e)return;if(FEN)fenZu();delete KAL.e[id];kSichern();render();toast(e.r?'Termin mit allen Wiederholungen gelöscht':'Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
   kneu:()=>go(kpNeu()),
   // Schicht im selben System wechseln. Stand davor ein anderes System im Kalender, bleibt das stehen, sonst gilt die neue Schicht für die ganze Zeit
@@ -5670,11 +5724,12 @@ Object.assign(ACT,{
     const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',kZurueck(alt))}});
 for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
-function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
+function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||el.value==='-'?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
   if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
   if(el.dataset.kt){const k=el.dataset.kt,v=el.value,zeig=(i,x)=>{const e=$(i);if(e&&e.value!==x)e.value=x};if(k==='d'&&kDat(v)){ // Ende wandert mit
       const n=kDat(P.d)&&kDat(P.z)?Math.max(0,kNr(P.z)-kNr(P.d)):0;P.z=addDays(v,n);zeig('#k-z',P.z)}
-    else if(k==='v'&&validTime(v)&&validTime(P.v)&&validTime(P.b)&&P.b>P.v){const m=Math.min(1439,kMin(v)+kMin(P.b)-kMin(P.v));P.b=pad(Math.floor(m/60))+':'+pad(m%60);zeig('#k-b',P.b)}
+    else if(k==='v'&&validTime(v)&&validTime(P.v)&&validTime(P.b)&&P.b>P.v){P.dau=P.dau||kMin(P.b)-kMin(P.v);const m=Math.min(1439,kMin(v)+P.dau);P.b=pad(Math.floor(m/60))+':'+pad(m%60);zeig('#k-b',P.b)}
+    if(k==='b')delete P.dau;
     if(k==='v'&&!v){if(fertig){P.v=P.b='';if(P.w!=='')kEriFit(P);fenBild()}return true} // Uhrzeit im Rad gelöscht: ganztägig
     P[k]=v;return true}
   if(el.dataset.kab){P.ab=el.value;return true}return false}
@@ -5682,7 +5737,7 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?e
 /* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
-  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f:E.length===1?'Termin':'Termine'}</h2>${f?`<span class="pill">${E.length?f:'Feiertag'}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
 /* ---------- Wasser ----------
    Gehört zur Ernährung: ein Glas auf Heute und eine schmale Zeile auf der Essen-Seite. Plus = ein Glas, langer Druck oder Tipp auf die Zeile = Fenster mit anderen Mengen.
@@ -5831,11 +5886,11 @@ function trInput(el,commit){const P=UI.page;
     const ok=$('#rn-hrok'),hr=+R.hr||0,T=TR();if(ok){ok.textContent=hr?(hr<T.hr?'Puls unter '+T.hr:'Puls über '+T.hr):'Puls unter '+T.hr+'?';ok.style.color=hr?(hr<T.hr?'var(--accent-t)':'var(--amber)'):'var(--muted)'}return true}
   if(el.dataset.iv&&P&&P.t==='run'){const I=P.r.iv,i=+el.dataset.iv,x=I.r[i];if(!x)return true;x[el.dataset.f]=el.value;if(commit&&el.dataset.f==='v'){x.v=fmtClock(el.value);el.value=x.v}
     const sm=document.getElementById('ivp-'+i);if(sm&&el.dataset.f==='v'){const ps=ivPace(I,fmtClock(x.v));sm.textContent=ps?'= '+msx(ps)+' /km':''}return true}
-  if(el.dataset.io&&P&&P.t==='run'){const I=P.r.iv,k=el.dataset.io;if(k==='pz')I.pz=el.value;else{I[k]=clampI(el.value,1,k==='n'?30:50000,I[k]);if(commit&&k==='n'){I.r=Array.from({length:I.n},(_,i)=>I.r[i]||{v:'',h:''});render()}else if(commit)render()}return true}
+  if(el.dataset.io&&P&&P.t==='run'){const I=P.r.iv,k=el.dataset.io;if(k==='pz')I.pz=el.value;else{I[k]=clampI(el.value,1,k==='n'?30:50000,I[k]);if(commit){el.value=I[k];if(k==='n')I.r=Array.from({length:I.n},(_,i)=>I.r[i]||{v:'',h:''});ivNeu(I)}}return true}
   if(el.dataset.cx&&P&&P.x){P.x[el.dataset.cx]=el.dataset.cx==='i'?(pnum(el.value)||2.5):el.value;return true}
   if(el.dataset.dy&&P&&P.t==='dayed'){const D=TDAY(P.id);if(D){D[el.dataset.dy]=el.value.slice(0,el.dataset.dy==='name'?24:30);touch('state',900);if(commit&&el.dataset.dy==='name'&&!D.name.trim()){D.name='Training';el.value=D.name}}return true}
   if(el.dataset.ts&&TR()){TR()[el.dataset.ts]=el.value;touch('state',200);if(commit)render();return true}
-  if(el.dataset.pk&&P&&P.t==='pick'){P.q=el.value;const l=$('#pk-list');if(l)l.innerHTML=pickHTML(P);return true}
+  if(el.dataset.pk&&P&&P.t==='pick'){if(commit&&P.q===el.value)return true;P.q=el.value; /* beim Verlassen des Feldes nicht neu zeichnen, sonst geht der Tipp auf einen Treffer verloren */ const l=$('#pk-list');if(l)l.innerHTML=pickHTML(P);return true}
   return false}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('tw-in')&&t.showPicker){try{t.showPicker()}catch(err){}}},true);
 document.addEventListener('input',e=>{const el=e.target;
@@ -5870,7 +5925,11 @@ const tagJetzt=()=>today()+(ernOn()&&eNacht()?'n':'');
 function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
-let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
+// und „Eintragen“, der Scanner und das Wasser-Fenster, die noch auf gestern standen, gehen auf heute
+let wegTag=null;const tagFrei=()=>{const g=wegTag,t=today(),P=UI.page;wegTag=null;if(!g||g===t)return;
+  if(FEN&&FEN.t==='wasser'&&FEN.d===g){FEN.d=t;fenBild()}
+  if(P&&(P.t==='ein'||P.t==='escan')&&P.d===g){P.d=t;P.m=eMahl();if(!FEN&&editing())document.activeElement.blur()}
+  if(!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=UI.statW=UI.statM=UI.calM=null};
 /* Neue Fassung, während Sabrly im Speicher liegt: beim Zurückkommen höchstens einmal je Stunde nachsehen, dabei landet sie schon auf dem Handy.
    Neu geladen wird erst beim nächsten Zurückkommen nach mindestens zehn Minuten, und nur, wenn nichts offen ist. */
 const FASSUNG=$('meta[name="fassung"]')?.content;let neuDa=0,neuT=NOW(),wegSeit=0; // neuDa: 1 = liegt bereit, 2 = lädt gerade

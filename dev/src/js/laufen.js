@@ -24,12 +24,18 @@ function pRun(){const f=UI.page,R=f.r,iv=R.t==='iv',T=TR(),sec=clockSec(R.dur),k
       <div class="seg"><button type="button" class="${P.u==='min'?'on':''}" data-a="ivu" data-v="min">min</button><button type="button" class="${P.u==='m'?'on':''}" data-a="ivu" data-v="m">m</button></div></div>
       <label class="tmini wide"><input data-io="pz" value="${esc(P.pz||'')}" placeholder="z. B. 2 min traben" aria-label="Pause dazwischen"><span>Pause</span></label>`:`<span class="hint">Dazwischen: ${esc(P.pz||'')}</span>`}
     <div class="tivrow hd"><span>Intervall</span><span>${dist?'Zeit':'Pace'}</span><span>Ø-Puls</span></div>
-    ${P.r.map((v,i)=>{const ps=dist&&v.v?ivPace(P,v.v):0;return `<div class="tivrow"><span class="lb"><b>${i+1}. · ${esc(P.len)} ${esc(P.u)}</b>${dist?`<small id="ivp-${i}">${ps?'= '+msx(ps)+' /km':''}</small>`:''}</span>
-      <label class="tmini"><input data-iv="${i}" data-f="v" value="${esc(v.v)}" placeholder="m:ss" inputmode="numeric" aria-label="${dist?'Zeit':'Pace'} Intervall ${i+1}"><span>${dist?'min':'/km'}</span></label>
-      <label class="tmini"><input data-iv="${i}" data-f="h" value="${esc(v.h)}" placeholder="–" inputmode="numeric" aria-label="Ø-Puls Intervall ${i+1}"><span>bpm</span></label></div>`}).join('')}
+    <div class="tivz" id="iv-z">${P.r.map((v,i)=>ivZeile(P,i)).join('')}</div>
     <span class="hint">Die Werte stehen in den Runden deiner Uhr. Ein Tempolauf ist „Eigene“ mit 1 × 20 min.</span></div>`}
   if(R.id)h+=`<button type="button" class="btn" data-a="copyrun" data-d="${esc(f.od)}" data-id="${esc(R.id)}">${ICO.copy}Für Claude kopieren</button><button type="button" class="btn danger" data-a="rundel" data-d="${esc(f.od)}" data-id="${esc(R.id)}">Lauf löschen</button>`;
   return h}
+const ivText=(P,i)=>`${i+1}. · ${esc(P.len)} ${esc(P.u)}`,ivPs=(P,i)=>{const ps=P.u==='m'&&P.r[i].v?ivPace(P,fmtClock(P.r[i].v)):0;return ps?'= '+msx(ps)+' /km':''};
+function ivZeile(P,i){const v=P.r[i],dist=P.u==='m';return `<div class="tivrow"><span class="lb"><b>${ivText(P,i)}</b>${dist?`<small id="ivp-${i}">${ivPs(P,i)}</small>`:''}</span>
+      <label class="tmini"><input data-iv="${i}" data-f="v" value="${esc(v.v)}" placeholder="m:ss" inputmode="numeric" aria-label="${dist?'Zeit':'Pace'} Intervall ${i+1}"><span>${dist?'min':'/km'}</span></label>
+      <label class="tmini"><input data-iv="${i}" data-f="h" value="${esc(v.h)}" placeholder="–" inputmode="numeric" aria-label="Ø-Puls Intervall ${i+1}"><span>bpm</span></label></div>`}
+// Anzahl oder Länge geändert: nur die Zeilen anpassen. Ein neues Zeichnen der Seite schluckte den Tipp auf „Sichern“ oder das nächste Feld
+function ivNeu(P){const z=$('#iv-z');if(!z)return;while(z.children.length>P.r.length)z.lastElementChild.remove();
+  [...z.children].forEach((r,i)=>{r.querySelector('.lb b').innerHTML=ivText(P,i);const s=r.querySelector('.lb small');if(s)s.textContent=ivPs(P,i)});
+  for(let i=z.children.length;i<P.r.length;i++)z.insertAdjacentHTML('beforeend',ivZeile(P,i))}
 function runSave(){const f=UI.page,R=f.r;const dur=clockSec(fmtClock(R.dur)),km=Math.max(0,pnum(R.km)||0);
   if(!dur&&!km){toast('Trag mindestens Dauer oder Distanz ein.');return}
   if(!R.d||R.d>today()){toast('Bitte ein Datum bis heute wählen.');return}

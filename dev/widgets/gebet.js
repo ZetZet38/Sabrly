@@ -1,4 +1,4 @@
-// SABRLY GEBET: welches Gebet jetzt dran ist und wie lange noch, die fünf Gebete von heute auf dem Sonnenbogen, jedes direkt abhakbar.
+// SABRLY GEBET: welches Gebet jetzt dran ist und wie lange noch, die sechs Zeiten von heute (fünf Gebete und der Sonnenaufgang) auf dem Lauf der Sonne, jedes Gebet direkt abhakbar.
 // Quelle: dev/widgets/gebet.js im Sabrly-Repo, gebaut mit dev/widgets/bauen.mjs. Zeiten, Haken und Wertung kommen aus Sabrly.
 /* TEIL verbindung */
 /* TEIL grund */
@@ -25,26 +25,30 @@ const offeneHabits = ctx => {
 
 // Eine Station: Gold mit Haken = gebetet (Kuppel = in der Moschee), weißer Ring = jetzt, dünner Ring = noch nachtragbar, Punkt = kommt noch
 const HAKEN = [["M", 0.3, 0.52], ["L", 0.44, 0.66], ["L", 0.71, 0.37]];
-const kreis = (x, d) => ZStack({ width: d, height: d }, x.st === "done" ? [Circle({ fill: GOLD, width: d, height: d }), x.mo && d >= 34 ? Icon("mosque", { font: 17, style: "fill", color: TIEF }) : d >= 16 ? Path({ d: HAKEN, width: d, height: d, stroke: TIEF, lineWidth: d >= 34 ? 3 : 2, lineCap: "round", lineJoin: "round" }) : null]
+const kreis = (x, d) => ZStack({ width: d, height: d }, x.st === "done" ? [Circle({ fill: GOLD, width: d, height: d }), x.mo && d >= 28 ? Icon("mosque", { font: d >= 34 ? 17 : 15, style: "fill", color: TIEF }) : d >= 16 ? Path({ d: HAKEN, width: d, height: d, stroke: TIEF, lineWidth: d >= 28 ? 3 : 2, lineCap: "round", lineJoin: "round" }) : null]
   : x.st === "wait" ? Circle({ fill: "#FFFFFFA6", width: Math.round(d * 0.34), height: Math.round(d * 0.34) }) : Circle({ stroke: x.st === "now" ? INK : "#FFFFFF80", lineWidth: x.st === "now" ? 3 : 2, width: d - 3, height: d - 3 }));
 // Ohne Farbe für den Sperrbildschirm: gefüllt = gebetet, Ring = jetzt, blasser Ring = noch nachtragbar
 const kreisM = (x, d) => ZStack({ width: d, height: d }, x.st === "done" ? Circle({ fill: INK, width: d, height: d }) : x.st === "wait" ? Circle({ fill: INK, opacity: 0.6, width: 5, height: 5 }) : Circle({ stroke: INK, opacity: x.st === "now" ? 1 : 0.55, lineWidth: x.st === "now" ? 3 : 2, width: d - 3, height: d - 3 }));
-const sagt = x => x.name + { done: ", gebetet", now: " abhaken", miss: " nachtragen", wait: ", kommt noch" }[x.st];
-// Die Gebetsbahn: fünf Stationen auf dem Sonnenbogen, die goldene Linie reicht bis jetzt. Mit namen ist jede Spalte samt Name und Uhrzeit die Tippfläche
-const HOCH = [0.8, 0.12, 0, 0.42, 1], STEIL = HOCH.map((y, i) => (i === 0 ? -0.9 : i === 4 ? 0.7 : (HOCH[i + 1] - HOCH[i - 1]) / 2));
+const sagt = x => x.st === "sonne" ? "Sonnenaufgang " + hm(x.s) : x.name + { done: ", gebetet", now: " abhaken", miss: " nachtragen", wait: ", kommt noch" }[x.st];
+// Der Sonnenaufgang als Station auf der Bahn: kein Gebet, darum ohne Kreis und ohne Haken. Gold, sobald die Sonne da ist
+const sonne = T => ({ i: "S", n: T.n, s: T.z.S, st: "sonne", da: T.m >= T.z.S, name: "Sonne" }), sechs = T => [T.items[0], sonne(T), ...T.items.slice(1)];
+const sonnenbild = (x, d) => ZStack({ width: d, height: d }, Icon("sun-horizon", { font: 28, style: "fill", color: x.da ? GOLD : "#FFFFFFA6" }));
+// Die Gebetsbahn: die Stationen auf dem Lauf der Sonne, die goldene Linie reicht bis jetzt. Mit namen sind es alle sechs Zeiten, und jede Spalte samt Name und Uhrzeit ist die Tippfläche
+const FUENF = [0.8, 0.12, 0, 0.42, 1], SECHS = [1, 0.56, 0, 0.16, 0.6, 1];
 const bahn = (T, w, d, hub, { namen, gold = -1, mono } = {}) => {
-  const c = w / 5, h = d + hub, rad = x => (x.st === "wait" ? d * 0.17 : d / 2) + Math.min(4, c * 0.08), spur = [], golden = [], r3 = v => Math.round(v * 1000) / 1000;
+  const L = namen ? sechs(T) : T.items, Z = L.length, HOCH = namen ? SECHS : FUENF, STEIL = HOCH.map((y, i) => (i === 0 ? (namen ? -0.5 : -0.9) : i === Z - 1 ? (namen ? 0.4 : 0.7) : (HOCH[i + 1] - HOCH[i - 1]) / 2));
+  const c = w / Z, h = d + hub, rad = x => (x.st === "wait" ? d * 0.17 : d / 2) + Math.min(4, c * 0.08), spur = [], golden = [], r3 = v => Math.round(v * 1000) / 1000;
   // Stück i der glatten Linie von u bis v (0…1), als Bezier in Anteilen von w und h
-  const stueck = (i, u, v) => { const H = y => (d / 2 + hub * y) / h, a = HOCH[i], b = a + STEIL[i] / 3, q = HOCH[i + 1], p = q - STEIL[i + 1] / 3, m = (A, B, k) => A + (B - A) * k, an = (e, k, l) => m(m(m(a, b, e), m(b, p, e), k), m(m(b, p, e), m(p, q, e), k), l), X = k => r3((i + 0.5 + k) / 5);
+  const stueck = (i, u, v) => { const H = y => (d / 2 + hub * y) / h, a = HOCH[i], b = a + STEIL[i] / 3, q = HOCH[i + 1], p = q - STEIL[i + 1] / 3, m = (A, B, k) => A + (B - A) * k, an = (e, k, l) => m(m(m(a, b, e), m(b, p, e), k), m(m(b, p, e), m(p, q, e), k), l), X = k => r3((i + 0.5 + k) / Z);
     return [["M", X(u), r3(H(an(u, u, u)))], ["C", X(u + (v - u) / 3), r3(H(an(u, u, v))), X(u + (v - u) * 2 / 3), r3(H(an(u, v, v))), X(v), r3(H(an(v, v, v)))]]; };
-  for (let i = 0; i < 4; i++) {
-    const a = T.items[i], b = T.items[i + 1], von = rad(a) / c, bis = 1 - rad(b) / c, u = von + (bis - von) * Math.min(1, Math.max(0, (T.m - a.s) / (b.s - a.s)));
+  for (let i = 0; i < Z - 1; i++) {
+    const a = L[i], b = L[i + 1], von = rad(a) / c, bis = 1 - rad(b) / c, u = von + (bis - von) * Math.min(1, Math.max(0, (T.m - a.s) / (b.s - a.s)));
     spur.push(...stueck(i, von, bis)); if (T.m > a.s) golden.push(...stueck(i, von, u));
   }
   const linie = (p, stroke) => (p.length ? Path({ d: p, width: w, height: h, stroke, lineWidth: 3, lineCap: "round" }) : null);
-  const spalte = x => { const V = VStack({ spacing: 4, width: c }, VStack({ spacing: 0, height: h, padding: { top: hub * HOCH[x.i] } }, (mono ? kreisM : kreis)(x, d), Spacer({ minLength: 0 })), namen ? t(x.name, 13, x.i === gold ? "semibold" : "regular", { color: x.i === gold ? GOLD : GRAY, minScale: 0.8 }) : null, namen ? t(hm(x.s), 13, "semibold", { color: x.i === gold ? GOLD : INK, monospacedDigit: true }) : null);
+  const spalte = (x, k) => { const V = VStack({ spacing: 4, width: c }, VStack({ spacing: 0, height: h, padding: { top: hub * HOCH[k] } }, x.st === "sonne" ? sonnenbild(x, d) : (mono ? kreisM : kreis)(x, d), Spacer({ minLength: 0 })), namen ? t(x.name, 13, x.i === gold ? "semibold" : "regular", { color: x.i === gold ? GOLD : GRAY, ...(x.name.length > 8 ? { minScale: 0.6 } : { fixedSize: true, margin: { horizontal: -3 } }) }) : null, namen ? t(hm(x.s), 13, "semibold", { color: x.i === gold ? GOLD : INK, monospacedDigit: true }) : null);
     return namen && (x.st === "now" || x.st === "miss") ? Button({ action: "tick", args: { n: x.n, i: x.i }, label: sagt(x) }, V) : V; };
-  return ZStack({ align: "topLeading", width: w, label: T.items.map(sagt).join(", ") }, linie(spur, mono ? { color: INK, opacity: 0.25 } : SPUR), linie(golden, mono ? INK : GOLD), HStack({ spacing: 0, align: "top" }, T.items.map(spalte)));
+  return ZStack({ align: "topLeading", width: w, label: L.map(sagt).join(", ") }, linie(spur, mono ? { color: INK, opacity: 0.25 } : SPUR), linie(golden, mono ? INK : GOLD), HStack({ spacing: 0, align: "top" }, L.map(spalte)));
 };
 const LEERTAG = { m: 0, items: [0, 1, 2, 3, 4].map(i => ({ i, s: i + 1, st: "wait", name: "" })) };
 const wann = s => (s.held.jetzt ? "Jetzt bis " : "Ab ") + hm(s.held.at);
@@ -86,19 +90,19 @@ widget = {
       const taste = s.now ? knopf("Gebetet", "tick", {}, { n: s.n, i: s.now.i }) : z ? leise("Rückgängig", "zurueck") : s.offen ? leise(s.offen.name + " gebetet", "tick", { n: s.n, i: s.offen.i }) : null, luft = Spacer({ minLength: 0 });
       return VStack(root, taste ? null : g(wann(s), 13), name(28), rest(s), luft, bahn(s, W, 16, taste ? 5 : 16), taste ? luft : null, taste);
     }
-    if (f === "medium") return VStack(root, HStack({ spacing: 10, height: 34, ...LEFT }, name(28), rest(s), Spacer({ minLength: 0 }), eck), Spacer({ minLength: 0 }), bahn(s, W, 34, 7, { namen: true, gold: s.held.i }));
+    if (f === "medium") return VStack(root, HStack({ spacing: 10, height: 34, ...LEFT }, name(28), rest(s), Spacer({ minLength: 0 }), eck), Spacer({ minLength: 0 }), bahn(s, W, 30, 11, { namen: true, gold: s.held.i }));
     // Ab Large: die letzten Tage in denselben Spalten, dazu wie pünktlich
-    const w = wide ? (W - 32) / 2 : W, gut = 32, b = w - gut, tage = n => Array.from({ length: n }, (_, k) => tag(ctx, s.n - 1 - k, 9999) ?? { ...LEERTAG, n: s.n - 1 - k });
+    const w = wide ? (W - 32) / 2 : W, gut = 24, b = w - gut, tage = n => Array.from({ length: n }, (_, k) => tag(ctx, s.n - 1 - k, 9999) ?? { ...LEERTAG, n: s.n - 1 - k });
     const kopf = VStack({ align: "leading", spacing: 2, ...LEFT }, HStack({ height: 32, ...LEFT }, g(wann(s)), Spacer({ minLength: 0 }), wide ? null : eck), HStack({ spacing: 10, align: "baseline" }, name(34), rest(s, 17)));
-    const zeile = (T, h, d) => HStack({ spacing: 0, height: h }, g(tagName(T.n), 13, { width: gut, frameAlign: "leading" }), T.items.map(x => ZStack({ width: b / 5, label: sagt(x) }, kreis(x, d))));
+    const zeile = (T, h, d) => HStack({ spacing: 0, height: h }, g(tagName(T.n), 13, { width: gut, frameAlign: "leading" }), [T.items[0], null, ...T.items.slice(1)].map(x => (x ? ZStack({ width: b / 6, label: sagt(x) }, kreis(x, d)) : Spacer({ width: b / 6 }))));
     const titel = (L, recht) => { const p = schnitt(L.flatMap(T => (T.z ? T.items.map(x => punkte(T.z, x)) : []))); return HStack({ height: 24, ...LEFT }, t("Letzte " + L.length + " Tage", 15, "semibold"), Spacer({ minLength: 0 }), recht ?? g(p === null ? "" : p + " % pünktlich", 13)); };
     const liste = (n, h, d, recht) => { const L = tage(n); return VStack({ align: "leading", spacing: 0 }, titel(L, recht), L.map(T => zeile(T, h, d))); };
     const oben = (d, hub) => HStack({ spacing: 0 }, Spacer({ width: gut }), bahn(s, b, d, hub, { namen: true, gold: s.held.i }));
     // Je Gebet: wie pünktlich in den letzten 7 Tagen
-    const balken = h => { const L = tage(7); return VStack({ align: "leading", spacing: 4 }, t("Pünktlich je Gebet", 15, "semibold", { height: 24 }), HStack({ spacing: 0, align: "bottom" }, Spacer({ width: gut }), [0, 1, 2, 3, 4].map(i => { const p = schnitt(L.map(T => (T.z ? punkte(T.z, T.items[i]) : null))); return VStack({ spacing: 4, width: b / 5 }, ZStack({ align: "bottom", frameAlign: "bottom", width: 14, height: h, clip: "capsule", background: "#FFFFFF33" }, Rectangle({ fill: GOLD, width: 14, height: Math.round(h * (p ?? 0) / 100) })), t(p === null ? "–" : p + " %", 13, "semibold", { monospacedDigit: true })); }))); };
-    if (wide) return HStack({ ...root, align: "top", spacing: 32 }, VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, kopf, Spacer({ minLength: 0 }), oben(36, 24), Spacer({ minLength: 0 }), balken(44)), VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, HStack({ align: "top", height: 32, ...LEFT }, Spacer({ minLength: 0 }), z ? eck : rund("arrow-clockwise", "Aktualisieren", "neu", { frameAlign: "topTrailing" })), liste(7, 36, 20)));
-    if (xl) return VStack(root, kopf, Spacer({ minLength: 0 }), oben(36, 24), Spacer({ minLength: 0 }), liste(7, 24, 16), Spacer({ minLength: 0 }), balken(52));
-    return VStack(root, kopf, Spacer({ minLength: 0 }), oben(34, 12), Spacer({ minLength: 0 }), liste(5, 22, 14));
+    const balken = h => { const L = tage(7); return VStack({ align: "leading", spacing: 4 }, t("Pünktlich je Gebet", 15, "semibold", { height: 24 }), HStack({ spacing: 0, align: "bottom" }, Spacer({ width: gut }), [0, null, 1, 2, 3, 4].map(i => { if (i === null) return Spacer({ width: b / 6 }); const p = schnitt(L.map(T => (T.z ? punkte(T.z, T.items[i]) : null))); return VStack({ spacing: 4, width: b / 6 }, ZStack({ align: "bottom", frameAlign: "bottom", width: 14, height: h, clip: "capsule", background: "#FFFFFF33" }, Rectangle({ fill: GOLD, width: 14, height: Math.round(h * (p ?? 0) / 100) })), t(p === null ? "–" : p + " %", 13, "semibold", { monospacedDigit: true })); }))); };
+    if (wide) return HStack({ ...root, align: "top", spacing: 32 }, VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, kopf, Spacer({ minLength: 0 }), oben(30, 30), Spacer({ minLength: 0 }), balken(44)), VStack({ align: "leading", spacing: 0, width: w, maxHeight: "infinity" }, HStack({ align: "top", height: 32, ...LEFT }, Spacer({ minLength: 0 }), z ? eck : rund("arrow-clockwise", "Aktualisieren", "neu", { frameAlign: "topTrailing" })), liste(7, 36, 20)));
+    if (xl) return VStack(root, kopf, Spacer({ minLength: 0 }), oben(30, 32), Spacer({ minLength: 0 }), liste(7, 24, 16), Spacer({ minLength: 0 }), balken(52));
+    return VStack(root, kopf, Spacer({ minLength: 0 }), oben(30, 18), Spacer({ minLength: 0 }), liste(5, 22, 14));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {

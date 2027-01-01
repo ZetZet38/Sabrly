@@ -1,7 +1,7 @@
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
      {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
-   l = Bundesland für Feiertage ('' = keine)
+   l = Bundesland für Feiertage ('' = nur die bundesweiten, '-' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
      Es gilt immer nur ein Plan: Ein neuer ersetzt den alten ganz. Mehrere Abschnitte gibt es nur, wenn jemand „Ab einem Tag“ wechselt, dann bleibt der alte bis dahin. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
@@ -38,7 +38,7 @@ const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:Stri
 function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
   if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
 function normKw(x){if(!x||typeof x!=='object'||!kId(x.i))return null;const n=String(x.n||'').trim().slice(0,40);if(!n)return null;const o={i:x.i,n,c:KCOLS.includes(x.c)?x.c:'t'};if(validTime(x.v)){o.v=x.v;if(validTime(x.b))o.b=x.b}return o}
-function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
+function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]||r.l==='-'?r.l:'';
   for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
   o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
   o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
@@ -54,12 +54,14 @@ const kDa=()=>!gleich(KAL,kalLeer()); // etwas eingetragen
 /* --- Feiertage --- */
 const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
 const FTAGE={};
-function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||L.includes(l))F[y+'-'+t]=n};
-  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||L.includes(l))F[addDays(o,n)]=t};
+function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||l&&L.includes(l))F[y+'-'+t]=n};
+  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||l&&L.includes(l))F[addDays(o,n)]=t};
   j('01-01','Neujahr');j('01-06','Heilige Drei Könige','BW BY ST');j('03-08','Frauentag','BE MV');O(-2,'Karfreitag');O(1,'Ostermontag');j('05-01','Tag der Arbeit');O(39,'Christi Himmelfahrt');O(50,'Pfingstmontag');O(60,'Fronleichnam','BW BY HE NW RP SL');
   j('08-15','Mariä Himmelfahrt','SL');j('09-20','Weltkindertag','TH');j('10-03','Tag der Deutschen Einheit');j('10-31','Reformationstag','BB HB HH MV NI SH SN ST TH');j('11-01','Allerheiligen','BW BY NW RP SL');if(l==='SN')F[addDays(`${y}-11-22`,-((wd(`${y}-11-22`)+5)%7))]='Buß- und Bettag';
   j('12-25','1. Weihnachtstag');j('12-26','2. Weihnachtstag');return FTAGE[k]=F}
-const feiertag=d=>KAL.l?feiertage(+d.slice(0,4),KAL.l)[d]||'':'';
+const feiertag=d=>KAL.l==='-'?'':feiertage(+d.slice(0,4),KAL.l)[d]||'';
+// Im Monat ist je Tag wenig Platz
+const FKURZ={'Heilige Drei Könige':'3 Könige','Ostermontag':'Ostern','Tag der Arbeit':'1. Mai','Christi Himmelfahrt':'Himmelf.','Pfingstmontag':'Pfingsten','Fronleichnam':'Fronleich.','Mariä Himmelfahrt':'Mariä H.','Weltkindertag':'Kindertag','Tag der Deutschen Einheit':'Einheit','Allerheiligen':'Allerheil.','Reformationstag':'Reform.','Buß- und Bettag':'Bußtag','1. Weihnachtstag':'Weihn.','2. Weihnachtstag':'Weihn.'};
 
 /* --- rechnen --- */
 const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;

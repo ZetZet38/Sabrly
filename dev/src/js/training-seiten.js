@@ -5,7 +5,7 @@ function infoSheet(e){const D=EXD(e),url=vidUrl(D.vid)||'https://www.youtube.com
     ${D.er?`<span class="label">Typischer Fehler</span><span style="font-size:14.5px">${esc(D.er)}</span>`:''}
     <span class="label">Muskeln</span><span class="hint" style="font-size:14px">${Object.keys(D.m||{}).join(', ')||'–'}</span>
     <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.play}Video ansehen</a>`)}
-function pExl(){const T=TR(),own=Object.entries(T.ex);
+function pExl(){const T=TR(),own=Object.entries(T.ex).filter(([,D])=>!D.weg);
   let h=`<div class="ptopbar"><button type="button" class="hbtn glass" data-a="back" aria-label="Zurück">${ICO.left}</button><h2>Übungen</h2><button type="button" class="r txtbtn sec2" data-a="tpick" data-m="view">Suchen</button></div>`;
   for(const D of T.days){const ex=D.blocks.filter(b=>b.k==='ex');if(!ex.length)continue;
     h+=`<section class="sec"><div class="sec-h"><h2>${esc(D.name)}</h2></div><div class="list" style="--li:16px">${ex.map(b=>{const L=lastFor(b.id,b.e);
@@ -28,7 +28,7 @@ function pExd(){const e=UI.page.e,D=EXD(e),H=histFor(e).slice(0,12);
 // „EMOM“ und „Komplex“ stehen beim Hinzufügen ganz oben und sind über die Suche zu finden
 const EMQ=['emom','every minute on the minute','jede minute','zirkel','takt'],KXQ=['komplex','complex','kettlebell','zirkel','runden'];
 function pickHTML(f){const T=TR(),q=pnorm(f.q||'').trim(),mu=f.mu||'';
-  const all=[...Object.entries(T.ex).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
+  const all=[...Object.entries(T.ex).filter(([,D])=>!D.weg).map(([id,D])=>({id,D})),...Object.entries(LIB).map(([id,D])=>({id,D}))];
   const L=all.filter(({D})=>(!mu||(D.m&&D.m[mu]>=1))&&(!q||pnorm(D.n).includes(q))).sort((a,b)=>(!!b.D.own-!!a.D.own)||a.D.n.localeCompare(b.D.n,'de'));
   const neu=f.m==='add'||f.m==='wadd',e1=neu&&(q?EMQ.some(t=>t.includes(q)):!mu),k1=neu&&(q?KXQ.some(t=>t.includes(q)):!mu),em=e1||k1,li=h=>`<div class="list" style="--li:16px">${h}</div>`;
   const emh=(e1?`<button type="button" class="trow emopt" data-a="pkemom"><span class="si">${ICO.timer}</span><span class="tt"><b>EMOM</b><span>Jede Minute eine Runde, eine oder mehrere Übungen</span></span>${ICO.right}</button>`:'')+(k1?`<button type="button" class="trow emopt kx" data-a="pkkx"><span class="si">${ICO.kb}</span><span class="tt"><b>Komplex</b><span>Mehrere Kettlebell-Übungen am Stück, das ist eine Runde</span></span>${ICO.right}</button>`:'');
@@ -57,7 +57,7 @@ function pickApply(e){const f=UI.page,m=f.m;
   if(m==='view'){go({t:'exd',e});return}
   back();const P=UI.page;
   if(m==='add'){const D=TDAY(f.day);if(!D)return;D.blocks.push(exNeu(e));touch('state');render();toast(exDaTxt(e,'hinzugefügt'));return}
-  if(m==='blkex'&&P&&P.t==='blk'){const z=e!==P.b.e&&exStand(e,P.b.id);P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
+  if(m==='blkex'&&P&&P.t==='blk'){const s=exArt(e)!==exArt(P.b.e)?exStd(e):null,z=e!==P.b.e&&(exStand(e,P.b.id)||s&&{...s,p:P.b.p.map(()=>({...s.p[0]})),rest:P.b.rest});P.b.e=e;if(z){Object.assign(P.b,{p:z.p,lo:z.lo,hi:z.hi,note:z.note,...(P.b.ss?{}:{rest:z.rest})});P.per=null}render();return}
   if(m==='blkemom'&&P&&P.t==='blk'){if(f.i!=null&&P.b.it[f.i]){P.b.it[f.i].e=e;render();return}if(P.b.it.length>=6){toast('Höchstens 6 Übungen pro EMOM.');return}P.b.it.push({e,r:6,k:0});render();return}
   if(m==='kxit'&&P&&P.t==='kxe'){kxUebung(e,f.i);return}
   if(m==='swap'&&UI.w){const x=UI.w.it[f.i];if(!x)return;swapTo(x,e,f.perm);render();return}
@@ -65,7 +65,7 @@ function pickApply(e){const f=UI.page,m=f.m;
 const exDaTxt=(e,t)=>{const L=lastFor('',e);return L?`${EXD(e).n} ${t} · Stand vom ${pdate(L.d).getDate()}. ${MS[pdate(L.d).getMonth()]}`:`${EXD(e).n} ${t}`};
 // Übung tauschen: Sätze, Pause und Bereich kommen vom Stand der neuen Übung, beim Zurücktauschen wieder aus dem Baustein
 // Andere Übung an dieser Stelle. Im laufenden Training mit frischen Sätzen, „Rückgängig“ holt schon Abgehaktes zurück. Beim Bearbeiten eines gespeicherten Trainings bleiben die Sätze, wie sie eingetragen sind
-function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
+function swapTo(x,e,perm){const W=UI.w,L=lastFor(x.b,e),b=blockOf(W.day,x.b),z=b&&b.e===e?b:exStand(e,x.b)||(exArt(e)!==exArt(x.e)?{...exStd(e),rest:x.rest}:null),alt=!W.edit&&x.sets.some(s=>s.done)?clone(x):null,altB=alt&&perm&&b?clone(b):null;if(!W.edit)x.sets=x.sets.filter(s=>!s.w);x.ln=L?noteTxt(L.x.nq,L.x.n):'';x.e=e;x.sw=e!==x.orig;x.last=L?L.x.s:null;x.lf=L?L.f:null;x.plat='';
   if(z){x.lo=z.lo;x.hi=z.hi;x.note=z.note||'';if(!x.ss)x.rest=z.rest}else x.note='';
   const P=x.sets.filter(s=>!s.w).map((s,j)=>{const src=L?(L.x.s[j]||L.x.s[L.x.s.length-1]):z&&z.p?(z.p[j]||z.p[z.p.length-1]):null;return {k:src?src.k:null,r:src?src.r:x.lo}});
   if(!W.edit)x.sets.forEach((s,j)=>{s.done=false;delete s.q;Object.assign(s,P[j])});
@@ -105,6 +105,8 @@ function pDayEd(){const D=TDAY(UI.page.id);if(!D){UI.page=null;UI.stack=[];retur
 // Verbinder zwischen Baustein i und i+1 (nur zwei normale Übungen)
 function ssLink(B,i){const a=B[i],b=B[i+1];if(!a||!b||a.k==='emom'||b.k==='emom')return '';const on=!!a.ss&&a.ss===b.ss;
   return `<div class="tlinkw"><button type="button" class="tlink${on?' on':''}" data-a="blkss" data-i="${i}" aria-pressed="${on}" aria-label="${on?'Supersatz trennen':'Als Supersatz verbinden'}: ${esc(EXD(a.e).n)} und ${esc(EXD(b.e).n)}">${ICLINK}${on?' Supersatz':''}</button></div>`}
+// Sekunden oder Wiederholungen: Wechselt das, passen Bereich und Werte der alten Übung nicht mehr
+const exArt=e=>EXD(e).t==='time';
 // Baustein bearbeiten (Kopie in UI.page.b, gesichert mit „Sichern“)
 function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X.t==='time';
   if(!em&&f.per==null)f.per=!b.p.every(x=>x.k===b.p[0].k&&x.r===b.p[0].r);const per=!em&&f.per;
@@ -112,7 +114,7 @@ function pBlk(){const f=UI.page,b=f.b,em=b.k==='emom',X=em?null:EXD(b.e),tm=X&&X
   if(em){h+=`<div class="card glass stack" style="gap:14px">
     <div class="row between"><span>Takt (eine Runde)</span>${twheel(b.v,'data-tw="bv"','big')}</div>
     <div class="row between"><span>Runden</span><select class="tinput tsel" data-bk="n">${Array.from({length:40},(_,k)=>`<option value="${k+1}"${b.n===k+1?' selected':''}>${k+1}</option>`).join('')}</select></div>
-    <span class="hint">Dauert ${msx(b.v*b.n)} min. Was nach den Wiederholungen von der Runde übrig bleibt, ist Pause.</span></div>
+    <span class="hint">${f.wi!=null&&UI.w&&UI.w.edit?'Gilt nur für dieses Training. ':''}Dauert ${msx(b.v*b.n)} min. Was nach den Wiederholungen von der Runde übrig bleibt, ist Pause.</span></div>
     <section class="sec"><div class="sec-h"><h2>Übungen im Wechsel</h2></div>
     ${b.it.map((x,i)=>`<div class="tbrow glass"><span class="tt"><button type="button" class="link" data-a="tpick" data-m="blkemom" data-i="${i}" style="font-size:16px;color:var(--fg);align-self:flex-start" aria-label="${esc(EXD(x.e).n)} tauschen">${i+1}. ${esc(EXD(x.e).n)} ${ICO.swap.replace('class="ic"','class="ic" style="width:15px;height:15px;color:var(--muted)"')}</button><span class="row" style="gap:8px;margin-top:6px"><label class="tmini"><input inputmode="numeric" value="${x.r}" data-bi="r" data-i="${i}" aria-label="Wiederholungen"><span>Wdh.</span></label><label class="tmini"><input inputmode="decimal" value="${fk(x.k)}" placeholder="0" data-bi="k" data-i="${i}" aria-label="Zusatzgewicht"><span>kg</span></label></span></span>
       <span class="tmv">${b.it.length>1?`<button type="button" data-a="bidel" data-i="${i}" aria-label="Entfernen">${ICO.x}</button>`:''}</span></div>`).join('')}
