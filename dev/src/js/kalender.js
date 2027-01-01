@@ -56,9 +56,9 @@ function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
 function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
-  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i);return d.slice(0,7)===M?kEintraege(d):[]})));
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
   return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(Boolean).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
 function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
   return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
   ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
@@ -201,7 +201,7 @@ function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
   ${on?`${kPlanSek()}
-  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
@@ -267,7 +267,7 @@ Object.assign(ACT,{
     const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',kZurueck(alt))}});
 for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
-function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
+function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||el.value==='-'?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
   if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
   if(el.dataset.kt){const k=el.dataset.kt,v=el.value,zeig=(i,x)=>{const e=$(i);if(e&&e.value!==x)e.value=x};if(k==='d'&&kDat(v)){ // Ende wandert mit
       const n=kDat(P.d)&&kDat(P.z)?Math.max(0,kNr(P.z)-kNr(P.d)):0;P.z=addDays(v,n);zeig('#k-z',P.z)}
@@ -279,5 +279,5 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?e
 /* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
-  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f:E.length===1?'Termin':'Termine'}</h2>${f?`<span class="pill">${E.length?f:'Feiertag'}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};

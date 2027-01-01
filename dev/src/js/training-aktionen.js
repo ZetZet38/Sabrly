@@ -31,6 +31,8 @@ el.addEventListener('touchend',los);el.addEventListener('touchcancel',los)}
 /* ---------- Training: Aktionen ---------- */
 Object.assign(PAGES,{work:pWork,wdone:pWDone,wsum:pWSum,exl:pExl,exd:pExd,pick:pPick,cex:pCex,days:pDays,dayed:pDayEd,blk:pBlk,plan:pPlan,tset:pTSet,run:pRun,runs:pRuns,thist:pTHist});
 const curW=el=>UI.w&&UI.w.it[+el.dataset.i];
+// Neu zeichnen, ohne dass der angetippte Knopf unter dem Finger wegrutscht (ein Satz mehr oder weniger verschiebt alles darunter)
+function wStill(el,fn){const s=`.wrap [data-a="${el.dataset.a}"][data-i="${el.dataset.i}"]`,y=el.getBoundingClientRect().top;fn();const n=document.querySelector(s);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y)}
 Object.assign(ACT,{
   shclose:(el,e)=>{if(!e||e.target===el)sheetZu()},
   tsetup:el=>{const tp=TPLS.find(x=>x.id===el.dataset.v);if(!tp)return;const old=S.training;S.training=normTraining({...(old||{}),days:tplDays(tp),weeks:old?old.weeks:{}});touch('state');UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);
@@ -93,8 +95,10 @@ Object.assign(ACT,{
   wwu:el=>{const W=UI.w;if(!W)return;const t=W.wt||(W.wt=[]),k=el.dataset.k,i=t.indexOf(k);if(i>=0)t.splice(i,1);else t.push(k);wPersist();render()},
   wnote:el=>{const i=+el.dataset.i;UI.wno=UI.wno===i?null:i;render();if(UI.wno===i){const f=document.querySelector('[data-wn]');noteFit(f);if(f&&!noteTxt(UI.w.it[i].nq,UI.w.it[i].nt))try{f.focus({preventScroll:true})}catch(e){}}},
   wnq:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k,q=x.nq||(x.nq=[]),j=q.indexOf(k);if(j>=0)q.splice(j,1);else q.push(k);q.sort((a,b)=>a-b);wPersist();render()},
-  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();render()},
-  wdelset:el=>{const x=curW(el);if(!x||x.sets.length<2)return;x.sets.pop();sheet('');wPersist();render()},
+  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();wStill(el,render)},
+  // weg kommt der letzte Arbeitssatz, einer bleibt immer
+  wdelset:el=>{const W=UI.w,x=curW(el),n=x?x.sets.filter(s=>!s.w).length:0;if(n<2)return;const j=x.sets.map(s=>!s.w).lastIndexOf(true),fs=W.fs,[s]=x.sets.splice(j,1);wFs(W);wPersist();wStill(el,render);
+    toast(`Satz ${n} entfernt`,()=>{if(UI.w!==W||!W.it.includes(x))return;x.sets.splice(Math.min(j,x.sets.length),0,s);W.fs=fs;wPersist();render()})},
   restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}wPersist();restbar()},
   restm:()=>{if(UI.rest)UI.rest.end-=10000;wPersist();restbar()},
   restskip:()=>{UI.rest=null;wPersist();restbar()},
@@ -109,7 +113,6 @@ Object.assign(ACT,{
     sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
       ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
-      ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}

@@ -89,7 +89,7 @@ Fünf Widgets für die Claude-App (iOS 26.4 oder neuer). Jede Größe zeigt etwa
 
 | Widget | klein | mittel | groß |
 |---|---|---|---|
-| **Sabrly Gebet** | laufendes Gebet, abhaken | alle fünf auf dem Sonnenbogen, abhaken | dazu Pünktlichkeit und Zeiten |
+| **Sabrly Gebet** | laufendes Gebet, abhaken | alle sechs Zeiten (fünf Gebete und Sonnenaufgang), abhaken | dazu Pünktlichkeit der letzten Tage |
 | **Sabrly Heute** | Fensterrose von heute | Rose und alles, was offen ist, abhaken | Rosenmonat, goldene Rose = alles geschafft |
 | **Sabrly Schicht** | deine Schicht heute, wie lange sie noch geht, die nächsten Tage | Woche mit Früh, Spät, Nacht, Terminen und Training | jeder Tag mit Schicht, Termin und Training |
 | **Sabrly Essen** | Schale: was an Kalorien und Protein fehlt, Glas Wasser eintragen | dazu Kohlenhydrate und Fett | große Schale |
@@ -125,7 +125,7 @@ Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. D
 - **Nach links wischen** in der Liste unter dem Monat: Schicht, Termin, Training oder Aufgabe entfernen oder ändern.
 - **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung. Sie stehen auch auf Heute.
 - **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
-- **Feiertage:** Bundesland wählen, fertig.
+- **Feiertage:** Die bundesweiten stehen von selbst mit Namen im Monat, in der Tagesliste und auf Heute. Für alle anderen wählst du in den Kalender-Einstellungen dein Bundesland, „Keine“ blendet sie aus.
 
 Die Schicht steht auch auf Heute, in der Trainingswoche und im Widget „Sabrly Schicht“.
 
@@ -215,7 +215,8 @@ Bei gesperrtem iPhone erinnern die Mitteilungen (siehe dort). Abschalten: Einste
 **Notiz pro Übung:** „+ Notiz“ unter der Übung – Schnellauswahl (Pause verlängert, links/rechts ungleich, Technik unsauber) und Freitext.
 Die Notiz erscheint in der Zusammenfassung, beim nächsten Training („Notiz letztes Mal“) und im Text für Claude.
 Das Notizfeld wächst mit dem Text (mehrere Zeilen, kein Scrollen zur Seite).
-**⋯ an jeder Übung im Training:** Aufwärmsatz davor, letzten Satz entfernen, Übung für heute entfernen (mit „Rückgängig“) oder als **Supersatz** mit einer anderen Übung verbinden.
+**Mehr oder weniger Sätze:** „− Satz +“ steht direkt unter den Sätzen, neben „+ Notiz“. Ein entfernter Satz kommt mit „Rückgängig“ samt Werten zurück.
+**⋯ an jeder Übung im Training:** Aufwärmsatz davor, Übung für heute entfernen (mit „Rückgängig“) oder als **Supersatz** mit einer anderen Übung verbinden.
 Im Supersatz stehen beide Übungen in einem Rahmen, du machst abwechselnd je einen Satz – die Pause startet erst, wenn beide dran waren
 („Pause je Runde“ unter der zweiten Übung). Mit „Auch im Trainingstag speichern“ bleibt der Supersatz für die nächsten Trainings;
 im Trainingstag verbindet bzw. trennt das Ketten-Symbol zwischen zwei Übungen den Supersatz.

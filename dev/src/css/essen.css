@@ -89,6 +89,8 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .eqi{display:flex;align-items:baseline;justify-content:center;gap:9px}
 .eqi input{width:4.2ch;min-width:0;border:0;background:none;outline:none;text-align:right;font-size:62px;font-weight:700;line-height:1;padding:0;color:var(--fg);border-bottom:2px solid var(--line);border-radius:0}.eqi input:focus{border-color:var(--accent-t)}
 .eqi span{font-size:17px;font-weight:600;color:var(--muted);min-width:4.6ch}
+.eqi.stk{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;justify-items:center;gap:0 10px}.eqi.stk input{grid-column:2;grid-row:1;width:min(4ch,100%);text-align:center}.eqi.stk span{grid-column:1/-1;grid-row:2;min-width:0;margin-top:7px;text-align:center}
+.eqb{grid-row:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--accent-t);transition:transform .15s}.eqb:first-child{grid-column:1}.eqb:last-child{grid-column:3}.eqb:active{transform:scale(.92)}.eqb .ic{width:22px;height:22px}
 .eqk .qchips{justify-content:center}
 .eqs{display:flex;gap:6px}.eqs button{flex:1;min-width:0;min-height:42px;border-radius:12px;background:var(--fill);font-size:19px;font-weight:600;color:var(--fg)}.eqs button.on{background:color-mix(in srgb,var(--accent-t) 18%,transparent);color:var(--accent-t)}
 .evs{display:flex;flex-direction:column;gap:10px}.evs .link{align-self:center}

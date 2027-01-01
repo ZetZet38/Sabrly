@@ -86,7 +86,10 @@ await step('workout push',async()=>{
   typeIn('[data-ws="k"][data-i="0"][data-j="1"]','30');ok('kg typed',UI.w.it[0].sets[1].k===30);
   typeIn('[data-ws="r"][data-i="0"][data-j="1"]','9');ok('reps typed',UI.w.it[0].sets[1].r===9);
   click('[data-a="wset"][data-i="0"][data-j="1"]');ok('rest 1:30 now',q('#restbar .rt')?.textContent==='1:30',q('#restbar .rt')?.textContent);
-  click('[data-a="waddset"][data-i="0"]');ok('4 sets',UI.w.it[0].sets.length===4);click('[data-a="wmore"][data-i="0"]');click('#sheet [data-a="wdelset"]');ok('3 sets',UI.w.it[0].sets.length===3&&!q('#sheet .tsheet'));
+  click('[data-a="waddset"][data-i="0"]');ok('4 sets',UI.w.it[0].sets.length===4);{const b=q('.texf [data-a="wdelset"][data-i="0"]'),r=b.closest('.texf');ok('Satz weniger, mehr und Notiz in einer Zeile',!!r.querySelector('[data-a="waddset"]')&&!!r.querySelector('[data-a="wnote"]'));click(b);ok('3 sets',UI.w.it[0].sets.length===3);
+    click('[data-a="wmore"][data-i="0"]');ok('nicht mehr hinter den drei Punkten',!q('#sheet [data-a="wdelset"]')&&!!q('#sheet .tsheet'));sheet('');
+    const x=UI.w.it[0],L=clone(x.sets);x.sets[2].done=true;x.sets[2].k=77;click('.texf [data-a="wdelset"][data-i="0"]');ok('auch ein geschaffter Satz, mit Rückgängig',x.sets.length===2&&/Satz 3 entfernt/.test(q('#toast').textContent));click('#toast [data-a="undo"]');ok('zurück mit Gewicht und Haken',x.sets.length===3&&x.sets[2].k===77&&x.sets[2].done===true);x.sets=L;
+    x.sets=[{k:10,r:8,done:false,w:1},{k:20,r:8,done:false}];render();ok('ein Arbeitssatz bleibt immer, Aufwärmen zählt nicht',q('.texf [data-a="wdelset"][data-i="0"]').disabled);ACT.wdelset(q('.texf [data-a="wdelset"][data-i="0"]'));ok('auch ohne Umweg',x.sets.length===2);x.sets=L;wPersist();render()}
   ok('persisted locally',!!localStorage.getItem(lsKey()+':wo'));
 });
 await step('info + swap',async()=>{

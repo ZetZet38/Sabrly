@@ -17,6 +17,8 @@
 - Aufwärmen: `tr[].wu:{m?,t:['rad'|'band'|'mob'|'sets']}` – `m` = Minuten von Trainingsstart bis zum ersten abgehakten Arbeitssatz **oder EMOM-Beginn** (`wFs`/`emBegun`, `UI.w.fs`, nur für heute;
   Uhr `#wwu`), `t` = Auswahl. Aufwärmsätze liegen **getrennt** in `x.ws:[{k,r}]` (im Trainingsmodus `sets[].w=1`, Satznummer antippen = Schalter, ⋯ → „Aufwärmsatz davor“ fügt vorn ein) –
   `x.s` enthält nur Arbeitssätze, darum ignorieren Progression, PRs, Tonnen, Wochensätze, `lastFor`/`histFor` sie automatisch. Im Trainingsmodus überall `wDone(s)` (= erledigt und nicht `w`) und `wNo(x,j)` (Arbeitssatz-Index) benutzen.
+- **Satz mehr oder weniger** (Wunsch vom 01.01.2027): Knopf „− Satz +“ (`.stz`, `wdelset`/`waddset`) in der Zeile mit „+ Notiz“, nicht unter ⋯. Weg kommt der letzte Arbeitssatz, einer bleibt immer, mit „Rückgängig“ (samt `W.fs`). `wStill(el,fn)` hält den Knopf beim Neuzeichnen unter dem Finger. Nur beim Komplex steht „Letzte Runde entfernen“ weiter unter ⋯, in der Runden-Zeile ist kein Platz.
+- Unter 375 px Breite steht die Einheit **unter** der Zahl, sonst wird „27,5“ zu „27“ abgeschnitten (Test `rand`).
 - Notiz pro Übung: `x.nq:[Index in NQ]` (Schnellauswahl) + `x.n` (Freitext, ≤ 200); Trainingsmodus: `nq`/`nt`, `UI.wno` = geöffnetes Feld. `noteTxt()`, `wuTxt()` für Anzeige und Claude-Text. Beim nächsten Training „Notiz letztes Mal“ (`ln`). Nur für normale Übungen, nicht für EMOM-Blöcke.
 - RIR: Reihe `.trir` unter jedem abgehakten Satz (`wrir`); beim Abhaken vorbelegt mit dem vorigen Satz derselben Übung, sonst dem letzten Training.
   `suggest()`: RIR 0 → halten; alle ≥ 3 → +2 Wdh./+10 s, alle 4+ am oberen Ende → doppelter Gewichtsschritt. `feelFromRir()` belegt „Wie schwer war's?“

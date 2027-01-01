@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="f8494958f7">
+<meta name="fassung" content="92d8ac9cc5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -884,6 +884,8 @@ html[data-theme="dark"] .kaa-kb{filter:brightness(.82)}
 .tsrow.done label{background:color-mix(in srgb,var(--ok-t) var(--tint),var(--card))}
 .texf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .texf .link{font-size:14px}
+.stz{display:inline-flex;align-items:center;height:38px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:600;color:var(--fg)}
+.stz button{position:relative;width:38px;height:38px;display:grid;place-items:center;color:var(--accent-t);border-radius:50%;transition:transform .15s}.stz button::before{content:'';position:absolute;inset:-4px 0}.stz button:not(:disabled):active{transform:scale(.88)}.stz button:disabled{opacity:.3}.stz .ic{width:17px;height:17px}
 .trctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .tw{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:7px 13px;border-radius:12px;background:var(--fill);overflow:hidden}
 .tw b{font-size:18px;font-weight:600;color:var(--fg)}
@@ -944,7 +946,8 @@ body:has(.trest) .wrap{padding-bottom:70px}
 .tmini{display:inline-flex;align-items:baseline;gap:4px;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px;min-width:0}
 .tmini input{width:54px;min-width:0;background:transparent;border:0;outline:none;font-family:var(--num);font-size:19px;color:var(--fg);padding:8px 0}
 .tmini span{font-size:11.5px;color:var(--muted);white-space:nowrap}
-@media (max-width:374px){.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
+/* schmal: die Einheit steht unter der Zahl, sonst sieht „27,5“ aus wie „27“ */
+@media (max-width:374px){.tsrow label{flex-wrap:wrap;align-content:center;gap:0 3px;padding:0 10px}.tsrow input{flex:1 1 0;width:0;padding:0;line-height:27px}.tsrow label>input+span{flex:0 0 100%;font-size:11px;line-height:12px}.tmini input{width:42px}.between:has(>.row>.tmini){flex-wrap:wrap}.between>.row:has(>.tmini){margin-left:auto}}
 .tmini.wide{display:flex}.tmini.wide input{flex:1;width:auto;font-family:var(--ui);font-size:16px}
 .tsel{width:auto;min-width:88px;min-height:42px;padding:8px 12px}
 .tprow{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
@@ -1242,6 +1245,8 @@ body:not(.paged):has(.eact) .toast{bottom:calc(var(--tabh) + 82px + var(--sab))}
 .eqi{display:flex;align-items:baseline;justify-content:center;gap:9px}
 .eqi input{width:4.2ch;min-width:0;border:0;background:none;outline:none;text-align:right;font-size:62px;font-weight:700;line-height:1;padding:0;color:var(--fg);border-bottom:2px solid var(--line);border-radius:0}.eqi input:focus{border-color:var(--accent-t)}
 .eqi span{font-size:17px;font-weight:600;color:var(--muted);min-width:4.6ch}
+.eqi.stk{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;justify-items:center;gap:0 10px}.eqi.stk input{grid-column:2;grid-row:1;width:min(4ch,100%);text-align:center}.eqi.stk span{grid-column:1/-1;grid-row:2;min-width:0;margin-top:7px;text-align:center}
+.eqb{grid-row:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--accent-t);transition:transform .15s}.eqb:first-child{grid-column:1}.eqb:last-child{grid-column:3}.eqb:active{transform:scale(.92)}.eqb .ic{width:22px;height:22px}
 .eqk .qchips{justify-content:center}
 .eqs{display:flex;gap:6px}.eqs button{flex:1;min-width:0;min-height:42px;border-radius:12px;background:var(--fill);font-size:19px;font-weight:600;color:var(--fg)}.eqs button.on{background:color-mix(in srgb,var(--accent-t) 18%,transparent);color:var(--accent-t)}
 .evs{display:flex;flex-direction:column;gap:10px}.evs .link{align-self:center}
@@ -1308,8 +1313,8 @@ html[data-tone="petrol"] body:not(.paged) .blatt{padding-top:19px}
 .kn1{position:relative;display:block;flex:none;height:14px;margin:2px 2px 0;border-radius:4.5px;background:color-mix(in srgb,var(--kf) 26%,var(--bg));font-size:10.3px;line-height:14px;font-weight:650;letter-spacing:-.025em;color:var(--fg);text-align:left;white-space:nowrap}
 .kn1 i{position:absolute;z-index:2;left:0;top:0;width:calc(var(--n,1)*100% + (var(--n,1) - 1)*4px);padding-left:3px;overflow:hidden;font-style:normal;pointer-events:none}
 .kn1.ka{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kn1.ke{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.kn1.ktr{--kf:var(--c-r)}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
-html[data-theme="dark"] .kn1:not(.kau,.kmehr){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
+.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
+html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
 /* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
 .kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
 .kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
@@ -2157,7 +2162,7 @@ function eCsv(){const n=x=>x===null?'':String(Math.round(x*100)/100).replace('.'
 /* ---------- Kalender: Schichtplan, Urlaub, Termine (Daten und Rechnen) ----------
    Eigenes Dokument „kal“, state bleibt unberührt:
      {on, l, a:{Kennung:{n,k,c,v,b}}, o:[Reihenfolge], p:[{ab,m,n}], d:{Tag:{s?,u?}}, e:{Kennung:{n,d,z?,v?,b?,r?,w?,c}}, k:[{i,n,c,v?,b?}]}
-   l = Bundesland für Feiertage ('' = keine)
+   l = Bundesland für Feiertage ('' = nur die bundesweiten, '-' = keine)
    a = Schichten: Name, Kürzel, Farbe, von, bis · p = Schichtplan: m ist ein Durchlauf des Musters und beginnt am Tag ab, danach von vorn.
      Es gilt immer nur ein Plan: Ein neuer ersetzt den alten ganz. Mehrere Abschnitte gibt es nur, wenn jemand „Ab einem Tag“ wechselt, dann bleibt der alte bis dahin. m leer = ab da kein festes Muster.
    d = nur Abweichungen vom Plan: s = Schicht an diesem Tag ('' = frei), u = 'u' Urlaub, 'k' krank
@@ -2194,7 +2199,7 @@ const normArt=a=>({n:String(a.n||'Schicht').trim().slice(0,20)||'Schicht',k:Stri
 function normEv(e){if(!e||typeof e!=='object'||!kDat(e.d))return null;const n=String(e.n||'').trim().slice(0,80);if(!n)return null;const o={n,d:e.d,c:KCOLS.includes(e.c)?e.c:'t'};
   if(kDat(e.z)&&e.z>e.d)o.z=e.z;if(validTime(e.v)){o.v=e.v;if(validTime(e.b))o.b=e.b}if(['w','m','j'].includes(e.r))o.r=e.r;if(e.w!=null&&Number.isFinite(+e.w))o.w=Math.max(0,Math.min(20160,Math.round(+e.w)));return o}
 function normKw(x){if(!x||typeof x!=='object'||!kId(x.i))return null;const n=String(x.n||'').trim().slice(0,40);if(!n)return null;const o={i:x.i,n,c:KCOLS.includes(x.c)?x.c:'t'};if(validTime(x.v)){o.v=x.v;if(validTime(x.b))o.b=x.b}return o}
-function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]?r.l:'';
+function normKal(r){r=clone(r)||{};const o=kalLeer(),ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};o.on=r.on?1:0;o.l=LAND[r.l]||r.l==='-'?r.l:'';
   for(const [k,v] of Object.entries(ob(r.a)).sort((a,b)=>a[0]<b[0]?-1:1).slice(0,20))if(kId(k)&&v&&typeof v==='object')o.a[k]=normArt(v);
   o.o=[...new Set([...(Array.isArray(r.o)?r.o:[]).filter(k=>o.a[k]),...Object.keys(o.a)])];
   o.p=(Array.isArray(r.p)?r.p:[]).filter(p=>p&&kDat(p.ab)&&Array.isArray(p.m)).map(p=>({ab:p.ab,m:p.m.slice(0,366).map(x=>o.a[x]?x:''),n:String(p.n||'').slice(0,60)})).sort((a,b)=>a.ab<b.ab?-1:1);
@@ -2210,12 +2215,14 @@ const kDa=()=>!gleich(KAL,kalLeer()); // etwas eingetragen
 /* --- Feiertage --- */
 const LAND={BW:'Baden-Württemberg',BY:'Bayern',BE:'Berlin',BB:'Brandenburg',HB:'Bremen',HH:'Hamburg',HE:'Hessen',MV:'Mecklenburg-Vorpommern',NI:'Niedersachsen',NW:'Nordrhein-Westfalen',RP:'Rheinland-Pfalz',SL:'Saarland',SN:'Sachsen',ST:'Sachsen-Anhalt',SH:'Schleswig-Holstein',TH:'Thüringen'};
 const FTAGE={};
-function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||L.includes(l))F[y+'-'+t]=n};
-  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||L.includes(l))F[addDays(o,n)]=t};
+function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,n,L)=>{if(!L||l&&L.includes(l))F[y+'-'+t]=n};
+  const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,q=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*q)/451),z=h+q-7*m+114,o=`${y}-${pad(Math.floor(z/31))}-${pad(z%31+1)}`,O=(n,t,L)=>{if(!L||l&&L.includes(l))F[addDays(o,n)]=t};
   j('01-01','Neujahr');j('01-06','Heilige Drei Könige','BW BY ST');j('03-08','Frauentag','BE MV');O(-2,'Karfreitag');O(1,'Ostermontag');j('05-01','Tag der Arbeit');O(39,'Christi Himmelfahrt');O(50,'Pfingstmontag');O(60,'Fronleichnam','BW BY HE NW RP SL');
   j('08-15','Mariä Himmelfahrt','SL');j('09-20','Weltkindertag','TH');j('10-03','Tag der Deutschen Einheit');j('10-31','Reformationstag','BB HB HH MV NI SH SN ST TH');j('11-01','Allerheiligen','BW BY NW RP SL');if(l==='SN')F[addDays(`${y}-11-22`,-((wd(`${y}-11-22`)+5)%7))]='Buß- und Bettag';
   j('12-25','1. Weihnachtstag');j('12-26','2. Weihnachtstag');return FTAGE[k]=F}
-const feiertag=d=>KAL.l?feiertage(+d.slice(0,4),KAL.l)[d]||'':'';
+const feiertag=d=>KAL.l==='-'?'':feiertage(+d.slice(0,4),KAL.l)[d]||'';
+// Im Monat ist je Tag wenig Platz
+const FKURZ={'Heilige Drei Könige':'3 Könige','Ostermontag':'Ostern','Tag der Arbeit':'1. Mai','Christi Himmelfahrt':'Himmelf.','Pfingstmontag':'Pfingsten','Fronleichnam':'Fronleich.','Mariä Himmelfahrt':'Mariä H.','Weltkindertag':'Kindertag','Tag der Deutschen Einheit':'Einheit','Allerheiligen':'Allerheil.','Reformationstag':'Reform.','Buß- und Bettag':'Bußtag','1. Weihnachtstag':'Weihn.','2. Weihnachtstag':'Weihn.'};
 
 /* --- rechnen --- */
 const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;
@@ -3452,7 +3459,7 @@ function exCard(x,i,cur,ed,ss){const D=EXD(x.e),R=D.t==='time'?'s':'Wdh.',ssLast
     <label><input inputmode="numeric" value="${esc(s.r??'')}" placeholder="0" data-ws="r" data-i="${i}" data-j="${j}" aria-label="${R} ${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)}" enterkeyhint="done"><span>${R}${D.sd?' / Seite':''}</span></label>
     <button type="button" class="ck" data-a="wset" data-i="${i}" data-j="${j}" aria-label="${s.w?'Aufwärmsatz':'Satz '+(wNo(x,j)+1)} erledigt" aria-pressed="${!!s.done}">${CHECK}</button></div>${s.done&&!s.w?`<div class="trir" role="group" aria-label="Reserve Satz ${wNo(x,j)+1}"><span>Reserve</span>${[0,1,2,3,4].map(v=>`<button type="button" class="${s.q===v?'on':''}" data-a="wrir" data-i="${i}" data-j="${j}" data-v="${v}" aria-pressed="${s.q===v}" aria-label="${v>=4?'4 oder mehr':v} Wiederholungen übrig">${v>=4?'4+':v}</button>`).join('')}</div>`:''}`).join('')}</div>
     ${notePanel(x,i)}
-    <div class="texf"><span class="row" style="gap:20px"><button type="button" class="link" data-a="waddset" data-i="${i}">+ Satz</button>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
+    <div class="texf"><span class="row" style="gap:16px"><span class="stz" role="group" aria-label="Sätze"><button type="button" data-a="wdelset" data-i="${i}" aria-label="Letzten Satz entfernen"${x.sets.filter(s=>!s.w).length>1?'':' disabled'}>${ICO.minus}</button>Satz<button type="button" data-a="waddset" data-i="${i}" aria-label="Satz hinzufügen">${ICO.plus}</button></span>${!noteTxt(x.nq,x.nt)&&UI.wno!==i?`<button type="button" class="link" data-a="wnote" data-i="${i}">+ Notiz</button>`:''}</span>${ed||!ssLast?'':`<span class="trctl">${ss?'Pause je Runde':'Pause'} ${twheel(x.rest,`data-tw="rest" data-i="${i}"`)}</span>`}</div></div>`;
   return h}
 function emomCard(x,i,cur,ed){if(x.kx)return kxKarte(x,i,cur,ed);const done=x.ok.filter(Boolean).length,fin=x.r>=x.n,its=x.its,ci=its.length?its[Math.min(x.r,x.n-1)%its.length]:null;
   const left=x.run?Math.max(0,Math.ceil((x.end-NOW())/1000)):(x.left??x.v),names=its.map(t=>EXD(t.e).n).join(' / ');
@@ -3921,6 +3928,8 @@ el.addEventListener('touchend',los);el.addEventListener('touchcancel',los)}
 /* ---------- Training: Aktionen ---------- */
 Object.assign(PAGES,{work:pWork,wdone:pWDone,wsum:pWSum,exl:pExl,exd:pExd,pick:pPick,cex:pCex,days:pDays,dayed:pDayEd,blk:pBlk,plan:pPlan,tset:pTSet,run:pRun,runs:pRuns,thist:pTHist});
 const curW=el=>UI.w&&UI.w.it[+el.dataset.i];
+// Neu zeichnen, ohne dass der angetippte Knopf unter dem Finger wegrutscht (ein Satz mehr oder weniger verschiebt alles darunter)
+function wStill(el,fn){const s=`.wrap [data-a="${el.dataset.a}"][data-i="${el.dataset.i}"]`,y=el.getBoundingClientRect().top;fn();const n=document.querySelector(s);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y)}
 Object.assign(ACT,{
   shclose:(el,e)=>{if(!e||e.target===el)sheetZu()},
   tsetup:el=>{const tp=TPLS.find(x=>x.id===el.dataset.v);if(!tp)return;const old=S.training;S.training=normTraining({...(old||{}),days:tplDays(tp),weeks:old?old.weeks:{}});touch('state');UI.page=null;UI.stack=[];render('enter');window.scrollTo(0,0);
@@ -3983,8 +3992,10 @@ Object.assign(ACT,{
   wwu:el=>{const W=UI.w;if(!W)return;const t=W.wt||(W.wt=[]),k=el.dataset.k,i=t.indexOf(k);if(i>=0)t.splice(i,1);else t.push(k);wPersist();render()},
   wnote:el=>{const i=+el.dataset.i;UI.wno=UI.wno===i?null:i;render();if(UI.wno===i){const f=document.querySelector('[data-wn]');noteFit(f);if(f&&!noteTxt(UI.w.it[i].nq,UI.w.it[i].nt))try{f.focus({preventScroll:true})}catch(e){}}},
   wnq:el=>{const x=curW(el);if(!x)return;const k=+el.dataset.k,q=x.nq||(x.nq=[]),j=q.indexOf(k);if(j>=0)q.splice(j,1);else q.push(k);q.sort((a,b)=>a-b);wPersist();render()},
-  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();render()},
-  wdelset:el=>{const x=curW(el);if(!x||x.sets.length<2)return;x.sets.pop();sheet('');wPersist();render()},
+  waddset:el=>{const x=curW(el);if(!x)return;const l=x.sets[x.sets.length-1];x.sets.push({k:l?l.k:null,r:l?l.r:x.lo,done:false});wPersist();wStill(el,render)},
+  // weg kommt der letzte Arbeitssatz, einer bleibt immer
+  wdelset:el=>{const W=UI.w,x=curW(el),n=x?x.sets.filter(s=>!s.w).length:0;if(n<2)return;const j=x.sets.map(s=>!s.w).lastIndexOf(true),fs=W.fs,[s]=x.sets.splice(j,1);wFs(W);wPersist();wStill(el,render);
+    toast(`Satz ${n} entfernt`,()=>{if(UI.w!==W||!W.it.includes(x))return;x.sets.splice(Math.min(j,x.sets.length),0,s);W.fs=fs;wPersist();render()})},
   restp:()=>{if(UI.rest){UI.rest.end+=10000;UI.rest.total+=10}wPersist();restbar()},
   restm:()=>{if(UI.rest)UI.rest.end-=10000;wPersist();restbar()},
   restskip:()=>{UI.rest=null;wPersist();restbar()},
@@ -3999,7 +4010,6 @@ Object.assign(ACT,{
     sheet(`<h3>${esc(ex?EXD(x.e).n:x.kx?x.kx.n:'EMOM')}</h3>
       ${x.kx?`<button type="button" class="opt" data-a="kxd" data-id="${esc(x.kx.id)}"><span class="tx"><b>Verlauf</b><small>Gewicht und Runden der letzten Einheiten</small></span>${ICO.right}</button>${x.n>1&&!x.ok[x.n-1]?`<button type="button" class="opt" data-a="kxminus" data-i="${i}"><span class="tx"><b>Letzte Runde entfernen</b></span>${ICO.minus}</button>`:''}`:''}
       ${ex?`<button type="button" class="opt" data-a="waddwu" data-i="${i}"><span class="tx"><b>Aufwärmsatz davor</b><small>Zählt nicht zu deinen Arbeitssätzen</small></span>${ICO.plus}</button>`:''}
-      ${ex&&x.sets.length>1?`<button type="button" class="opt" data-a="wdelset" data-i="${i}"><span class="tx"><b>Letzten Satz entfernen</b></span>${ICO.minus}</button>`:''}
       ${r?`<button type="button" class="opt" data-a="wssoff" data-i="${i}"><span class="tx"><b>Supersatz trennen</b><small>${esc(r.map(j=>EXD(W.it[j].e).n).join(' + '))} wieder einzeln, jede mit eigener Pause</small></span>${ICO.right}</button>`:''}
       ${C.length?`<span class="label">Als Supersatz verbinden mit</span>${C.map(({y,j})=>`<button type="button" class="opt" data-a="wsson" data-i="${i}" data-j="${j}"><span class="tx"><b>${esc(EXD(y.e).n)}</b><small>${Math.abs(j-i)===1?(j>i?'nächste Übung':'vorige Übung'):'wird direkt daneben gestellt'}</small></span>${ICO.right}</button>`).join('')}`:''}
       ${(r||C.length)&&inPlan?`<div class="row between"><span>Auch im Trainingstag speichern</span><button type="button" class="switch" data-a="ssperm" role="switch" aria-checked="false" aria-label="Auch im Trainingstag speichern"></button></div>`:''}
@@ -5195,7 +5205,7 @@ function eMenge(id,f,ctx,o){const la=f.la,topf=f.src==='rez',p={t:'emenge',id,f,
   else if(f.u==='x')p.q='1';else if(f.st.length){const s=f.st.find(x=>/normal|mittel|Portion|Stück/.test(x[0]))||f.st[0];p.s=s[0];p.q='1'}else p.q='100';
   return {...p,...o}}
 const eMengeE=P=>{const q=eNum(P.q);return q>0&&!P.wahl?eEintrag(P.f,P.id,q,P.s):null};
-const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4],eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
+const EQ=[50,100,150,200,250,300],EQS=[1,2,3,4,5,6],eZaehl=P=>P.s!=='Topf'&&(!!P.s||P.f.u==='x'),eU=P=>P.f.u==='x'?(P.f.src==='rez'?'':'Portionen'):P.f.u;
 // Ein Lebensmittel in mehreren Fassungen: roh und gekocht wiegen verschieden viel, bei allem anderen ist es einfach eine Sorte. [Frage, Überschrift, Hinweis]
 const eZart=zs=>zs.some(z=>/(^|, )(roh|trocken)$/.test(z.l))?['Roh gewogen oder schon zubereitet?','Gewogen','Beim Kochen und Braten ändert sich das Gewicht. Wähle, was auf deiner Waage lag.']:zs.every(z=>/^(gekocht|gebraten|gegrillt|gebacken|gedünstet|frittiert|Ofen|Backofen|Dose)\b/.test(z.l))?['Wie war es zubereitet?','Zubereitet','Wähle oben aus, wie es zubereitet war.']:['Welche Sorte war es?','Sorte','Wähle oben die Sorte aus.'];
 // Fassungen auf der Mengenseite: zuerst nur die üblichen (und die gewählte), der Rest hinter „Alle Sorten“
@@ -5207,7 +5217,7 @@ function pEMenge(){const P=UI.page,f=P.f,x=EDB&&P.id?EDB.byId[P.id]:null,zs=eZst
   return `${topbar(P.eid?'Ändern':P.ziel?'Zutat':'Menge',`<button type="button" class="txtbtn pri" data-a="esave">Sichern</button>`)}
   <div class="ehd"><div><h2>${esc(zs?x.it.n:f.n)}</h2><span class="muted">${esc([f.br,P.wahl?(zs.length<4?eFasK(zs,f.u):''):f.src==='rez'&&!f.w?'':eJe(f.v,f.u)].filter(Boolean).join(' · '))}</span></div>${P.id?`<button type="button" class="stern${(eFood(P.id)||f).fav?' on':''}" data-a="efav" aria-label="Favorit" aria-pressed="${!!(eFood(P.id)||f).fav}">${ICO.star}</button>`:''}</div>
   ${zs?`<div class="fgroup"><div class="eszk"><span class="label">${eZart(zs)[P.wahl?0:1]}</span>${zs.length<x.it.zs.length?`<button type="button" class="link" data-a="ezalle">Alle ${x.it.zs.length} zeigen</button>`:''}</div><div class="${zs.length<4&&zs.map(z=>z.l).join('').length<32?'seg':'qchips esort'}">${zs.map(z=>`<button type="button" class="${z.id===P.id&&!P.wahl?'on':''}" data-a="ezust" data-id="${esc(z.id)}" aria-pressed="${z.id===P.id&&!P.wahl}">${esc(z.l||'normal')}</button>`).join('')}</div></div>`:''}
-  <div class="card glass eqk"><div class="eqi"><input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)}</span></div>
+  <div class="card glass eqk"><div class="eqi${eZaehl(P)?' stk':''}">${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="-1" aria-label="Eins weniger">${ICO.minus}</button>`:''}<input class="num" id="em-q" data-emq="1" value="${esc(P.q)}" inputmode="decimal" aria-label="Menge" autocomplete="off" maxlength="7" enterkeyhint="done"><span>${P.s==='Topf'?'vom Topf':P.s?esc(P.s):eU(P)||'Portionen'}</span>${eZaehl(P)?`<button type="button" class="eqb" data-a="eqpm" data-v="1" aria-label="Eins mehr">${ICO.plus}</button>`:''}</div>
     ${U.length>1?`<div class="qchips">${U.map(([s,n])=>`<button type="button" class="${P.s===s?'on':''}" data-a="eeinh" data-s="${esc(s)}" aria-pressed="${P.s===s}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="eqs">${qs.map(([q,n])=>`<button type="button" class="num${cur!==null&&Math.abs(cur-q)<.004?' on':''}" data-a="eq" data-q="${q}">${n}</button>`).join('')}</div></div>
   <div class="card glass evs"><div id="em-v" aria-live="polite">${eVorschau(P)}</div><button type="button" class="link quiet" data-a="emehrw">${P.mehr?'Weniger':'Alle Werte'}${P.mehr?ICO.up:ICO.down}</button></div>
@@ -5355,7 +5365,9 @@ Object.assign(ACT,{
   edel:el=>{const {d,id}=el.dataset;if(eDoppelt('d'+id))return;const x=eDay(d)?.e[id];if(!x||x.x)return;const alt=eWeg([{d,id}]);if(UI.page){UI.page=null;UI.stack=[];render('enter')}else render();toast(`${x.n} gelöscht`,()=>eZurueck(alt))},
   efertig:()=>{const d=eTag(),D=eDayEnsure(d);D.ok=(eFertig(d)?-1:1)*eNow();touch(ekey(d));render()},
   eq:el=>{const P=UI.page;P.q=fIn(+el.dataset.q);render()},
-  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);P.s=s;P.q=s==='Topf'?'0,25':s?'1':E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
+  // Stück für Stück, ohne Obergrenze; unter einem ganzen liegt das halbe
+  eqpm:el=>{const P=UI.page,q=eNum(P.q)||0;P.q=fIn(+el.dataset.v>0?(q<1?1:Math.min(q+1,999)):q>1?Math.max(q-1,.5):.5);render()},
+  eeinh:el=>{const P=UI.page,s=el.dataset.s;if(P.s===s)return;const E=eMengeE(P);const stk=eZaehl(P)&&eNum(P.q)>0;P.s=s;P.q=s==='Topf'?'0,25':s?(stk?P.q:'1'):E&&E.u!=='x'?fIn(Math.round(E.q)):'100';render()},
   ezust:el=>{const P=UI.page,f=eAny(el.dataset.id);if(!f)return;P.id=el.dataset.id;P.f=f;P.wahl=false;if(P.s&&!eTeilG(f,P.s)){P.s='';P.q='100'}render()},
   emehrw:()=>{UI.page.mehr=!UI.page.mehr;render()},
   efav:()=>{const P=UI.page,f=eAny(P.id)||P.f,an=!f.fav;eKeep(P.id,{...f,fav:an?1:0});if(!P.eid&&!P.rz)P.f=eFood(P.id);render();toast(an?'Zu den Favoriten':'Kein Favorit mehr')},
@@ -5459,9 +5471,9 @@ function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
 function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
-  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i);return d.slice(0,7)===M?kEintraege(d):[]})));
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
   return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(Boolean).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
 function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
   return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
   ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
@@ -5604,7 +5616,7 @@ function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
   ${on?`${kPlanSek()}
-  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1"><option value="">Keine</option>${Object.entries(LAND).map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
@@ -5670,7 +5682,7 @@ Object.assign(ACT,{
     const alt=clone(KAL);delete KAL.a[id];KAL=normKal(KAL);kSichern();fenZu();render();toast('Schicht gelöscht',kZurueck(alt))}});
 for(const a of ['kpset','kpback','kdset','kevsave','khsave','kpsave','kzsave','kartsave','kevdel','kkw'])HAPTIC.add(a);
 // Eingaben, die gleich etwas zeigen (ohne neu zu zeichnen, sonst schließt sich das Rad auf dem iPhone)
-function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
+function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||el.value==='-'?el.value:'';if(fertig){kSichern();render()}return true}if(!P)return false;
   if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
   if(el.dataset.kt){const k=el.dataset.kt,v=el.value,zeig=(i,x)=>{const e=$(i);if(e&&e.value!==x)e.value=x};if(k==='d'&&kDat(v)){ // Ende wandert mit
       const n=kDat(P.d)&&kDat(P.z)?Math.max(0,kNr(P.z)-kNr(P.d)):0;P.z=addDays(v,n);zeig('#k-z',P.z)}
@@ -5682,7 +5694,7 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]?e
 /* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
 function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
-  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${E.length===1||!E.length?'Termin':'Termine'}</h2>${f?`<span class="pill">${f}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f:E.length===1?'Termin':'Termine'}</h2>${f?`<span class="pill">${E.length?f:'Feiertag'}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
 /* ---------- Wasser ----------
    Gehört zur Ernährung: ein Glas auf Heute und eine schmale Zeile auf der Essen-Seite. Plus = ein Glas, langer Druck oder Tipp auf die Zeile = Fenster mit anderen Mengen.
