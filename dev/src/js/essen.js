@@ -311,7 +311,7 @@ Object.assign(ACT,{
   emehrw:()=>{UI.page.mehr=!UI.page.mehr;render()},
   efav:()=>{const P=UI.page,f=eAny(P.id)||P.f,an=!f.fav;eKeep(P.id,{...f,fav:an?1:0});if(!P.eid&&!P.rz)P.f=eFood(P.id);render();toast(an?'Zu den Favoriten':'Kein Favorit mehr')},
   esave:()=>eSichern(),
-  efood:el=>{const id=el.dataset.id,f=eAny(id);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
+  efood:el=>{const id=el.dataset.id,P=UI.page,f=eAny(id)||(P&&P.t==='emenge'&&P.id===id&&P.f);if(f)go(eFormAus(id,f,{...eCtx(UI.page),liste:!!el.dataset.liste}))},
   efneu:el=>{const P=UI.page,p=eForm({code:el.dataset.c||'',n:P&&P.t==='ein'?P.q.trim():''},{...eCtx(P||{}),liste:!!el.dataset.liste});if(P&&P.t==='esuch')ersetze(p);else go(p)},
   efu:el=>{UI.page.u=el.dataset.u;render()},efen:el=>{const P=UI.page,x=eNum(P.v[0]);if(P.en===el.dataset.v)return;const nur=P.en==='kcal'&&eCheck(eFormV(P),P.u).includes('kj');P.en=el.dataset.v;if(x!==null&&!nur)P.v[0]=String(Math.round(P.en==='kj'?x*KJ:x/KJ));render()},
   efsave:()=>eFSichern(),
@@ -340,7 +340,7 @@ function eVorladen(){setTimeout(()=>{if(!ernOn())return;edbLoad().catch(()=>{});
 
 /* --- Eingaben (aufgerufen aus bedienung.js) --- */
 function eInput(el,commit){const P=UI.page,D=el.dataset;if(!P)return false;
-  if(D.eq){P.q=el.value;eListeNeu(P);return true}
+  if(D.eq){if(commit&&P.q===el.value)return true;P.q=el.value;eListeNeu(P);return true} // beim Verlassen nicht neu zeichnen, sonst geht der Tipp auf einen Treffer verloren
   if(D.emq){P.q=el.value;const v=$('#em-v');if(v)v.innerHTML=eVorschau(P);document.querySelectorAll('.eqs button').forEach(b=>b.classList.toggle('on',Math.abs((eNum(P.q)||0)-b.dataset.q)<.004));return true}
   if(D.efv){P.v[+D.efv]=el.value;const w=$('#ef-w');if(w)w.innerHTML=eFormW(P);return true}
   if(D.efp){P[D.efp]=el.value;return true}

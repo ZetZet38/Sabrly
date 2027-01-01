@@ -28,10 +28,12 @@ async function wTok(){if(WT&&WT.uid===WID.u&&WT.exp>Date.now())return WT;const j
 const wTeile=x=>x.freq==='daily'&&x.labels.length>0;
 // Wert eines Habits in der Form, die zu ihm passt: Teile als Liste, sonst eine Zahl. Nach dem Umstellen steht an früheren Tagen noch die andere
 const wWert=(x,r)=>wTeile(x)===Array.isArray(r)?r:Array.isArray(r)?r.length:isPrayerH(x)?[]:x.labels.map((_,i)=>i).slice(0,+r||0);
+// Die Widgets kennen nur das heutige Ziel: Werte aus der Zeit eines anderen kommen umgerechnet an, damit Geschafftes geschafft bleibt
+const wAlt=(x,d,v)=>{const T=tgt(x),z=x.freq==='daily'&&hzu(x,d);if(!z||Array.isArray(v)&&!isDone(x,d))return v;return Array.isArray(v)?x.labels.map((_,i)=>i):isDone(x,d)?T:Math.min(T-1,Math.round(frac(x,d)*T))};
 function wAuszug(){const t=today(),P=PS(),ws=weekStart(t),px=P.on?prayerHabit():null,von=[t.slice(0,8)+'01',addDays(t,-8),addDays(ws,-7)].sort()[0],c=k=>(/--c-(\w)/.exec(k)||[])[1]||'g';
   const o={v:1,ds:S.settings.dayStart||0,h:S.habits.filter(x=>!x.archived).slice(0,40).map(x=>({i:x.id,n:x.name.slice(0,40),e:x.emoji,c:c(hcol(x)),w:x.freq==='weekly'?x.target:0,g:tgt(x),l:wTeile(x)?x.labels.map(l=>String(l).slice(0,20)):undefined,d:x.days.length<7?x.days:undefined,s:x.created})),d:{},t:[],w:{},q:{}};
   for(let d=von;d<=kalTag();d=addDays(d,1)){const e=dayGet(d); // bis zum Kalendertag: Fajr vor dem Tagesbeginn gehört dazu
-    if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=wWert(x,hraw(x,d));if(Object.keys(h).length)D.h=h;
+    if(!e)continue;const D={},h={};for(const x of S.habits)if(!x.archived&&hraw(x,d)!==undefined)h[x.id]=wAlt(x,d,wWert(x,hraw(x,d)));if(Object.keys(h).length)D.h=h;
     if(d>=addDays(t,-8)){if(e.pt&&Object.keys(e.pt).length)D.pt=e.pt;if(e.pm&&Object.keys(e.pm).length)D.pm=e.pm}
     const k=sessOf(d).length,l=runsOf(d).length;if(k||l)D.tr=[k,l];if(Object.keys(D).length)o.d[d]=D}
   if(px&&P.since){const z={};for(let i=-8;i<=40;i++){const d=addDays(t,i),e=dayGet(d),s=(i<=0&&e&&e.pz)||timesFor(d)?.s;if(s&&pzParse(s))z[d]=s}
@@ -68,7 +70,7 @@ function wNimm(o){const t=today(),alt=wEinAb(),keys=new Set(),tage=(x,bis=t)=>kD
       keys.add(mkey(d))}
     else if(m=/^h_(\d{4}-\d\d-\d\d)_([^#]+)(?:#(\d+))?$/.exec(k)){const d=m[1],x=H(m[2]);if(!x||x.archived||!tage(d)||d<x.created||(isPrayerH(x)&&pzFor(d)))continue;const r=hraw(x,d);let neu;
       if(wTeile(x)){const i=+m[3],on=labelsOf(r);if(m[3]===undefined||i>=x.labels.length||on.includes(i)===!!a.v)continue;neu=a.v?[...on,i].sort((p,q)=>p-q):on.filter(q=>q!==i)}
-      else{const v=Math.min(tgt(x),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
+      else{const v=Math.min(tgt(x,d),Math.max(0,Math.round(+a.v)||0)),b=Math.round(+a.b)||0,ist=hv(x,d);if(m[3]!==undefined||v===ist||(v>b&&ist>=v)||(v<b&&ist!==b))continue;neu=v}
       if(!a.v&&d<addDays(t,-14))continue; // zurücknehmen geht im Widget nur kurz, Älteres bleibt
       const e=dayEnsure(d);if(!e.h||typeof e.h!=='object')e.h={};if(!neu||(Array.isArray(neu)&&!neu.length))delete e.h[x.id];else e.h[x.id]=neu;keys.add(mkey(d))}
     else if(m=/^g_(\d{4}-\d\d-\d\d)_([a-z0-9]{4,16})$/.exec(k)){const d=m[1],id='g'+m[2];if(!ernOn()||!tage(d))continue;const da=eDay(d)?.w?.[id]; // Wasser: die Kennung zählt nur einmal

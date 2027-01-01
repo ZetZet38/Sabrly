@@ -54,9 +54,13 @@ async function get(url, json) {
 }
 const regList = (type, country, state) =>
   get(`${BASE}/home/GetRegList?ChangeType=${type}&CountryId=${country}${state ? '&StateId=' + state : ''}&Culture=de-DE`, true);
-const title = s => String(s || '').toLowerCase().replace(/(^|[\s\-/.(])\p{L}/gu, m => m.toUpperCase());
+const title = s => String(s || '').toLowerCase().replace(/\u0307/g, '') // „İ“ wird klein zu i mit Punkt darüber
+  .replace(/(^|[\s\-/.(])\p{L}/gu, m => m.toUpperCase());
 const norm = s => String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Auf Türkisch heißen sie „İSTANBUL“ und „İZMİR“: ohne Zusatzzeichen vergleichen
+export const gesucht = (liste, raw) => liste.find(c => norm(c) === norm(raw));
 
 export function parseTimes(htmlText) {
   const out = {};
@@ -113,9 +117,9 @@ async function main() {
       await sleep(200);
       const cl = await regList('state', c.id, s.SehirID);
       let list = ((cl && cl.StateRegionList) || []).map(x => ({ id: Number(x.IlceID), raw: String(x.IlceAdi || '').toUpperCase() }));
-      if (c.cities) list = list.filter(x => c.cities.includes(x.raw));
+      if (c.cities) list = list.filter(x => gesucht(c.cities, x.raw));
       const cities = list.map(x => {
-        const co = c.cities ? EXTRA_COORDS[x.raw] || null : KORR[x.id] || coordsFor(geo, title(s.SehirAdi), x.raw);
+        const co = c.cities ? EXTRA_COORDS[gesucht(c.cities, x.raw)] || null : KORR[x.id] || coordsFor(geo, title(s.SehirAdi), x.raw);
         if (!co) noCoords++;
         return co ? [x.id, title(x.raw), co[0], co[1]] : [x.id, title(x.raw)];
       }).sort((a, b) => a[1].localeCompare(b[1], 'de'));

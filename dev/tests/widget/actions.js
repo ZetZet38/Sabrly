@@ -334,6 +334,7 @@ module.exports = async ({ run, ok, makeEnv, runScript, code, state, logs, tv, T,
       const n = N(ns, T); ok('nudge comes on day ' + (miss + 1) + ' of missing', !!n && n.at === at(20, 0), JSON.stringify(n));
       ok('nudge text after ' + miss + ' missed days', n && n.title === (miss === 0 ? 'Heute noch offen' : miss === 1 ? 'Lesen nicht zweimal auslassen' : 'Lesen fehlt seit ' + miss + ' Tagen'), n && n.title);
     });
+    await NN('nudge new goal', { store: makeStore((s, l) => { clean(s, l, 0); s.habits[0].target = 5; s.settings.hz = { 'h-lesen': { [T]: { f: 'daily', t: 1 } } }; }) }, ns => ok('ein höheres Ziel gilt ab heute, die Tage davor fehlen nicht', N(ns, T).title === 'Heute noch offen' && N(ns, ad(1)).title === 'Lesen nicht zweimal auslassen', N(ns, T).title));
     await NN('nudge horizon', { store: makeStore((s, l) => clean(s, l, 2)) }, (ns, st) => {
       ok('nudges go on for three weeks without a new run', [0, 1, 2, 3, 4, 5, 6, 9, 14, 21].every(n => N(ns, ad(n)) && N(ns, ad(n)).at === at(20, 0, n)), ns.map(n => n.id).join(' '));
       ok('nudge counts on by itself', N(ns, ad(3)).title === 'Lesen fehlt seit 5 Tagen' && N(ns, ad(21)).title === 'Lesen fehlt seit 23 Tagen', N(ns, ad(3)).title);

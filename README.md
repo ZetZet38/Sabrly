@@ -27,6 +27,7 @@ Einstellungen öffnet der runde Knopf oben links auf Heute.
 - **Profilbild:** Einstellungen → großen Kreis antippen, Foto wählen, Ausschnitt schieben (zwei Finger vergrößern), „Sichern“. Nochmal antippen: neues Foto oder entfernen. Es liegt in deinem Konto und erscheint auf all deinen Geräten.
 - **Liegen geblieben:** Wird ein Habit ausgelassen, steht es direkt auf seiner Karte („gestern ausgelassen“, „seit 4 Tagen offen“). Es zählt weiter, bis er wieder
   abgehakt ist. Wochen-Habits erscheinen, sobald das Wochenziel knapp wird.
+- **Neues Ziel:** Änderst du bei einem Habit das Ziel oder die Tage, gilt das ab heute. Deine Serie und alles davor bleiben, wie sie waren.
 - **Gebet abhaken:** Kreis antippen. Ein abgehaktes Gebet geht durch Antippen nicht mehr verloren: Es öffnet sich ein Blatt mit Uhrzeit, Wertung, „Uhrzeit oder Moschee ändern“
   und „Haken entfernen“. „Rückgängig“ stellt die ursprüngliche Uhrzeit wieder her.
 - **Aufgaben:** Text eintippen, Enter. Heute, Morgen, Wichtig und ein Datum lassen sich vorher antippen. Die Kacheln Hoch, Normal, Niedrig filtern die Liste.

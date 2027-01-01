@@ -14,7 +14,7 @@ uhr('2026-12-23T12:30');S.habits[0].created='2026-12-01';S.settings.prayer={...P
 
 await step('Symbol',async()=>{seite();ok('steht bei den Gebeten',!!q('#pray [data-a="kaaba"]')&&q('#pray [data-a="kaaba"]').getAttribute('aria-label')==='Kaaba-Kompass');
   S.settings.prayer.on=false;render();ok('Gebet aus: kein Symbol',!q('[data-a="kaaba"]'));seite('kaaba');ok('und keine Seite',!q('#kaa')&&!UI.page);S.settings.prayer.on=true;
-  const h=S.habits[0].id;S.settings.prayer.habit='weg';render();ok('kein Gebets-Habit: kein Symbol',!q('[data-a="kaaba"]'));S.settings.prayer.habit=h;seite();
+  const l=S.habits[0].labels;S.habits[0].labels=[];render();ok('kein Gebets-Habit: kein Symbol',!q('[data-a="kaaba"]'));S.habits[0].labels=l;seite();
   const r=q('.pray-h .kn').getBoundingClientRect(),b=getComputedStyle(q('.pray-h .kn'),'::before');ok('Tippfläche groß genug',r.width-2*parseFloat(b.left)>=40,[r.width,b.left])});
 
 await step('Erlaubnis',async()=>{click('[data-a="kaaba"]');ok('fragt direkt im Tipp',gefragt===1&&UI.page.t==='kaaba');ok('bis zur Antwort keine Richtung',txt('.kaa-t .t')==='Einen Moment');await bis(()=>KO.an);
@@ -60,7 +60,7 @@ await step('Ohne Netz und unterwegs',async()=>{const M=JSON.parse(localStorage.g
   ok('alte Ortsliste: Lage zählt nicht und wird nicht gemerkt',nr===1&&!localStorage.getItem('sabrly-ort:'+B.id)&&/Wo liegt deine Stadt/.test(txt('.kaa-t')),[nr,localStorage.getItem('sabrly-ort:'+B.id),txt('.kaa-t')]);ok('sagt, dass es nicht geklappt hat',/nicht geklappt/.test(txt('#toast')),txt('#toast'));ok('zum Suchen einer Stadt reicht sie',(await loadOrte()).length===1);
   window.fetch=F;click('[data-a="kaneu"]');ok('nochmal versuchen holt die neue',await bis(()=>{const M=JSON.parse(localStorage.getItem('sabrly-ort:'+B.id)||'null');return M&&Math.abs(M[0]-52.52)<.1}));
   S.settings.prayer.travel={...ort('Ankara'),from:today(),until:addDays(today(),2)};loadPrayerCities();seite();seite('kaaba');ev(0);ok('unterwegs zählt die Stadt dort',/Ankara · Kaaba bei 160°/.test(txt('.kaa-t')),txt('.kaa-t'));ok('keine deutsche Straßenkarte',!q('[data-a="kakarte"]'));
-  S.settings.prayer.travel={...ort('Mekke'),from:today(),until:addDays(today(),2)};seite();seite('kaaba');ok('in Mekka: keine falsche Richtung',txt('.kaa-t .t')==='Du bist in Mekka'&&q('.kaa-s').classList.contains('leer'));S.settings.prayer.travel=null});
+  S.settings.prayer.travel={...ort('Mekka'),from:today(),until:addDays(today(),2)};seite();seite('kaaba');ok('in Mekka: keine falsche Richtung',txt('.kaa-t .t')==='Du bist in Mekka'&&q('.kaa-s').classList.contains('leer'));S.settings.prayer.travel=null});
 
 await step('Straßenkarte',async()=>{seite('kaaba');ok('lädt nichts von selbst',netz()===0);click('[data-a="kakarte"]');ok('fragt erst und sagt, was der Dienst sieht',/basemap\.de/.test(txt('#sheet'))&&/IP-Adresse/.test(txt('#sheet'))&&/Stadtmitte von Berlin/.test(txt('#sheet'))&&netz()===0);click('#sheet .btn:not(.pri)');await wait(60);ok('„Lieber nicht“: nichts geladen',UI.page.t==='kaaba'&&netz()===0&&!wLok(':karte'));
   seite('kaabak');ok('ohne Ja auch nicht über Umwege',UI.page.t==='kaaba'&&netz()===0);click('[data-a="kakarte"]');click('[data-a="kkja"]');await bis(()=>KK.da>3);ok('nach dem Ja lädt sie',UI.page.t==='kaabak'&&KK.bild.size>5&&!KK.weg,KK);

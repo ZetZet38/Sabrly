@@ -43,6 +43,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **Es dürfen nie Daten verloren gehen.** Geschrieben wird nur über die vorhandenen Wege: `touch(k)`, `eKeep`, `kSichern`, `setPic` … Nie ein eigenes `set` auf ein Dokument.
 - **Altes muss weiter gehen:** gespeicherte Daten in Firestore und localStorage, alte App mit neuem Dienst und neue App mit altem Dienst (sie gehen nie im selben Moment live, und manche Handys haben noch die alte App offen).
 - **Neues speichern:** Unbekannte Felder in `S.training` löscht eine noch offene alte App, in `S.settings` und den Monatsdokumenten nicht. Neues muss auch im Abgleich zweier Geräte heil bleiben (Test `netz`).
+- Werte eines Habits an einem bestimmten Tag immer mit dem Ziel von damals: `tgt(h,d)`, `scheduled(h,d)`, `wziel(h,ws)` (`daten.md`).
 - Firestore: keine Arrays direkt in Arrays, kein `undefined`. Darum überall Objekte in Listen.
 - **Neuer Dokumentname in Firestore:** Die Regeln lassen nur bekannte Namen zu. Erst `firestore.rules` ergänzen und von Zeynel in der Konsole veröffentlichen lassen, dann die App live stellen. Der Nachbau `fbmock.js` prüft das nicht.
 - Alle JS-Dateien teilen sich **einen Namensraum**: Ein doppelt vergebener Name heißt, dass die App gar nicht startet. Auch Schlüssel in `ACT`, `PAGES` und `ICO` nie doppelt vergeben (Test `kaa`).
@@ -84,7 +85,7 @@ python3 dev/build.py           # baut index.html
 bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 ```
 
-- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 27.12.2026: Skript 328 Tests, Claude-Widgets 54 und 182, Dienst 66, Gebet 4 und 57, Garmin-Aufzeichnungen 98, Web-App 2229, App mit Claude-Widgets 29, App mit Dienst 18.
+- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 01.01.2027: Skript 329 Tests, Claude-Widgets 61 und 182, Dienst 66, Gebet 5 und 57, Garmin-Aufzeichnungen 98, Web-App 2339, App mit Claude-Widgets 29, App mit Dienst 18.
 - Playwright und Chromium sind in den Cloud-Umgebungen vorinstalliert, **nicht** neu installieren.
 - **Einzelne Teile:** nach `python3 dev/tests/web/build_harness.py` einen Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js <Filter>`:
   `run` Basis · `train` · `kom` Komplexe · `kaa` Kaaba-Kompass · `ern` · `kal` · `wid` Seite „Widgets“ · `mit` Mitteilungen · `bed` Bedienung · `auth` Anmeldung, Kontowechsel · `nav` · `nocfg` ohne `config.js` · `netz` ohne Netz, zwei Geräte, voller Speicher (`NETZ=<Text>` wählt aus) · `worker` Service Worker (`SW=<Text>`) ·
@@ -111,9 +112,10 @@ bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 - **Mitteilungen direkt aus Sabrly:** Kommen sie im Alltag zuverlässig (Gebet, Training, gesperrt, Haken im Widget, Freunde), den Schalter „Zusätzlich über Scriptable“ ausmachen, danach kann das Skript bis auf Garmin weg.
 - **Claude-Widgets:** Schriftgrößen und Sperrbildschirm-Fassungen ansehen lassen.
 - **Schichtkalender:** Stimmt die Schicht mit dem Aushang überein, wie heißen die vier Schichten im 28-Tage-Plan, passt das Muster der fünf Schichten auch ab Juli 2027?
-- **Neu, am iPhone prüfen:** Kompass (Frage nach der Erlaubnis, Genauigkeit gegen Sonne und Apple-Kompass, Straßenkarte), ein Komplex im echten Training, „Sätze und Verse“ aus auf einem zweiten Gerät.
+- **Neu, am iPhone prüfen:** Widget „Gebet“ mit sechs Zeiten, Kompass (Frage nach der Erlaubnis, Genauigkeit gegen Sonne und Apple-Kompass, Straßenkarte), ein Komplex im echten Training, „Sätze und Verse“ aus auf einem zweiten Gerät.
 - **Widget „Spruch“** neu hochladen: nur für den Text „Ausgeblendet“, eilt nicht.
 - **Ernährung:** Stimmen die Portionen der türkischen Gerichte? Freiwillig: Formular „API usage“ bei Open Food Facts (macht Zeynel selbst).
+- **Istanbul und Izmir** fehlten in der Ortsliste. Nach dem nächsten täglichen Lauf nachsehen, ob sie in `gebetszeiten/orte.json` stehen (Vermutung: Diyanet schreibt sie mit „İ“, seit 01.01.2027 berücksichtigt).
 - **Gebetszeiten** reichen bis 31.12.2027, die Missweisung im Kompass bis Ende 2029.
 - Aufräumen auf GitHub (macht Zeynel): alte `claude/…`-Branches, Ordner `prototyp/`.
 - Ideen für später: alternative Übungen (erst bei regelmäßigem Training im Gym), Körpergewicht und Bauchumfang, Garmin-Puls je Übung aus den Satz-Zeitstempeln `t`, Pink statt Orange für Intervalle.

@@ -18,4 +18,4 @@
 - Zeilen unter dem Monat und auf Heute sind `swipeRow`: links wischen = entfernen oder ändern, immer mit „Rückgängig“.
 - Trainingswoche: Mit Kalender zeigt `pPlan` dessen Schicht (`.tshift.k`, Tipp führt in den Kalender), `weeks[].s` gilt nur noch ohne Kalender und für Tage ohne Plan.
 - Termine erinnern über das Scriptable-Skript (`terminNotifs`, Kennung `sabrly-e-<id>-<tag>`, höchstens 8, 35 Tage voraus). `beginnt()` dort und `kEvAm` in der App müssen gleich rechnen (31. im kurzen Monat = letzter Tag).
-- `kNoch()` = laufende Nachtschicht von gestern, steht auch nach Mitternacht im Kopf. „Rückgängig“ immer über `kZurueck(alt)`.
+- `kNoch()` = laufende Nacht- oder 24-Stunden-Schicht von gestern, steht auch nach Mitternacht im Kopf. „Rückgängig“ immer über `kZurueck(alt)`.

@@ -15,8 +15,8 @@ function kRaster(von,n,fn,kl){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDa
 // Was außer der Schicht ansteht, mit Namen: Termine, geplantes Training, fällige Aufgaben
 function kEintraege(d){const L=kTermine(d).map(e=>({id:e.id,n:e.n,c:'kc-'+e.c,z:e.z}));if(TR())for(const x of planDay(weekStart(d),wd(d)))L.push({n:itemName(x),c:'ktr'});for(const x of S.todos)if(x.due===d&&!x.done)L.push({n:x.title,c:'kau'});return L}
 // Eine Woche in Zeilen legen: Mehrtägiges zuerst und durchgehend auf derselben Zeile, der Rest füllt auf
-function kZeilen(L){const B=L.map(()=>[]),da=new Set();
-  L.forEach((E,i)=>{for(const e of E){if(!e.z||da.has(e.id))continue;da.add(e.id);let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
+function kZeilen(L){const B=L.map(()=>[]);
+  L.forEach((E,i)=>{for(const e of E){if(!e.z||(i&&L[i-1].some(x=>x.id===e.id)))continue;let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
   L.forEach((E,i)=>{for(const e of E)if(!e.z){let z=0;while(B[i][z])z++;B[i][z]=e}});return B}
 const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“
 function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,voll=b.length>KZ,h=[];for(let i=0;i<(voll?KZ-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
@@ -45,12 +45,13 @@ function kHimmel(t){const jetzt=t===today()?nowMin(t)/60:-1,S0=[],farb=new Set()
 // Der Weg zeichnet sich beim Öffnen von links nach rechts
 function himmelAnim(anim){const k=document.querySelector('.khim');if(!k)return;if(anim)UI.khx=0;k.scrollLeft=UI.khx||0;k.onscroll=()=>{UI.khx=k.scrollLeft};const s=k.querySelector('svg');if(!anim||RM()||!s.animate)return;s.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 55% 0 0)'}],{duration:1000,delay:120,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'})}
 // Schicht, die gestern Abend begann und gerade noch läuft
-const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
+const kNoch=()=>{const t=kalTag(),g=addDays(t,-1),a=kArbeit(g)&&kArt(kTag(g).s);return a&&a.v&&a.b&&kMin(a.b)<=kMin(a.v)&&nowMin(t)<kMin(a.b)?`${kName(a)} bis ${a.b}`:''};
 function kKopf(){const t=today(),T=kTag(t),n=KAL.p.find(p=>p.ab>t&&p.m.length),E=kNaechster(t),bild=(ql,big,ab)=>`<div class="head kkopf"><div><span class="ql">${ql}</span><h1 class="big">${big}</h1></div><div class="acts"><button type="button" class="iconbtn" data-a="spage" data-v="skal" aria-label="Schichtplan und Einstellungen">${ICO.gear}</button></div></div>${kHimmel(ab)}`;
   if(kHat()&&T.s!==null){const s=kWieLange(t),a=T.s&&!T.u&&kArt(T.s);return bild(esc(kNoch()||`Heute ${kSagt(T)}${a&&a.v?`, ${kZeit(a)}`:''}`),esc(s||(kArbeit(t)?kSagt(T):'Heute frei')),t)}
   if(n)return bild('Dein Schichtplan',`Ab ${kKurz(n.ab)} geht es los`,n.ab);
   return bild(E?dayTitle(E.d)+(E.e.v?', '+E.e.v+' Uhr':''):kKurz(t),E?esc(E.e.n):'Freie Sicht',t)}
-function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d)[0];if(e)return {d,e}}return null}
+// heute nur, was noch läuft oder kommt (ohne Ende zählt der Beginn)
+function kNaechster(t){for(let i=0;i<60;i++){const d=addDays(t,i),e=kTermine(d).find(e=>i||!e.v||e.z||(e.b?e.b>e.v?kMin(e.b):1440:kMin(e.v))>=nowMin(t));if(e)return {d,e}}return null}
 const kOhne=()=>KAL.p.length>0; // ein Eintrag ohne Muster heißt: Frage ist beantwortet
 function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};let frei=0;for(let i=1;i<=n;i++){const T=kTag(`${M}-${pad(i)}`);if(T.u)Z['u'+T.u]=(Z['u'+T.u]||0)+1;else if(T.s)Z[T.s]=(Z[T.s]||0)+1;else if(T.s==='')frei++}
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
@@ -236,7 +237,7 @@ Object.assign(ACT,{
   kev:el=>{const e=KAL.e[el.dataset.id];if(e)fenster({t:'kev',id:el.dataset.id,n:e.n,d:e.d,z:e.z||e.d,v:e.v||'',b:e.b||'',r:e.r||'',w:e.w==null?'':String(e.w),c:e.c})},
   kset:el=>{FEN[el.dataset.k]=el.dataset.v;fenBild()},
   kevsave:()=>{const f=FEN,e=normEv({...f,w:f.w===''?null:f.w});if(!String(f.n).trim()){toast('Gib dem Termin einen Namen.');return}if(!e){toast('Wähle ein Datum.');return}if(kDat(f.z)&&f.z<f.d){toast('Das Ende liegt vor dem Anfang.');return}
-    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
+    KAL.e[f.id||'e-'+newId()]=e;KAL.on=1;kSichern();if(UI.tab==='kalender'&&!(e.r&&(f.id||e.d<today()))){UI.kM=e.d.slice(0,7);UI.kd=e.d===today()?null:e.d}fenZu();render()},
   kevdel:el=>{const id=el.dataset.id||FEN.id,e=KAL.e[id];if(!e)return;if(FEN)fenZu();delete KAL.e[id];kSichern();render();toast(e.r?'Termin mit allen Wiederholungen gelöscht':'Termin gelöscht',()=>{KAL.e[id]=e;kSichern();render()})},
   kneu:()=>go(kpNeu()),
   // Schicht im selben System wechseln. Stand davor ein anderes System im Kalender, bleibt das stehen, sonst gilt die neue Schicht für die ganze Zeit
@@ -271,7 +272,8 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||
   if(el.dataset.kz){P[el.dataset.kz]=el.value;const n=$('#k-n');if(n)n.textContent=kZaehl(kSpanne(P));return true}
   if(el.dataset.kt){const k=el.dataset.kt,v=el.value,zeig=(i,x)=>{const e=$(i);if(e&&e.value!==x)e.value=x};if(k==='d'&&kDat(v)){ // Ende wandert mit
       const n=kDat(P.d)&&kDat(P.z)?Math.max(0,kNr(P.z)-kNr(P.d)):0;P.z=addDays(v,n);zeig('#k-z',P.z)}
-    else if(k==='v'&&validTime(v)&&validTime(P.v)&&validTime(P.b)&&P.b>P.v){const m=Math.min(1439,kMin(v)+kMin(P.b)-kMin(P.v));P.b=pad(Math.floor(m/60))+':'+pad(m%60);zeig('#k-b',P.b)}
+    else if(k==='v'&&validTime(v)&&validTime(P.v)&&validTime(P.b)&&P.b>P.v){P.dau=P.dau||kMin(P.b)-kMin(P.v);const m=Math.min(1439,kMin(v)+P.dau);P.b=pad(Math.floor(m/60))+':'+pad(m%60);zeig('#k-b',P.b)}
+    if(k==='b')delete P.dau;
     if(k==='v'&&!v){if(fertig){P.v=P.b='';if(P.w!=='')kEriFit(P);fenBild()}return true} // Uhrzeit im Rad gelöscht: ganztägig
     P[k]=v;return true}
   if(el.dataset.kab){P.ab=el.value;return true}return false}

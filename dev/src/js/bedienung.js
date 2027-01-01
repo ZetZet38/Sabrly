@@ -96,11 +96,11 @@ function trInput(el,commit){const P=UI.page;
     const ok=$('#rn-hrok'),hr=+R.hr||0,T=TR();if(ok){ok.textContent=hr?(hr<T.hr?'Puls unter '+T.hr:'Puls über '+T.hr):'Puls unter '+T.hr+'?';ok.style.color=hr?(hr<T.hr?'var(--accent-t)':'var(--amber)'):'var(--muted)'}return true}
   if(el.dataset.iv&&P&&P.t==='run'){const I=P.r.iv,i=+el.dataset.iv,x=I.r[i];if(!x)return true;x[el.dataset.f]=el.value;if(commit&&el.dataset.f==='v'){x.v=fmtClock(el.value);el.value=x.v}
     const sm=document.getElementById('ivp-'+i);if(sm&&el.dataset.f==='v'){const ps=ivPace(I,fmtClock(x.v));sm.textContent=ps?'= '+msx(ps)+' /km':''}return true}
-  if(el.dataset.io&&P&&P.t==='run'){const I=P.r.iv,k=el.dataset.io;if(k==='pz')I.pz=el.value;else{I[k]=clampI(el.value,1,k==='n'?30:50000,I[k]);if(commit&&k==='n'){I.r=Array.from({length:I.n},(_,i)=>I.r[i]||{v:'',h:''});render()}else if(commit)render()}return true}
+  if(el.dataset.io&&P&&P.t==='run'){const I=P.r.iv,k=el.dataset.io;if(k==='pz')I.pz=el.value;else{I[k]=clampI(el.value,1,k==='n'?30:50000,I[k]);if(commit){el.value=I[k];if(k==='n')I.r=Array.from({length:I.n},(_,i)=>I.r[i]||{v:'',h:''});ivNeu(I)}}return true}
   if(el.dataset.cx&&P&&P.x){P.x[el.dataset.cx]=el.dataset.cx==='i'?(pnum(el.value)||2.5):el.value;return true}
   if(el.dataset.dy&&P&&P.t==='dayed'){const D=TDAY(P.id);if(D){D[el.dataset.dy]=el.value.slice(0,el.dataset.dy==='name'?24:30);touch('state',900);if(commit&&el.dataset.dy==='name'&&!D.name.trim()){D.name='Training';el.value=D.name}}return true}
   if(el.dataset.ts&&TR()){TR()[el.dataset.ts]=el.value;touch('state',200);if(commit)render();return true}
-  if(el.dataset.pk&&P&&P.t==='pick'){P.q=el.value;const l=$('#pk-list');if(l)l.innerHTML=pickHTML(P);return true}
+  if(el.dataset.pk&&P&&P.t==='pick'){if(commit&&P.q===el.value)return true;P.q=el.value; /* beim Verlassen des Feldes nicht neu zeichnen, sonst geht der Tipp auf einen Treffer verloren */ const l=$('#pk-list');if(l)l.innerHTML=pickHTML(P);return true}
   return false}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('tw-in')&&t.showPicker){try{t.showPicker()}catch(err){}}},true);
 document.addEventListener('input',e=>{const el=e.target;
@@ -135,7 +135,11 @@ const tagJetzt=()=>today()+(ernOn()&&eNacht()?'n':'');
 function tagPruefen(){if(UI.gez&&UI.gez!==tagJetzt())renderIdle()}
 setInterval(tagPruefen,60000);
 // Zurück aus dem Hintergrund an einem neuen Tag: eine gestern angetippte Auswahl gilt nicht mehr
-let wegTag=null;const tagFrei=()=>{if(wegTag&&wegTag!==today()&&!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=null;wegTag=null};
+// und „Eintragen“, der Scanner und das Wasser-Fenster, die noch auf gestern standen, gehen auf heute
+let wegTag=null;const tagFrei=()=>{const g=wegTag,t=today(),P=UI.page;wegTag=null;if(!g||g===t)return;
+  if(FEN&&FEN.t==='wasser'&&FEN.d===g){FEN.d=t;fenBild()}
+  if(P&&(P.t==='ein'||P.t==='escan')&&P.d===g){P.d=t;P.m=eMahl();if(!FEN&&editing())document.activeElement.blur()}
+  if(!editing())UI.sel=UI.tsel=UI.ed=UI.kd=UI.kM=UI.statW=UI.statM=UI.calM=null};
 /* Neue Fassung, während Sabrly im Speicher liegt: beim Zurückkommen höchstens einmal je Stunde nachsehen, dabei landet sie schon auf dem Handy.
    Neu geladen wird erst beim nächsten Zurückkommen nach mindestens zehn Minuten, und nur, wenn nichts offen ist. */
 const FASSUNG=$('meta[name="fassung"]')?.content;let neuDa=0,neuT=NOW(),wegSeit=0; // neuDa: 1 = liegt bereit, 2 = lädt gerade
