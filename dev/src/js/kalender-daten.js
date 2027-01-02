@@ -63,6 +63,20 @@ const feiertag=d=>KAL.l==='-'?'':feiertage(+d.slice(0,4),KAL.l)[d]||'';
 // Im Monat ist je Tag wenig Platz
 const FKURZ={'Heilige Drei Könige':'3 Könige','Ostermontag':'Ostern','Tag der Arbeit':'1. Mai','Christi Himmelfahrt':'Himmelf.','Pfingstmontag':'Pfingsten','Fronleichnam':'Fronleich.','Mariä Himmelfahrt':'Mariä H.','Weltkindertag':'Kindertag','Tag der Deutschen Einheit':'Einheit','Allerheiligen':'Allerheil.','Reformationstag':'Reform.','Buß- und Bettag':'Bußtag','1. Weihnachtstag':'Weihn.','2. Weihnachtstag':'Weihn.'};
 
+/* --- Ramadan und islamische Feiertage (immer an, aus mit S.settings.islaus) ---
+   Der islamische Monat beginnt mit der neuen Mondsichel. HMON sagt ab dem 1. Muharram HVON je Monat, ob er 30 (1) oder 29 (0) Tage hat: bis 2035 die amtlichen Termine von Diyanet,
+   danach nach derselben Regel gerechnet (dev/kalender/hidschra.py). Ein Eintrag: n Name, k kurz für den Monat, u was darunter steht, b = Band über mehrere Tage, t = Tag darin */
+const HVON=[1446,'2024-07-07'],HMON='011101100100101101110010010101110101001010110110100101010110110010101010111001010011011010101010101011010101010011011010100101011101010010101110101001001110110100100110110110010101010110101010101010110101010010111010101001011011010100101011011010010101011101001001101101101000110101110010101001110101';
+let HAB=null; // erster Tag jedes Monats als Tagesnummer
+function hidschra(d){const n=kNr(d);if(!HAB){let t=kNr(HVON[1]);HAB=[t];for(const c of HMON)HAB.push(t+=29+ +c)}
+  if(!(n>=HAB[0]&&n<HAB[HMON.length]))return null;let i=Math.floor((n-HAB[0])/29.6);while(HAB[i+1]<=n)i++;return {y:HVON[0]+Math.floor(i/12),m:i%12+1,d:n-HAB[i]+1,n:HAB[i+1]-HAB[i]}}
+const ABEND='Beginnt am Abend',ISL={'1-1':['Islamisches Neujahr','Neujahr'],'1-10':['Aschura','Aschura','10. Muharram'],'3-11':['Mevlid-Nacht','Mevlid',ABEND],'7-1':['Beginn der drei Monate','Radschab','1. Radschab'],'7-26':['Miradsch-Nacht','Miradsch',ABEND],
+  '8-14':['Berat-Nacht','Berat',ABEND],'9-26':['Kadir-Nacht','Kadir',ABEND],'12-9':['Arafat-Tag','Arafat','Vortag des Opferfests']};
+function islTage(d){const h=S.settings.islaus?null:hidschra(d);if(!h)return [];const L=[],x=ISL[h.m+'-'+h.d],band=(n,k,t,g)=>{if(t>0&&t<=g)L.push({n,k,u:`Tag ${t} von ${g}`,b:'isl'+h.m,t})};
+  if(wd(d)===3){const f=hidschra(addDays(d,1));if(f&&f.m===7&&f.d<=7)L.push({n:'Regaib-Nacht',k:'Regaib',u:ABEND})} // vor dem ersten Freitag im Radschab, auch wenn das noch der Monat davor ist
+  if(x)L.push({n:x[0],k:x[1],u:x[2]||`1. Muharram ${h.y}`});
+  if(h.m===9)band('Ramadan','Ramadan',h.d,h.n);if(h.m===10)band('Ramadanfest','Bayram',h.d,3);if(h.m===12)band('Opferfest','Opferfest',h.d-9,4);return L}
+
 /* --- rechnen --- */
 const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;
 const kDreh=(m,n)=>m.map((_,i)=>m[kMod(i+n,m.length)]); // Muster so drehen, dass es n Tage später beginnt

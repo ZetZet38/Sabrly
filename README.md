@@ -127,6 +127,7 @@ Einschalten: Einstellungen → Kalender. Dann gibt es den Reiter **Kalender**. D
 - **Termine:** Unten „Termin“. Mit Uhrzeit oder ganztägig, über mehrere Tage, jede Woche, jeden Monat oder jedes Jahr, auf Wunsch mit Erinnerung. Sie stehen auch auf Heute.
 - **Schichten und Zeiten:** Namen, Uhrzeiten und Farben ändern oder eigene Schichten anlegen (Bereitschaft, Schulung …).
 - **Feiertage:** Die bundesweiten stehen von selbst mit Namen im Monat, in der Tagesliste und auf Heute. Für alle anderen wählst du in den Kalender-Einstellungen dein Bundesland, „Keine“ blendet sie aus.
+- **Ramadan und islamische Feiertage:** Ramadan, Ramadanfest, Opferfest, die Kandil-Nächte, Aschura und Neujahr stehen von selbst im Kalender, in Grün und mit den Terminen von Diyanet. Ausschalten: Kalender-Einstellungen → „Islamische Feiertage“.
 
 Die Schicht steht auch auf Heute, in der Trainingswoche und im Widget „Sabrly Schicht“.
 
