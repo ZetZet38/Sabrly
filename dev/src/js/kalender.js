@@ -14,12 +14,13 @@ function kRaster(von,n,fn,kl){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDa
   return `<div class="kmon${kl?' '+kl:''}">${DN.map(d=>`<span class="wd">${d}</span>`).join('')}${h}</div>`}
 // Was außer der Schicht ansteht, mit Namen: Termine, geplantes Training, fällige Aufgaben
 function kEintraege(d){const L=kTermine(d).map(e=>({id:e.id,n:e.n,c:'kc-'+e.c,z:e.z}));if(TR())for(const x of planDay(weekStart(d),wd(d)))L.push({n:itemName(x),c:'ktr'});for(const x of S.todos)if(x.due===d&&!x.done)L.push({n:x.title,c:'kau'});return L}
+const kIsl=d=>islTage(d).sort((a,b)=>!a.b-!b.b).map(x=>x.b?{id:x.b,n:x.n,k:x.k,c:'kis',z:1,f:1}:{n:x.k,c:'kis kie',f:1});
 // Eine Woche in Zeilen legen: Mehrtägiges zuerst und durchgehend auf derselben Zeile, der Rest füllt auf
 function kZeilen(L){const B=L.map(()=>[]);
   L.forEach((E,i)=>{for(const e of E){if(!e.z||(i&&L[i-1].some(x=>x.id===e.id)))continue;let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
   L.forEach((E,i)=>{for(const e of E)if(!e.z){let z=0;while(B[i][z])z++;B[i][z]=e}});return B}
-const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“
-function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,voll=b.length>KZ,h=[];for(let i=0;i<(voll?KZ-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
+const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“. Das Band von Ramadan und Festen zählt nicht mit, es soll einen Monat lang niemandem Termine verstecken
+function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,Z=KZ+(b.some(e=>e&&e.c==='kis')?1:0),voll=b.length>Z,h=[];for(let i=0;i<(voll?Z-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.m===1&&e.k||e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
   if(voll)h.push(`<span class="kn1 kmehr">+${n-h.filter(x=>!x.includes('kln')).length}</span>`);return h.join('')}
 // Muster als schmaler Streifen; b = Buchstaben zeigen
 const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.map(x=>{const a=x&&kArt(x);return a?`<i class="kc-${a.c}">${b?esc(a.k):''}</i>`:'<i></i>'}).join('')}</span>`;
@@ -57,9 +58,9 @@ function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
 function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
-  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...kIsl(d),...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
   return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,...islTage(d).map(x=>x.n),kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
 function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
   return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
   ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
@@ -82,11 +83,13 @@ const kOhneU=d=>kWeg(d,'u');
 const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender 2027 und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
 const kEvText=(e,d)=>[e.z?`${kKurz(e.d)} bis ${kKurz(e.z)}`:e.b?'bis '+e.b:'',{w:'jede Woche',m:'jeden Monat',j:'jedes Jahr'}[e.r]||''].filter(Boolean).join(' · ');
 const kEvZeile=(e,d)=>swipeRow(`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`,sa('sa-del','kevdel',`data-id="${e.id}"`,IC.del,'Löschen')+sa('sa-edit','kev',`data-id="${e.id}"`,IC.edit,'Ändern'));
+const kIslZeilen=d=>islTage(d).map(x=>`<div class="srow kisz"><span class="kma">${ICO.moon}</span><span class="sx">${x.n}<small>${x.u}</small></span></div>`).join('');
 // Alles, was an diesem Tag ist: Schicht, Termine, Training, fällige Aufgaben
 function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTermine(d),f=feiertag(d),tr=TR()?planDay(weekStart(d),wd(d)):[],td=S.todos.filter(x=>x.due===d&&!x.done),z=kBand(T);
   const sub=T.u?(T.s?`statt ${kName(kArt(T.s))}`:''):[a?kZeit(a):'',T.x&&T.p?`${T.x}, geplant war ${kName(kArt(T.p))}`:T.x].filter(Boolean).join(' · ');
   return `<section class="sec" id="ktag"><div class="sec-h"><h2>${kTagName(d,1)}</h2>${f?`<span class="pill">${f}</span>`:''}</div><div class="list" style="--li:16px">
     ${swipeRow(`<button type="button" class="srow kz" data-a="kwahl" data-d="${d}"><span class="kma ${z?z.c:'kfrei'}">${a?esc(a.k):T.u?ICO[T.u==='u'?'sun':'heart']:''}</span><span class="sx">${T.s===null&&!T.u?'Keine Schicht':T.u?KABW[T.u]:a?esc(kName(a)):'Frei'}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="link">Ändern</span></button>`,(T.s||T.u?sa('sa-del','kzdel',`data-d="${d}"`,IC.del,'Entfernen'):'')+(KAL.d[d]&&T.p!==null?sa('sa-ok','kzplan',`data-d="${d}"`,IC.undo,'Zurück zum Plan'):'')+sa('sa-edit','kwahl',`data-d="${d}"`,IC.edit,'Ändern'))}
+    ${kIslZeilen(d)}
     ${E.map(e=>kEvZeile(e,d)).join('')}
     ${tr.map((id,j)=>swipeRow(`<button type="button" class="srow kez" data-a="tplan" data-ws="${weekStart(d)}"><i class="tr"></i><span class="sx">${esc(itemName(id))}<small>Training</small></span></button>`,sa('sa-del','ktrdel',`data-d="${d}" data-id="${esc(id)}"`,IC.del,'Entfernen')+sa('sa-edit','tplan',`data-ws="${weekStart(d)}"`,IC.edit,'Ändern'))).join('')}
     ${td.map(x=>todoRow(x,d>t,1)).join('')}</div></section>`}
@@ -202,7 +205,7 @@ function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
   ${on?`${kPlanSek()}
-  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label><div class="srow"><span class="si" style="--c:var(--i-g)">${ICO.moon}</span><span class="sx">Islamische Feiertage<small>Mit Ramadan, nach Diyanet</small></span>${swBtn(!S.settings.islaus,'kisl','Islamische Feiertage')}</div></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
@@ -214,6 +217,7 @@ Object.assign(ACT,{
   kmon:el=>kBlaettern(+el.dataset.dir),
   khe:()=>{UI.kM=UI.kd=null;render()},
   kohne:()=>{KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kSichern();render();toast('Alles klar, nur Termine.')},
+  kisl:()=>{if(S.settings.islaus)delete S.settings.islaus;else S.settings.islaus=true;touch('state',300);render()},
   kon:()=>{KAL.on=KAL.on?0:1;if(KAL.on)kArtenDa();kSichern();render()},
   fenzu:()=>fenZu(),
   // neben das Fenster getippt: schließt nur, wenn nichts eingetippt ist, sonst wackelt es kurz
@@ -280,6 +284,7 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||
 
 /* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
-function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
-  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f:E.length===1?'Termin':'Termine'}</h2>${f?`<span class="pill">${E.length?f:'Feiertag'}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel),i=islTage(sel)[0];if(!E.length&&!f&&!i)return '';
+  const P=E.length?f:f?(i?i.n:'Feiertag'):i.u;
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f||i.n:E.length===1?'Termin':'Termine'}</h2>${P?`<span class="pill">${P}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${kIslZeilen(sel)}${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};

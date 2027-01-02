@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="bc78fd3b65">
+<meta name="fassung" content="ca5b12ca09">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1314,8 +1314,8 @@ html[data-tone="petrol"] body:not(.paged) .blatt{padding-top:19px}
 .kn1{position:relative;display:block;flex:none;height:14px;margin:2px 2px 0;border-radius:4.5px;background:color-mix(in srgb,var(--kf) 26%,var(--bg));font-size:10.3px;line-height:14px;font-weight:650;letter-spacing:-.025em;color:var(--fg);text-align:left;white-space:nowrap}
 .kn1 i{position:absolute;z-index:2;left:0;top:0;width:calc(var(--n,1)*100% + (var(--n,1) - 1)*4px);padding-left:3px;overflow:hidden;font-style:normal;pointer-events:none}
 .kn1.ka{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kn1.ke{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
-html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
+.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kis{--kf:var(--c-g);color:var(--ok-t);font-weight:750}.kn1.kie{background:none}.kn1.kis:not(.kie){color:color-mix(in srgb,var(--c-g) 45%,var(--fg))}.kn1.kis:not(.ka,.ke) i{padding:0;text-align:center}.kisz .kma{--kf:var(--i-g);--kt:#fff}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
+html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft,.kie){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
 /* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
 .kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
 .kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
@@ -1338,7 +1338,7 @@ html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,
 .kwahl button b{font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}.kwahl button small{font-family:var(--num);font-size:16px;font-weight:600}.kwahl button small:empty{display:none}.kwahl button:active{transform:scale(.96)}
 .kwahl button.on,.kzyk button.on{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 5px var(--accent-t)}
 .kfarb{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.kfarb button{aspect-ratio:1;max-width:44px;border-radius:50%;background:var(--kf);color:var(--kt);display:grid;place-items:center}.kfarb .ic{width:19px;height:19px}
-.srow .tinput[type=date],.srow .tinput[type=time]{width:auto;min-width:74px}.srow .tinput[type=date]{min-width:120px}.srow select.tinput{width:auto;max-width:58%;color:var(--muted);-webkit-appearance:none;appearance:none}
+.srow .tinput[type=date],.srow .tinput[type=time]{width:auto;min-width:74px}.srow .tinput[type=date]{min-width:120px}.srow:has(>select.tinput) .sx{flex:1 0 auto}.srow select.tinput{width:auto;min-width:0;max-width:58%;text-overflow:ellipsis;color:var(--muted);-webkit-appearance:none;appearance:none}
 /* Einrichten */
 .kstand{border-radius:var(--r-md);padding:13px 16px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:3px;min-height:74px}
 .kstand b{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.08;letter-spacing:-.01em}.kstand span{font-size:14px;color:var(--muted)}.kstand .qchips{margin-top:9px}.kstand .qchips button{text-align:left}
@@ -2236,6 +2236,20 @@ function feiertage(y,l){const k=y+l;if(FTAGE[k])return FTAGE[k];const F={},j=(t,
 const feiertag=d=>KAL.l==='-'?'':feiertage(+d.slice(0,4),KAL.l)[d]||'';
 // Im Monat ist je Tag wenig Platz
 const FKURZ={'Heilige Drei Könige':'3 Könige','Ostermontag':'Ostern','Tag der Arbeit':'1. Mai','Christi Himmelfahrt':'Himmelf.','Pfingstmontag':'Pfingsten','Fronleichnam':'Fronleich.','Mariä Himmelfahrt':'Mariä H.','Weltkindertag':'Kindertag','Tag der Deutschen Einheit':'Einheit','Allerheiligen':'Allerheil.','Reformationstag':'Reform.','Buß- und Bettag':'Bußtag','1. Weihnachtstag':'Weihn.','2. Weihnachtstag':'Weihn.'};
+
+/* --- Ramadan und islamische Feiertage (immer an, aus mit S.settings.islaus) ---
+   Der islamische Monat beginnt mit der neuen Mondsichel. HMON sagt ab dem 1. Muharram HVON je Monat, ob er 30 (1) oder 29 (0) Tage hat: bis 2035 die amtlichen Termine von Diyanet,
+   danach nach derselben Regel gerechnet (dev/kalender/hidschra.py). Ein Eintrag: n Name, k kurz für den Monat, u was darunter steht, b = Band über mehrere Tage, t = Tag darin */
+const HVON=[1446,'2024-07-07'],HMON='011101100100101101110010010101110101001010110110100101010110110010101010111001010011011010101010101011010101010011011010100101011101010010101110101001001110110100100110110110010101010110101010101010110101010010111010101001011011010100101011011010010101011101001001101101101000110101110010101001110101';
+let HAB=null; // erster Tag jedes Monats als Tagesnummer
+function hidschra(d){const n=kNr(d);if(!HAB){let t=kNr(HVON[1]);HAB=[t];for(const c of HMON)HAB.push(t+=29+ +c)}
+  if(!(n>=HAB[0]&&n<HAB[HMON.length]))return null;let i=Math.floor((n-HAB[0])/29.6);while(HAB[i+1]<=n)i++;return {y:HVON[0]+Math.floor(i/12),m:i%12+1,d:n-HAB[i]+1,n:HAB[i+1]-HAB[i]}}
+const ABEND='Beginnt am Abend',ISL={'1-1':['Islamisches Neujahr','Neujahr'],'1-10':['Aschura','Aschura','10. Muharram'],'3-11':['Mevlid-Nacht','Mevlid',ABEND],'7-1':['Beginn der drei Monate','Radschab','1. Radschab'],'7-26':['Miradsch-Nacht','Miradsch',ABEND],
+  '8-14':['Berat-Nacht','Berat',ABEND],'9-26':['Kadir-Nacht','Kadir',ABEND],'12-9':['Arafat-Tag','Arafat','Vortag des Opferfests']};
+function islTage(d){const h=S.settings.islaus?null:hidschra(d);if(!h)return [];const L=[],x=ISL[h.m+'-'+h.d],band=(n,k,t,g)=>{if(t>0&&t<=g)L.push({n,k,u:`Tag ${t} von ${g}`,b:'isl'+h.m,t})};
+  if(wd(d)===3){const f=hidschra(addDays(d,1));if(f&&f.m===7&&f.d<=7)L.push({n:'Regaib-Nacht',k:'Regaib',u:ABEND})} // vor dem ersten Freitag im Radschab, auch wenn das noch der Monat davor ist
+  if(x)L.push({n:x[0],k:x[1],u:x[2]||`1. Muharram ${h.y}`});
+  if(h.m===9)band('Ramadan','Ramadan',h.d,h.n);if(h.m===10)band('Ramadanfest','Bayram',h.d,3);if(h.m===12)band('Opferfest','Opferfest',h.d-9,4);return L}
 
 /* --- rechnen --- */
 const kNr=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},kMod=(a,n)=>((a%n)+n)%n;
@@ -5470,12 +5484,13 @@ function kRaster(von,n,fn,kl){const X=[];for(let i=-1;i<=n*7;i++)X.push(fn(addDa
   return `<div class="kmon${kl?' '+kl:''}">${DN.map(d=>`<span class="wd">${d}</span>`).join('')}${h}</div>`}
 // Was außer der Schicht ansteht, mit Namen: Termine, geplantes Training, fällige Aufgaben
 function kEintraege(d){const L=kTermine(d).map(e=>({id:e.id,n:e.n,c:'kc-'+e.c,z:e.z}));if(TR())for(const x of planDay(weekStart(d),wd(d)))L.push({n:itemName(x),c:'ktr'});for(const x of S.todos)if(x.due===d&&!x.done)L.push({n:x.title,c:'kau'});return L}
+const kIsl=d=>islTage(d).sort((a,b)=>!a.b-!b.b).map(x=>x.b?{id:x.b,n:x.n,k:x.k,c:'kis',z:1,f:1}:{n:x.k,c:'kis kie',f:1});
 // Eine Woche in Zeilen legen: Mehrtägiges zuerst und durchgehend auf derselben Zeile, der Rest füllt auf
 function kZeilen(L){const B=L.map(()=>[]);
   L.forEach((E,i)=>{for(const e of E){if(!e.z||(i&&L[i-1].some(x=>x.id===e.id)))continue;let n=1,z=0;while(i+n<L.length&&L[i+n].some(x=>x.id===e.id))n++;while(B.slice(i,i+n).some(b=>b[z]))z++;for(let j=0;j<n;j++)B[i+j][z]={...e,j,m:n}}});
   L.forEach((E,i)=>{for(const e of E)if(!e.z){let z=0;while(B[i][z])z++;B[i][z]=e}});return B}
-const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“
-function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,voll=b.length>KZ,h=[];for(let i=0;i<(voll?KZ-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
+const KZ=3; // so viele Zeilen hat ein Tag höchstens, danach „+2“. Das Band von Ramadan und Festen zählt nicht mit, es soll einen Monat lang niemandem Termine verstecken
+function kNamen(b){if(!b.length)return '';const n=b.filter(Boolean).length,Z=KZ+(b.some(e=>e&&e.c==='kis')?1:0),voll=b.length>Z,h=[];for(let i=0;i<(voll?Z-1:b.length);i++){const e=b[i];h.push(e?`<span class="kn1 ${e.c}${e.m>1?(e.j?' ka':'')+(e.j<e.m-1?' ke':''):''}"${e.m>1&&!e.j?` style="--n:${e.m}"`:''}>${e.j?'':`<i>${esc(e.m===1&&e.k||e.n)}</i>`}</span>`:'<span class="kn1 kln"></span>')}
   if(voll)h.push(`<span class="kn1 kmehr">+${n-h.filter(x=>!x.includes('kln')).length}</span>`);return h.join('')}
 // Muster als schmaler Streifen; b = Buchstaben zeigen
 const kStreif=(m,b)=>`<span class="kstreif${b?' bu':''}" aria-hidden="true">${m.map(x=>{const a=x&&kArt(x);return a?`<i class="kc-${a.c}">${b?esc(a.k):''}</i>`:'<i></i>'}).join('')}</span>`;
@@ -5513,9 +5528,9 @@ function kSumme(M){const n=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),Z={};
   const R=[...KAL.o.filter(k=>Z[k]).map(k=>[`kc-${KAL.a[k].c}`,KAL.a[k].n,Z[k]]),...['u','k'].filter(k=>Z['u'+k]).map(k=>['ku-'+k,KABW[k],Z['u'+k]]),...(frei?[['kfrei','Frei',frei]]:[])];
   return R.length?`<div class="ksum">${R.map(([c,n,v])=>`<span><i class="${c}"></i>${esc(n)}<b class="num">${v}</b></span>`).join('')}</div>`:''}
 function kMonat(){const M=kMon(),t=today(),sel=kSel(),first=M+'-01',von=weekStart(first),l=addDays(shiftMonth(M,1)+'-01',-1),n=Math.ceil((wd(first)+ +l.slice(8))/7),B=[];
-  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
+  for(let w=0;w<n;w++)B.push(...kZeilen(Array.from({length:7},(_,i)=>{const d=addDays(von,w*7+i),f=feiertag(d);return d.slice(0,7)===M?[...kIsl(d),...(f?[{n:FKURZ[f]||f,c:'kft',f:1}]:[]),...kEintraege(d)]:[]})));
   return kRaster(von,n,d=>{const T=kTag(d),z=kBand(T);if(d.slice(0,7)!==M)return {z,leer:1};const b=B[kNr(d)-kNr(von)],f=feiertag(d),was=T.x==='Frei genommen'&&!T.u?'kweg kc-'+kArt(T.p).c:'';
-    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
+    return {z,c:[d===t?'heute':'',d===sel&&!UI.kk?'sel':'',f||wd(d)===6?'ft':'',was].filter(Boolean).join(' '),e:kNamen(b),a:`data-a="kday" data-d="${d}"${d===sel&&!UI.kk?' aria-current="date"':''}`,s:[f,...islTage(d).map(x=>x.n),kSagt(T),T.x,...b.filter(e=>e&&!e.f).map(e=>e.n)].filter(Boolean).join(', ')}},'kvoll')}
 function vKalender(){const t=today(),M=kMon(),[y,m]=M.split('-').map(Number),d=kSel(),kk=UI.kk;
   return `<header class="top">${kk?`<div class="head kkh"><div><h1>Kurzwahl</h1><span class="sub">Auswählen, dann Tage antippen</span></div><button type="button" class="txtbtn pri" data-a="kkzu">Fertig</button></div>`:kKopf()}</header>
   ${kk||kHat()||kOhne()?'':`<section class="sec"><h2>Dein Schichtplan</h2><div class="list" style="--li:16px">${kWege()}<button type="button" class="opt2" data-a="kohne"><span class="tx"><b>Ich arbeite nicht in Schichten</b></span></button></div></section>`}
@@ -5538,11 +5553,13 @@ const kOhneU=d=>kWeg(d,'u');
 const kWege=()=>`<button type="button" class="opt2" data-a="spage" data-v="ksys"><span class="tx"><b>Schichtplan auswählen</b><small>Schichtkalender 2027 und bekannte Schichtsysteme</small></span>${ICO.right}</button><button type="button" class="opt2" data-a="kneu"><span class="tx"><b>Ein paar Tage eintippen</b><small>Sabrly erkennt dein Muster und füllt das ganze Jahr</small></span>${ICO.right}</button>`;
 const kEvText=(e,d)=>[e.z?`${kKurz(e.d)} bis ${kKurz(e.z)}`:e.b?'bis '+e.b:'',{w:'jede Woche',m:'jeden Monat',j:'jedes Jahr'}[e.r]||''].filter(Boolean).join(' · ');
 const kEvZeile=(e,d)=>swipeRow(`<button type="button" class="srow kez" data-a="kev" data-id="${e.id}"><i class="kc-${e.c}"></i><span class="sx">${esc(e.n)}${kEvText(e,d)?`<small>${kEvText(e,d)}</small>`:''}</span><span class="sv${e.v?' num':''}">${e.v||''}</span></button>`,sa('sa-del','kevdel',`data-id="${e.id}"`,IC.del,'Löschen')+sa('sa-edit','kev',`data-id="${e.id}"`,IC.edit,'Ändern'));
+const kIslZeilen=d=>islTage(d).map(x=>`<div class="srow kisz"><span class="kma">${ICO.moon}</span><span class="sx">${x.n}<small>${x.u}</small></span></div>`).join('');
 // Alles, was an diesem Tag ist: Schicht, Termine, Training, fällige Aufgaben
 function kTagKarte(d){const t=today(),T=kTag(d),a=T.s&&!T.u?kArt(T.s):null,E=kTermine(d),f=feiertag(d),tr=TR()?planDay(weekStart(d),wd(d)):[],td=S.todos.filter(x=>x.due===d&&!x.done),z=kBand(T);
   const sub=T.u?(T.s?`statt ${kName(kArt(T.s))}`:''):[a?kZeit(a):'',T.x&&T.p?`${T.x}, geplant war ${kName(kArt(T.p))}`:T.x].filter(Boolean).join(' · ');
   return `<section class="sec" id="ktag"><div class="sec-h"><h2>${kTagName(d,1)}</h2>${f?`<span class="pill">${f}</span>`:''}</div><div class="list" style="--li:16px">
     ${swipeRow(`<button type="button" class="srow kz" data-a="kwahl" data-d="${d}"><span class="kma ${z?z.c:'kfrei'}">${a?esc(a.k):T.u?ICO[T.u==='u'?'sun':'heart']:''}</span><span class="sx">${T.s===null&&!T.u?'Keine Schicht':T.u?KABW[T.u]:a?esc(kName(a)):'Frei'}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="link">Ändern</span></button>`,(T.s||T.u?sa('sa-del','kzdel',`data-d="${d}"`,IC.del,'Entfernen'):'')+(KAL.d[d]&&T.p!==null?sa('sa-ok','kzplan',`data-d="${d}"`,IC.undo,'Zurück zum Plan'):'')+sa('sa-edit','kwahl',`data-d="${d}"`,IC.edit,'Ändern'))}
+    ${kIslZeilen(d)}
     ${E.map(e=>kEvZeile(e,d)).join('')}
     ${tr.map((id,j)=>swipeRow(`<button type="button" class="srow kez" data-a="tplan" data-ws="${weekStart(d)}"><i class="tr"></i><span class="sx">${esc(itemName(id))}<small>Training</small></span></button>`,sa('sa-del','ktrdel',`data-d="${d}" data-id="${esc(id)}"`,IC.del,'Entfernen')+sa('sa-edit','tplan',`data-ws="${weekStart(d)}"`,IC.edit,'Ändern'))).join('')}
     ${td.map(x=>todoRow(x,d>t,1)).join('')}</div></section>`}
@@ -5658,7 +5675,7 @@ function pSKal(){const on=kOn();
   return `${topbar('Kalender')}
   <div class="list set flat"><div class="srow"><span class="sx">Kalender<small>${on?'Eigener Reiter mit Schichten und Terminen':'Schichtplan, Urlaub und Termine'}</small></span>${swBtn(on,'kon','Kalender')}</div></div>
   ${on?`${kPlanSek()}
-  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="list set">${srow('clock','#07747C','Schichten und Zeiten','','data-a="karts"')}<label class="srow" for="k-l"><span class="si" style="--c:var(--i-r)">${ICO.flag}</span><span class="sx">Feiertage</span><select class="tinput" id="k-l" data-kl="1">${[['','Bundesweite'],...Object.entries(LAND),['-','Keine']].map(([k,n])=>`<option value="${k}"${KAL.l===k?' selected':''}>${n}</option>`).join('')}</select></label><div class="srow"><span class="si" style="--c:var(--i-g)">${ICO.moon}</span><span class="sx">Islamische Feiertage<small>Mit Ramadan, nach Diyanet</small></span>${swBtn(!S.settings.islaus,'kisl','Islamische Feiertage')}</div></div>
   <span class="hint">Erinnerungen an Termine kommen wie alle Mitteilungen${pnGeht()?'':' über Scriptable'}.</span>`:''}`}
 
 Object.assign(PAGES,{kplan:pKPlan,ksys:pKSys,kheute:pKHeute,karts:pKArts,skal:pSKal});
@@ -5670,6 +5687,7 @@ Object.assign(ACT,{
   kmon:el=>kBlaettern(+el.dataset.dir),
   khe:()=>{UI.kM=UI.kd=null;render()},
   kohne:()=>{KAL.p=[{ab:today().slice(0,8)+'01',m:[],n:''}];kSichern();render();toast('Alles klar, nur Termine.')},
+  kisl:()=>{if(S.settings.islaus)delete S.settings.islaus;else S.settings.islaus=true;touch('state',300);render()},
   kon:()=>{KAL.on=KAL.on?0:1;if(KAL.on)kArtenDa();kSichern();render()},
   fenzu:()=>fenZu(),
   // neben das Fenster getippt: schließt nur, wenn nichts eingetippt ist, sonst wackelt es kurz
@@ -5736,8 +5754,9 @@ function kInput(el,fertig){const P=kF();if(el.dataset.kl){KAL.l=LAND[el.value]||
 
 /* --- auf Heute: die Schicht im Kopf und die Termine des Tages --- */
 const kUnter=d=>{if(!kHat())return '';const T=kTag(d);return T.s===null&&!T.u?'':kSagt(T)};
-function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel);if(!E.length&&!f)return '';
-  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f:E.length===1?'Termin':'Termine'}</h2>${f?`<span class="pill">${E.length?f:'Feiertag'}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
+function heuteKal(sel){if(!kOn())return '';const E=kTermine(sel),f=feiertag(sel),i=islTage(sel)[0];if(!E.length&&!f&&!i)return '';
+  const P=E.length?f:f?(i?i.n:'Feiertag'):i.u;
+  return `<section class="sec" id="kheute"><div class="sec-h"><div class="row"><h2>${!E.length?f||i.n:E.length===1?'Termin':'Termine'}</h2>${P?`<span class="pill">${P}</span>`:''}</div><button type="button" class="link quiet" data-a="kzuk" data-d="${sel}">Kalender${ICO.right}</button></div>${E.length?`<div class="list" style="--li:16px">${kIslZeilen(sel)}${E.map(e=>kEvZeile(e,sel)).join('')}</div>`:''}</section>`}
 ACT.kzuk=el=>{const d=el.dataset.d||today();UI.kk=null;UI.page=null;UI.stack=[];UI.tab='kalender';UI.kM=d.slice(0,7);UI.kd=d===today()?null:d;render('enter');window.scrollTo(0,0)};
 /* ---------- Wasser ----------
    Gehört zur Ernährung: ein Glas auf Heute und eine schmale Zeile auf der Essen-Seite. Plus = ein Glas, langer Druck oder Tipp auf die Zeile = Fenster mit anderen Mengen.

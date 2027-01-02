@@ -26,8 +26,8 @@ html[data-tone="petrol"] body:not(.paged) .blatt{padding-top:19px}
 .kn1{position:relative;display:block;flex:none;height:14px;margin:2px 2px 0;border-radius:4.5px;background:color-mix(in srgb,var(--kf) 26%,var(--bg));font-size:10.3px;line-height:14px;font-weight:650;letter-spacing:-.025em;color:var(--fg);text-align:left;white-space:nowrap}
 .kn1 i{position:absolute;z-index:2;left:0;top:0;width:calc(var(--n,1)*100% + (var(--n,1) - 1)*4px);padding-left:3px;overflow:hidden;font-style:normal;pointer-events:none}
 .kn1.ka{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kn1.ke{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
-html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
+.kn1.ktr{--kf:var(--c-r)}.kn1.kft{background:none;color:var(--accent-t);font-weight:750}.kn1.kft i{padding:0;text-align:center}.kn1.kis{--kf:var(--c-g);color:var(--ok-t);font-weight:750}.kn1.kie{background:none}.kn1.kis:not(.kie){color:color-mix(in srgb,var(--c-g) 45%,var(--fg))}.kn1.kis:not(.ka,.ke) i{padding:0;text-align:center}.kisz .kma{--kf:var(--i-g);--kt:#fff}.kn1.kau{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c-b) 55%,transparent)}.kn1.kln{visibility:hidden}.kn1.kmehr{background:none;color:var(--muted);text-align:center}
+html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft,.kie){background:color-mix(in srgb,var(--kf) 46%,var(--bg))}
 /* Streifen für Urlaub und krank: ganze Kacheln je Tag, darum laufen sie über mehrere Tage ohne Sprung durch */
 .kb.ku-u,.kb.ku-k{--s1:color-mix(in srgb,var(--accent-t) 34%,var(--bg));--s2:color-mix(in srgb,var(--accent-t) 17%,var(--bg));background:linear-gradient(to bottom right,var(--s1) 25%,var(--s2) 25% 50%,var(--s1) 50% 75%,var(--s2) 75%) 0 0/25% 14px}
 .kb.ku-k{--s1:color-mix(in srgb,var(--fg) 20%,var(--bg));--s2:color-mix(in srgb,var(--fg) 9%,var(--bg))}
@@ -50,7 +50,7 @@ html[data-theme="dark"] .kn1:not(.kau,.kmehr,.kft){background:color-mix(in srgb,
 .kwahl button b{font-size:16px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}.kwahl button small{font-family:var(--num);font-size:16px;font-weight:600}.kwahl button small:empty{display:none}.kwahl button:active{transform:scale(.96)}
 .kwahl button.on,.kzyk button.on{box-shadow:0 0 0 2.5px var(--sheet),0 0 0 5px var(--accent-t)}
 .kfarb{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.kfarb button{aspect-ratio:1;max-width:44px;border-radius:50%;background:var(--kf);color:var(--kt);display:grid;place-items:center}.kfarb .ic{width:19px;height:19px}
-.srow .tinput[type=date],.srow .tinput[type=time]{width:auto;min-width:74px}.srow .tinput[type=date]{min-width:120px}.srow select.tinput{width:auto;max-width:58%;color:var(--muted);-webkit-appearance:none;appearance:none}
+.srow .tinput[type=date],.srow .tinput[type=time]{width:auto;min-width:74px}.srow .tinput[type=date]{min-width:120px}.srow:has(>select.tinput) .sx{flex:1 0 auto}.srow select.tinput{width:auto;min-width:0;max-width:58%;text-overflow:ellipsis;color:var(--muted);-webkit-appearance:none;appearance:none}
 /* Einrichten */
 .kstand{border-radius:var(--r-md);padding:13px 16px;background:var(--card);border:1px solid var(--edge);display:flex;flex-direction:column;gap:3px;min-height:74px}
 .kstand b{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.08;letter-spacing:-.01em}.kstand span{font-size:14px;color:var(--muted)}.kstand .qchips{margin-top:9px}.kstand .qchips button{text-align:left}

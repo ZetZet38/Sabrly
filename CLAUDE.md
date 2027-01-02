@@ -24,7 +24,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 - **Mitteilungen:** eigener kleiner Dienst bei Cloudflare (`server/mitteilungen.js`, Web Push).
 - **Scriptable-Skript** `widget/sabrly-widget.js`: Mitteilungen auf dem alten Weg, Garmin-Import, kleines Status-Widget.
 - **Claude-Widgets:** fünf private Artefakte in Zeynels Claude-Konto (Gebet, Heute, Schicht, Essen, Spruch), mit Sabrly verbunden.
-- **Umgebung** für Claude Code: „Sabrly“ wählen, dort sind Open Food Facts, blsdb.de, GitHub Pages und der Dienst freigegeben.
+- **Umgebung** für Claude Code: „Sabrly“ wählen, dort sind Open Food Facts, blsdb.de, GitHub Pages, der Dienst und Diyanet freigegeben.
 - **Sprache:** Oberfläche und Texte Deutsch, Du-Form. Zeynel arbeitet Schicht (Tagesbeginn einstellbar, `dayStart`).
 
 ## Arbeitsweise mit Zeynel
@@ -72,7 +72,7 @@ Sabrly ist Zeynels persönlicher Habit-Tracker mit Training, Läufen, Gebeten, A
 | `server/mitteilungen.js`, `wrangler.jsonc` | Dienst, ein Merge auf `main` spielt ihn ein |
 | `widget/sabrly-widget.js`, `loader.js` | Scriptable-Skript (erste Zeile = Version, bei jeder Änderung hochzählen) und sein Mini-Lader |
 | `dev/widgets/` | Quellen der Claude-Widgets |
-| `dev/essen/`, `dev/kompass/` | Quellen der Lebensmittelliste; Umrisse der Länder und Missweisung |
+| `dev/essen/`, `dev/kompass/`, `dev/kalender/` | Quellen der Lebensmittelliste; Umrisse der Länder und Missweisung; islamische Feiertage |
 | `scanner/`, `fonts/`, `dev/icon/icon.svg` | zxing-wasm 3.1.9 unverändert; Barlow Condensed und Instrument Serif (OFL); Vorlage des App-Symbols |
 | `gebetszeiten/`, `scripts/gebetszeiten.mjs` | Gebetszeiten, ein täglicher Lauf auf GitHub hält sie aktuell |
 | `README.md` | Doku für Zeynel, bei neuen Funktionen ergänzen |
@@ -85,7 +85,7 @@ python3 dev/build.py           # baut index.html
 bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 ```
 
-- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 01.01.2027: Skript 329 Tests, Claude-Widgets 61 und 182, Dienst 66, Gebet 5 und 57, Garmin-Aufzeichnungen 98, Web-App 2339, App mit Claude-Widgets 29, App mit Dienst 18.
+- `test.sh` führt alles gleichzeitig aus (knapp 2 Min.). Nichts anderes nebenher laufen lassen, sonst kippen Tests mit Uhrzeiten. Stand 02.01.2027: Skript 329 Tests, Claude-Widgets 61 und 182, Dienst 66, Gebet 5, 57 und 4, Garmin-Aufzeichnungen 98, Web-App 2363, App mit Claude-Widgets 29, App mit Dienst 18.
 - Playwright und Chromium sind in den Cloud-Umgebungen vorinstalliert, **nicht** neu installieren.
 - **Einzelne Teile:** nach `python3 dev/tests/web/build_harness.py` einen Server in `dev/tests/web` starten, dann `PORT=… node dev/tests/web/runweb.js <Filter>`:
   `run` Basis · `train` · `kom` Komplexe · `kaa` Kaaba-Kompass · `ern` · `kal` · `wid` Seite „Widgets“ · `mit` Mitteilungen · `bed` Bedienung · `auth` Anmeldung, Kontowechsel · `nav` · `nocfg` ohne `config.js` · `netz` ohne Netz, zwei Geräte, voller Speicher (`NETZ=<Text>` wählt aus) · `worker` Service Worker (`SW=<Text>`) ·
@@ -115,7 +115,6 @@ bash dev/test.sh               # alle Tests, Ziel: „ALLES GRÜN“
 - **Neu, am iPhone prüfen:** Widget „Gebet“ mit sechs Zeiten, Kompass (Frage nach der Erlaubnis, Genauigkeit gegen Sonne und Apple-Kompass, Straßenkarte), ein Komplex im echten Training, „Sätze und Verse“ aus auf einem zweiten Gerät.
 - **Widget „Spruch“** neu hochladen: nur für den Text „Ausgeblendet“, eilt nicht.
 - **Ernährung:** Stimmen die Portionen der türkischen Gerichte? Freiwillig: Formular „API usage“ bei Open Food Facts (macht Zeynel selbst).
-- **Istanbul und Izmir** fehlten in der Ortsliste. Nach dem nächsten täglichen Lauf nachsehen, ob sie in `gebetszeiten/orte.json` stehen (Vermutung: Diyanet schreibt sie mit „İ“, seit 01.01.2027 berücksichtigt).
-- **Gebetszeiten** reichen bis 31.12.2027, die Missweisung im Kompass bis Ende 2029.
+- **Gebetszeiten** reichen bis 31.12.2027, die Missweisung im Kompass bis Ende 2029, die amtlichen islamischen Feiertage bis 2035.
 - Aufräumen auf GitHub (macht Zeynel): alte `claude/…`-Branches, Ordner `prototyp/`.
 - Ideen für später: alternative Übungen (erst bei regelmäßigem Training im Gym), Körpergewicht und Bauchumfang, Garmin-Puls je Übung aus den Satz-Zeitstempeln `t`, Pink statt Orange für Intervalle.

@@ -19,6 +19,7 @@ D=""; if [ -d node_modules/miniflare ]; then node tests/server/run.mjs >"$OUT/di
 # Gebet: Ortsliste gegen die Zeiten, Rechnen des Kompasses
 node tests/gebet/orte.mjs >"$OUT/orte" 2>&1 & GO=$!
 node tests/gebet/kompass.mjs >"$OUT/kompass" 2>&1 & GK=$!
+node tests/gebet/feiertage.mjs >"$OUT/feiertage" 2>&1 & GF=$!
 
 G=()
 if node -e "require.resolve('@garmin/fitsdk'); require.resolve('fflate')" 2>/dev/null || [ -d node_modules/@garmin/fitsdk ]; then
@@ -44,6 +45,7 @@ if [ -n "$D" ]; then wait $D || fail=1; grep -E '^FAIL' "$OUT/dienst"; tail -1 "
 echo "== Gebet"
 wait $GO || fail=1; grep -E '^FAIL' "$OUT/orte"; echo "Ortsliste: $(tail -1 "$OUT/orte")"
 wait $GK || fail=1; grep -E '^FAIL' "$OUT/kompass"; echo "Kompass: $(tail -1 "$OUT/kompass")"
+wait $GF || fail=1; grep -E '^FAIL' "$OUT/feiertage"; echo "Islamische Feiertage: $(tail -1 "$OUT/feiertage")"
 echo "== Garmin-Logik"
 if [ ${#G[@]} -eq 0 ]; then echo "übersprungen: erst 'npm install' in dev/ ausführen"; fail=1; fi
 for x in "${G[@]}"; do t=${x%%:*}; wait "${x##*:}"; r=$?; grep -E '^FAIL' "$OUT/$t"; echo "$t: $(tail -1 "$OUT/$t")"; [ $r -eq 0 ] || fail=1; done
