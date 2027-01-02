@@ -233,6 +233,8 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
+// Verbrannt laut Uhr: Läufe plus Kraft und Sonstiges, jede Einheit einmal. Nur eine Anmerkung im Kopf, geht in keine Rechnung ein
+const eBrand=d=>{if(!TR())return 0;const m=new Map();for(const x of [...runsOf(d).map(r=>r&&r.g),...gaOf(d)])if(x&&+x.kcal>0)m.set(String(x.id),+x.kcal);return Math.round([...m.values()].reduce((a,b)=>a+b,0))};
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
 // „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war.
 // Wieder offen bleibt ein Tag nur, wenn man ihn danach öffnet (eHand -1). Vorher heißt an und wieder aus nur „noch nicht“, er endet trotzdem um 6

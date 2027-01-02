@@ -46,8 +46,8 @@ function schaleAnim(){const g=document.querySelector('.top .schale .f');if(!g){r
   g.animate([{transform:`translateY(${v-y}px)`},{transform:`translateY(${(y-v)*.05}px)`,offset:.7},{transform:'none'}],{duration:760,easing:'cubic-bezier(.3,.7,.2,1)'})}
 // Anteil am Ziel; ohne Ziel zeigt die Schale nur die Zusammensetzung
 const eFuell=(T,Z)=>!T.n||!(T.s[0]>0)?0:Z&&Z.k?T.s[0]/Z.k:.62;
-function eKopf(d){const T=eSum(eList(d)),Z=eZiel(d),k=eGes(T,0),r=Z&&Z.k&&k!==null?Z.k-k:null;
-  return `<div class="ekopf">${schale(eFuell(T,Z),T)}<div class="ek"><b class="num">${eCa(T)?`<small>${eCa(T).trim()}</small> `:''}${fKc(k)}</b><span>${Z&&Z.k?`kcal von ${fKc(Z.k)}`:'kcal gegessen'}</span>${r!==null&&T.n?`<em>${Math.round(r)>0?`noch ${fKc(r)}`:Math.round(r)<0?`${fKc(-r)} darüber`:'genau am Ziel'}</em>`:''}</div></div>
+function eKopf(d){const T=eSum(eList(d)),Z=eZiel(d),k=eGes(T,0),r=Z&&Z.k&&k!==null?Z.k-k:null,v=eBrand(d);
+  return `<div class="ekopf">${schale(eFuell(T,Z),T)}<div class="ek"><b class="num">${eCa(T)?`<small>${eCa(T).trim()}</small> `:''}${fKc(k)}</b><span>${Z&&Z.k?`kcal von ${fKc(Z.k)}`:'kcal gegessen'}</span>${r!==null&&T.n?`<em>${Math.round(r)>0?`noch ${fKc(r)}`:Math.round(r)<0?`${fKc(-r)} darüber`:'genau am Ziel'}</em>`:''}${v?`<span class="ekv">${ICO.flame}<span>${fKc(v)} verbrannt</span></span>`:''}</div></div>
   <div class="emac">${EMAC.map(([c,n,i])=>{const z=Z&&Z[c],s=T.s[i],g=eGes(T,i);return `<div class="em-${c}"><span>${n}</span><b class="num">${g!==null&&T.unk[i]?'<i>≥</i>':''}${fG(g)}<small>${z?' / '+fG(z):''} g</small></b><i class="bar"><i style="width:${z?Math.min(100,s/z*100).toFixed(1):T.n&&g!==null?100:0}%"></i></i></div>`}).join('')}</div>`}
 
 /* --- Reiter Essen --- */

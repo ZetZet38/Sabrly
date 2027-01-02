@@ -170,7 +170,7 @@ Zuerst aus. Einschalten: Einstellungen → Ernährung. Dann gibt es den Reiter *
 - **Wasser:** Plus am Glas trägt ein Glas ein, auf Heute oder auf der Essen-Seite. Andere Mengen: aufs Glas tippen oder das Plus lange drücken. Dort stehen auch die Einträge des Tages und „Glas und Ziel ändern“; ein Ziel ist freiwillig.
   Kaffee, Tee, Saft oder Ayran aus deiner Essensliste zählen von selbst mit. Den Schnitt zeigt die Wochenübersicht. Ausschalten: Einstellungen → Ernährung → Wasser.
 - **Nach Mitternacht** fragt Sabrly, zu welchem Tag das Essen gehört.
-- **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu.
+- **Ziele** gibst du selbst ein, auf Wunsch eigene für Trainingstage. Verbrannte Kalorien rechnet Sabrly nicht dazu: Was deine Garmin-Uhr für Trainings und Läufe misst, steht nur als Anmerkung oben auf der Essen-Seite („412 verbrannt“).
 - **Tag fertig:** Der Tag endet am nächsten Morgen um 6 Uhr von selbst (oder früher mit dem Schalter) und zählt dann für den Wochenschnitt. Fehlt danach noch etwas, schalte ihn an dem Tag wieder aus, dann bleibt er offen. Leere Tage zählen nie.
 - **Export:** Einstellungen → Ernährung → „Als CSV exportieren“.
 

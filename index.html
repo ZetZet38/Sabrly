@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="fassung" content="ca5b12ca09">
+<meta name="fassung" content="c2960f337a">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrly</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1173,6 +1173,8 @@ html[data-theme="dark"]{--mp:#FF8A5C;--mc:#FFC94F;--mf:#4FCFC0;--wasser:#3D9BF0}
 .ek b{font-size:58px;font-weight:700;line-height:.92;white-space:nowrap}.ek b small{font-size:20px;font-weight:600}
 .ek span{font-size:15px;font-weight:650;margin-top:3px}
 .ek em{font-style:normal;font-size:14px;font-weight:550;color:rgba(255,255,255,.95)}
+/* Anmerkung: verbrannt laut Uhr, zählt nirgends mit */
+.ek .ekv{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:14px;font-weight:550;white-space:nowrap}.ekv .ic{width:16px;height:16px;flex:none;margin-left:-2px}.ek .ekv span{font:inherit;margin:0}
 .emac{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;color:#fff}
 .emac>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .emac span{font-size:12.5px;font-weight:600;white-space:nowrap}
@@ -2140,6 +2142,8 @@ function eSuche1(q,max){const ws=q.split(' ').filter(Boolean);if(!ws.length)retu
 
 /* --- Training des Tages: gemacht, oder heute und später geplant. Verbrannte Kalorien werden nie dazugerechnet. --- */
 function eTrain(d){if(!TR())return false;return sessOf(d).length>0||runsOf(d).length>0||gaPair(d).free.length>0||(d>=today()&&planDay(weekStart(d),wd(d)).length>0)}
+// Verbrannt laut Uhr: Läufe plus Kraft und Sonstiges, jede Einheit einmal. Nur eine Anmerkung im Kopf, geht in keine Rechnung ein
+const eBrand=d=>{if(!TR())return 0;const m=new Map();for(const x of [...runsOf(d).map(r=>r&&r.g),...gaOf(d)])if(x&&+x.kcal>0)m.set(String(x.id),+x.kcal);return Math.round([...m.values()].reduce((a,b)=>a+b,0))};
 const eZiel=d=>{const z=ERN.z;return !z?null:z.tr&&eTrain(d)?z.tr:z};
 // „Tag fertig“: von Hand oder von selbst am nächsten Morgen um 6 Uhr, sobald etwas eingetragen ist. Wird nur berechnet, nicht gespeichert: so gilt es auf jedem Gerät, auch wenn Sabrly zu war.
 // Wieder offen bleibt ein Tag nur, wenn man ihn danach öffnet (eHand -1). Vorher heißt an und wieder aus nur „noch nicht“, er endet trotzdem um 6
@@ -5162,8 +5166,8 @@ function schaleAnim(){const g=document.querySelector('.top .schale .f');if(!g){r
   g.animate([{transform:`translateY(${v-y}px)`},{transform:`translateY(${(y-v)*.05}px)`,offset:.7},{transform:'none'}],{duration:760,easing:'cubic-bezier(.3,.7,.2,1)'})}
 // Anteil am Ziel; ohne Ziel zeigt die Schale nur die Zusammensetzung
 const eFuell=(T,Z)=>!T.n||!(T.s[0]>0)?0:Z&&Z.k?T.s[0]/Z.k:.62;
-function eKopf(d){const T=eSum(eList(d)),Z=eZiel(d),k=eGes(T,0),r=Z&&Z.k&&k!==null?Z.k-k:null;
-  return `<div class="ekopf">${schale(eFuell(T,Z),T)}<div class="ek"><b class="num">${eCa(T)?`<small>${eCa(T).trim()}</small> `:''}${fKc(k)}</b><span>${Z&&Z.k?`kcal von ${fKc(Z.k)}`:'kcal gegessen'}</span>${r!==null&&T.n?`<em>${Math.round(r)>0?`noch ${fKc(r)}`:Math.round(r)<0?`${fKc(-r)} darüber`:'genau am Ziel'}</em>`:''}</div></div>
+function eKopf(d){const T=eSum(eList(d)),Z=eZiel(d),k=eGes(T,0),r=Z&&Z.k&&k!==null?Z.k-k:null,v=eBrand(d);
+  return `<div class="ekopf">${schale(eFuell(T,Z),T)}<div class="ek"><b class="num">${eCa(T)?`<small>${eCa(T).trim()}</small> `:''}${fKc(k)}</b><span>${Z&&Z.k?`kcal von ${fKc(Z.k)}`:'kcal gegessen'}</span>${r!==null&&T.n?`<em>${Math.round(r)>0?`noch ${fKc(r)}`:Math.round(r)<0?`${fKc(-r)} darüber`:'genau am Ziel'}</em>`:''}${v?`<span class="ekv">${ICO.flame}<span>${fKc(v)} verbrannt</span></span>`:''}</div></div>
   <div class="emac">${EMAC.map(([c,n,i])=>{const z=Z&&Z[c],s=T.s[i],g=eGes(T,i);return `<div class="em-${c}"><span>${n}</span><b class="num">${g!==null&&T.unk[i]?'<i>≥</i>':''}${fG(g)}<small>${z?' / '+fG(z):''} g</small></b><i class="bar"><i style="width:${z?Math.min(100,s/z*100).toFixed(1):T.n&&g!==null?100:0}%"></i></i></div>`}).join('')}</div>`}
 
 /* --- Reiter Essen --- */

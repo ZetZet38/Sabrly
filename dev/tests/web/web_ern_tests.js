@@ -182,6 +182,22 @@ await step('Trainingstage',async()=>{
   const W=eWoche('2026-03-02');ok('Vergleich mit und ohne Training',W.tr.s[0]===3000&&W.rest.s[0]===2000&&W.ntr===1);ok('verbrannte Kalorien ändern weder Summe noch Ziel',eSum(eList(ds)).s[0]===3000);
   delete LOGS[k];rev[k]=0;S.training=JSON.parse(vorher).training||null;
 });
+await step('Verbrannt: nur eine Anmerkung',async()=>{
+  const alt=S.training,Zv=JSON.stringify(ERN.z),d='2026-03-04',k=mkey(d),lv=JSON.stringify(LOGS[k]??null);S.training=normTraining({days:[]});
+  const setz=o=>{LOGS[k]=LOGS[k]||{days:{}};LOGS[k].days[d]={...o};UI.page=null;UI.ed=d;UI.tab='essen';render()},kopf=()=>q('.ekopf').textContent.replace(/\s+/g,' '),v=()=>q('.ekv');
+  setz({});ok('ohne Training keine Zeile',!v());
+  const ga=[{id:'1',k:'str',n:'Kraft',kcal:412},{id:'2',k:'oth',n:'Radfahren',kcal:300}],run=[{id:'r-1',t:'easy',dur:1800,km:5,g:{id:'3',kcal:388}}];
+  // derselbe Trainingstag, einmal ohne kcal von der Uhr: eigene Ziele für Trainingstage gelten in beiden Fällen
+  const leer=x=>JSON.parse(JSON.stringify(x),(k,w)=>k==='kcal'?undefined:w);setz({ga:leer(ga.slice(0,1))});ok('ohne kcal von der Uhr keine Zeile',!v());const ohne=q('.ekopf').innerHTML,z0=JSON.stringify(eZiel(d)),s0=JSON.stringify(eSum(eList(d))),rest=()=>q('.ek em')?.textContent,r0=rest(),b0=q('.ek>b').textContent,n0=q('.ek>span').textContent;
+  setz({ga:ga.slice(0,1)});ok('Krafttraining von der Uhr steht im Kopf',!!v()&&/412/.test(v().textContent)&&/verbrannt/.test(v().textContent),kopf());
+  ok('sonst ist im Kopf nichts anders',(()=>{const c=q('.ekopf').cloneNode(true);c.querySelector('.ekv')?.remove();return c.innerHTML===ohne})());
+  setz({ga,run});ok('Kraft, Lauf und Radfahren zusammen',/1\.100/.test(v()?.textContent),v()?.textContent);
+  ok('Ziel, Summe und Rest bleiben gleich',JSON.stringify(eZiel(d))===z0&&JSON.stringify(eSum(eList(d)))===s0&&!!rest()&&rest()===r0&&q('.ek>b').textContent===b0&&q('.ek>span').textContent===n0,[rest(),r0]);
+  setz({ga:[ga[0],{...ga[0]}],run:[{id:'r-1',t:'easy',dur:1800,km:5,g:{id:'1',kcal:412}}]});ok('dieselbe Einheit zählt nur einmal',/412/.test(v()?.textContent),v()?.textContent);
+  setz({ga:[{id:'9',k:'str',n:'x',kcal:'<b>7</b>'},{id:'8',k:'str'},null,5],run:[{id:'r-2',t:'easy',dur:60,km:1},{id:'r-3',g:{id:'7',kcal:-50}}]});ok('fehlende oder kaputte Werte: keine Zeile',!v());
+  setz({ga});gaHide(d,'1');UI.tab='essen';render();ok('ausgeblendete Einheit zählt nicht mehr',/300/.test(v()?.textContent),v()?.textContent);
+  S.training=null;render();ok('Training aus: keine Zeile',!v());
+  const lw=JSON.parse(lv);if(lw)LOGS[k]=lw;else delete LOGS[k];rev[k]=0;S.training=alt;UI.ed=null;ok('Ziele unverändert',JSON.stringify(ERN.z)===Zv)});
 await step('Schicht und Mitternacht',async()=>{
   const at=(d,h,mi)=>()=>new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),h,mi).getTime(),dS=S.settings.dayStart;
   S.settings.dayStart=0;window.__now=at('2026-11-10',0,30);start();ok('nach Mitternacht beginnt ein neuer Tag',today()==='2026-11-10');ACT.ein({dataset:{}});const B=qa('[data-a="etagw"]');ok('Sabrly fragt nach dem Tag',B.length===2&&/Mitternacht/.test(q('#view').textContent)&&B[0].dataset.d==='2026-11-09');

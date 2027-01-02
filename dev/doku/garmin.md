@@ -1,6 +1,6 @@
 # Garmin und Scriptable-Skript (`widget/sabrly-widget.js`)
 
-Der Import ruht, weil der Schlüssel abgelaufen ist: nicht von selbst ansprechen, nie nach ihm fragen.
+Der Import läuft seit 02.01.2027 wieder (Zeynel hat den Schlüssel erneuert). Den Schlüssel nicht von selbst ansprechen, nie nach ihm fragen.
 
 ## Garmin (Abschnitt „Garmin (Personal API)“)
 
@@ -18,9 +18,9 @@ Der Import ruht, weil der Schlüssel abgelaufen ist: nicht von selbst ansprechen
 - Intervall-Erkennung: (1) Runden mit Pause (Workout der Uhr); (2) Lauf/Geh-Abschnitte der Uhr – nur echte Gehpausen ≥ 40 s, ≥ 2 gleich lange
   Läufe direkt hintereinander, Pausenanteil ≥ 8 %; (3) Trabpausen am Tempo (`gPaceSegs`): zwei Tempos ≥ 22 % auseinander, ≥ 3 gleiche
   schnelle Blöcke (2, wenn Plan `@I`). Davor/danach = Ein-/Auslaufen (`seg[].p = 'e'/'a'`). Plan `@L`/`@I` entscheidet den Typ.
-- Kraft und Sonstiges (ab 20 min, kein Gehen) → `ga[]`; die App ordnet Garmin-Kraft der Sabrly-Session mit der nächsten Startzeit zu.
+- Kraft und Sonstiges (ab 20 min, kein Gehen) → `ga[]`; die App ordnet Garmin-Kraft der Sabrly-Session mit der nächsten Startzeit zu. `kcal` daraus und aus `run[].g` steht auch im Kopf der Essen-Seite (`eBrand`).
 - Zeynels Stand: Uhr mit metrischen Einheiten, Auto-Lap 1 km. Erster Schlüssel am 10.11.2026 für 30 Tage erstellt
-  (seit ~10.12.2026 abgelaufen; neu erstellen in Garmin Connect, in Scriptable „Schlüssel ersetzen“ – erst, wenn Zeynel wieder will).
+  (abgelaufen ~10.12.2026), am 02.01.2027 erneuert. Neu erstellen in Garmin Connect, in Scriptable „Schlüssel ersetzen“.
 - Seit v21 (25.12.2026): Einmal Geladenes merkt sich das Skript (`gFit`), ob es im Konto schon da ist, prüft `gDa` über die Nachbarmonate. Einheiten, deren Aufzeichnung noch fehlt, versucht es bis zu achtmal; `g.v=0` = noch nicht ausgewertet. Mit einem von Hand eingetragenen Lauf legt es nur zusammen, wenn Strecke und Dauer passen. `garmin.err`: `key` = Schlüssel, `net` = einen Tag lang kein Netz, `teil` = etwas fehlt noch.
 - Offen: Ein ohne Netz von Hand eingetragener Lauf, den das Skript im selben Moment importiert, steht doppelt da.
 
